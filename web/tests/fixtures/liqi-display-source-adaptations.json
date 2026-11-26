@@ -1,0 +1,63 @@
+{
+  "sourceCommit": "60e3b13547522cb14bcb8283111242a3d238376a",
+  "sourcePath": "web/src/platform/fengshui/LiqiWorkspace.jsx",
+  "beforeSha256": "18e40a43ebad35ca9c5f72c9027348aabf97a6d1b492d3bcfedd9082f014e0a5",
+  "afterSha256": "fe86ab191852e62eff0cc256b900ca34cab9c2d090af027d06a8d86a3e049280",
+  "note": "Display-only line operations extracted from immutable Git blobs; Shadcn and layout adaptations remain independently declared.",
+  "normalizations": [
+    {
+      "op": "sub",
+      "from": "const LUOPAN_RULE_LABEL = { weixing: '🛰️ 现代取向', gangjin: '🔴 钢混结构', zhanli: '持盘要领', duCan: '读盘', paiCai: '各派用盘' };\r\n",
+      "to": "const LUOPAN_RULE_LABEL = { weixing: ' 现代取向', gangjin: ' 钢混结构', zhanli: '持盘要领', duCan: '读盘', paiCai: '各派用盘' };\r\n",
+      "count": 1
+    },
+    {
+      "op": "sub",
+      "from": "// 🔴 首项「按水势自动」(value '') 不可删：sanhe 引擎是「显式 xiangFaType 优先、否则由 waterFlow 定」，\r\n",
+      "to": "//  首项「按水势自动」(value '') 不可删：sanhe 引擎是「显式 xiangFaType 优先、否则由 waterFlow 定」，\r\n",
+      "count": 1
+    },
+    {
+      "op": "sub",
+      "from": "\t\t\t\t\t{/* 🔴 元运只在紫白组合判定里用得上，且只对 75／57 这一对起作用（「只有五运时可以组合」）。\r\n",
+      "to": "\t\t\t\t\t{/*  元运只在紫白组合判定里用得上，且只对 75／57 这一对起作用（「只有五运时可以组合」）。\r\n",
+      "count": 1
+    },
+    {
+      "op": "sub",
+      "from": "\t\t\t// 🔴 用 effLayers（盘式过滤后）而非 lp.layers：三元盘明载没有人盘中针/天盘缝针廿四山、\r\n",
+      "to": "\t\t\t//  用 effLayers（盘式过滤后）而非 lp.layers：三元盘明载没有人盘中针/天盘缝针廿四山、\r\n",
+      "count": 1
+    },
+    {
+      "op": "sub",
+      "from": "\t\t\t\t<div className=\"horosa-fengshui-liqi-note\">🔴 {r.magnetic.signNote}</div>\r\n",
+      "to": "\t\t\t\t<div className=\"horosa-fengshui-liqi-note\"> {r.magnetic.signNote}</div>\r\n",
+      "count": 1
+    },
+    {
+      "op": "sub",
+      "from": "\t\t\t\t<div className=\"horosa-fengshui-liqi-note\">🔴 {r.xiaLuopan.note}</div>\r\n",
+      "to": "\t\t\t\t<div className=\"horosa-fengshui-liqi-note\"> {r.xiaLuopan.note}</div>\r\n",
+      "count": 1
+    },
+    {
+      "op": "sub",
+      "from": "\t\t\t\t\t<div className=\"horosa-fengshui-liqi-note\">🔴 {DUANYU_MISSING_NOTE}</div>\r\n",
+      "to": "\t\t\t\t\t<div className=\"horosa-fengshui-liqi-note\"> {DUANYU_MISSING_NOTE}</div>\r\n",
+      "count": 1
+    },
+    {
+      "op": "sub",
+      "from": "\t\t// 🔴 盘式决定层集：三元盘（蒋盘）明载「没有人盘中针廿四山和天盘缝针廿四山，\r\n",
+      "to": "\t\t//  盘式决定层集：三元盘（蒋盘）明载「没有人盘中针廿四山和天盘缝针廿四山，\r\n",
+      "count": 1
+    },
+    {
+      "op": "sub",
+      "from": "// 🔴 段头【风水·派名】在此单点统一冠：registry 派只回正文行（自带段头会产双段头、被导出段过滤器切坏）。\r\n",
+      "to": "//  段头【风水·派名】在此单点统一冠：registry 派只回正文行（自带段头会产双段头、被导出段过滤器切坏）。\r\n",
+      "count": 1
+    }
+  ]
+}

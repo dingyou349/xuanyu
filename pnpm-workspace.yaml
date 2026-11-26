@@ -1,0 +1,11 @@
+packages:
+  - "web"
+  - "site"
+  - "backend/cloud-node"
+allowBuilds:
+  '@google/genai@2.32.0': false
+  core-js: false
+  esbuild: true
+  protobufjs@7.6.6: false
+patchedDependencies:
+  '@ncdai/react-wheel-picker@1.2.3': patches/@ncdai__react-wheel-picker@1.2.3.patch

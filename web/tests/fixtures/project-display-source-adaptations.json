@@ -1,0 +1,2293 @@
+{
+  "sourceCommit": "60e3b13547522cb14bcb8283111242a3d238376a",
+  "description": "Only recorded branding and decorative glyph removals. sourceCommit is the main commit; per-file sourceCommit identifies an earlier edit. Byte offsets refer to post-change UTF-8. Reverse these exact edits before checking unchanged historical source oracles; other releases have separate migration records.",
+  "removedDisplayGlyphs": [
+    "✅",
+    "❌",
+    "️",
+    "🔒",
+    "🔴",
+    "🔵",
+    "🛡",
+    "🛰"
+  ],
+  "files": {
+    "web/src/platform/acg/safeStorage.js": {
+      "beforeSha256": "938e84ac76c5599a8294e21d571fa8a039e919285a4816e188ab90a14e705bcc",
+      "afterSha256": "aa1b3f704ab3634560654f69c1f49b40de6af6b93c9d9dac4800ff6611a62a7a",
+      "operations": [
+        {
+          "start": 499,
+          "from": "🛡",
+          "to": ""
+        },
+        {
+          "start": 3935,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/acg/zoomDomain.js": {
+      "beforeSha256": "3b435565b1bfa5231547c174514c88e2d27b073029e16f63f047f60ffe7d2b04",
+      "afterSha256": "d195cafbc469feaef27bb8f92d5e333b2e7a20baf2e25b781674580cd4400733",
+      "operations": [
+        {
+          "start": 2443,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 3250,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7360,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 10731,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 18740,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/babylon/julianDayIndex.js": {
+      "beforeSha256": "116474b6d9a23e7f7fe87989716f30c6f9558d68e2e1431202e8ca96ff27d88d",
+      "afterSha256": "9f493875d2bf49741f38f9a634ba6cb2f40335b9c2862967b3f7995d544587bb",
+      "operations": [
+        {
+          "start": 664,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 1962,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/baziOfflineShenShaOriginal.ts": {
+      "beforeSha256": "30f61079ba3043f2958db2ab1ee5d149a6486e14e0fbb0bb7569ae7e6cdc44bb",
+      "afterSha256": "9d4ebaa91a384b81d7334df9ef10a5022f04c2fb8e15c02077ea91cc5e0fc68f",
+      "operations": [
+        {
+          "start": 3153,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 16161,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/calendar/tongshuData.js": {
+      "beforeSha256": "8298a57dc5354306e79d4e563913077a6155d45852e88990a7a9b01e41125375",
+      "afterSha256": "c34664752c8a4e91ac4e7f46cdea962728d9a837dfd6c3f29cb439b43e51f44e",
+      "operations": [
+        {
+          "start": 8959,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/calendar/yearAuspicious.js": {
+      "beforeSha256": "56419c1a41214dc76652bcc28a0fcb546a3af7385910a6aa99848dcae49c008f",
+      "afterSha256": "8afc1bf7b4f576ccdd7502111115cf104763a8b7eeb6fee61dedcd071cbc6646",
+      "operations": [
+        {
+          "start": 885,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/election/conditions.js": {
+      "beforeSha256": "aab63be44a90c8929a5a8e1129cd673282fda176478a3b5ee6582b94a0f996d9",
+      "afterSha256": "85e9cd4b24f41ebf282b1c218bd9e1a8c211147b2c81590e0c84c588163de874",
+      "operations": [
+        {
+          "start": 1705,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/election/resultShapes.js": {
+      "beforeSha256": "a60151e60b7c47b803cbc2ae5eb73cbeb95b4ccb60eba9c4fb21882d83771e1c",
+      "afterSha256": "69de630b4d76e895d4b1ee53d9511d1cbbd46b6108af4a4a034ce16c27893b41",
+      "operations": [
+        {
+          "start": 1494,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/election/returnCharts.js": {
+      "beforeSha256": "a4c2181e791ae497f026db62417f753b28cec753bb292888766c8e1e0b57e776",
+      "afterSha256": "64285a3edeaedf48af762bec396072ffe8fd665225d811619b2a2b0cadc19bc8",
+      "operations": [
+        {
+          "start": 2625,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/bazhai.js": {
+      "beforeSha256": "63ec86b5313a4334443651be696486355f80e4af5a7cc9804abf1925ef529b31",
+      "afterSha256": "ec810d60fa320432fbe1c7f5de92917e3ee95dcc01d80facb6dccfc907b30d02",
+      "operations": [
+        {
+          "start": 8292,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/charts/LuopanDial.jsx": {
+      "beforeSha256": "d7e57dbaa8c346f1d1f59674c184aac0a18dbe1006986e626778c264d05357d0",
+      "afterSha256": "2fea4c0406f28b02c788c8351c5e6467ccaaee9fed4d35740508816081102083",
+      "operations": [
+        {
+          "start": 2231,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7073,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7832,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 10780,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/dagua.js": {
+      "beforeSha256": "6e183f7a947d56c9b380e0d9a08323a7eedbe025dc04812ba84f5ff2162a9603",
+      "afterSha256": "bf1c908c3c8e412b2e2541942f4b4f35bb625d1a872656f1a44dcc2728d6863c",
+      "operations": [
+        {
+          "start": 208,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 10766,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/daxuankong.js": {
+      "beforeSha256": "5e0f88443b164510eb5596d7a8ced1325cbf63eb2886887800bc664bf5c1521d",
+      "afterSha256": "18da7a0b15aa27579549fdeee14504e09bdd955ef2541d32e9e2172f7ad93e59",
+      "operations": [
+        {
+          "start": 158,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiDaguaDeepData.js": {
+      "beforeSha256": "3ac3bb1f685e99e402b49f14982d1ff56b299ee1d91400f9cec7926ece568b28",
+      "afterSha256": "0b6da84aa1d5b1c6caf698e5972686f27bb7aa71d0491582b2e31003f39c6ef4",
+      "operations": [
+        {
+          "start": 134,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 11758,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiData.js": {
+      "beforeSha256": "fcc6b7a7911c800928891db902e634e919e7e64c597e6c31fa1b151914a35cc6",
+      "afterSha256": "cdada68f9b95fe713d5423770ccbbaf162e9068c1d64d963740bdebc17c24fea",
+      "operations": [
+        {
+          "start": 34574,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiDeclinationData.js": {
+      "beforeSha256": "5a1fe333c95f17cefd3292cf67a61fda72ad4f38fb0c795042a1eed4f4be6238",
+      "afterSha256": "5140eeaf7b1c0700254df7a62c9940d32cc7a237cdb5bff0c61aba08fdf3db23",
+      "operations": [
+        {
+          "start": 76,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 268,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 458,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiDuanyuData.js": {
+      "beforeSha256": "558d90b097f19140566ea96b68e4451e4e2da3423eb54afa2b6e55bf64b42b49",
+      "afterSha256": "e3bf9c36f92085283b7d10eef2c562ec9e2ba603f771e28964ab4beb94ae870a",
+      "operations": [
+        {
+          "start": 98,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 212,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 538,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 941,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 21742,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiEngine.js": {
+      "beforeSha256": "bd7c79e664aba798737a649d44a07992ebd30d9fbaf22a6ed8a4a118121e0f1a",
+      "afterSha256": "72d98362084d1109cb58e3f0bcaf45108e519b301ae46f22a1110493dc44f318",
+      "operations": [
+        {
+          "start": 16365,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 16601,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiHuashaData.js": {
+      "beforeSha256": "3d4f81ab9a239af5683081b18fe411e69b66d5540a024f08894d7c55f931fbea",
+      "afterSha256": "0620c632de567b89ef900040e5aed76b75f0e86d32aff36e6ca2562d41387f6b",
+      "operations": [
+        {
+          "start": 278,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 402,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 543,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiJinsuoDuanjue.js": {
+      "beforeSha256": "624462fff74107716f99f5f96bc82548220a2ecc52599969c22fce33a326ebc0",
+      "afterSha256": "b0e2a874c65005a45dbe4a347f00628cc53c3555c9838351a90cfbd69bf90c71",
+      "operations": [
+        {
+          "start": 402,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 526,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiLiqiDeepData.js": {
+      "beforeSha256": "5f3bd12cc811b06c52085c1b85f6ce02ef7a73ed47432cc0a9b63682a2bae255",
+      "afterSha256": "91e4633affe8dd1469a68a58c53e603a075bf639de5f6aa3551f76c056e74c13",
+      "operations": [
+        {
+          "start": 96,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 2931,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiLuopanData.js": {
+      "beforeSha256": "1db26a24f163d70e662afa649e9a9c0141393a881c30b04f25afe063b2334e73",
+      "afterSha256": "54bd4b67fa46a8e7f227e0cec0dc3d026a72bb0e0e02396a6d308ba0fcb1a759",
+      "operations": [
+        {
+          "start": 85,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 1942,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 4632,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 5596,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7236,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 8466,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 9592,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 10730,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 12820,
+          "from": "🛰️",
+          "to": ""
+        },
+        {
+          "start": 13671,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiRichText.js": {
+      "beforeSha256": "d3d87b08e477f8e5fbf35f80aa1b942cf2f7dbf867a3a4bb2271e62e45eb1b2d",
+      "afterSha256": "da75fcd46c0fb3a3e1565d3be1180a996a27ceeb85a05b261dec41a1c502e8ca",
+      "operations": [
+        {
+          "start": 641,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 2426,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiSanheShuifa.js": {
+      "beforeSha256": "8d0ff4d613dbb8697531b94290320fd1d94ffb6cbe8085601b6751e9e29c74f1",
+      "afterSha256": "a99424b446386c6dbebfab33795244bc11376536c90f403b97881fcc47452b01",
+      "operations": [
+        {
+          "start": 314,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 835,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiShuilongData.js": {
+      "beforeSha256": "c22b1882bff5539196dfa27e17b69352ca1f3b1c77a06c8f5c8f272c9aa6ac48",
+      "afterSha256": "f94ab6e21080eb24b69cb153adccdac00ad9a6775ba94d9ce7ee4c790ff3e233",
+      "operations": [
+        {
+          "start": 90,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 885,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 10410,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 17067,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiStanceData.js": {
+      "beforeSha256": "61f3238a2cafd29224e630cdb9880b2cf5e8923ee8a62763603ad6708dc04c91",
+      "afterSha256": "a01e4d3e191602b82f6649834428c4d10afac8c12f62ae1a44ea543d3f23dba2",
+      "operations": [
+        {
+          "start": 407,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 8382,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiXingshiData.js": {
+      "beforeSha256": "b817f9c234d02ef69e909ede4da6f3235b6b4e47ea5489663f0e56db1741fd70",
+      "afterSha256": "63d93936759f98556a74a99552d7e8fa8cd332e1e56018dbc42a55fa5f6ec713",
+      "operations": [
+        {
+          "start": 100,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 354,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 21811,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 22133,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 24401,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiZeriDeepData.js": {
+      "beforeSha256": "468e9957d3f095e55414230baf0eb18908deb25e2c989560ab0dbaa0e6d84183",
+      "afterSha256": "13adcb9bfde1aff80afe457bed5af79c09421f9b0629af84d96cb79e59dc39bc",
+      "operations": [
+        {
+          "start": 94,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 2743,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 5396,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 9483,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/fengshuiZhaiduanData.js": {
+      "beforeSha256": "2d723054ffc151f8f0ab6d4ad6b96839680459d7c9143f162fd130effb0fb936",
+      "afterSha256": "f082b87e08dd93c2901a51ef1b72af1a0cd2954b293d75534347e45969cd4411",
+      "operations": [
+        {
+          "start": 257,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 16138,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/huasha.js": {
+      "beforeSha256": "39b90312fc1c3340fe766ff92a31026b056c577a2836ba412243cad1c821c4dc",
+      "afterSha256": "2c07180034ed681ba105ff48f9ce5d2b78b92f98546fcc11099157254326932a",
+      "operations": [
+        {
+          "start": 78,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 226,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 6337,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/jinsuo.js": {
+      "beforeSha256": "25ac6f5aa9ee8f22fd360182765dc452a3e595bcd187311f56acf2585d48f6ed",
+      "afterSha256": "dc619be7702e6dafe66942bd3b5d7498312c4adca8a1011e11accd43c4e2689b",
+      "operations": [
+        {
+          "start": 1014,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 1373,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/liqi/daxuankongSchool.jsx": {
+      "beforeSha256": "b0384a2741d9c3c92341bd3106456f40903d96180012d9a132a6bb3dd3554fb1",
+      "afterSha256": "1d58922020e3757a1c70513ed1821a3bd3df5941ce1ed73c1596da2774a0c7e8",
+      "operations": [
+        {
+          "start": 765,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/liqi/huashaSchool.jsx": {
+      "beforeSha256": "1d3859b5dc8b3e04b0d88fdd0fe8174049ee71a7ab445f24cf774f5c428c404d",
+      "afterSha256": "df25d7918caeed38b37c9604e02a643f9ce7a24e10beff8b93314b7f51ee5f27",
+      "operations": [
+        {
+          "start": 661,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 4869,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/liqi/registry.js": {
+      "beforeSha256": "44726ab5110b2f0407ae634c07dfe6e61a584ef1cca34ced72aca4ab9c664c01",
+      "afterSha256": "5da69f4125177f6cdc823648b6b413f8c0a068dd0d6848859b58bbf7f7332f76",
+      "operations": [
+        {
+          "start": 1315,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 1861,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/liqi/shuilongSchool.jsx": {
+      "beforeSha256": "8efe8cc581bbf3fbd86f3b527dfbf432b65a18498e7387c264159fbe90c62d63",
+      "afterSha256": "e05bac27c4ffa529494fa9dd7dbee5f856a160ecd91a2c7365eef543447af635",
+      "operations": [
+        {
+          "start": 675,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/liqi/zhaiduanSchool.jsx": {
+      "beforeSha256": "702e26b04b65d117f833152c62ac7d295bf30417bd52881bfcf26ac8b7ee4563",
+      "afterSha256": "32e38772d869027a0b195e3f75f0bcd18ccc72ba106373a1fdeea7ea049b1aa3",
+      "operations": [
+        {
+          "start": 674,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 4746,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 10161,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 12173,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 13275,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/liqiCore.js": {
+      "beforeSha256": "8acc07cf5b5d487155f51c8a6273a33694f4bacf66ed1182e58437f144681af5",
+      "afterSha256": "48bb54042650ddc5eb34a23946e1b4737b8957574654ea7611b9680ed3bd865f",
+      "operations": [
+        {
+          "start": 1520,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/luopanTools.js": {
+      "beforeSha256": "efde2445457e7819c8634507b90196c0ec043517ec548fb279b87062a53cd2b7",
+      "afterSha256": "6a3bdc1f500e6c686ebbd2427b68a64e954bee47261514c8f96c5d63b5e10ec8",
+      "operations": [
+        {
+          "start": 97,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 807,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 1357,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 1487,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 4884,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 5167,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 12306,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 14401,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 18544,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/neijuGeometry.js": {
+      "beforeSha256": "df9ec8236667da50aa637ab5049e4d1476d34d0a515db32ebe23c4dd68b98525",
+      "afterSha256": "aab872edd5b14f6fc197a0147366efde2eed1a9e6e5088fcf4f4e25b05953ede",
+      "operations": [
+        {
+          "start": 49,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 3590,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 12634,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/sanhe.js": {
+      "beforeSha256": "898ea46d9133312166c30e71e951e8e68c5f074e736e40ea34a70b437e36500b",
+      "afterSha256": "4c7f920510c36ced3bbe0d6a69940751433a0b807290ab36a4f98325992bf0c7",
+      "operations": [
+        {
+          "start": 6231,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/shuilong.js": {
+      "beforeSha256": "30855fb74d89fcd0dc87f27051b70db271f9140a005bcbdf5c6006f4b749f96e",
+      "afterSha256": "0c59c72e1a0a1033829a65dc8f9499ab3fd081c420bc4e5ca16318f4b92eb11d",
+      "operations": [
+        {
+          "start": 126,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/xingshi.js": {
+      "beforeSha256": "f8e6afbd809484ee6eafe8dd783fc6f63b8cd6698ea1975201a1d4dced69803a",
+      "afterSha256": "b66c80652e3fdb1f29c98f0e8639125416950705cdaa7b55d11fce67e4dafa3e",
+      "operations": [
+        {
+          "start": 4774,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/xuankong.js": {
+      "beforeSha256": "8ffb89b3136402d5eacc4db6104b6c7f6fd5ef27b5239d9f4251ab4f0fb28653",
+      "afterSha256": "4014e8c5f7ab953a95607ed02bda7e4de14400482f509019cc7c6ceb0f9db886",
+      "operations": [
+        {
+          "start": 7485,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 12541,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 13176,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/xuankongLiufa.js": {
+      "beforeSha256": "bbe253a2d544280a506f91228d83623534717ea8eeb30d60a31a12661e437806",
+      "afterSha256": "d6a2076d99341d6f8ea5330d0bfdb2d9a7fe11c96f0e764836917cca13113bfe",
+      "operations": [
+        {
+          "start": 116,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/zeriDeep.js": {
+      "beforeSha256": "6192da5c5ad4c6eeff86432ee639a982f968c13506745d13509aae43c15b7c66",
+      "afterSha256": "b2d59393f5e2c4b1a18872b1c5a9359769bd775816781318576cac3a2a5ebe81",
+      "operations": [
+        {
+          "start": 126,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 210,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/zhaiduan.js": {
+      "beforeSha256": "9fc80dce6d4d6b579eed884f0ff68a85dda92d97097388a3d37a19468d1fba4b",
+      "afterSha256": "d1f840def0d5acd6c7bfbadf8858f3e4aad68f20a412de160d4a006eee3948d0",
+      "operations": [
+        {
+          "start": 93,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 322,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 2870,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/fengshui/zoomDomain.js": {
+      "beforeSha256": "dc62cc29c662bc9639df8baec09124ddfa279cf0ea146c27b0b95bc52d199f51",
+      "afterSha256": "b8d0cd0029974c7fdd16a8de489b009184d82dd21ebb49160a70621f1ead5705",
+      "operations": [
+        {
+          "start": 2482,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 3289,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7399,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 10770,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 18779,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/horary/conditions.js": {
+      "beforeSha256": "8ee303c1089e068465383de8d4d2d6b5561807aa6620528f3979564eb8ab0064",
+      "afterSha256": "4a3d77a617229c2f494404d29ffdab2159a22d98993f990041e55fd68ac6bd34",
+      "operations": [
+        {
+          "start": 1761,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/horary/horaryEngine.js": {
+      "beforeSha256": "57a9327e6b4be643e070bb474737e801095896130660f87711b8c80a749f22a2",
+      "afterSha256": "b3554a271e48a184330a2d0f96f3a5ad51e3cb6f5fdafe2999aa6cba2dc026e9",
+      "operations": [
+        {
+          "start": 17202,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/horary/horarySchools.js": {
+      "beforeSha256": "a49a7a21e87468bb4f0d8b23c2cb367c8835c51a7bdbdc4cdd3f45c997736589",
+      "afterSha256": "e51fba78d71cd36717d2cfde429eef68c756fe82a2c895dd59698062a9e04f0a",
+      "operations": [
+        {
+          "start": 18370,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/horary/naturalSignificators.js": {
+      "beforeSha256": "10002d9cd9a5c85881948fb9e8fe203f91181b8bbe2f4021c2e95a5a688012f4",
+      "afterSha256": "1c9c7b1f23f6f375a936a43e6b5b1be5f02d341a32c7096ec1415c9f873ea588",
+      "operations": [
+        {
+          "start": 1006,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/horary/resultShapes.js": {
+      "beforeSha256": "140123b34e5c63aafd2603cdf567a54df461a1ba46b1f223d20479b83a95c1ca",
+      "afterSha256": "9dcccf02215ecaca5ec93ff7ffe4c31f48006ec1889d69348461af88653d4610",
+      "operations": [
+        {
+          "start": 1502,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/liureng/ChuangChart.js": {
+      "beforeSha256": "0da640c2d5a8dd33d7518415ce12c713eae2e69e846fa38f780fe17c490112de",
+      "afterSha256": "1c35d9e76f6114990cf49d46424709d7533dd03bb7768e29f623a289da379e63",
+      "operations": [
+        {
+          "start": 6545,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/liureng/LRBiFaDoc.js": {
+      "beforeSha256": "9d9c6937e26ed4561ec58a722ca912e90b1805fc5f007007559561486f84a040",
+      "afterSha256": "f77581bcce666fee23ac9dda3679b217c095b67f2d482aa56b6dd6e6c73ee553",
+      "operations": [
+        {
+          "start": 17737,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/liureng/LRShenShaDoc.js": {
+      "beforeSha256": "6783e8e3da9ef8ca578dc8acdb34d31bcdbe2c1aa9b6d2932db2b4a79507dc18",
+      "afterSha256": "83e9f038bfc1b1a6349a24ea182f9bff27dbbc245384f9286c02a7ef52df5e23",
+      "operations": [
+        {
+          "start": 4607,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 7133,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/liureng/liurenReference.js": {
+      "beforeSha256": "69223fed2bb7a7a80b1afc8de8439765c08a526bd9d859a32e90687b3a84d715",
+      "afterSha256": "617ccc9dd846284b005686fd142ba06322eaf8bf2171a7af74c623897349dc02",
+      "operations": [
+        {
+          "start": 109848,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 110671,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 150756,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/liuyao/liuyaoSchools.js": {
+      "beforeSha256": "7ecce8af4c36df6bfab0321287f749fa72947b022efa9ba07f5af5bb3a107c23",
+      "afterSha256": "c72b4d688f0eac87812031e3b6d0dbe302ed8b0197f4868af13af57ee7d3a15a",
+      "operations": [
+        {
+          "start": 10116,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/liuyao/liuyaoTianshi.js": {
+      "beforeSha256": "efa66b533bdf1878e335dc9802afcda6163eaa4e77fb6c0827fab77dfe84e3e2",
+      "afterSha256": "02ed65a639271de3e099586c2cb951a54d0a006041c15021a2370e8c222f9125",
+      "operations": [
+        {
+          "start": 632,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 6993,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 21840,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/mundane/chorography.js": {
+      "beforeSha256": "08542c79006d72675e035ba4b02a432efb094e40049bbf6f09e9d56bb3883e7c",
+      "afterSha256": "52deab2cc1e5d1645c9ab6dbbf5b294e1958aaffa6d38c3b6e3d842d6e80dfdd",
+      "operations": [
+        {
+          "start": 662,
+          "from": "🔵",
+          "to": ""
+        },
+        {
+          "start": 2364,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/mundane/solunar.js": {
+      "beforeSha256": "9ad5f7d9c6c25f154c45b784b5f25cf45a87f9f6ddb3b27b4f30ad48b3989553",
+      "afterSha256": "c530a8edef235469c1aadd8ee9046bab8d062660f69c8b3ffb438b3bc6b74bf2",
+      "operations": [
+        {
+          "start": 8716,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/mundane/vedicMundane.js": {
+      "beforeSha256": "7ac3904c709811af2ffcd59b56eb6119384a9a6ae525b036f8e4141d5500d1dd",
+      "afterSha256": "82b7d044a277ff4171de697d6ff5d324daeafd446c788e9d3ad998432512406d",
+      "operations": [
+        {
+          "start": 3332,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 5507,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/qimen/DunJiaBaGongRules.js": {
+      "beforeSha256": "8a5f8fe9ba03af101cf5e9c0cab271ace212d399678f2fe32c3a8cd5cb34acc4",
+      "afterSha256": "cf7695a7dfc05fa15aa5948fe381b0b4335c30f5095df26765dc4d816132c8d9",
+      "operations": [
+        {
+          "start": 912,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/qimen/DunJiaFaCalc.js": {
+      "beforeSha256": "01e62864fdb85110a01e792322a96ac710852b3e81890fe0eb55800c994be835",
+      "afterSha256": "8c9ebeba63065d4bc39d1f5ac34209c6cf204801ec0835421468e6978b8afe37",
+      "operations": [
+        {
+          "start": 1005,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 3203,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/relative/uranianDial.js": {
+      "beforeSha256": "69c92418dea3a13b026d13c3d15a74149e16a92db1edc117ad7a5842f19b8b4a",
+      "afterSha256": "0f51e6f7c48f2ce7f922e85d262a303cd126942cd7ec2b6b94ce6e0179e17457",
+      "operations": [
+        {
+          "start": 12509,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/sanshi/liuRengSnapshotSlice.js": {
+      "beforeSha256": "c393aced2e7b450956c2602b06a51751cf7724c929cc34b92612d240a22b745a",
+      "afterSha256": "f2346e562974e84e3651d539dadfed0d5399245ec8bb8f6e4072d88a7c3575dc",
+      "operations": [
+        {
+          "start": 6782,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/sanshi/sanshiSnapshotSections.js": {
+      "beforeSha256": "e66d15ba1eb477f350151f16f06865a4b12e8cbdf6f760166a14efe71c40cfc0",
+      "afterSha256": "f5c3c00cfec851cd3205c9566cf3209c140d1be1e292c2e774d8ef2b9516f9b8",
+      "operations": [
+        {
+          "start": 677,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/sanshi/sanshiUnitedCore.js": {
+      "beforeSha256": "5e20c0968660964fe34d5099fa80cf409ad941e4cd5fa6a384380bafbde1ef0d",
+      "afterSha256": "82fff20db6eba3e75da3c878a5fe0d3b63b5713a80f21d075089667d9ab60b6f",
+      "operations": [
+        {
+          "start": 12689,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 16201,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 18442,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 27070,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 28622,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/sanshi/ziweiSchools.js": {
+      "beforeSha256": "a657e1f1809616c46be50eb0beb146e8dcbf1475313213faf955519ab8cf7c15",
+      "afterSha256": "17af0f1dd68cb8824ce59f7c22846b9e7d33d1dc3d403b38e93a3237264ad6f2",
+      "operations": [
+        {
+          "start": 3087,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7855,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 8925,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 9303,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/shusuan/tiebanFramework.js": {
+      "beforeSha256": "168ed7a3d30d0f71bc88ab29b58962f8220365f95e702d6690b4016b88172960",
+      "afterSha256": "ffcf68309901de8e5bb18bbcc847580972db0e5da3ae5205550aed77e8419006",
+      "operations": [
+        {
+          "start": 383,
+          "from": "🔒",
+          "to": ""
+        },
+        {
+          "start": 454,
+          "from": "❌",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/shusuan/zhengchuanDading.js": {
+      "beforeSha256": "743bf64d7df605dcdf935baf2f2a75268a0eb654f3b12ee38e4e2e7e5a8c0c23",
+      "afterSha256": "7ecd784422be5ea9293a3f6c2886c7dfb40fe67b53b0d75aed80397b8394a5dc",
+      "operations": [
+        {
+          "start": 7505,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/shusuan/zhengchuanTieban.js": {
+      "beforeSha256": "dc37a9c1d565bb8ccd89e0d110c33d6a680b3d6c0164c510dccc3f6b93a148af",
+      "afterSha256": "41d581eb6792724ea2e6973468cd7c90e90863403d20274f9413746e27fcab37",
+      "operations": [
+        {
+          "start": 11642,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/shusuan/zhengchuanXinyi.js": {
+      "beforeSha256": "87128102aa9b1abb47235dbc91dcce98e87444497df2b087adb01fd81e01423d",
+      "afterSha256": "37fd5d77a3dfa6da7a37c36f2a8fd204ff985237ad75fb3c68487f47f3081bb7",
+      "operations": [
+        {
+          "start": 81,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 494,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/storage/safeStorage.js": {
+      "beforeSha256": "b05b6ca6cc84b4e13b03125c8d3517454200c0807407fa166f5d725a9d056d08",
+      "afterSha256": "5d72e75deb6ad7b861deee071cf352b20ede99e418494fd35b7d935ff7535248",
+      "operations": [
+        {
+          "start": 3,
+          "from": "🛡",
+          "to": ""
+        },
+        {
+          "start": 3407,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/suzhan/guolaoData.js": {
+      "beforeSha256": "0a55fe36653cf8ed1bb757721c01db1c854efdb13b41e703d9ee9aa988edbf61",
+      "afterSha256": "511a2249d3faf08e96ffa9474d3c5d72979a1b4983c38880557babb3785c91ba",
+      "operations": [
+        {
+          "start": 3889,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 6483,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 8465,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/taiyi/TaiYiCore.js": {
+      "beforeSha256": "db92d10f9cc4c6673a0f4b4244e663154142780aee9e20e6f2b11247451a4947",
+      "afterSha256": "09d1bf52b5f8e0c090b7d2c0fedb27d7945c25cf8979b61f2375c6d5278c4d59",
+      "operations": [
+        {
+          "start": 1466,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 19140,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/taiyi/taiyiDuanfa.js": {
+      "beforeSha256": "2b534a146d3209c26f10aea2b7ed013cc84e8fcbbba985cd955b92fd13e1341f",
+      "afterSha256": "03aeed6eb710706adedad0dd6e66a46ae30f51fdfad284fe5b4a2190c53eed25",
+      "operations": [
+        {
+          "start": 7645,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/taiyi/taiyiSchool.js": {
+      "beforeSha256": "ac2910099f161680fbb04acad5982efd8eeaa38516effce69077935c3ea83218",
+      "afterSha256": "3e4f3fe67b4799504671bf1dd9e9efa9ab49e227bd85e767102b79cfa95d870c",
+      "operations": [
+        {
+          "start": 5557,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/taiyi/taiyiShuli.js": {
+      "beforeSha256": "fd26c6aa9d7f613176457fac40afbfdec7d6d43d54a8ecaf21fdcca6622a9213",
+      "afterSha256": "9281457798523e5db66929f385d4af9c1a1feda65a77b3360d1fc5aab5f17044",
+      "operations": [
+        {
+          "start": 3010,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/xiaochengtu/xiaochengtuConst.js": {
+      "beforeSha256": "7f7d59510f0e4437113fa9cf4201147f7a434dcf12e1d6b36e6041e7a7dc3a97",
+      "afterSha256": "10ba671ea3a47f2e971905c2f4c905e084f6c3b61371ee721f13fcb79e60a8e9",
+      "operations": [
+        {
+          "start": 5592,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 6558,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 13088,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 15496,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/xiaochengtu/xiaochengtuPan.js": {
+      "beforeSha256": "2372b6588eb77152e52993a8266026eebf8596dc968f90e7efe47bc8bf571aee",
+      "afterSha256": "61b661ca986e4e30946dab7a1a289adfd31d33c0662a3f4d37bfde3e032fdd49",
+      "operations": [
+        {
+          "start": 1710,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 3663,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7818,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 8737,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 9735,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/xiaochengtu/xiaochengtuQiGua.js": {
+      "beforeSha256": "b613ff4c095b6153c3c5e87d556460d9cf34c82657711b87b97314871968b379",
+      "afterSha256": "580119d9f7fd3d01acd467cc1031e3b75de3c29b20d3653d41b90fecec0576c7",
+      "operations": [
+        {
+          "start": 6082,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/yanqin/chaiziEngine.js": {
+      "beforeSha256": "9e412d83b005ff9a6d7172e0ad535bab984a0702308dbdf42f7723a7243719ea",
+      "afterSha256": "e13f9261d565cb0ad8d187a73be5cd052539e3bcf9744ea45918bc4c399a73ab",
+      "operations": [
+        {
+          "start": 342,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 2001,
+          "from": "✅",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/yanqin/xiuyaoEngine.js": {
+      "beforeSha256": "0aaebd5db02f99174ef2889cfd5c6cef129b1d71e17ffb62d80417e7a5d16652",
+      "afterSha256": "aaa4cf8ebe7dde039193e1561e21f1e41624c7ff7b5c212324fc0251301504fe",
+      "operations": [
+        {
+          "start": 295,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 827,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 2684,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/yanqin/yanqinConst.js": {
+      "beforeSha256": "25951bbfa6793f6ae26a645aa775c631d2ee946dcb2cccd1f78298bc701c9ce9",
+      "afterSha256": "c1a13970f5d403c475cbf15000652d48ad8dd921ad3b05cf94743af57f52ae9f",
+      "operations": [
+        {
+          "start": 572,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 3203,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 4296,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 4647,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 4886,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 5238,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 5825,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 6118,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 6355,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 6831,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 7451,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 7893,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 8236,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 9382,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 9653,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 11125,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 11678,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 12102,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 12957,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/yanqin/yanqinData.js": {
+      "beforeSha256": "a95e669bb702c95209e8bb136d8164b7d42b077aa66cedbdb83387c8a83738eb",
+      "afterSha256": "f6885ecc1ae6a78135b505a1c120c4a82e04af3a8203fc28b0bf6eac771c468d",
+      "operations": [
+        {
+          "start": 274,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 431,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 8036,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 9347,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 11245,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 12009,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 12552,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 13375,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 18881,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 19423,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 20242,
+          "from": "✅",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/yanqin/yanqinEngine.js": {
+      "beforeSha256": "1b445543d0ebcb8c5cab09387931123cd6e93ce1e01da2f750c1bbe6ff7ab9ad",
+      "afterSha256": "6483e80800d257fe9abc56000197ff6865162d8f9ddf530239352381217ba8f7",
+      "operations": [
+        {
+          "start": 882,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 2207,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 2593,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 2951,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 3540,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 3980,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 4839,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 5055,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 6107,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 6946,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 7857,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 8459,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 8974,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 9435,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 10178,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 10618,
+          "from": "✅",
+          "to": ""
+        },
+        {
+          "start": 11423,
+          "from": "✅",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/yanqin/yanqinSchools.js": {
+      "beforeSha256": "a9f876a0273c2d8bed93c8371cb1e02c464a7ad4cd91c60df4abd33d24cb1db0",
+      "afterSha256": "5669d76dab9d3b6e9c461a46f2dfb91c0457c538da00dff6c5e741ba64492ed6",
+      "operations": [
+        {
+          "start": 634,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/yizhangjing/yizhangjingReport.js": {
+      "beforeSha256": "05c6a5f52a6c2538f24625af118db0097d6813fcf07141b4d00c3884a6b2cea0",
+      "afterSha256": "9db19707ccddacfcd19508570429a78cd08d5fb777b0b4c69e26d2bd80d9b29d",
+      "operations": [
+        {
+          "start": 19317,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/ZWConst.js": {
+      "beforeSha256": "b97cc3ff161e981c2860c1ecd3d97194e8972d9db1e22185ddcb89196c5f4483",
+      "afterSha256": "ca4b66302454e38d7316517062a9da200ba848302de48aaac94a361715b049ff",
+      "operations": [
+        {
+          "start": 1071,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 1315,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/baziLunarLocal.js": {
+      "beforeSha256": "af06755e0807d5d7918ce3e37e1ea0ad53345ac8793af4dc9aaa3a50076e5c80",
+      "afterSha256": "86f7d73ce5a3a156deca5afac031bdf199c2e2e6698b3753d514c9c3a55503a0",
+      "operations": [
+        {
+          "start": 14541,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 25791,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 31757,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 52681,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/baziShenShaLocal.js": {
+      "beforeSha256": "ca75fda4925982ba486f49b1fb6de429bb50263245e6a5163de8cfe444dec6b8",
+      "afterSha256": "340ecab2db2111ffe7ba01d295646ca5329c7a9dd646e5592f44bf8b32285b61",
+      "operations": [
+        {
+          "start": 3593,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 16952,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/baziZeriSnapshot.js": {
+      "beforeSha256": "b9494f1657becb6b59bf528b0cd0854133b2b09f68bb6f275a4b9bc4cf78da44",
+      "afterSha256": "3d81a841644fa3f3e1e6fb82c0a545c8e23a45e63fbf50a0ece3052a3ac10a33",
+      "operations": [
+        {
+          "start": 615,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/egyptianGods.js": {
+      "beforeSha256": "b0804553517dd534a6b295af43ab2d71e0232a0d6bb87a319d0d07c88788a71f",
+      "afterSha256": "cc19924c4d628d4a77cb07ca42e8c4b20ba26d09279b8b3a5b883c23e7f0406f",
+      "operations": [
+        {
+          "start": 688,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/hourlyScanEngine.js": {
+      "beforeSha256": "45438bd5d5b997b9cd948a4de4ba7a52b46fe88f6ee7a8f1c69ddea045640813",
+      "afterSha256": "9db0431f759f58150afbcd5eb670a14c60cfcc9ff7422ca0fc6f6a763377714a",
+      "operations": [
+        {
+          "start": 1412,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 2052,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 2978,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 3440,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 3559,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/huangliZeriSnapshot.js": {
+      "beforeSha256": "5a6bfc9351e7b9e35a4287ed534388681af98356272a0ece3e97ae921489eec0",
+      "afterSha256": "6a4bdaa234ec4a79765ce83d22e93db9acb6dce880143c8d57884345f9e6a698",
+      "operations": [
+        {
+          "start": 621,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/indiaZeriConditionTypes.js": {
+      "beforeSha256": "efdd8132de19ca3de5b84f0ef549479f1518ca59323db301c05c33c12da3acec",
+      "afterSha256": "dcf57a7f91d0045fb18635b9ea1acf2f7f9cfe4545679bbc17f82ba8f8d8341c",
+      "operations": [
+        {
+          "start": 885,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/indiaZeriSnapshot.js": {
+      "beforeSha256": "4b26177c52697b1f7cce565ff3b69a2a3c56f5cd7c5fe7dcdc58e4dc2baa31cb",
+      "afterSha256": "629d441c26ad59d8593d3a1dc8d1f664f37ca412ff298fe2e26a41c77203f212",
+      "operations": [
+        {
+          "start": 617,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/liurengGodsData.js": {
+      "beforeSha256": "98697bb3238531f3037ef9051ecb617b384361a911d688d3271f9327002f68c1",
+      "afterSha256": "f57276c18021bc321575f7deec32f4265d4fa433ed5eb8038f2248ed551c5311",
+      "operations": [
+        {
+          "start": 649,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/liurengLocal.js": {
+      "beforeSha256": "49ed6854dafa5f8237faa1e00d74c5472e8db6e6b6b84e3f9cf2ffd7dccc2482",
+      "afterSha256": "5e958feeccc37b2be557ff5da8b8625c8562ce9be6442aeb62f35913b7f8dcf5",
+      "operations": [
+        {
+          "start": 5126,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7544,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7858,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 9070,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/liurengMainCore.js": {
+      "beforeSha256": "435776d7b0533571f820fe78048cdee5b64d0e018b137b7b1d54165332d640fc",
+      "afterSha256": "710c6587b9ce0e0530aaad462dac1a27036f93b0060e7527d94e89960ce771c3",
+      "operations": [
+        {
+          "start": 112392,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 113222,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 154153,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/liurengZeriConditionTypes.js": {
+      "beforeSha256": "8974de4a1c47cc14dbbacb813624235878ad0be5bddb66e381b5f86bb4ff41bd",
+      "afterSha256": "a81baf40b14067f7fe03d57167c5e446b8b7f00172ec7270b7287a657bb877a8",
+      "operations": [
+        {
+          "start": 2416,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 4672,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/liurengZeriScanEngine.js": {
+      "beforeSha256": "182fb86ba71740e7520d61e01ea0520a86d2b5273515af85fa129022bcf7a2df",
+      "afterSha256": "804740df3b5825011e4e8acfeb388e6fc2cc85b96d60e4092a1d881b3ced899d",
+      "operations": [
+        {
+          "start": 985,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 4855,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 5081,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/liurengZeriSnapshot.js": {
+      "beforeSha256": "655cf7d24eb6940376fc92030b7d9efe3058ec2061ee3acc0d7db467ac9624ba",
+      "afterSha256": "8cd07fcf9984edac3feb99b462cc8459631cf10f9e7327e8ae9065ff448785ed",
+      "operations": [
+        {
+          "start": 621,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/localNongliAdapter.js": {
+      "beforeSha256": "aa120a67ad65f460ace54ea8a5c7873550e27418d7726f3f6a42636f444ffddd",
+      "afterSha256": "dbbd9fb3f2fc9bb5ae0ca2d559e333ee9e1c1770cb216268515c2fbb6759af9f",
+      "operations": [
+        {
+          "start": 2210,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/qimenConditionTypes.js": {
+      "beforeSha256": "41eb5ba7e9bf7f3fa02d5e5e0ee1acbdc0d8267554428cdd09d21d9af5f32b0a",
+      "afterSha256": "f9aa45fe4e18189799e77da46e97fb04883843ad24654fe4b78f6b0370b901bb",
+      "operations": [
+        {
+          "start": 1495,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/qimenScanEngine.js": {
+      "beforeSha256": "8a53448f98e66df00907fb353ed541340e6c5051dfaa3dbead41b03eeff44419",
+      "afterSha256": "6c0cc126913cf7614bb38ebc0edb889d3654f3e00898b113568fa6969b11c657",
+      "operations": [
+        {
+          "start": 1188,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 1506,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/qimenZeriSnapshot.js": {
+      "beforeSha256": "91d9c6e46d3bc16da88577adcbf9a5847f110918dcfbf324388e902687e90e79",
+      "afterSha256": "0b5b428d26258275b24ee7668c0b261cab1ed9d47a72b7795758e48d964a36df",
+      "operations": [
+        {
+          "start": 656,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/qizhengZeriConditionTypes.js": {
+      "beforeSha256": "3296e730767a4136ad4966af4d4e223a46bc6aa8d251fab4961392870932058d",
+      "afterSha256": "08f51704107d41ba26e85c147a93e7119cdaf6c0b3c281fa69d38c6b63c4bc90",
+      "operations": [
+        {
+          "start": 924,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/sanshiOptionSplit.js": {
+      "beforeSha256": "33fed6de306e869592faf5967c78068632681e7f2d231216d603d5340e0df419",
+      "afterSha256": "4db761e8602d4c992e5cf0bcca96e8ccc1d431bd15eb6122902c5acbca253270",
+      "operations": [
+        {
+          "start": 1064,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/sanshiZeriConditionTypes.js": {
+      "beforeSha256": "c0edb021537fdff29f85554cf010ec404bf35d582a34915c13579571daa4ca00",
+      "afterSha256": "406f8793dc6d37e0a626dc84070dc24afcf4516efcb9c2a9b13f0f00aa81d28f",
+      "operations": [
+        {
+          "start": 1021,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/sanshiZeriSnapshot.js": {
+      "beforeSha256": "fcacd842400f685edea895b48cde2c45adb11a1fded26d6da27806bb72b04bc4",
+      "afterSha256": "2d1710569892292fe42b2466512a37881a9b483e44889c1ff2015afa0959fdff",
+      "operations": [
+        {
+          "start": 619,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/taiyiZeriScanEngine.js": {
+      "beforeSha256": "d7aa5b7fb16b81f52d2326d84e0f8f7eb4afab01289b8bbe535ba0bff608dfe5",
+      "afterSha256": "d0e4680fd482d7fa135c4eecdb548494ed426339baa1dc11ed2b0687801cc2e2",
+      "operations": [
+        {
+          "start": 1087,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 4560,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 6156,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 8010,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/taiyiZeriSnapshot.js": {
+      "beforeSha256": "12de3e9e7e932114ca444db51e163e166c3587ce7429b2037453b3d92cd141d8",
+      "afterSha256": "62c2f28c2ce9071eb35dad0a35126efee1c84306ac096da6f0040cb56614b102",
+      "operations": [
+        {
+          "start": 617,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/tianxingSnapshot.js": {
+      "beforeSha256": "5b4e3016b10c377ff5f73b9455d775206dcb8397b1b84c2e5c73d16fd59665e2",
+      "afterSha256": "7f38e98a1adf99c63bc1f1beaa2eb27b5e9ae82650d3916926fe6acaea530fc9",
+      "operations": [
+        {
+          "start": 618,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/ziweiCore.js": {
+      "beforeSha256": "b4ce6ddd567b8196d1e6948ceee899dc4fc0326c27970f7c8c638efa5e88488a",
+      "afterSha256": "45900423c63914e7a6c3b17410edaf4aee2e4371b7cfa2f8cef3e4f3821f3435",
+      "operations": [
+        {
+          "start": 8747,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/ziweiOptions.js": {
+      "beforeSha256": "689e9df8e23b9f6fcb71862a1476427251185b8fbb9ac2651e58aa8c22bf2782",
+      "afterSha256": "6ffdbfc75274efc1d7367475706fb43ea1de65e8c8926b27e3d68c0d5ddbe285",
+      "operations": [
+        {
+          "start": 2548,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 5128,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7029,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 7269,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/ziweiSchools.js": {
+      "beforeSha256": "534c271ced24fb31ba3a4b367d597226cea0e7391d4ead60240b3c17b64eb4c1",
+      "afterSha256": "8014636d7d38302095226ebbe942afad288028b0986ee06a07b5ec611447ff9c",
+      "operations": [
+        {
+          "start": 3061,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 7829,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 8899,
+          "from": "️",
+          "to": ""
+        },
+        {
+          "start": 9277,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/ziweiZeriConditionTypes.js": {
+      "beforeSha256": "2055f7da799fe0cf5833c4c3ca098c4d0949a30211f4b6f302d4a824c8e46ba1",
+      "afterSha256": "275df5ba5a9d6fa5f708aad1072aabe9f8407f003c2082c71eab1049ed213b8b",
+      "operations": [
+        {
+          "start": 3458,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 22786,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/ziweiZeriScanEngine.js": {
+      "beforeSha256": "d753df2e97d6a170dbbe6a2fe1b3074844c0b6025d4846390296c23f730fe438",
+      "afterSha256": "8c7287516c5d0fb00230e33bf835eae5f2c7a71d847777550715c42a06d7890d",
+      "operations": [
+        {
+          "start": 886,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 2850,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 4797,
+          "from": "🔴",
+          "to": ""
+        },
+        {
+          "start": 5148,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/ziweiZeriSnapshot.js": {
+      "beforeSha256": "e8b95ce8e1f111a730625b3767fe9e2720508e84ee3cc083e44e14f0409c67fd",
+      "afterSha256": "f975c21d7c1c756a5d66f4b754a4c9753f6ac2153b7d3f592fea8e0a4f66de67",
+      "operations": [
+        {
+          "start": 617,
+          "from": "🔒",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/ziwei/verbatimEngine.ts": {
+      "beforeSha256": "050cec6a69756859b9654a95ef073b498417bbf45473c672adea79e4ad5fc538",
+      "afterSha256": "2dcaf0382ab5135d41388f31538699e9e9835bb22ee0ad96b569f82dfa2a4971",
+      "operations": [
+        {
+          "start": 814,
+          "from": "🔴",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/ziwei/ziweiExtraOptions.ts": {
+      "beforeSha256": "a9cae690626e88a6e717044a3548c26838d07cbd3f4377a897c2d74a2a63487c",
+      "afterSha256": "5f84385a8cf17cfaac2057118dbae40ab37b8038747099b56a6a9a06b54de52e",
+      "operations": [
+        {
+          "start": 6655,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/renderers/astroEgypt/egyptianData.js": {
+      "beforeSha256": "f7a92909471642818b9f708e9c40e9b85a1cc719212fd15d41afd0af5af1cfcb",
+      "afterSha256": "15fda9f135722ffdda69a4714483e66eace71df9b9d07d621a836064c590683a",
+      "operations": [
+        {
+          "start": 22994,
+          "from": "️",
+          "to": ""
+        }
+      ]
+    },
+    "web/src/platform/zeri/qizhengZeriSnapshot.js": {
+      "beforeSha256": "7bc7a941ea3093122631d13a32a906b9ccfa39e86b94e452a5bccaa540f68499",
+      "afterSha256": "3714d364a4efa221e07645bf1b2863104a8b8ebe4602b9055b46fed1dcfdde63",
+      "operations": [
+        {
+          "start": 621,
+          "from": "🔒",
+          "to": ""
+        }
+      ],
+      "sourceCommit": "d2c296b55939761b76cc42b9a38b9eed5b9ffe5c"
+    },
+    "web/src/platform/fengshui/charts/EightPalaceDisk.jsx": {
+      "beforeSha256": "0f6c9fbf79eca4dd4317b134fb4f29cf21e18e267a841869c85ce6ed517cc780",
+      "afterSha256": "b1262f6cddf5a19f5ff70eb700b7e34a033739a281f7f6f1599c31adbf235547",
+      "operations": [
+        {
+          "start": 3128,
+          "from": "🔴",
+          "to": ""
+        }
+      ],
+      "sourceCommit": "d2c296b55939761b76cc42b9a38b9eed5b9ffe5c"
+    }
+  }
+}

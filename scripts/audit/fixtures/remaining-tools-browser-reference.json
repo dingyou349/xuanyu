@@ -1,0 +1,212 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙内置浏览器的黄道星释、天文馆、八宅、塔罗、八卦类象及十二串宫同输入结果；三维坐标来自同版 Java /chart3d/state，八字规则来自 /common/pithy。天象输入 2026-11-20 11:58:35 UTC+08:00，福州 GPS 119.3152E / 26.0764N；参考三维请求为 119e19 / 26n04、地心。"
+  },
+  "profile": {
+    "name": "合成工具样例",
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:58:35",
+    "zone": "+08:00",
+    "latitude": 26.0764,
+    "longitude": 119.3152,
+    "cityName": "福州"
+  },
+  "cases": {
+    "zodiacalrelease": {
+      "source": "星运 → 黄道星释 → 牡羊，核对所有一级日期与首段所有二级日期，时期标签用候选工作台无障碍文案。",
+      "root": "[role=\"tree\"][aria-label=\"黄道星释运期\"]",
+      "setup": [
+        {
+          "selector": "button[aria-label=\"黄道星释运期\"]",
+          "mobileOnly": true
+        },
+        {
+          "selector": "button[aria-label=\"展开 第1层 第1段\"]"
+        }
+      ],
+      "fields": [
+        {
+          "selector": "li[data-zr-level=\"1\"] > .zr-row > .zr-node",
+          "read": "aria-label-sequence",
+          "expected": "选择 L1 牡羊 2026-11-20\n选择 L1 金牛 2041-09-02\n选择 L1 双子 2049-07-22\n选择 L1 巨蟹 2069-04-08\n选择 L1 狮子 2093-11-28\n选择 L1 室女 2112-08-21"
+        },
+        {
+          "selector": "li[data-zr-level=\"2\"] > .zr-row > .zr-node",
+          "read": "aria-label-sequence",
+          "expected": "选择 L2 牡羊 2026-11-20\n选择 L2 金牛 2028-02-13\n选择 L2 双子 2028-10-10\n选择 L2 巨蟹 2030-06-02\n选择 L2 狮子 2032-06-21\n选择 L2 室女 2034-01-12\n选择 L2 天秤 2035-09-04\n选择 L2 天蝎 2036-05-01\n选择 L2 射手 2037-07-25\n选择 L2 摩羯 2038-07-20\n选择 L2 宝瓶 2040-10-07 已截断"
+        }
+      ]
+    },
+    "planetarium": {
+      "source": "参考天文馆地表观测，同一民用时刻和精确 GPS，星图左下角读数。",
+      "root": ".planetarium-scene-readout:not(.planetarium-scene-readout-tr)",
+      "fields": [
+        {
+          "selector": "span:nth-child(1) > b",
+          "expected": "2461364.666"
+        },
+        {
+          "selector": "span:nth-child(2) > b",
+          "expected": "15h 52m 36s"
+        },
+        {
+          "selector": "span:nth-child(3) > b",
+          "expected": "23.436°"
+        }
+      ]
+    },
+    "chart3d": {
+      "source": "Java /chart3d/state 的实际地心回包，按坐标表的显示精度分别保留 4、4、6 位小数。",
+      "root": "table[aria-label=\"天体空间坐标\"]",
+      "setup": [
+        {
+          "selector": "button[aria-label=\"三维星图资料\"]",
+          "mobileOnly": true
+        }
+      ],
+      "fields": [
+        {
+          "selector": "tbody th",
+          "read": "text-sequence",
+          "expected": "Sun\nMoon\nMercury\nVenus\nMars\nJupiter\nSaturn\nUranus\nNeptune\nPluto"
+        },
+        {
+          "selector": "tbody td:nth-child(2)",
+          "read": "text-sequence",
+          "expected": "237.8378\n358.9567\n218.3866\n203.5970\n147.5923\n146.1890\n8.3182\n63.9175\n1.7588\n303.3581"
+        },
+        {
+          "selector": "tbody td:nth-child(3)",
+          "read": "text-sequence",
+          "expected": "0.0001\n2.8085\n2.3882\n-0.3373\n2.0340\n0.7598\n-2.6277\n-0.1489\n-1.4052\n-4.2606"
+        },
+        {
+          "selector": "tbody td:nth-child(4)",
+          "read": "text-sequence",
+          "expected": "0.988176\n0.002560\n0.979611\n0.358361\n1.271589\n5.201947\n8.748620\n18.449278\n29.314442\n36.041982"
+        }
+      ]
+    },
+    "fengshui": {
+      "source": "八宅 · 大游年，坎坐山起伏位通行，主年留空；逐宫核对所有方位与游星。",
+      "root": "svg.horosa-fs-luoshu",
+      "fields": [
+        {
+          "selector": ":scope > g:not(:nth-child(5))",
+          "read": "text-sequence",
+          "expected": "坎伏位坎(北)\n坤绝命坤(西南)\n震天医震(东)\n巽生气巽(东南)\n乾六煞乾(西北)\n兑祸害兑(西)\n艮五鬼艮(东北)\n离延年离(南)"
+        }
+      ]
+    },
+    "tarot": {
+      "source": "Golden Dawn Book T 金色黎明，凯尔特十字，固定同一可复现种子。逐牌比较牌位、牌名、方向和顺序。",
+      "root": "main[aria-label=\"牌阵视窗\"]:not([aria-busy=\"true\"])",
+      "setup": [
+        {
+          "selector": "button[aria-label=\"塔罗参数\"]",
+          "mobileOnly": true
+        },
+        {
+          "selector": ".tarot-sidebar-settings [role=\"combobox\"]",
+          "label": "流派 / 牌组"
+        },
+        {
+          "selector": "[role=\"option\"][data-value=\"golden_dawn\"]"
+        },
+        {
+          "selector": ".tarot-sidebar-settings [role=\"combobox\"]",
+          "label": "牌阵模式"
+        },
+        {
+          "selector": "[role=\"option\"][data-value=\"celtic\"]"
+        },
+        {
+          "selector": ".tarot-sidebar-settings [role=\"combobox\"]",
+          "label": "种子来源"
+        },
+        {
+          "selector": "[role=\"option\"][data-value=\"manual\"]"
+        },
+        {
+          "selector": "input[aria-label=\"塔罗手动种子\"]",
+          "value": "2026-11-20|11:58:35|26n04|119e19"
+        },
+        {
+          "selector": "[role=\"dialog\"]:has(.tarot-sidebar-settings) button[aria-label=\"关闭\"]",
+          "mobileOnly": true
+        }
+      ],
+      "action": [
+        "重新洗牌",
+        "抽牌"
+      ],
+      "fields": [
+        {
+          "selector": ".tarot-card-body[aria-label]",
+          "read": "aria-label-sequence",
+          "expected": "查看环绕(现状)牌位：皇帝（正位）\n查看交叉(阻碍)牌位：倒吊人（横置）\n查看上方(目标)牌位：钱币王子（正位）\n查看下方(基础)牌位：宝剑王子（正位）\n查看后方(过去)牌位：宝剑八（正位）\n查看前方(未来)牌位：钱币一（正位）\n查看自身(态度)牌位：钱币八（正位）\n查看环境(关系)牌位：星星（正位）\n查看希望与恐惧牌位：正义（正位）\n查看结果(最终)牌位：愚者（正位）"
+        }
+      ]
+    },
+    "auxiliary-guasym": {
+      "source": "参考辅助菜单八卦类象，上乾、下兑，选择本卦类型；核对所选卦、对照卦与上下互卦。",
+      "root": "div:has(> div > [aria-label=\"所选卦取象\"])",
+      "fields": [
+        {
+          "selector": "[aria-label=\"所选卦取象\"] header a > span",
+          "expected": "天泽履 乾上兑下"
+        },
+        {
+          "selector": "[aria-label=\"对照卦取象\"] header a > span",
+          "expected": "泽天夬 兑上乾下"
+        },
+        {
+          "selector": ":scope > div > p > span",
+          "read": "text-sequence",
+          "expected": "上互卦 巽 · 风\n下互卦 离 · 火"
+        }
+      ]
+    },
+    "auxiliary-gong12": {
+      "source": "十二串宫 → 查询 → 子。两派各核对十天干和十二地支的星名及顺序。",
+      "root": "[role=\"tabpanel\"]:has(> div > div [aria-label=\"太岁基点\"])",
+      "fields": [
+        {
+          "selector": "[aria-label=\"苏国圣十二串宫\"] button > span",
+          "read": "text-sequence",
+          "expected": "丧门土\n六合木\n小耗水\n大耗火\n吊客金\n青龙木\n白虎金\n贵神土\n病符水\n太岁土\n太岁土\n青龙木\n丧门土\n六合木\n官符土\n小耗水\n大耗火\n朱雀火\n白虎金\n贵神土\n吊客金\n病符水"
+        },
+        {
+          "selector": "[aria-label=\"金镖门十二串宫\"] button > span",
+          "read": "text-sequence",
+          "expected": "丧门\n勾绞\n小耗\n大耗\n天狗\n太阳\n白虎\n福德\n病符\n太岁\n太岁\n太阳\n丧门\n勾绞\n五鬼\n小耗\n大耗\n紫微\n白虎\n福德\n天狗\n病符"
+        }
+      ]
+    },
+    "auxiliary-pithy": {
+      "source": "/common/pithy 的三字诀及四字诀，按参考八字规则页面的四柱加三垣顺序。",
+      "root": "div:has(> section[aria-label=\"天干三字诀\"])",
+      "fields": [
+        {
+          "selector": "[aria-label=\"天干三字诀\"] li",
+          "read": "text-sequence",
+          "expected": "三甲天上贵，孤独守空房。\n三乙多阴私，又是败祖业。\n三丙人孤老，母在产中亡。\n三丁多恶疾，手足也自伤。\n三戊子随出，离祖别家乡。\n三己别父母，兄弟各一人。\n三庚是财郎，万里置田庄。\n三辛寿数长，财滞多灾郎。\n三壬家业盛，有富不久长。\n三癸一亥全，烈火烧居屋。"
+        },
+        {
+          "selector": "[aria-label=\"地支三字诀\"] li",
+          "read": "text-sequence",
+          "expected": "三子婚事重\n三丑四夫妻\n三寅守孤寡\n三卯凶恶多\n三辰好斗伤\n三巳遭邢害\n三午克夫妻\n三未守空房\n三申人不足\n三酉独居房\n三戌讼事多\n三亥孤苦怜"
+        },
+        {
+          "selector": "[aria-label=\"四字诀\"] li",
+          "read": "text-sequence",
+          "expected": "四甲少夫妻\n四乙命早亡\n四丙子息空\n四丁寿不长\n四戊人孤刑\n四己人忠良\n四庚他乡走\n四辛寿限长\n四壬定福足\n四癸人夭亡"
+        }
+      ]
+    }
+  }
+}

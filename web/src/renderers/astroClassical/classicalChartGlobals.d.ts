@@ -1,0 +1,14 @@
+export const CLASSICAL_GLOBALS_STORAGE_KEY: string;
+export const CLASSICAL_GLOBALS_EVENT: string;
+export const CLASSICAL_GLOBAL_DEFAULTS: Record<string, any>;
+export function getClassicalChartGlobals(): Record<string, any>;
+export function classicalGlobalOverrides(): Record<string, any>;
+export function classicalGlobalValue(key: string): any;
+export function setClassicalChartGlobal(key: string, value: any): void;
+export function classicalBackendOverrides(getValue: (key: string) => any): Record<string, any>;
+export function classicalBackendOverridesFromFields(fields: Record<string, any>): Record<string, any>;
+export function classicalBackendOverridesFromPlain(params: Record<string, any>): Record<string, any>;
+export function pruneStaleClassicalParams(merged: Record<string, any>, fresh: Record<string, any>): Record<string, any>;
+export function __resetClassicalGlobalsCacheForTest(): void;
+export function classicalSnapshotNeverSig(getValue: (key: string) => any): Record<string, any>;
+export function fixedStarOrbParamsFor(params: Record<string, any>): Record<string, any>;

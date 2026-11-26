@@ -1,0 +1,55 @@
+@import "../../../shared/design/tailwind-colors.css";
+
+/* Follow the app appearance setting instead of the operating system. */
+@custom-variant dark (&:where([data-horosa-appearance="dark"], [data-horosa-appearance="dark"] *));
+
+/* shadcn semantic tokens share the active Horosa paper/ink theme. */
+:root {
+  --background: var(--xy-bg);
+  --foreground: var(--xy-text);
+  --card: var(--xy-surface-raised);
+  --card-foreground: var(--xy-text);
+  --popover: var(--xy-surface-raised);
+  --popover-foreground: var(--xy-text);
+  --primary: var(--xy-accent-fill);
+  --primary-foreground: var(--xy-accent-contrast);
+  --secondary: var(--xy-control-track, var(--xy-surface-sunken));
+  --secondary-foreground: var(--xy-text);
+  --muted: var(--xy-surface-sunken);
+  --muted-foreground: var(--xy-text-muted);
+  --accent: var(--xy-accent-soft);
+  --accent-foreground: var(--xy-text);
+  --destructive: var(--xy-danger);
+  --border: var(--xy-border);
+  --input: var(--xy-control-border, var(--xy-border-strong));
+  --ring: var(--xy-control-focus, var(--xy-focus));
+  --radius: var(--xy-radius-md);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-xy-control-surface: var(--xy-control-surface, var(--xy-surface));
+  --color-xy-control-border: var(--xy-control-border, var(--xy-border-strong));
+  --color-xy-control-primary: var(--xy-control-primary, var(--xy-accent));
+  --radius-sm: var(--xy-radius-sm);
+  --radius-md: var(--xy-radius-md);
+  --radius-lg: var(--xy-radius-lg);
+  --radius-xl: var(--xy-radius-xl);
+}

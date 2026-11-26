@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "technique": "india",
+  "displayName": "印度吠陀占星",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T08:08:48.331Z",
+  "generatedBy": "acceptance/inventory/tools/build-astro-misc.mjs",
+  "sourceRoots": [
+    "astropy/websrv/webindiasrv.py",
+    "astropy/astrostudy/india/jyotish_engine.py"
+  ],
+  "items": [
+    {
+      "id": "HB.DESTINY.INDIA.INPUT.DATE",
+      "domain": "DESTINY",
+      "technique": "india",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生日期",
+      "sourceRef": "astropy/websrv/webindiasrv.py:387",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/india.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "in-date-1984"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.INDIA.INPUT.TIME",
+      "domain": "DESTINY",
+      "technique": "india",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时刻",
+      "sourceRef": "astropy/websrv/webindiasrv.py:387",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/india.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "in-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.INDIA.INPUT.ZONE",
+      "domain": "DESTINY",
+      "technique": "india",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时区",
+      "sourceRef": "astropy/websrv/webindiasrv.py:387",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/india.contract.json#input",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "in-zone-0545"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.INDIA.INPUT.LAT",
+      "domain": "DESTINY",
+      "technique": "india",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生纬度",
+      "sourceRef": "astropy/websrv/webindiasrv.py:387",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/india.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "in-lat-south",
+        "in-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.INDIA.INPUT.LON",
+      "domain": "DESTINY",
+      "technique": "india",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生经度",
+      "sourceRef": "astropy/websrv/webindiasrv.py:387",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/india.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "in-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.INDIA.OUTPUT.CHART",
+      "domain": "DESTINY",
+      "technique": "india",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "恒星黄道本命盘（chart 26 键）",
+      "sourceRef": "astropy/astrostudy/india/jyotish_engine.py:3465",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/india.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "in-input-baseline",
+        "in-date-1984"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.chart"
+    },
+    {
+      "id": "HB.DESTINY.INDIA.OUTPUT.JYOTISH",
+      "domain": "DESTINY",
+      "technique": "india",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "Jyotish 段（D1..D60 分盘/大运/宿度）",
+      "sourceRef": "astropy/websrv/webindiasrv.py:539",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/india.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "in-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.jyotish"
+    },
+    {
+      "id": "HB.DESTINY.INDIA.OUTPUT.LOTS",
+      "domain": "DESTINY",
+      "technique": "india",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "阿拉伯点",
+      "sourceRef": "astropy/websrv/webindiasrv.py:387",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/india.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "in-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.lots"
+    }
+  ]
+}

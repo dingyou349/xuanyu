@@ -1,0 +1,1662 @@
+{
+  "schema": 1,
+  "provenance": "scripts/conclusion-assertions/emit-expected.mjs <= rust/server-rs/tests/goldens/*.json.gz + web/src-tauri/test-data/lingqi-original-oracle.json；冻结当前结论值，重录金标或改 spec.json 后必须重跑本脚本并 review diff",
+  "spec": "scripts/conclusion-assertions/spec.json",
+  "kinds": [
+    {
+      "kind": "analysis",
+      "goldenFile": "rust/server-rs/tests/goldens/analysis.json.gz",
+      "cases": 31,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.patterns[0].type",
+          "value": "stellium_sign",
+          "distinctAcrossCases": 3,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.almutem.winner",
+          "value": "Saturn",
+          "distinctAcrossCases": 6,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.extraLots[0].sign",
+          "value": "Aquarius",
+          "distinctAcrossCases": 11,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.fixedStarHits[0].star",
+          "value": "Antares",
+          "distinctAcrossCases": 15,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.fixedStarHits[0].orb",
+          "value": 0.1445592948267631,
+          "distinctAcrossCases": 25,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "astrology",
+      "goldenFile": "rust/server-rs/tests/goldens/astrology.json.gz",
+      "cases": 25,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.chart.objects[0].id",
+          "value": "LifeMasterDeg74",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].lon",
+          "value": 0.7100337338994956,
+          "distinctAcrossCases": 20,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.isDiurnal",
+          "value": true,
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.lots[0].sign",
+          "value": "Aquarius",
+          "distinctAcrossCases": 11,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "bazi",
+      "goldenFile": "rust/server-rs/tests/goldens/bazi.json.gz",
+      "cases": 18,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.bazi.fourColumns.year.ganzi",
+          "value": "己巳",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.bazi.fourColumns.day.ganzi",
+          "value": "丙寅",
+          "distinctAcrossCases": 13,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.bazi.fourColumns.time.ganzi",
+          "value": "甲午",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.bazi.nongli.dayGanZi",
+          "value": "丙寅",
+          "distinctAcrossCases": 13,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.bazi.directAge",
+          "value": 8.338260030864198,
+          "distinctAcrossCases": 18,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "beiji",
+      "goldenFile": "rust/server-rs/tests/goldens/beiji.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.beiji.yearStem",
+          "value": "己",
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.beiji.keValue",
+          "value": 5,
+          "distinctAcrossCases": 7,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.beiji.queries[0].palaceName",
+          "value": "干",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.beiji.queries[0].verse",
+          "value": "运交甲木喜临门，应兆妻房产麒麟，今日高登添笑乐，他年门庭又一新。",
+          "distinctAcrossCases": 15,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.beiji.verseCount",
+          "value": 2281,
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        }
+      ]
+    },
+    {
+      "kind": "calendar",
+      "goldenFile": "rust/server-rs/tests/goldens/calendar.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.days[0].dayGanZi",
+          "value": "丙寅",
+          "distinctAcrossCases": 15,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.days[0].monthGanZi",
+          "value": "丙子",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.days[0].yearNaying",
+          "value": "大林木",
+          "distinctAcrossCases": 13,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.days[4].jieqi",
+          "value": "小寒",
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.days[0].jdn",
+          "value": 2447892.654328704,
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "chart3d",
+      "goldenFile": "rust/server-rs/tests/goldens/chart3d.json.gz",
+      "cases": 32,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.jd",
+          "value": 2447892.6666666665,
+          "distinctAcrossCases": 18,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.bodies[0].id",
+          "value": "Sun",
+          "distinctAcrossCases": 3,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.bodies[0].lon",
+          "value": 280.47443215639436,
+          "distinctAcrossCases": 20,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.aspects[0].aspect",
+          "value": 0,
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.aspects[0].orb",
+          "value": 1.5510367399069196,
+          "distinctAcrossCases": 20,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "chunzi",
+      "goldenFile": "rust/server-rs/tests/goldens/chunzi.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.chunzi.bazi",
+          "value": "己巳 丙子 丙寅 甲午",
+          "distinctAcrossCases": 20,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chunzi.keValue",
+          "value": 1,
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chunzi.verses[0].code",
+          "value": "井阴11巳",
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chunzi.verses[0].verse",
+          "value": "午时生人最清高，合主手艺是为奇。衣禄无亏处处有，终日营求度生机。",
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chunzi.verseCount",
+          "value": 4553,
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        }
+      ]
+    },
+    {
+      "kind": "composite",
+      "goldenFile": "rust/server-rs/tests/goldens/composite.json.gz",
+      "cases": 18,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.chart.objects[0].lon",
+          "value": 17.038099441900556,
+          "distinctAcrossCases": 18,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.houses[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.lots[0].sign",
+          "value": "Aquarius",
+          "distinctAcrossCases": 11,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "draconic",
+      "goldenFile": "rust/server-rs/tests/goldens/draconic.json.gz",
+      "cases": 25,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.nodeLon",
+          "value": 318.45263614335977,
+          "distinctAcrossCases": 20,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.positions[0].lon",
+          "value": 322.0217960130346,
+          "distinctAcrossCases": 20,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.positions[0].sign",
+          "value": "Aquarius",
+          "distinctAcrossCases": 10,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.conjunctions[0].orb",
+          "value": 0.6167073776525172,
+          "distinctAcrossCases": 13,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "fendjing",
+      "goldenFile": "rust/server-rs/tests/goldens/fendjing.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.fendjing.twoGanKey",
+          "value": "己甲",
+          "distinctAcrossCases": 16,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.fendjing.judgment",
+          "value": "此命逆行反照，为人自是不拘，作事有始无终，不容情，少通融，夫妻难和，子息宜迟，只手自相扶，六亲不得力，见贵人有缘，钱财无分，与朋友交，赔酒贴钱，背后只落得冷言冷语，用功不赏，救人无恩，千件事当心，算来都是命。",
+          "distinctAcrossCases": 16,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.fendjing.minggeName",
+          "value": "池长双莲格",
+          "distinctAcrossCases": 16,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.pillars[0].ganzhi",
+          "value": "己巳",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "geomancy",
+      "goldenFile": "rust/server-rs/tests/goldens/geomancy.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.reading.ascendantFigure.nameZh",
+          "value": "大吉",
+          "distinctAcrossCases": 6,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.reading.judge.nameZh",
+          "value": "大吉",
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.reading.reconciler.nameZh",
+          "value": "民众",
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.reading.rightWitness.nameZh",
+          "value": "获得",
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.figures[0].nameZh",
+          "value": "道路",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        }
+      ]
+    },
+    {
+      "kind": "germany",
+      "goldenFile": "rust/server-rs/tests/goldens/germany.json.gz",
+      "cases": 28,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.midpoints[0].lon",
+          "value": 0.5806946162185227,
+          "distinctAcrossCases": 23,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.midpoints[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.houseFrames.asc",
+          "value": 11.823856520568034,
+          "distinctAcrossCases": 23,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.tnp[0].lon",
+          "value": 230.238395034625,
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "harmonic",
+      "goldenFile": "rust/server-rs/tests/goldens/harmonic.json.gz",
+      "cases": 34,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.harmonic",
+          "value": 9,
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.positions[0].lon",
+          "value": 4.269889407549272,
+          "distinctAcrossCases": 27,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.positions[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 11,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.positions[0].harmonic",
+          "value": 9,
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "india",
+      "goldenFile": "rust/server-rs/tests/goldens/india.json.gz",
+      "cases": 14,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.params.varga.name",
+          "value": "Rashi",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.jyotish.panchanga.nakshatra.name",
+          "value": "Dhanishta",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.jyotish.dasha.vimshottari.firstLord.label",
+          "value": "火星",
+          "distinctAcrossCases": 9,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.jyotish.yogas.summary.total",
+          "value": 16,
+          "distinctAcrossCases": 7,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.houses[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        }
+      ]
+    },
+    {
+      "kind": "jingjue",
+      "goldenFile": "rust/server-rs/tests/goldens/jingjue.json.gz",
+      "cases": 29,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.jingjue.method",
+          "value": "三十算分三",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.jingjue.key",
+          "value": "424",
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.jingjue.divider",
+          "value": 14,
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.jingjue.groups[0].label",
+          "value": "上分：4算，余四",
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.jingjue.gua",
+          "value": {
+            "name": "丁",
+            "text": "善哉善哉，百事順成。得天之時，弗召自來。翩翩飛鳥，止陽之枝。美人將來，與我相知。中心愛之，不知其疵。吉。",
+            "verdict": "吉",
+            "spirit": "—",
+            "keyword": "百事顺成，美人相知",
+            "english": "All affairs succeed; a beautiful meeting of minds"
+          },
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "jinkou",
+      "goldenFile": "rust/server-rs/tests/goldens/jinkou.json.gz",
+      "cases": 39,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.difen",
+          "value": "子",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.yuejiang",
+          "value": "丑",
+          "distinctAcrossCases": 9,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.zhanshi",
+          "value": "午",
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.yongYao.label",
+          "value": "将神",
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.rows[0].content",
+          "value": "戊",
+          "distinctAcrossCases": 10,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "liureng-gods",
+      "goldenFile": "rust/server-rs/tests/goldens/liureng-gods.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.liureng.nongli.dayGanZi",
+          "value": "丙寅",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.liureng.xun.旬首",
+          "value": "甲子",
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.liureng.xun.旬空",
+          "value": "戌亥",
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.liureng.gods.禄勋",
+          "value": [
+            "巳"
+          ],
+          "distinctAcrossCases": 6,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.liureng.fourColumns.day.ganzi",
+          "value": "丙寅",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "lunarreturn",
+      "goldenFile": "rust/server-rs/tests/goldens/lunarreturn.json.gz",
+      "cases": 22,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.date",
+          "value": "2026-10-21 18:16:11",
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].lon",
+          "value": 2.3240538687350107,
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.lots[0].sign",
+          "value": "Virgo",
+          "distinctAcrossCases": 10,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "nanji",
+      "goldenFile": "rust/server-rs/tests/goldens/nanji.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.nanji.mode",
+          "value": "solar",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.nanji.palaceSection",
+          "value": "巳部",
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.nanji.palaceEntries[0].verse",
+          "value": "丁运五年犯枭神，满天无星月不明， 若要平安走好运，交到卯运方太平。",
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.nanji.verseCount",
+          "value": 246,
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        }
+      ]
+    },
+    {
+      "kind": "nongli",
+      "goldenFile": "rust/server-rs/tests/goldens/nongli.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.dayGanZi",
+          "value": "丙寅",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.yearJieqi",
+          "value": "己巳",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.yearNaying",
+          "value": "大林木",
+          "distinctAcrossCases": 13,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chef",
+          "value": "癸水用事",
+          "distinctAcrossCases": 9,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.direct.directAge",
+          "value": 8.338260030864198,
+          "distinctAcrossCases": 24,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "planetaryarc",
+      "goldenFile": "rust/server-rs/tests/goldens/planetaryarc.json.gz",
+      "cases": 31,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.arcSource",
+          "value": "Moon",
+          "distinctAcrossCases": 7,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].lon",
+          "value": 0.17820976672169309,
+          "distinctAcrossCases": 30,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.natalChart.chart.objects[0].lon",
+          "value": 1.4847109113724781,
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.lots[0].sign",
+          "value": "Cancer",
+          "distinctAcrossCases": 11,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "profection",
+      "goldenFile": "rust/server-rs/tests/goldens/profection.json.gz",
+      "cases": 28,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.date",
+          "value": "2026-10-02 12:00:00",
+          "distinctAcrossCases": 3,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].lon",
+          "value": 24.011526539743954,
+          "distinctAcrossCases": 27,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.lots[0].sign",
+          "value": "Pisces",
+          "distinctAcrossCases": 9,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "qimen",
+      "goldenFile": "rust/server-rs/tests/goldens/qimen.json.gz",
+      "cases": 148,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.selected.排盤方式",
+          "value": "置閏",
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.selected.旬首",
+          "value": "戊",
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.selected.值符值使.值符星宮",
+          "value": [
+            "禽",
+            "中"
+          ],
+          "distinctAcrossCases": 20,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.selected.值符值使.值使門宮",
+          "value": [
+            "死",
+            "中"
+          ],
+          "distinctAcrossCases": 22,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.selected.節氣",
+          "value": "小寒",
+          "distinctAcrossCases": 13,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "qizhengkin",
+      "goldenFile": "rust/server-rs/tests/goldens/qizhengkin.json.gz",
+      "cases": 21,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.qizheng.bazi.year_pillar",
+          "value": "庚午",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.qizheng.chart.ascendant",
+          "value": 11.823856520568034,
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.qizheng.planets[0].longitude",
+          "value": 280.47443215639436,
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.qizheng.planets[0].signChinese",
+          "value": "丑宫(星纪)",
+          "distinctAcrossCases": 10,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.qizheng.planets[0].mansionName",
+          "value": "斗",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "relocation",
+      "goldenFile": "rust/server-rs/tests/goldens/relocation.json.gz",
+      "cases": 20,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.chart.chart.objects[0].lon",
+          "value": 1.4847109113724781,
+          "distinctAcrossCases": 18,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.chart.objects[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.chart.houses[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.relocLat",
+          "value": "31n12",
+          "distinctAcrossCases": 3,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.natalLat",
+          "value": "39n54",
+          "distinctAcrossCases": 9,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "secondary",
+      "goldenFile": "rust/server-rs/tests/goldens/secondary.json.gz",
+      "cases": 29,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.ageDays",
+          "value": 13423,
+          "distinctAcrossCases": 24,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.methods[0].progressedDate.datetime",
+          "value": "1990-02-07 06:01:20",
+          "distinctAcrossCases": 24,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.methods[0].positions[0].lon",
+          "value": 317.86258641064865,
+          "distinctAcrossCases": 26,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.methods[0].positions[0].sign",
+          "value": "Aquarius",
+          "distinctAcrossCases": 9,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.methods[0].aspectsToNatal[0].aspect",
+          "value": 90,
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "shaozi",
+      "goldenFile": "rust/server-rs/tests/goldens/shaozi.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.basic.year_gz",
+          "value": "己巳",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.basic.day_gz",
+          "value": "丙寅",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.basic.gua_name",
+          "value": "大畜",
+          "distinctAcrossCases": 16,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.basic.tiaowen_text",
+          "value": "命宮代破在其身 夫主屬牛難久存 今世因緣前世定 無破必是兩姓人",
+          "distinctAcrossCases": 20,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.shaozi.tiaowenId",
+          "value": "2771",
+          "distinctAcrossCases": 20,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "shenyishu",
+      "goldenFile": "rust/server-rs/tests/goldens/shenyishu.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.shenyishu.total",
+          "value": 199,
+          "distinctAcrossCases": 19,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.shenyishu.totalFormula",
+          "value": "年柱 己巳=70 + 月柱 丙子=28 + 日柱 丙寅=10 + 时柱 甲午=91",
+          "distinctAcrossCases": 19,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.shenyishu.lianshan",
+          "value": "乾",
+          "distinctAcrossCases": 7,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.shenyishu.guicang",
+          "value": "山",
+          "distinctAcrossCases": 7,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.shenyishu.jixiong",
+          "value": {
+            "level": "平",
+            "score": 0,
+            "detail": "吉凶参半，谨慎行事",
+            "reasons": []
+          },
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "solararc",
+      "goldenFile": "rust/server-rs/tests/goldens/solararc.json.gz",
+      "cases": 25,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.date",
+          "value": "2026-10-02 12:00:00",
+          "distinctAcrossCases": 3,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].lon",
+          "value": 6.1768149161846395,
+          "distinctAcrossCases": 24,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.natalChart.chart.objects[0].lon",
+          "value": 1.4847109113724781,
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.lots[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 11,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "solarreturn",
+      "goldenFile": "rust/server-rs/tests/goldens/solarreturn.json.gz",
+      "cases": 22,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.date",
+          "value": "2027-01-01 11:37:32",
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].lon",
+          "value": 1.7198262392737182,
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.objects[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.lots[0].sign",
+          "value": "Gemini",
+          "distinctAcrossCases": 10,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "synastry",
+      "goldenFile": "rust/server-rs/tests/goldens/synastry.json.gz",
+      "cases": 18,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.inner.chart.objects[0].id",
+          "value": "MoonSun",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.outer.chart.objects[0].id",
+          "value": "Pallas",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.outer.chart.objects[0].lon",
+          "value": 1.4847109113724781,
+          "distinctAcrossCases": 18,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.outer.chart.objects[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 2,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "taixuan",
+      "goldenFile": "rust/server-rs/tests/goldens/taixuan.json.gz",
+      "cases": 29,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.taixuan.guaNumber",
+          "value": 3121,
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.taixuan.gua.text",
+          "value": "陰來逆變，陽往順化，物退降集。",
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.taixuan.xuanHead.judgment",
+          "value": "始中休终咎",
+          "distinctAcrossCases": 4,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.taixuan.starLodge.text",
+          "value": "軫十度",
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.ganzhi.year",
+          "value": "己巳",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "taiyi",
+      "goldenFile": "rust/server-rs/tests/goldens/taiyi.json.gz",
+      "cases": 76,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.raw.太乙",
+          "value": "艮",
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.raw.太乙落宮",
+          "value": 3,
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.raw.主算[0]",
+          "value": 33,
+          "distinctAcrossCases": 19,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.raw.客算[0]",
+          "value": 10,
+          "distinctAcrossCases": 23,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.taiyiPalace",
+          "value": "艮",
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "tieban",
+      "goldenFile": "rust/server-rs/tests/goldens/tieban.json.gz",
+      "cases": 24,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.tieban.raw.ming_palace",
+          "value": "午",
+          "distinctAcrossCases": 10,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.tieban.raw.verse",
+          "value": "一願惟知匡社稷，無如年來古稀時",
+          "distinctAcrossCases": 21,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.tieban.raw.verse_data.number",
+          "value": "2087",
+          "distinctAcrossCases": 18,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.tieban.dayun[0].age",
+          "value": 0,
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        }
+      ]
+    },
+    {
+      "kind": "wangji",
+      "goldenFile": "rust/server-rs/tests/goldens/wangji.json.gz",
+      "cases": 18,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.raw.干支",
+          "value": [
+            "戊辰",
+            "甲子",
+            "辛酉",
+            "甲午",
+            "甲子"
+          ],
+          "distinctAcrossCases": 18,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.raw.正卦",
+          "value": "大過",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.raw.運卦",
+          "value": "姤",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.raw.世卦",
+          "value": "巽",
+          "distinctAcrossCases": 3,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.raw.會",
+          "value": 7,
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        }
+      ]
+    },
+    {
+      "kind": "wuzhao",
+      "goldenFile": "rust/server-rs/tests/goldens/wuzhao.json.gz",
+      "cases": 40,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.number",
+          "value": 0,
+          "distinctAcrossCases": 10,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.solarTerm",
+          "value": "冬至",
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.positions[0].palace",
+          "value": "巽",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.positions[0].beast",
+          "value": "玄武",
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.classic.positions[0].role",
+          "value": "本兆",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        }
+      ]
+    },
+    {
+      "kind": "xianqin",
+      "goldenFile": "rust/server-rs/tests/goldens/xianqin.json.gz",
+      "cases": 21,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.lunar.year",
+          "value": 1989,
+          "distinctAcrossCases": 14,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.xianqin.basic_info.san_yuan",
+          "value": "上元",
+          "distinctAcrossCases": 3,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.xianqin.palaces.ming_gong.branch",
+          "value": "戌",
+          "distinctAcrossCases": 10,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.palaceCards[0].name",
+          "value": "命宮",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        },
+        {
+          "path": "result.palette[0].host",
+          "value": "角",
+          "distinctAcrossCases": 1,
+          "constantAcrossCases": true
+        }
+      ]
+    },
+    {
+      "kind": "ziwei",
+      "goldenFile": "rust/server-rs/tests/goldens/ziwei.json.gz",
+      "cases": 21,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.chart.lifeHouseIndex",
+          "value": 7,
+          "distinctAcrossCases": 11,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.bodyHouseIndex",
+          "value": 7,
+          "distinctAcrossCases": 10,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.wuxingJuText",
+          "value": "土五局",
+          "distinctAcrossCases": 5,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.chart.lifeMaster",
+          "value": "武曲",
+          "distinctAcrossCases": 6,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.patterns[0].name",
+          "value": "铃贪格",
+          "distinctAcrossCases": 9,
+          "constantAcrossCases": false
+        }
+      ]
+    },
+    {
+      "kind": "zodiacalrelease",
+      "goldenFile": "rust/server-rs/tests/goldens/zodiacalrelease.json.gz",
+      "cases": 42,
+      "firstCaseId": "b01",
+      "assertions": [
+        {
+          "path": "result.zr[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.zr[0].days",
+          "value": 5400,
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.zr[0].sublevel[0].sign",
+          "value": "Aries",
+          "distinctAcrossCases": 12,
+          "constantAcrossCases": false
+        },
+        {
+          "path": "result.zr[0].sublevel[0].days",
+          "value": 450,
+          "distinctAcrossCases": 8,
+          "constantAcrossCases": false
+        }
+      ]
+    }
+  ],
+  "lingqijing": {
+    "oraclePath": "web/src-tauri/test-data/lingqi-original-oracle.json",
+    "assertions": [
+      {
+        "path": "oracle.seededCases[0].expected.counts",
+        "value": [
+          2,
+          1,
+          1
+        ]
+      },
+      {
+        "path": "oracle.structuralCases[0].counts",
+        "value": [
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "path": "oracle.structuralCases[0].expectedGuaName",
+        "value": "大通"
+      },
+      {
+        "path": "oracle.structuralCases[0].expectedGuaYao",
+        "value": "從小至大無有顛沛自下升髙遂至富豪宜出逺行不利伏韜"
+      },
+      {
+        "path": "oracle.structuralCases[0].expected.layers[0].xing",
+        "value": "少陽"
+      },
+      {
+        "path": "oracle.timeCases[0].expectedSeed",
+        "value": "t-460617882"
+      }
+    ]
+  },
+  "endpoints": [
+    {
+      "endpoint": "/qimen/pan",
+      "kind": "qimen",
+      "goldenFile": "rust/server-rs/tests/goldens/qimen.json.gz",
+      "caseId": "b03-overall-wurun-飞盘",
+      "differsFromFirstCase": true,
+      "assertions": [
+        {
+          "path": "selected.排盤方式",
+          "value": "無閏"
+        },
+        {
+          "path": "selected.值符值使.值使門宮",
+          "value": [
+            "死",
+            "中"
+          ]
+        },
+        {
+          "path": "selected.節氣",
+          "value": "立春"
+        }
+      ]
+    },
+    {
+      "endpoint": "/taiyi/pan",
+      "kind": "taiyi",
+      "goldenFile": "rust/server-rs/tests/goldens/taiyi.json.gz",
+      "caseId": "b02-s5-t3",
+      "differsFromFirstCase": true,
+      "assertions": [
+        {
+          "path": "taiyiPalace",
+          "value": "子"
+        },
+        {
+          "path": "raw.太乙落宮",
+          "value": 8
+        },
+        {
+          "path": "raw.主算[0]",
+          "value": 8
+        }
+      ]
+    },
+    {
+      "endpoint": "/jinkou/pan",
+      "kind": "jinkou",
+      "goldenFile": "rust/server-rs/tests/goldens/jinkou.json.gz",
+      "caseId": "b02-yjzs",
+      "differsFromFirstCase": true,
+      "assertions": [
+        {
+          "path": "difen",
+          "value": "寅"
+        },
+        {
+          "path": "yuejiang",
+          "value": "申"
+        },
+        {
+          "path": "yongYao.label",
+          "value": "将神"
+        },
+        {
+          "path": "rows[0].content",
+          "value": "甲"
+        }
+      ]
+    },
+    {
+      "endpoint": "/taixuan/pan",
+      "kind": "taixuan",
+      "goldenFile": "rust/server-rs/tests/goldens/taixuan.json.gz",
+      "caseId": "b01-s2147483647",
+      "differsFromFirstCase": true,
+      "assertions": [
+        {
+          "path": "taixuan.guaNumber",
+          "value": 1321
+        },
+        {
+          "path": "taixuan.gua.text",
+          "value": "陽氣內壯，能格乎群陰，攘而郄之。"
+        },
+        {
+          "path": "ganzhi.year",
+          "value": "己巳"
+        }
+      ]
+    },
+    {
+      "endpoint": "/jingjue/pan",
+      "kind": "jingjue",
+      "goldenFile": "rust/server-rs/tests/goldens/jingjue.json.gz",
+      "caseId": "b01-s123456789",
+      "differsFromFirstCase": true,
+      "assertions": [
+        {
+          "path": "jingjue.method",
+          "value": "三十算分三"
+        },
+        {
+          "path": "jingjue.key",
+          "value": "231"
+        },
+        {
+          "path": "jingjue.gua",
+          "value": {
+            "name": "壬",
+            "text": "鳳鳥不處，洋洋四國。我欲見之，多害不得。疾飛哀鳴，憂心默默。勞身毋功，其事不得。凶，祟外、死不葬。",
+            "verdict": "凶",
+            "spirit": "凶，祟外、死不葬",
+            "keyword": "凤鸟不处，洋洋四国",
+            "english": "The Phoenix alights nowhere; efforts go unrewarded"
+          }
+        }
+      ]
+    },
+    {
+      "endpoint": "/beiji/pan",
+      "kind": "beiji",
+      "goldenFile": "rust/server-rs/tests/goldens/beiji.json.gz",
+      "caseId": "b12",
+      "differsFromFirstCase": true,
+      "assertions": [
+        {
+          "path": "beiji.yearStem",
+          "value": "乙"
+        },
+        {
+          "path": "beiji.keValue",
+          "value": 4
+        },
+        {
+          "path": "beiji.queries[0].palaceName",
+          "value": "干"
+        },
+        {
+          "path": "beiji.verseCount",
+          "value": 2281
+        }
+      ]
+    },
+    {
+      "endpoint": "/nanji/pan",
+      "kind": "nanji",
+      "goldenFile": "rust/server-rs/tests/goldens/nanji.json.gz",
+      "caseId": "b12",
+      "differsFromFirstCase": true,
+      "assertions": [
+        {
+          "path": "nanji.mode",
+          "value": "solar"
+        },
+        {
+          "path": "nanji.palaceSection",
+          "value": "未部"
+        },
+        {
+          "path": "nanji.palaceEntries[0].verse",
+          "value": "神书之内细推寻，时真一定不改移， 要得是真刻以定，父母属马甚相宜。"
+        }
+      ]
+    },
+    {
+      "endpoint": "/geomancy/reading",
+      "kind": "geomancy",
+      "goldenFile": "rust/server-rs/tests/goldens/geomancy.json.gz",
+      "caseId": "b02-q",
+      "differsFromFirstCase": true,
+      "assertions": [
+        {
+          "path": "reading.ascendantFigure.nameZh",
+          "value": "损失"
+        },
+        {
+          "path": "reading.judge.nameZh",
+          "value": "会合"
+        },
+        {
+          "path": "figures[0].nameZh",
+          "value": "道路"
+        }
+      ]
+    }
+  ]
+}

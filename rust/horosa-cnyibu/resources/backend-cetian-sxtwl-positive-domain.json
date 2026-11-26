@@ -1,0 +1,31 @@
+{
+  "source": "sxtwl 2.0.7 direct fromSolar and after(1) compared for every valid civil day",
+  "firstCivilYear": 1,
+  "lastCivilYear": 3003,
+  "civilDays": 1096824,
+  "runs": 37153,
+  "bytes": 557305,
+  "invalidSourceLunarMonths": [
+    {
+      "firstDate": "0023-12-02",
+      "lastDate": "0023-12-30",
+      "firstJdn": 1729794,
+      "lastJdn": 1729822,
+      "lunarMonth": 136,
+      "days": 29
+    },
+    {
+      "firstDate": "0239-12-13",
+      "lastDate": "0240-01-11",
+      "firstJdn": 1808699,
+      "lastJdn": 1808728,
+      "lunarMonth": 136,
+      "days": 30
+    }
+  ],
+  "sha256": "2ad2bd57fa211e6a5a3f4275e5adface5e7dd88a4108f0633c41da81875924b5",
+  "sxtwlModuleSha256": "fc5ef22c8e9e3d0777806d66e965b49facb11c045d6fef0d2c84884a45be68d3",
+  "swissVersion": "2.10.03",
+  "swissModuleSha256": "b2b3277b7fb4b96b2ada7207b1362becbc9a4653903ba92878999558cce23b9e",
+  "referenceCivilCalendarSha256": "119239c7e03047518d3cb2a1fc22cd5c568a4d7937bbfd723450ddc55982ea07"
+}

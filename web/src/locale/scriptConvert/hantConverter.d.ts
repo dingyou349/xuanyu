@@ -1,0 +1,11 @@
+export function toHant(text: unknown): string;
+export function toHantClassic(text: unknown): string;
+export default toHant;
+export function isTradOnlyChar(char: string): boolean;
+export function isTradFormChar(char: string): boolean;
+export function isTradChar(char: string): boolean;
+export function toMatchKey(text: unknown): string;
+export function hantCandidatesOf(char: string): string[];
+export function hansCandidatesOf(char: string): string[];
+export function matchFormsOf(text: unknown): unknown;
+export function __traceHant(text: unknown): { out: string; trace: unknown[] };

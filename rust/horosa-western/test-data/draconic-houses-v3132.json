@@ -1,0 +1,3051 @@
+{
+  "reference": "v3.13.2 af88b0de95796e3b3024ca9f7709bd5312a96f7e",
+  "sha256": {
+    "astropy/astrostudy/astroextra_parts/progressions.py": "31403ba049dc65d1e190ec0cb17ab2f69728583218f32c92725eb4280d27422b",
+    "astropy/astrostudy/thirteenthchart.py": "e683f70408b66caf1f03bd01d4eeca9a475e14dd25b36d7098201b1ceecd1f9c"
+  },
+  "cases": [
+    {
+      "params": {
+        "date": "1975/02/03",
+        "time": "23:10:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 0,
+        "draconicHouses": "whole"
+      },
+      "expected": {
+        "nodeLon": 246.81582760328078,
+        "draconicHouses": "whole",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House3"
+          },
+          {
+            "id": "Neptune",
+            "lon": 4.561624766082531,
+            "house": "House3"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 24.581614812953177,
+            "house": "House3"
+          },
+          {
+            "id": "Mars",
+            "lon": 32.61522483064587,
+            "house": "House4"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 46.304181128027466,
+            "house": "House4"
+          },
+          {
+            "id": "Vesta",
+            "lon": 49.8331348545872,
+            "house": "House4"
+          },
+          {
+            "id": "IC",
+            "lon": 53.14608419074898,
+            "house": "House4"
+          },
+          {
+            "id": "Sun",
+            "lon": 67.34656584670287,
+            "house": "House5"
+          },
+          {
+            "id": "Mercury",
+            "lon": 77.00797916185886,
+            "house": "House5"
+          },
+          {
+            "id": "Pallas",
+            "lon": 77.5177135583913,
+            "house": "House5"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 82.97908715704008,
+            "house": "House5"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 86.8531484619742,
+            "house": "House5"
+          },
+          {
+            "id": "Venus",
+            "lon": 88.64225577758836,
+            "house": "House5"
+          },
+          {
+            "id": "Pholus",
+            "lon": 91.73022618567038,
+            "house": "House6"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 95.86888970762047,
+            "house": "House6"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 103.09552363765258,
+            "house": "House6"
+          },
+          {
+            "id": "Ceres",
+            "lon": 107.99589318689314,
+            "house": "House6"
+          },
+          {
+            "id": "Juno",
+            "lon": 121.59387308400301,
+            "house": "House7"
+          },
+          {
+            "id": "Chiron",
+            "lon": 133.66568868260865,
+            "house": "House7"
+          },
+          {
+            "id": "Desc",
+            "lon": 140.7742790605281,
+            "house": "House7"
+          },
+          {
+            "id": "South Node",
+            "lon": 180.00000000000003,
+            "house": "House9"
+          },
+          {
+            "id": "Saturn",
+            "lon": 216.45413355700197,
+            "house": "House10"
+          },
+          {
+            "id": "MC",
+            "lon": 233.146084190749,
+            "house": "House10"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 240.24062005306553,
+            "house": "House11"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 255.26218280341774,
+            "house": "House11"
+          },
+          {
+            "id": "Pluto",
+            "lon": 302.29088453322106,
+            "house": "House1"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 304.5346791938239,
+            "house": "House1"
+          },
+          {
+            "id": "Asc",
+            "lon": 320.7742790605281,
+            "house": "House1"
+          },
+          {
+            "id": "Uranus",
+            "lon": 325.65619788216463,
+            "house": "House1"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 341.66153128152683,
+            "house": "House2"
+          },
+          {
+            "id": "Moon",
+            "lon": 341.8166637792035,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House3",
+            "lon": 0,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Neptune"
+            ],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          },
+          {
+            "id": "House4",
+            "lon": 30,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Mars"
+            ],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House5",
+            "lon": 60,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Sun",
+              "Mercury",
+              "Venus"
+            ],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House6",
+            "lon": 90,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Jupiter"
+            ],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House7",
+            "lon": 120,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House8",
+            "lon": 150,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House9",
+            "lon": 180,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House10",
+            "lon": 210,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Saturn"
+            ],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House11",
+            "lon": 240,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House12",
+            "lon": 270,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House1",
+            "lon": 300,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Uranus",
+              "Pluto"
+            ],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House2",
+            "lon": 330,
+            "size": 30,
+            "hsys": "Whole Sign",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Moon"
+            ],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          }
+        ]
+      }
+    },
+    {
+      "params": {
+        "date": "1975/02/03",
+        "time": "23:10:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 0,
+        "draconicHouses": "shift"
+      },
+      "expected": {
+        "nodeLon": 246.81582760328078,
+        "draconicHouses": "shift",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House3"
+          },
+          {
+            "id": "Neptune",
+            "lon": 4.561624766082531,
+            "house": "House3"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 24.581614812953177,
+            "house": "House4"
+          },
+          {
+            "id": "Mars",
+            "lon": 32.61522483064587,
+            "house": "House4"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 46.304181128027466,
+            "house": "House4"
+          },
+          {
+            "id": "Vesta",
+            "lon": 49.8331348545872,
+            "house": "House4"
+          },
+          {
+            "id": "IC",
+            "lon": 53.14608419074898,
+            "house": "House4"
+          },
+          {
+            "id": "Sun",
+            "lon": 67.34656584670287,
+            "house": "House5"
+          },
+          {
+            "id": "Mercury",
+            "lon": 77.00797916185886,
+            "house": "House5"
+          },
+          {
+            "id": "Pallas",
+            "lon": 77.5177135583913,
+            "house": "House5"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 82.97908715704008,
+            "house": "House5"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 86.8531484619742,
+            "house": "House6"
+          },
+          {
+            "id": "Venus",
+            "lon": 88.64225577758836,
+            "house": "House6"
+          },
+          {
+            "id": "Pholus",
+            "lon": 91.73022618567038,
+            "house": "House6"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 95.86888970762047,
+            "house": "House6"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 103.09552363765258,
+            "house": "House6"
+          },
+          {
+            "id": "Ceres",
+            "lon": 107.99589318689314,
+            "house": "House6"
+          },
+          {
+            "id": "Juno",
+            "lon": 121.59387308400301,
+            "house": "House7"
+          },
+          {
+            "id": "Chiron",
+            "lon": 133.66568868260865,
+            "house": "House7"
+          },
+          {
+            "id": "Desc",
+            "lon": 140.7742790605281,
+            "house": "House7"
+          },
+          {
+            "id": "South Node",
+            "lon": 180.00000000000003,
+            "house": "House9"
+          },
+          {
+            "id": "Saturn",
+            "lon": 216.45413355700197,
+            "house": "House10"
+          },
+          {
+            "id": "MC",
+            "lon": 233.146084190749,
+            "house": "House10"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 240.24062005306553,
+            "house": "House11"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 255.26218280341774,
+            "house": "House11"
+          },
+          {
+            "id": "Pluto",
+            "lon": 302.29088453322106,
+            "house": "House1"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 304.5346791938239,
+            "house": "House1"
+          },
+          {
+            "id": "Asc",
+            "lon": 320.7742790605281,
+            "house": "House1"
+          },
+          {
+            "id": "Uranus",
+            "lon": 325.65619788216463,
+            "house": "House2"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 341.66153128152683,
+            "house": "House2"
+          },
+          {
+            "id": "Moon",
+            "lon": 341.8166637792035,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House4",
+            "lon": 23.18417239671922,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [
+              "Mars"
+            ],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House5",
+            "lon": 53.18417239671922,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [
+              "Sun",
+              "Mercury"
+            ],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House6",
+            "lon": 83.18417239671922,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [
+              "Venus",
+              "Jupiter"
+            ],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House7",
+            "lon": 113.18417239671922,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House8",
+            "lon": 143.18417239671922,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House9",
+            "lon": 173.18417239671922,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House10",
+            "lon": 203.18417239671922,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [
+              "Saturn"
+            ],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House11",
+            "lon": 233.18417239671922,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House12",
+            "lon": 263.1841723967192,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House1",
+            "lon": 293.1841723967192,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [
+              "Pluto"
+            ],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House2",
+            "lon": 323.1841723967192,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [
+              "Moon",
+              "Uranus"
+            ],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          },
+          {
+            "id": "House3",
+            "lon": 353.1841723967192,
+            "size": 30.0,
+            "hsys": "Whole Sign",
+            "planets": [
+              "Neptune"
+            ],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          }
+        ]
+      }
+    },
+    {
+      "params": {
+        "date": "2001/11/21",
+        "time": "14:05:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 1,
+        "draconicHouses": "whole"
+      },
+      "expected": {
+        "nodeLon": 88.51441081732187,
+        "draconicHouses": "whole",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House4"
+          },
+          {
+            "id": "IC",
+            "lon": 4.262613740647566,
+            "house": "House4"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 16.60116418494559,
+            "house": "House4"
+          },
+          {
+            "id": "Juno",
+            "lon": 56.798640087942715,
+            "house": "House6"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 77.00045274263746,
+            "house": "House6"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 90.28068324642442,
+            "house": "House7"
+          },
+          {
+            "id": "Desc",
+            "lon": 95.9579434185236,
+            "house": "House7"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 124.5037805881822,
+            "house": "House8"
+          },
+          {
+            "id": "Pholus",
+            "lon": 135.4507366102243,
+            "house": "House8"
+          },
+          {
+            "id": "Venus",
+            "lon": 137.39974130032934,
+            "house": "House8"
+          },
+          {
+            "id": "Mercury",
+            "lon": 142.73508747902025,
+            "house": "House8"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 144.4495069035337,
+            "house": "House8"
+          },
+          {
+            "id": "Sun",
+            "lon": 150.4785948466993,
+            "house": "House9"
+          },
+          {
+            "id": "Pluto",
+            "lon": 165.98174740086827,
+            "house": "House9"
+          },
+          {
+            "id": "Chiron",
+            "lon": 179.32226345132406,
+            "house": "House10"
+          },
+          {
+            "id": "South Node",
+            "lon": 179.99999999999997,
+            "house": "House10"
+          },
+          {
+            "id": "Pallas",
+            "lon": 181.20578318620105,
+            "house": "House10"
+          },
+          {
+            "id": "MC",
+            "lon": 184.2626137406476,
+            "house": "House10"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 186.0820397946761,
+            "house": "House10"
+          },
+          {
+            "id": "Ceres",
+            "lon": 206.69408834849557,
+            "house": "House11"
+          },
+          {
+            "id": "Neptune",
+            "lon": 217.80455755515194,
+            "house": "House11"
+          },
+          {
+            "id": "Moon",
+            "lon": 221.6854847426529,
+            "house": "House11"
+          },
+          {
+            "id": "Mars",
+            "lon": 228.7122500037311,
+            "house": "House11"
+          },
+          {
+            "id": "Uranus",
+            "lon": 232.58828330589844,
+            "house": "House11"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 249.79604704943526,
+            "house": "House12"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 251.60565310052422,
+            "house": "House12"
+          },
+          {
+            "id": "Asc",
+            "lon": 275.9579434185236,
+            "house": "House1"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 286.33819004347106,
+            "house": "House1"
+          },
+          {
+            "id": "Vesta",
+            "lon": 338.6847405993683,
+            "house": "House3"
+          },
+          {
+            "id": "Saturn",
+            "lon": 343.9641300832111,
+            "house": "House3"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 347.1648333144772,
+            "house": "House3"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House4",
+            "lon": 0,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Jupiter"
+            ],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          },
+          {
+            "id": "House5",
+            "lon": 30,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House6",
+            "lon": 60,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House7",
+            "lon": 90,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House8",
+            "lon": 120,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Mercury",
+              "Venus"
+            ],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House9",
+            "lon": 150,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Sun",
+              "Pluto"
+            ],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House10",
+            "lon": 180,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House11",
+            "lon": 210,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Moon",
+              "Mars",
+              "Uranus",
+              "Neptune"
+            ],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House12",
+            "lon": 240,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House1",
+            "lon": 270,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House2",
+            "lon": 300,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House3",
+            "lon": 330,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Saturn"
+            ],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          }
+        ]
+      }
+    },
+    {
+      "params": {
+        "date": "2001/11/21",
+        "time": "14:05:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 1,
+        "draconicHouses": "shift"
+      },
+      "expected": {
+        "nodeLon": 88.51441081732187,
+        "draconicHouses": "shift",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House4"
+          },
+          {
+            "id": "IC",
+            "lon": 4.262613740647566,
+            "house": "House4"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 16.60116418494559,
+            "house": "House4"
+          },
+          {
+            "id": "Juno",
+            "lon": 56.798640087942715,
+            "house": "House5"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 77.00045274263746,
+            "house": "House6"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 90.28068324642442,
+            "house": "House6"
+          },
+          {
+            "id": "Desc",
+            "lon": 95.9579434185236,
+            "house": "House7"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 124.5037805881822,
+            "house": "House8"
+          },
+          {
+            "id": "Pholus",
+            "lon": 135.4507366102243,
+            "house": "House8"
+          },
+          {
+            "id": "Venus",
+            "lon": 137.39974130032934,
+            "house": "House8"
+          },
+          {
+            "id": "Mercury",
+            "lon": 142.73508747902025,
+            "house": "House8"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 144.4495069035337,
+            "house": "House8"
+          },
+          {
+            "id": "Sun",
+            "lon": 150.4785948466993,
+            "house": "House8"
+          },
+          {
+            "id": "Pluto",
+            "lon": 165.98174740086827,
+            "house": "House9"
+          },
+          {
+            "id": "Chiron",
+            "lon": 179.32226345132406,
+            "house": "House10"
+          },
+          {
+            "id": "South Node",
+            "lon": 179.99999999999997,
+            "house": "House10"
+          },
+          {
+            "id": "Pallas",
+            "lon": 181.20578318620105,
+            "house": "House10"
+          },
+          {
+            "id": "MC",
+            "lon": 184.2626137406476,
+            "house": "House10"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 186.0820397946761,
+            "house": "House10"
+          },
+          {
+            "id": "Ceres",
+            "lon": 206.69408834849557,
+            "house": "House10"
+          },
+          {
+            "id": "Neptune",
+            "lon": 217.80455755515194,
+            "house": "House11"
+          },
+          {
+            "id": "Moon",
+            "lon": 221.6854847426529,
+            "house": "House11"
+          },
+          {
+            "id": "Mars",
+            "lon": 228.7122500037311,
+            "house": "House11"
+          },
+          {
+            "id": "Uranus",
+            "lon": 232.58828330589844,
+            "house": "House11"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 249.79604704943526,
+            "house": "House12"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 251.60565310052422,
+            "house": "House12"
+          },
+          {
+            "id": "Asc",
+            "lon": 275.9579434185236,
+            "house": "House1"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 286.33819004347106,
+            "house": "House1"
+          },
+          {
+            "id": "Vesta",
+            "lon": 338.6847405993683,
+            "house": "House3"
+          },
+          {
+            "id": "Saturn",
+            "lon": 343.9641300832111,
+            "house": "House3"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 347.1648333144772,
+            "house": "House3"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House4",
+            "lon": 4.262613740647595,
+            "size": 28.381903632012836,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Jupiter"
+            ],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          },
+          {
+            "id": "House5",
+            "lon": 32.64451737266043,
+            "size": 30.578098373558703,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House6",
+            "lon": 63.222615746219134,
+            "size": 32.73532767230449,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House7",
+            "lon": 95.95794341852363,
+            "size": 31.587538833108397,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House8",
+            "lon": 127.54548225163202,
+            "size": 29.250600619846807,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Sun",
+              "Mercury",
+              "Venus"
+            ],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House9",
+            "lon": 156.79608287147883,
+            "size": 27.466530869168764,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Pluto"
+            ],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House10",
+            "lon": 184.2626137406476,
+            "size": 28.381903632012836,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House11",
+            "lon": 212.64451737266043,
+            "size": 30.578098373558703,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Moon",
+              "Mars",
+              "Uranus",
+              "Neptune"
+            ],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House12",
+            "lon": 243.22261574621913,
+            "size": 32.73532767230449,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House1",
+            "lon": 275.9579434185236,
+            "size": 31.587538833108407,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House2",
+            "lon": 307.54548225163205,
+            "size": 29.25060061984682,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House3",
+            "lon": 336.79608287147886,
+            "size": 27.46653086916875,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Saturn"
+            ],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          }
+        ]
+      }
+    },
+    {
+      "params": {
+        "date": "1988/08/08",
+        "time": "04:44:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 2,
+        "draconicHouses": "whole"
+      },
+      "expected": {
+        "nodeLon": 345.5262673288281,
+        "draconicHouses": "whole",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House9"
+          },
+          {
+            "id": "Ceres",
+            "lon": 15.74556072690882,
+            "house": "House9"
+          },
+          {
+            "id": "Mars",
+            "lon": 23.571370420495384,
+            "house": "House9"
+          },
+          {
+            "id": "MC",
+            "lon": 45.66729468380544,
+            "house": "House10"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 56.644401740095645,
+            "house": "House11"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 77.09240228463528,
+            "house": "House11"
+          },
+          {
+            "id": "Pholus",
+            "lon": 86.49145290252318,
+            "house": "House12"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 91.14570289424097,
+            "house": "House12"
+          },
+          {
+            "id": "Moon",
+            "lon": 97.58086401765695,
+            "house": "House12"
+          },
+          {
+            "id": "Venus",
+            "lon": 105.1990035038466,
+            "house": "House12"
+          },
+          {
+            "id": "Chiron",
+            "lon": 108.65750919147919,
+            "house": "House12"
+          },
+          {
+            "id": "Juno",
+            "lon": 121.24266046516169,
+            "house": "House1"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 123.79483809890132,
+            "house": "House1"
+          },
+          {
+            "id": "Asc",
+            "lon": 142.62750183121094,
+            "house": "House1"
+          },
+          {
+            "id": "Sun",
+            "lon": 150.0088121801457,
+            "house": "House2"
+          },
+          {
+            "id": "Mercury",
+            "lon": 155.08708351848784,
+            "house": "House2"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 174.00876301201984,
+            "house": "House2"
+          },
+          {
+            "id": "Vesta",
+            "lon": 176.37810053920234,
+            "house": "House3"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 177.48164404616435,
+            "house": "House3"
+          },
+          {
+            "id": "South Node",
+            "lon": 180.0,
+            "house": "House3"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 195.05544999369963,
+            "house": "House3"
+          },
+          {
+            "id": "IC",
+            "lon": 225.66729468380544,
+            "house": "House4"
+          },
+          {
+            "id": "Pluto",
+            "lon": 234.3328131666791,
+            "house": "House4"
+          },
+          {
+            "id": "Saturn",
+            "lon": 280.8052351413213,
+            "house": "House6"
+          },
+          {
+            "id": "Uranus",
+            "lon": 281.84972937330264,
+            "house": "House6"
+          },
+          {
+            "id": "Neptune",
+            "lon": 292.340047500111,
+            "house": "House6"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 320.7045578373544,
+            "house": "House7"
+          },
+          {
+            "id": "Desc",
+            "lon": 322.6275018312109,
+            "house": "House7"
+          },
+          {
+            "id": "Pallas",
+            "lon": 323.665420315057,
+            "house": "House7"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 332.1883027809083,
+            "house": "House8"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 342.5671720678853,
+            "house": "House8"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House9",
+            "lon": 0,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Mars"
+            ],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          },
+          {
+            "id": "House10",
+            "lon": 30,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House11",
+            "lon": 60,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Jupiter"
+            ],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House12",
+            "lon": 90,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Moon",
+              "Venus"
+            ],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House1",
+            "lon": 120,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House2",
+            "lon": 150,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Sun",
+              "Mercury"
+            ],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House3",
+            "lon": 180,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House4",
+            "lon": 210,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Pluto"
+            ],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House5",
+            "lon": 240,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House6",
+            "lon": 270,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Saturn",
+              "Uranus",
+              "Neptune"
+            ],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House7",
+            "lon": 300,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House8",
+            "lon": 330,
+            "size": 30,
+            "hsys": "Regiomontanus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          }
+        ]
+      }
+    },
+    {
+      "params": {
+        "date": "1988/08/08",
+        "time": "04:44:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 2,
+        "draconicHouses": "shift"
+      },
+      "expected": {
+        "nodeLon": 345.5262673288281,
+        "draconicHouses": "shift",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House8"
+          },
+          {
+            "id": "Ceres",
+            "lon": 15.74556072690882,
+            "house": "House9"
+          },
+          {
+            "id": "Mars",
+            "lon": 23.571370420495384,
+            "house": "House9"
+          },
+          {
+            "id": "MC",
+            "lon": 45.66729468380544,
+            "house": "House10"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 56.644401740095645,
+            "house": "House10"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 77.09240228463528,
+            "house": "House10"
+          },
+          {
+            "id": "Pholus",
+            "lon": 86.49145290252318,
+            "house": "House11"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 91.14570289424097,
+            "house": "House11"
+          },
+          {
+            "id": "Moon",
+            "lon": 97.58086401765695,
+            "house": "House11"
+          },
+          {
+            "id": "Venus",
+            "lon": 105.1990035038466,
+            "house": "House11"
+          },
+          {
+            "id": "Chiron",
+            "lon": 108.65750919147919,
+            "house": "House11"
+          },
+          {
+            "id": "Juno",
+            "lon": 121.24266046516169,
+            "house": "House12"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 123.79483809890132,
+            "house": "House12"
+          },
+          {
+            "id": "Asc",
+            "lon": 142.62750183121094,
+            "house": "House1"
+          },
+          {
+            "id": "Sun",
+            "lon": 150.0088121801457,
+            "house": "House1"
+          },
+          {
+            "id": "Mercury",
+            "lon": 155.08708351848784,
+            "house": "House1"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 174.00876301201984,
+            "house": "House2"
+          },
+          {
+            "id": "Vesta",
+            "lon": 176.37810053920234,
+            "house": "House2"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 177.48164404616435,
+            "house": "House2"
+          },
+          {
+            "id": "South Node",
+            "lon": 180.0,
+            "house": "House2"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 195.05544999369963,
+            "house": "House3"
+          },
+          {
+            "id": "IC",
+            "lon": 225.66729468380544,
+            "house": "House4"
+          },
+          {
+            "id": "Pluto",
+            "lon": 234.3328131666791,
+            "house": "House4"
+          },
+          {
+            "id": "Saturn",
+            "lon": 280.8052351413213,
+            "house": "House5"
+          },
+          {
+            "id": "Uranus",
+            "lon": 281.84972937330264,
+            "house": "House5"
+          },
+          {
+            "id": "Neptune",
+            "lon": 292.340047500111,
+            "house": "House6"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 320.7045578373544,
+            "house": "House7"
+          },
+          {
+            "id": "Desc",
+            "lon": 322.6275018312109,
+            "house": "House7"
+          },
+          {
+            "id": "Pallas",
+            "lon": 323.665420315057,
+            "house": "House7"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 332.1883027809083,
+            "house": "House7"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 342.5671720678853,
+            "house": "House8"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House9",
+            "lon": 13.560247252064187,
+            "size": 32.10704743174125,
+            "hsys": "Regiomontanus",
+            "planets": [
+              "Mars"
+            ],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          },
+          {
+            "id": "House10",
+            "lon": 45.66729468380544,
+            "size": 36.53815807184785,
+            "hsys": "Regiomontanus",
+            "planets": [
+              "Jupiter"
+            ],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House11",
+            "lon": 82.20545275565325,
+            "size": 33.23497459315557,
+            "hsys": "Regiomontanus",
+            "planets": [
+              "Moon",
+              "Venus"
+            ],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House12",
+            "lon": 115.44042734880884,
+            "size": 27.187074482402096,
+            "hsys": "Regiomontanus",
+            "planets": [],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House1",
+            "lon": 142.62750183121094,
+            "size": 24.5322668439955,
+            "hsys": "Regiomontanus",
+            "planets": [
+              "Sun",
+              "Mercury"
+            ],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House2",
+            "lon": 167.15976867520644,
+            "size": 26.40047857685775,
+            "hsys": "Regiomontanus",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House3",
+            "lon": 193.5602472520642,
+            "size": 32.10704743174122,
+            "hsys": "Regiomontanus",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House4",
+            "lon": 225.6672946838054,
+            "size": 36.538158071847846,
+            "hsys": "Regiomontanus",
+            "planets": [
+              "Pluto"
+            ],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House5",
+            "lon": 262.20545275565325,
+            "size": 33.234974593155584,
+            "hsys": "Regiomontanus",
+            "planets": [
+              "Saturn",
+              "Uranus"
+            ],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House6",
+            "lon": 295.44042734880884,
+            "size": 27.187074482402068,
+            "hsys": "Regiomontanus",
+            "planets": [
+              "Neptune"
+            ],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House7",
+            "lon": 322.6275018312109,
+            "size": 24.532266843995558,
+            "hsys": "Regiomontanus",
+            "planets": [],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House8",
+            "lon": 347.15976867520646,
+            "size": 26.400478576857722,
+            "hsys": "Regiomontanus",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          }
+        ]
+      }
+    },
+    {
+      "params": {
+        "date": "1966/03/30",
+        "time": "19:20:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 3,
+        "draconicHouses": "whole"
+      },
+      "expected": {
+        "nodeLon": 57.96212281538194,
+        "draconicHouses": "whole",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House9"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 0.2587978947443972,
+            "house": "House9"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 26.191502112472442,
+            "house": "House10"
+          },
+          {
+            "id": "Vesta",
+            "lon": 36.59022729834995,
+            "house": "House10"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 49.00846237810874,
+            "house": "House10"
+          },
+          {
+            "id": "Moon",
+            "lon": 49.17346567172701,
+            "house": "House10"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 56.737746985490396,
+            "house": "House11"
+          },
+          {
+            "id": "MC",
+            "lon": 58.863958580571925,
+            "house": "House11"
+          },
+          {
+            "id": "Pluto",
+            "lon": 108.62786847346757,
+            "house": "House12"
+          },
+          {
+            "id": "Uranus",
+            "lon": 108.70661931915987,
+            "house": "House12"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 110.29266963299872,
+            "house": "House12"
+          },
+          {
+            "id": "Asc",
+            "lon": 146.83779793207395,
+            "house": "House2"
+          },
+          {
+            "id": "Neptune",
+            "lon": 173.87518839169385,
+            "house": "House2"
+          },
+          {
+            "id": "South Node",
+            "lon": 180.0,
+            "house": "House3"
+          },
+          {
+            "id": "IC",
+            "lon": 238.86395858057193,
+            "house": "House5"
+          },
+          {
+            "id": "Pholus",
+            "lon": 264.35864070386936,
+            "house": "House5"
+          },
+          {
+            "id": "Venus",
+            "lon": 265.16286585556,
+            "house": "House6"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 267.78516007345866,
+            "house": "House6"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 271.7846239548952,
+            "house": "House6"
+          },
+          {
+            "id": "Pallas",
+            "lon": 292.05850077321685,
+            "house": "House6"
+          },
+          {
+            "id": "Saturn",
+            "lon": 294.3004082199996,
+            "house": "House6"
+          },
+          {
+            "id": "Chiron",
+            "lon": 295.1201363722913,
+            "house": "House7"
+          },
+          {
+            "id": "Mercury",
+            "lon": 295.81882337825334,
+            "house": "House7"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 303.15059538900414,
+            "house": "House7"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 306.22541394914776,
+            "house": "House7"
+          },
+          {
+            "id": "Sun",
+            "lon": 311.3441301177618,
+            "house": "House7"
+          },
+          {
+            "id": "Juno",
+            "lon": 314.6823751020075,
+            "house": "House7"
+          },
+          {
+            "id": "Mars",
+            "lon": 318.150419678296,
+            "house": "House7"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 325.6771839840162,
+            "house": "House8"
+          },
+          {
+            "id": "Desc",
+            "lon": 326.83779793207395,
+            "house": "House8"
+          },
+          {
+            "id": "Ceres",
+            "lon": 328.9617140683806,
+            "house": "House8"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House9",
+            "lon": 0,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          },
+          {
+            "id": "House10",
+            "lon": 30,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Moon",
+              "Jupiter"
+            ],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House11",
+            "lon": 60,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House12",
+            "lon": 90,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Uranus",
+              "Pluto"
+            ],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House1",
+            "lon": 120,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House2",
+            "lon": 150,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Neptune"
+            ],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House3",
+            "lon": 180,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House4",
+            "lon": 210,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House5",
+            "lon": 240,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House6",
+            "lon": 270,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Venus",
+              "Saturn"
+            ],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House7",
+            "lon": 300,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Sun",
+              "Mercury",
+              "Mars"
+            ],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House8",
+            "lon": 330,
+            "size": 30,
+            "hsys": "Placidus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          }
+        ]
+      }
+    },
+    {
+      "params": {
+        "date": "1966/03/30",
+        "time": "19:20:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 3,
+        "draconicHouses": "shift"
+      },
+      "expected": {
+        "nodeLon": 57.96212281538194,
+        "draconicHouses": "shift",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House8"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 0.2587978947443972,
+            "house": "House8"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 26.191502112472442,
+            "house": "House9"
+          },
+          {
+            "id": "Vesta",
+            "lon": 36.59022729834995,
+            "house": "House9"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 49.00846237810874,
+            "house": "House9"
+          },
+          {
+            "id": "Moon",
+            "lon": 49.17346567172701,
+            "house": "House9"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 56.737746985490396,
+            "house": "House10"
+          },
+          {
+            "id": "MC",
+            "lon": 58.863958580571925,
+            "house": "House10"
+          },
+          {
+            "id": "Pluto",
+            "lon": 108.62786847346757,
+            "house": "House11"
+          },
+          {
+            "id": "Uranus",
+            "lon": 108.70661931915987,
+            "house": "House11"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 110.29266963299872,
+            "house": "House11"
+          },
+          {
+            "id": "Asc",
+            "lon": 146.83779793207395,
+            "house": "House1"
+          },
+          {
+            "id": "Neptune",
+            "lon": 173.87518839169385,
+            "house": "House2"
+          },
+          {
+            "id": "South Node",
+            "lon": 180.0,
+            "house": "House2"
+          },
+          {
+            "id": "IC",
+            "lon": 238.86395858057193,
+            "house": "House4"
+          },
+          {
+            "id": "Pholus",
+            "lon": 264.35864070386936,
+            "house": "House4"
+          },
+          {
+            "id": "Venus",
+            "lon": 265.16286585556,
+            "house": "House4"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 267.78516007345866,
+            "house": "House5"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 271.7846239548952,
+            "house": "House5"
+          },
+          {
+            "id": "Pallas",
+            "lon": 292.05850077321685,
+            "house": "House5"
+          },
+          {
+            "id": "Saturn",
+            "lon": 294.3004082199996,
+            "house": "House5"
+          },
+          {
+            "id": "Chiron",
+            "lon": 295.1201363722913,
+            "house": "House5"
+          },
+          {
+            "id": "Mercury",
+            "lon": 295.81882337825334,
+            "house": "House5"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 303.15059538900414,
+            "house": "House6"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 306.22541394914776,
+            "house": "House6"
+          },
+          {
+            "id": "Sun",
+            "lon": 311.3441301177618,
+            "house": "House6"
+          },
+          {
+            "id": "Juno",
+            "lon": 314.6823751020075,
+            "house": "House6"
+          },
+          {
+            "id": "Mars",
+            "lon": 318.150419678296,
+            "house": "House6"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 325.6771839840162,
+            "house": "House7"
+          },
+          {
+            "id": "Desc",
+            "lon": 326.83779793207395,
+            "house": "House7"
+          },
+          {
+            "id": "Ceres",
+            "lon": 328.9617140683806,
+            "house": "House7"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House9",
+            "lon": 26.357339172166213,
+            "size": 32.50661940840571,
+            "hsys": "Placidus",
+            "planets": [
+              "Moon",
+              "Jupiter"
+            ],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          },
+          {
+            "id": "House10",
+            "lon": 58.863958580571925,
+            "size": 32.33047220141172,
+            "hsys": "Placidus",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House11",
+            "lon": 91.19443078198364,
+            "size": 29.7901565569438,
+            "hsys": "Placidus",
+            "planets": [
+              "Uranus",
+              "Pluto"
+            ],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House12",
+            "lon": 120.98458733892744,
+            "size": 25.853210593146514,
+            "hsys": "Placidus",
+            "planets": [],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House1",
+            "lon": 146.83779793207395,
+            "size": 28.592187652290818,
+            "hsys": "Placidus",
+            "planets": [],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House2",
+            "lon": 175.42998558436477,
+            "size": 30.927353587801434,
+            "hsys": "Placidus",
+            "planets": [
+              "Neptune"
+            ],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House3",
+            "lon": 206.3573391721662,
+            "size": 32.5066194084057,
+            "hsys": "Placidus",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House4",
+            "lon": 238.8639585805719,
+            "size": 32.33047220141174,
+            "hsys": "Placidus",
+            "planets": [
+              "Venus"
+            ],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House5",
+            "lon": 271.19443078198367,
+            "size": 29.79015655694377,
+            "hsys": "Placidus",
+            "planets": [
+              "Mercury",
+              "Saturn"
+            ],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House6",
+            "lon": 300.98458733892744,
+            "size": 25.853210593146514,
+            "hsys": "Placidus",
+            "planets": [
+              "Sun",
+              "Mars"
+            ],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House7",
+            "lon": 326.83779793207395,
+            "size": 28.592187652290818,
+            "hsys": "Placidus",
+            "planets": [],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House8",
+            "lon": 355.4299855843648,
+            "size": 30.927353587801463,
+            "hsys": "Placidus",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          }
+        ]
+      }
+    },
+    {
+      "params": {
+        "date": "1990/01/01",
+        "time": "12:00:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 1,
+        "draconicHouses": "whole",
+        "zodiacal": 1,
+        "westNodeType": "true"
+      },
+      "expected": {
+        "nodeLon": 293.14264092918967,
+        "draconicHouses": "whole",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House11"
+          },
+          {
+            "id": "Vesta",
+            "lon": 0.4184627654751125,
+            "house": "House11"
+          },
+          {
+            "id": "Moon",
+            "lon": 11.925286048972225,
+            "house": "House11"
+          },
+          {
+            "id": "Pallas",
+            "lon": 44.621367679292746,
+            "house": "House12"
+          },
+          {
+            "id": "Asc",
+            "lon": 60.74325994504602,
+            "house": "House1"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 63.865008138961855,
+            "house": "House1"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 104.49570507369396,
+            "house": "House2"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 109.05745706970362,
+            "house": "House2"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 127.0267507329381,
+            "house": "House3"
+          },
+          {
+            "id": "Pholus",
+            "lon": 128.50273112851312,
+            "house": "House3"
+          },
+          {
+            "id": "Ceres",
+            "lon": 128.76308129717182,
+            "house": "House3"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 138.33030710557944,
+            "house": "House3"
+          },
+          {
+            "id": "IC",
+            "lon": 144.18779146548349,
+            "house": "House3"
+          },
+          {
+            "id": "Chiron",
+            "lon": 146.97272982750974,
+            "house": "House4"
+          },
+          {
+            "id": "South Node",
+            "lon": 180.0,
+            "house": "House5"
+          },
+          {
+            "id": "Desc",
+            "lon": 240.74325994504602,
+            "house": "House7"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 256.67974943212926,
+            "house": "House7"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 259.56331031507403,
+            "house": "House7"
+          },
+          {
+            "id": "Juno",
+            "lon": 267.03729222907316,
+            "house": "House8"
+          },
+          {
+            "id": "Pluto",
+            "lon": 270.2206411934726,
+            "house": "House8"
+          },
+          {
+            "id": "Mars",
+            "lon": 292.902186342488,
+            "house": "House8"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 310.82846133278235,
+            "house": "House9"
+          },
+          {
+            "id": "Uranus",
+            "lon": 318.9020897708217,
+            "house": "House9"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 319.5047166906303,
+            "house": "House9"
+          },
+          {
+            "id": "Sun",
+            "lon": 323.61108892431463,
+            "house": "House9"
+          },
+          {
+            "id": "MC",
+            "lon": 324.1877914654835,
+            "house": "House9"
+          },
+          {
+            "id": "Neptune",
+            "lon": 325.16212566422155,
+            "house": "House10"
+          },
+          {
+            "id": "Saturn",
+            "lon": 328.75473632307677,
+            "house": "House10"
+          },
+          {
+            "id": "Mercury",
+            "lon": 338.89670008224556,
+            "house": "House10"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 347.7681874866434,
+            "house": "House10"
+          },
+          {
+            "id": "Venus",
+            "lon": 349.39970917234433,
+            "house": "House10"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House11",
+            "lon": 0,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Moon"
+            ],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          },
+          {
+            "id": "House12",
+            "lon": 30,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House1",
+            "lon": 60,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House2",
+            "lon": 90,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House3",
+            "lon": 120,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Jupiter"
+            ],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House4",
+            "lon": 150,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House5",
+            "lon": 180,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House6",
+            "lon": 210,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House7",
+            "lon": 240,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House8",
+            "lon": 270,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Mars",
+              "Pluto"
+            ],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House9",
+            "lon": 300,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Sun",
+              "Uranus"
+            ],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House10",
+            "lon": 330,
+            "size": 30,
+            "hsys": "Alcabitus",
+            "hsysDerived": "wholeFromAsc",
+            "planets": [
+              "Mercury",
+              "Venus",
+              "Saturn",
+              "Neptune"
+            ],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          }
+        ]
+      }
+    },
+    {
+      "params": {
+        "date": "1990/01/01",
+        "time": "12:00:00",
+        "zone": "+08:00",
+        "lat": "31n14",
+        "lon": "121e28",
+        "hsys": 1,
+        "draconicHouses": "shift",
+        "zodiacal": 1,
+        "westNodeType": "true"
+      },
+      "expected": {
+        "nodeLon": 293.14264092918967,
+        "draconicHouses": "shift",
+        "objects": [
+          {
+            "id": "North Node",
+            "lon": 0.0,
+            "house": "House11"
+          },
+          {
+            "id": "Vesta",
+            "lon": 0.4184627654751125,
+            "house": "House11"
+          },
+          {
+            "id": "Moon",
+            "lon": 11.925286048972225,
+            "house": "House11"
+          },
+          {
+            "id": "Pallas",
+            "lon": 44.621367679292746,
+            "house": "House12"
+          },
+          {
+            "id": "Asc",
+            "lon": 60.74325994504602,
+            "house": "House1"
+          },
+          {
+            "id": "JupiterVenus",
+            "lon": 63.865008138961855,
+            "house": "House1"
+          },
+          {
+            "id": "Intp_Perg",
+            "lon": 104.49570507369396,
+            "house": "House2"
+          },
+          {
+            "id": "Pars Fortuna",
+            "lon": 109.05745706970362,
+            "house": "House2"
+          },
+          {
+            "id": "Purple Clouds",
+            "lon": 127.0267507329381,
+            "house": "House3"
+          },
+          {
+            "id": "Pholus",
+            "lon": 128.50273112851312,
+            "house": "House3"
+          },
+          {
+            "id": "Ceres",
+            "lon": 128.76308129717182,
+            "house": "House3"
+          },
+          {
+            "id": "Jupiter",
+            "lon": 138.33030710557944,
+            "house": "House3"
+          },
+          {
+            "id": "IC",
+            "lon": 144.18779146548349,
+            "house": "House4"
+          },
+          {
+            "id": "Chiron",
+            "lon": 146.97272982750974,
+            "house": "House4"
+          },
+          {
+            "id": "South Node",
+            "lon": 180.0,
+            "house": "House5"
+          },
+          {
+            "id": "Desc",
+            "lon": 240.74325994504602,
+            "house": "House7"
+          },
+          {
+            "id": "Intp_Apog",
+            "lon": 256.67974943212926,
+            "house": "House7"
+          },
+          {
+            "id": "Dark Moon",
+            "lon": 259.56331031507403,
+            "house": "House7"
+          },
+          {
+            "id": "Juno",
+            "lon": 267.03729222907316,
+            "house": "House8"
+          },
+          {
+            "id": "Pluto",
+            "lon": 270.2206411934726,
+            "house": "House8"
+          },
+          {
+            "id": "Mars",
+            "lon": 292.902186342488,
+            "house": "House9"
+          },
+          {
+            "id": "SaturnMars",
+            "lon": 310.82846133278235,
+            "house": "House9"
+          },
+          {
+            "id": "Uranus",
+            "lon": 318.9020897708217,
+            "house": "House9"
+          },
+          {
+            "id": "Syzygy",
+            "lon": 319.5047166906303,
+            "house": "House10"
+          },
+          {
+            "id": "Sun",
+            "lon": 323.61108892431463,
+            "house": "House10"
+          },
+          {
+            "id": "MC",
+            "lon": 324.1877914654835,
+            "house": "House10"
+          },
+          {
+            "id": "Neptune",
+            "lon": 325.16212566422155,
+            "house": "House10"
+          },
+          {
+            "id": "Saturn",
+            "lon": 328.75473632307677,
+            "house": "House10"
+          },
+          {
+            "id": "Mercury",
+            "lon": 338.89670008224556,
+            "house": "House10"
+          },
+          {
+            "id": "MoonSun",
+            "lon": 347.7681874866434,
+            "house": "House10"
+          },
+          {
+            "id": "Venus",
+            "lon": 349.39970917234433,
+            "house": "House11"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House12",
+            "lon": 26.670693413391803,
+            "size": 34.07256653165422,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Moon"
+          },
+          {
+            "id": "House1",
+            "lon": 60.74325994504602,
+            "size": 29.6867101713824,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": null
+          },
+          {
+            "id": "House2",
+            "lon": 90.42997011642842,
+            "size": 27.43112821010093,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Moon",
+            "exalt": "Jupiter"
+          },
+          {
+            "id": "House3",
+            "lon": 117.86109832652932,
+            "size": 26.326693138954184,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Jupiter"
+            ],
+            "ruler": "Sun",
+            "exalt": null
+          },
+          {
+            "id": "House4",
+            "lon": 144.1877914654835,
+            "size": 29.91629886856589,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Mercury",
+            "exalt": "Mercury"
+          },
+          {
+            "id": "House5",
+            "lon": 174.1040903340494,
+            "size": 32.56660307934237,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Venus",
+            "exalt": "Saturn"
+          },
+          {
+            "id": "House6",
+            "lon": 206.67069341339177,
+            "size": 34.072566531654246,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Mars",
+            "exalt": null
+          },
+          {
+            "id": "House7",
+            "lon": 240.74325994504602,
+            "size": 29.686710171382373,
+            "hsys": "Alcabitus",
+            "planets": [],
+            "ruler": "Jupiter",
+            "exalt": null
+          },
+          {
+            "id": "House8",
+            "lon": 270.4299701164284,
+            "size": 27.43112821010095,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Pluto"
+            ],
+            "ruler": "Saturn",
+            "exalt": "Mars"
+          },
+          {
+            "id": "House9",
+            "lon": 297.8610983265294,
+            "size": 26.32669313895414,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Mars",
+              "Uranus"
+            ],
+            "ruler": "Saturn",
+            "exalt": null
+          },
+          {
+            "id": "House10",
+            "lon": 324.1877914654835,
+            "size": 29.916298868565946,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Sun",
+              "Mercury",
+              "Saturn",
+              "Neptune"
+            ],
+            "ruler": "Jupiter",
+            "exalt": "Venus"
+          },
+          {
+            "id": "House11",
+            "lon": 354.10409033404943,
+            "size": 32.56660307934237,
+            "hsys": "Alcabitus",
+            "planets": [
+              "Moon",
+              "Venus"
+            ],
+            "ruler": "Mars",
+            "exalt": "Sun"
+          }
+        ]
+      }
+    }
+  ]
+}

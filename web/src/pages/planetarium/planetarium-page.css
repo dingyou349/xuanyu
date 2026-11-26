@@ -1,0 +1,13 @@
+@media (max-width: 767px) {
+  .xy-planetarium-stage :is(.horosa-planetarium-wrapper, .horosa-planetarium-page) .planetarium-view-switch button {
+    min-height: var(--xy-touch);
+  }
+
+  .xy-planetarium-stage .planetarium-layers-view .planetarium-layer-panel {
+    grid-template-areas: "error" "map" "sidebar" "details";
+  }
+
+  .xy-planetarium-stage .planetarium-layers-view .planetarium-layer-map {
+    min-width: 0;
+  }
+}

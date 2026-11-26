@@ -1,0 +1,87 @@
+{
+  "contractVersion": 1,
+  "technique": "relative-extra",
+  "displayName": "合盘未尽四法",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-relative-extra.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-relative-extra-local-js"
+  },
+  "inputs": {
+    "inner": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "outer": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "comp": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "variant": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "davison",
+        "midpoint",
+        "marks",
+        "scoring"
+      ]
+    }
+  },
+  "outputs": {
+    "davison": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "midpoint": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "marks": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "scoring": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "midpoints": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "contacts": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "dial": {
+      "type": "any",
+      "precision": "C3"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.RELATIVE_EXTRA.VARIANT",
+      "option": "variant",
+      "values": [
+        "davison",
+        "midpoint",
+        "marks",
+        "scoring"
+      ],
+      "precision": "C0"
+    }
+  ],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

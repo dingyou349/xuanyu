@@ -1,0 +1,70 @@
+import React from 'react';
+import {chooseSelectValue} from './helpers/select';
+import {beforeEach,describe,it,expect,vi} from 'vitest';
+import {render,screen,fireEvent,waitFor} from '@testing-library/react';
+import {AstroEphemerisOriginalPanel} from '../src/direction/AstroEphemerisOriginalPanel';
+import {ChartDisplayOptions} from '../src/renderers/astroSettings/ChartDisplayOptions';
+import {setClassicalChartGlobal} from '../src/renderers/astroClassical/classicalChartGlobals.js';
+const rpc=vi.hoisted(()=>vi.fn());
+vi.mock('../src/platform/tauriBridge',()=>({invokeUniversalBackendRpc:rpc}));
+const chart={params:{date:'1990/01/01',time:'12:00:00',zone:'+08:00',lat:'30n00',lon:'120e00'}};
+const result={params:{limits:{}},ingresses:[{datetime:'2026-01-02 00:00:00',body:'Sun',toSign:'Capricorn',sign:'Capricorn',signlon:12}],stations:[],lunarPhases:[],eclipses:[],transitAspects:[{datetime:'2026-01-03 00:00:00',transitBody:'Sun',natalPoint:'Moon',aspect:90,orb:0}],dailyPositions:[{date:'2026-01-02',positions:{Sun:{sign:'Capricorn',signlon:12}}}],riseSet:[{body:'Sun',rise:{datetime:'2026-01-02 06:00:00'}}],phenomena:[],heliacal:[]};
+beforeEach(()=>{localStorage.clear();rpc.mockReset().mockResolvedValue({ResultCode:0,Result:result});});
+describe('星历桌面入口',()=>{
+ it('按命盘时区自动请求完整星历，四页展示同一响应并持久化行运选择',async()=>{
+  render(<AstroEphemerisOriginalPanel chart={chart} chartParams={chart.params}/>);
+  await screen.findByText('2026-01-02 00:00:00');
+  expect(rpc).toHaveBeenCalledWith('astroextra/ephemeris',expect.objectContaining({lat:'30n00',lon:'120e00',includeTransits:true}));
+  fireEvent.click(screen.getByRole('button',{name:'行运触发'}));
+  expect(screen.getByText('2026-01-03 00:00:00')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'每日位置'}));
+  expect(screen.getByText('2026-01-02')).toBeTruthy();
+  fireEvent.click(screen.getByRole('button',{name:'升落现象'}));
+  expect(screen.getByText('2026-01-02 06:00:00')).toBeTruthy();
+  expect(screen.getByRole('heading',{name:/星历/})).toBeTruthy();
+  chooseSelectValue('行运触发本命','false');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astroextra/ephemeris',expect.objectContaining({includeTransits:false})));
+  expect(JSON.parse(localStorage.getItem('horosa.direction.settings.v1')!).values.ephemerisTransits).toBe(false);
+ });
+ it('参数变化后不展示旧请求，迟到结果不能覆盖新结果',async()=>{
+  let resolveOld:(v:any)=>void=()=>{};
+  rpc.mockImplementationOnce(()=>new Promise(r=>{resolveOld=r})).mockResolvedValue({ResultCode:0,Result:result});
+  render(<AstroEphemerisOriginalPanel chart={chart} chartParams={chart.params}/>);
+  fireEvent.change(screen.getByLabelText('星历开始日期'),{target:{value:'2026-01-01'}});
+  await screen.findByText('2026-01-02 00:00:00');
+  resolveOld({ResultCode:0,Result:{...result,ingresses:[{datetime:'stale'}]}});
+  await waitFor(()=>expect(screen.queryByText('stale')).toBeNull());
+ });
+ it('接收经纬度别名并随全局食时口径变化重算',async()=>{
+  const params={birth:'1990-01-01 12:00:00',zone:'+08:00',latitude:30,longitude:120};
+  render(<AstroEphemerisOriginalPanel chart={{params}} chartParams={params}/>);
+  await waitFor(()=>expect(rpc).toHaveBeenCalledWith('astroextra/ephemeris',expect.objectContaining({date:'1990-01-01',time:'12:00:00',lat:30,lon:120})));
+  setClassicalChartGlobal('eclipseTimeMode','syzygy');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astroextra/ephemeris',expect.objectContaining({eclipseTimeMode:'syzygy'})));
+  setClassicalChartGlobal('eclipseTimeMode','max');
+ });
+ it('食相等级与数值分开排版，保持参考端文字和间距',async()=>{
+  rpc.mockResolvedValue({ResultCode:0,Result:{...result,eclipses:[{datetime:'2026-02-17 20:11:53',type:'solar_eclipse',eclipseType:'annular',sign:'Aquarius',signlon:28.8364,digit:11.8,band:'大'}]}});
+  render(<AstroEphemerisOriginalPanel chart={chart} chartParams={chart.params}/>);
+  await screen.findByText('2026-02-17 20:11:53');
+  const row=screen.getByRole('table',{name:'食相'}).querySelector('tbody tr')!;
+  const cell=row.querySelectorAll('td')[4];
+  expect(cell.textContent).toBe('11.80大');
+  expect((cell.querySelector('span span') as HTMLElement).style.marginLeft).toBe('4px');
+ });
+ it('显示设置中可切换食甚与精确朔望，星历立即使用对应实际结果并保存选择',async()=>{
+  setClassicalChartGlobal('eclipseTimeMode','max');
+  rpc.mockImplementation(async(_endpoint,params)=>({ResultCode:0,Result:{...result,eclipses:[{datetime:params.eclipseTimeMode==='syzygy'?'2026-03-03 19:38:00':'2026-03-03 19:33:00',type:'lunar_eclipse',sign:'Virgo',signlon:12}]}}));
+  render(<><ChartDisplayOptions/><AstroEphemerisOriginalPanel chart={chart} chartParams={chart.params}/></>);
+  await screen.findByText('2026-03-03 19:33:00');
+  expect(screen.getByRole('radiogroup',{name:'食时刻口径（星历食相表）'})).toBeTruthy();
+  expect(screen.getByRole('radio',{name:'食甚时刻'})).toHaveAttribute('aria-checked','true');
+  fireEvent.click(screen.getByRole('radio',{name:'精确朔望'}));
+  expect(await screen.findByText('2026-03-03 19:38:00')).toBeTruthy();
+  expect(rpc).toHaveBeenLastCalledWith('astroextra/ephemeris',expect.objectContaining({eclipseTimeMode:'syzygy'}));
+  expect(JSON.parse(localStorage.getItem('horosa.chart.classicalGlobals.v1')!).eclipseTimeMode).toBe('syzygy');
+  fireEvent.click(screen.getByRole('radio',{name:'食甚时刻'}));
+  expect(await screen.findByText('2026-03-03 19:33:00')).toBeTruthy();
+  expect(rpc.mock.lastCall?.[1]).not.toHaveProperty('eclipseTimeMode');
+ });
+});

@@ -1,0 +1,1294 @@
+{
+  "reviewedOn": "2026-11-13",
+  "source": {
+    "menu": "web/src/design/techniqueMenu.ts",
+    "menuSha256": "ec17fcc88b67abe5adf5186c8fdc9005e6be40d2828b0efcd0d463817e6a7723",
+    "capabilities": "web/src/platform/nativeCapabilities.ts",
+    "capabilitiesSha256": "63b9c6b8669ffbafadd2beb92cb076308309dcb2e57db3b6491b19094d264d27",
+    "meta": "site/src/content/feature-meta.json"
+  },
+  "counts": {
+    "menus": 27,
+    "subtabs": 66,
+    "groups": 3,
+    "byStatus": {
+      "ready": 17,
+      "partial": 9,
+      "needs-backend": 1,
+      "upcoming": 0
+    }
+  },
+  "groups": [
+    {
+      "id": "命",
+      "menuCount": 10,
+      "subtabCount": 35
+    },
+    {
+      "id": "卜",
+      "menuCount": 9,
+      "subtabCount": 14
+    },
+    {
+      "id": "工具",
+      "menuCount": 8,
+      "subtabCount": 17
+    }
+  ],
+  "items": [
+    {
+      "id": "astrochart",
+      "name": "占星",
+      "nameEn": "Western Astrology",
+      "group": "命",
+      "kind": "astrology",
+      "summary": "以瑞士星历计算本命盘，宫位、相位与古典条目在同一工作台展开。",
+      "summaryEn": "Natal charts computed with Swiss Ephemeris, with houses, aspects and classical references in one workbench.",
+      "capabilities": [
+        "本命盘、宫位与主要相位",
+        "古典占星右栏与埃及页签",
+        "命盘笔记与本地保存"
+      ],
+      "capabilitiesEn": [
+        "Natal chart, houses and major aspects",
+        "Classical side panels and Egyptian decans",
+        "Chart notes and local saving"
+      ],
+      "status": "ready",
+      "statusNote": "本命盘与古典页签已接入；结果以当前星历与客户端计算为准。",
+      "statusNoteEn": "Natal charts and classical panels are connected; results follow the current ephemeris and client build.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": []
+    },
+    {
+      "id": "direction",
+      "name": "星运",
+      "nameEn": "Predictive Astrology",
+      "group": "命",
+      "kind": "astrology",
+      "summary": "从本命盘延伸出的推运与时间技法，逐年、逐阶段查看变化。",
+      "summaryEn": "Predictive techniques extended from the natal chart, read year by year and stage by stage.",
+      "capabilities": [
+        "次限、太阳弧与行星弧",
+        "太阳返照、月亮返照与小限",
+        "黄道释放与面板级推运"
+      ],
+      "capabilitiesEn": [
+        "Secondary progressions, solar arc and planetary arc",
+        "Solar and lunar returns, annual profection",
+        "Zodiacal releasing and panel-level timing tools"
+      ],
+      "status": "ready",
+      "statusNote": "常用推运面板已接入，具体分支以客户端内可用页签为准。",
+      "statusNoteEn": "Common predictive panels are connected; available branches follow the client build.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": []
+    },
+    {
+      "id": "bazi",
+      "name": "八字",
+      "nameEn": "Four Pillars",
+      "group": "命",
+      "kind": "bazi",
+      "summary": "四柱、大运与流年流月流日流时，按传统子平口径逐层展开。",
+      "summaryEn": "Four pillars, luck cycles and yearly, monthly, daily and hourly periods in the traditional Zi Ping framework.",
+      "capabilities": [
+        "四柱、十神、藏干与纳音",
+        "大运、流年、流月、流日与流时",
+        "神煞、格局与长卷视图"
+      ],
+      "capabilitiesEn": [
+        "Four pillars, ten gods, hidden stems and Na Yin",
+        "Luck cycles plus yearly, monthly, daily and hourly periods",
+        "Shen Sha, patterns and long-form reading view"
+      ],
+      "status": "ready",
+      "statusNote": "原生结果与本地派生段分层显示；缺字段会明确标为未取数。",
+      "statusNoteEn": "Native results and locally derived sections are shown separately; missing fields are marked as unavailable.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": []
+    },
+    {
+      "id": "ziwei",
+      "name": "紫微",
+      "nameEn": "Zi Wei Dou Shu",
+      "group": "命",
+      "kind": "ziwei",
+      "summary": "十二宫安星、生年四化、大限与常用格局，支持自定义四化与亮度。",
+      "summaryEn": "Twelve palaces, birth-year transformations, major periods and common patterns, with configurable transformations and brightness.",
+      "capabilities": [
+        "十二宫与星曜布列",
+        "生年四化与自定四化",
+        "大限、格局与亮度显示层"
+      ],
+      "capabilitiesEn": [
+        "Twelve palaces and star placement",
+        "Birth-year and custom four transformations",
+        "Major periods, patterns and brightness display"
+      ],
+      "status": "ready",
+      "statusNote": "安星与显示层已接入；超出原生结果的内容不会用前端权重伪造。",
+      "statusNoteEn": "Placement and display layers are connected; values absent from the native result are not fabricated in the browser.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": []
+    },
+    {
+      "id": "guolao",
+      "name": "七政",
+      "nameEn": "Seven Luminaries",
+      "group": "命",
+      "kind": "qizhengkin",
+      "summary": "七政四余本命、宿界与择日入口；部分规则层仍在逐步补齐。",
+      "summaryEn": "Seven Luminaries natal charts, mansion boundaries and electional entry points, with some rule layers still being completed.",
+      "capabilities": [
+        "黄经、黄纬、逆行与十二宫",
+        "三套原版宿界与立命",
+        "七政择日相关入口"
+      ],
+      "capabilitiesEn": [
+        "Longitude, latitude, retrograde motion and houses",
+        "Three original mansion-boundary sets and ascendant",
+        "Seven Luminaries electional entry points"
+      ],
+      "status": "partial",
+      "statusNote": "本命、宿界与判读按当前结果展示；缺少的庙旺、化曜、神煞或格局字段会标为未取数。",
+      "statusNoteEn": "Natal positions, mansion boundaries and readings follow the available results; missing dignity, transformation, Shen Sha or pattern fields are marked unavailable.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": []
+    },
+    {
+      "id": "indiachart",
+      "name": "印占",
+      "nameEn": "Vedic Astrology",
+      "group": "命",
+      "kind": "india",
+      "summary": "吠陀本命盘、分盘、大运、KP 与多层分析，以原生返回数据为真值。",
+      "summaryEn": "Vedic natal charts, divisional charts, dashas, KP and multi-layer analysis, driven by native results.",
+      "capabilities": [
+        "本命盘、分盘与五支",
+        "多种大运与行运",
+        "KP、瑜伽、六亲与月宿分析"
+      ],
+      "capabilitiesEn": [
+        "Natal and divisional charts, Panchanga",
+        "Multiple dasha and transit systems",
+        "KP, yogas, relatives and nakshatra analysis"
+      ],
+      "status": "ready",
+      "statusNote": "右栏多层分析按原生返回段展示；缺段不会以估算值补齐。",
+      "statusNoteEn": "Multi-layer panels read native response sections; missing sections are not filled with estimates.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": []
+    },
+    {
+      "id": "auxchart",
+      "name": "辅盘",
+      "nameEn": "Auxiliary Charts",
+      "group": "命",
+      "kind": "germany",
+      "summary": "十四类辅盘与派生盘入口，涵盖占星地图、调波盘、变换盘和黄道制等。",
+      "summaryEn": "Fourteen auxiliary and derived chart modes, including astrocartography, harmonics, chart transformations and zodiac systems.",
+      "capabilities": [
+        "占星地图、重置盘与调波盘",
+        "龙盘、十二分盘与十三分说明",
+        "变换盘与多种黄道分段",
+        "卜卦、择日、世俗与巴比伦入口"
+      ],
+      "capabilitiesEn": [
+        "Astrocartography, relocation and harmonics",
+        "Draconic and dwadasamsa charts",
+        "Chart transformations and multiple zodiac divisions",
+        "Horary, electional, mundane and Babylonian entry points"
+      ],
+      "status": "partial",
+      "statusNote": "量化盘、骰子与多种派生盘已接入；网页实算需要计算服务，部分结果仍有范围限制。",
+      "statusNoteEn": "Quantitative, dice and several derived charts are connected; browser calculations need a service, and some results remain limited.",
+      "sourceCapability": "none",
+      "subtabs": [
+        {
+          "id": "germanytech",
+          "label": "量化盘",
+          "labelEn": "Quantitative",
+          "kind": "germany",
+          "status": "partial",
+          "note": "量化盘及虚星计算已接入；星历数据不完整时会提示。",
+          "noteEn": "Quantitative and trans-Neptunian point calculations are connected; incomplete ephemeris data is reported."
+        },
+        {
+          "id": "hellenastro",
+          "label": "十三分盘",
+          "labelEn": "Thirteenth-parts",
+          "kind": "germany",
+          "status": "upcoming",
+          "note": "希腊占星整模块尚未移植。",
+          "noteEn": "The broader Hellenistic module has not been ported."
+        },
+        {
+          "id": "dwadasamsa",
+          "label": "十二分盘",
+          "labelEn": "Dwadasamsa",
+          "kind": "germany",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "locastro",
+          "label": "占星地图",
+          "labelEn": "Astrocartography",
+          "kind": "germany",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "relocation",
+          "label": "重置盘",
+          "labelEn": "Relocation",
+          "kind": "germany",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "harmonic",
+          "label": "调波盘",
+          "labelEn": "Harmonic",
+          "kind": "germany",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "draconic",
+          "label": "龙盘",
+          "labelEn": "Draconic",
+          "kind": "germany",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "otherbu",
+          "label": "骰子",
+          "labelEn": "Dice",
+          "kind": "germany",
+          "status": "partial",
+          "note": "投掷、骰子盘与天象盘已接入；网页盘面计算需要服务。",
+          "noteEn": "Dice casting and both chart views are connected; browser chart calculation needs a service."
+        },
+        {
+          "id": "horary",
+          "label": "卜卦盘",
+          "labelEn": "Horary",
+          "kind": "germany",
+          "status": "partial",
+          "note": "主盘与部分结果可用，原版 Result 字段集仍在补齐。",
+          "noteEn": "The main chart and some results are available; the original Result field set is still incomplete."
+        },
+        {
+          "id": "election",
+          "label": "择日盘",
+          "labelEn": "Electional",
+          "kind": "germany",
+          "status": "partial",
+          "note": "基础择日盘可用；回归盘与主限命中依赖后端。",
+          "noteEn": "Basic electional charts work; return charts and primary-direction hits require a backend."
+        },
+        {
+          "id": "mundane",
+          "label": "世俗盘",
+          "labelEn": "Mundane",
+          "kind": "germany",
+          "status": "partial",
+          "note": "世俗盘与相位格局可用；部分远端字段仍待补。",
+          "noteEn": "Mundane charts and aspect patterns are available; some remote fields remain pending."
+        },
+        {
+          "id": "babylon",
+          "label": "巴比伦",
+          "labelEn": "Babylonian",
+          "kind": "germany",
+          "status": "partial",
+          "note": "本地盘式可用；实算历象段需后端。",
+          "noteEn": "Local chart forms work; computed ephemeris sections require a backend."
+        },
+        {
+          "id": "transformchart",
+          "label": "变换盘",
+          "labelEn": "Chart Transformations",
+          "kind": "germany",
+          "status": "ready",
+          "note": "按倒置、映点、坐标类比等规则由本命盘生成新盘。网页计算需要连接计算服务。",
+          "noteEn": "Derive a new chart from the natal chart using inversion, antiscia or coordinate analogies. Browser calculations require a calculation service."
+        },
+        {
+          "id": "zodiacsystems",
+          "label": "黄道制",
+          "labelEn": "Zodiac Systems",
+          "kind": "germany",
+          "status": "ready",
+          "note": "比较不等分黄道、十三与十四星座及银河黄道的星体落段，查看跨界时刻。网页计算需要连接计算服务。",
+          "noteEn": "Compare planetary placements in unequal, 13-sign, 14-sign and galactic zodiacs and see when bodies cross their boundaries. Browser calculations require a calculation service."
+        }
+      ]
+    },
+    {
+      "id": "relativechart",
+      "name": "合盘",
+      "nameEn": "Relationship Charts",
+      "group": "命",
+      "kind": "synastry",
+      "summary": "七种关系盘视角，用于比较两张本命盘的结构与互动。",
+      "summaryEn": "Seven relationship-chart perspectives for comparing and reading two natal charts.",
+      "capabilities": [
+        "影响盘、时空中点与马克斯盘",
+        "关系量化评分与八重合",
+        "组合盘与双轮比较盘"
+      ],
+      "capabilitiesEn": [
+        "Davison, time-space midpoint and Marks charts",
+        "Relationship scoring and Ashtakoota matching",
+        "Composite charts and double-wheel comparison"
+      ],
+      "status": "partial",
+      "statusNote": "多种关系盘、双轮比较与关系量化已接入；需要双方资料及可用的计算服务。",
+      "statusNoteEn": "Several relationship charts, double-wheel comparison and scoring are connected; they require both people's details and an available calculation service.",
+      "sourceCapability": "none",
+      "subtabs": [
+        {
+          "id": "Comp",
+          "label": "比较盘",
+          "labelEn": "Synastry",
+          "kind": "synastry",
+          "status": "partial",
+          "note": "双轮盘及双方方向切换已接入；需要双方资料与计算结果。",
+          "noteEn": "The double wheel and both comparison directions are connected; both people's details and computed results are required."
+        },
+        {
+          "id": "Composite",
+          "label": "组合盘",
+          "labelEn": "Composite",
+          "kind": "synastry",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "Synastry",
+          "label": "影响盘",
+          "labelEn": "Davison",
+          "kind": "synastry",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "TimeSpace",
+          "label": "时空中点盘",
+          "labelEn": "Time-space midpoint",
+          "kind": "synastry",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "Marks",
+          "label": "马克斯盘",
+          "labelEn": "Marks",
+          "kind": "synastry",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "Score",
+          "label": "关系量化",
+          "labelEn": "Relationship scoring",
+          "kind": "synastry",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "Ashtakoota",
+          "label": "八重合",
+          "labelEn": "Ashtakoota Matching",
+          "kind": "synastry",
+          "status": "ready",
+          "note": "按双方恒星黄道月亮的星座和月宿计算八项评分，满分 36 分。",
+          "noteEn": "Score eight compatibility factors out of 36 points using both people's sidereal Moon signs and nakshatras."
+        }
+      ]
+    },
+    {
+      "id": "shusuan",
+      "name": "数算",
+      "nameEn": "Numerology",
+      "group": "命",
+      "kind": "shusuan",
+      "summary": "邵子、河洛、参评、正传与铁板框架等数算方法。",
+      "summaryEn": "Shao Zi, He Luo, Can Ping, Zheng Chuan and the Tie Ban framework, among other numerical traditions.",
+      "capabilities": [
+        "邵子、河洛、参评与正传",
+        "铁板可复原框架层",
+        "四柱与六亲等真实输入派生"
+      ],
+      "capabilitiesEn": [
+        "Shao Zi, He Luo, Can Ping and Zheng Chuan",
+        "Reconstructable Tie Ban framework",
+        "Derivations from real four-pillar input"
+      ],
+      "status": "partial",
+      "statusNote": "数算各入口已接入本机计算；铁板及各派的具体结果范围以客户端为准。",
+      "statusNoteEn": "Numerology entries are connected to native calculation; available Tie Ban and school-specific results follow the current client.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": [
+        {
+          "id": "shaozi",
+          "label": "邵子神数",
+          "labelEn": "Shao Zi",
+          "kind": "shaozi",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "tieban",
+          "label": "铁板神数",
+          "labelEn": "Tie Ban",
+          "kind": "tieban",
+          "status": "partial",
+          "note": "框架层可用；秘传层与精确条文号需后端。",
+          "noteEn": "The framework is available; esoteric layers and exact verse numbers require a backend."
+        },
+        {
+          "id": "fendjing",
+          "label": "鬼谷分定经",
+          "labelEn": "Guigu Fen Ding Jing",
+          "kind": "fendjing",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "beiji",
+          "label": "北极神数",
+          "labelEn": "North Pole",
+          "kind": "beiji",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "nanji",
+          "label": "南极神数",
+          "labelEn": "South Pole",
+          "kind": "nanji",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "chunzi",
+          "label": "蠢子数",
+          "labelEn": "Chun Zi",
+          "kind": "chunzi",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "canping",
+          "label": "邵子参评数",
+          "labelEn": "Can Ping",
+          "kind": "canping",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "heluo",
+          "label": "河洛理数",
+          "labelEn": "He Luo",
+          "kind": "heluo",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "zhengchuan",
+          "label": "神数正传",
+          "labelEn": "Zheng Chuan",
+          "kind": "zhengchuan",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        }
+      ]
+    },
+    {
+      "id": "mingother",
+      "name": "其他",
+      "nameEn": "Other Fate Arts",
+      "group": "命",
+      "kind": "cetian-yiyu",
+      "summary": "策天飞星、演禽、一掌经，以及东亚与诸方的历法和命理技法。",
+      "summaryEn": "Ce Tian flying stars, Yan Qin and Yi Zhang Jing, alongside calendar and charting traditions from East Asia and elsewhere.",
+      "capabilities": [
+        "演禽历法盘与事盘存档",
+        "一掌经十二宫、小限与诗文断语",
+        "策天飞星十二宫与分项能力",
+        "东亚历法、玛雅历与人类图等"
+      ],
+      "capabilitiesEn": [
+        "Yan Qin calendar charts and case archives",
+        "Yi Zhang Jing palaces, limits and verse readings",
+        "Ce Tian's twelve palaces and selected calculations",
+        "East Asian calendars, Maya calendars and Human Design"
+      ],
+      "status": "partial",
+      "statusNote": "演禽、一掌经与策天飞星盘面已接入；策天缺少真实农历或节气输入时会标注未取数。",
+      "statusNoteEn": "Yan Qin, Yi Zhang Jing and the Ce Tian chart are connected; missing verified lunar-date or solar-term inputs are marked unavailable.",
+      "sourceCapability": "client",
+      "subtabs": [
+        {
+          "id": "cetian",
+          "label": "策天飞星",
+          "labelEn": "Ce Tian Flying Stars",
+          "kind": "cetian-yiyu",
+          "status": "partial",
+          "note": "十二宫、飞化与大限等盘面已接入；缺少真实输入的结果会标注未取数。",
+          "noteEn": "The twelve palaces, flying transformations and major periods are connected; results lacking verified inputs are marked unavailable."
+        },
+        {
+          "id": "xianqin",
+          "label": "演禽",
+          "labelEn": "Yan Qin",
+          "kind": "xianqin",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "yizhangjing",
+          "label": "一掌经",
+          "labelEn": "Yi Zhang Jing",
+          "kind": "yizhangjing",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "dongya",
+          "label": "东亚",
+          "labelEn": "East Asian Traditions",
+          "kind": "dongya",
+          "status": "ready",
+          "note": "藏历藏占、蒙古、算命学、九星及洛书在本地计算，易卦读取本命星位。",
+          "noteEn": "Tibetan calendrical astrology, Mongolian methods, Sanmeigaku, Nine Star Ki and Luo Shu run locally. The I Ching view uses natal planetary positions."
+        },
+        {
+          "id": "zhufang",
+          "label": "诸方",
+          "labelEn": "Other Traditions",
+          "kind": "zhufang",
+          "status": "ready",
+          "note": "玛雅历与十三月亮历在本地计算，人类图与灵名字母使用瑞士星历。",
+          "noteEn": "The Maya and 13 Moon calendars run locally. Human Design and spirit-name letters use Swiss Ephemeris."
+        }
+      ]
+    },
+    {
+      "id": "sanshiunited",
+      "name": "三式",
+      "nameEn": "Three Styles",
+      "group": "卜",
+      "kind": "sanshi",
+      "summary": "三式并列与合参，将奇门、六壬、太乙放在同一组盘面中阅读。",
+      "summaryEn": "Qi Men, Liu Ren and Tai Yi together, with side-by-side charts and combined reading.",
+      "capabilities": [
+        "三盘并列",
+        "合参分段",
+        "与单技法入口共享同一输入"
+      ],
+      "capabilitiesEn": [
+        "Three charts side by side",
+        "Combined-reading sections",
+        "Shared input with individual techniques"
+      ],
+      "status": "ready",
+      "statusNote": "三式合一与主要合参段已接入；外圈星曜等宿主字段缺失时会明确标注。",
+      "statusNoteEn": "The combined board and main reading sections are connected; missing host-chart fields are labelled explicitly.",
+      "sourceCapability": "client",
+      "subtabs": []
+    },
+    {
+      "id": "liureng",
+      "name": "六壬",
+      "nameEn": "Da Liu Ren",
+      "group": "卜",
+      "kind": "liureng-gods",
+      "summary": "天地盘、四课、三传与多种起课法，按大六壬传统结构展开。",
+      "summaryEn": "Heaven-earth plates, four courses, three transmissions and multiple casting methods in the traditional Liu Ren structure.",
+      "capabilities": [
+        "月将、贵人、天地盘与四课三传",
+        "多种起课法入口",
+        "右栏信息面板与断法"
+      ],
+      "capabilitiesEn": [
+        "Monthly general, nobleman, plates, four courses and three transmissions",
+        "Multiple casting methods",
+        "Side information panels and interpretation"
+      ],
+      "status": "ready",
+      "statusNote": "核心起课与多起课法已接入；后端神煞表未随包的字段会标为未取数。",
+      "statusNoteEn": "Core casting and multiple methods are connected; fields whose backend Shen Sha tables were not bundled are marked unavailable.",
+      "sourceCapability": "client",
+      "subtabs": []
+    },
+    {
+      "id": "dunjia",
+      "name": "遁甲",
+      "nameEn": "Qi Men Dun Jia",
+      "group": "卜",
+      "kind": "qimen",
+      "summary": "奇门九宫、五盘信息与神煞、化解提示；支持多种盘家与起局口径。",
+      "summaryEn": "Nine palaces, five plate layers, Shen Sha and mitigation prompts, with multiple chart types and casting rules.",
+      "capabilities": [
+        "时家、年家、月家、日家与金函等入口",
+        "九宫五盘、神煞与格局",
+        "本地引擎与后端核心按可用性分流"
+      ],
+      "capabilitiesEn": [
+        "Hour, year, month, day and Jin Han entry points",
+        "Nine palaces, five layers, Shen Sha and patterns",
+        "Routing between local engine and backend core by availability"
+      ],
+      "status": "ready",
+      "statusNote": "起局与主要盘面已接入；不同盘家和起局法的可用性按客户端内路由显示。",
+      "statusNoteEn": "Casting and main boards are connected; availability by chart type and rule set follows the in-client routing.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": []
+    },
+    {
+      "id": "guazhan",
+      "name": "六爻",
+      "nameEn": "Six Lines",
+      "group": "卜",
+      "kind": "guazhan",
+      "summary": "六爻起卦、纳甲、动变与断诀库，结果来自随包原版引擎。",
+      "summaryEn": "Six-line casting, Na Jia, changing lines and a bundled interpretation library, computed by the bundled original engine.",
+      "capabilities": [
+        "起卦、纳甲、动变与互错综伏",
+        "神煞、六亲与用神",
+        "断易天机断语与占类筛选"
+      ],
+      "capabilitiesEn": [
+        "Casting, Na Jia, changing lines and related hexagrams",
+        "Shen Sha, six relatives and useful gods",
+        "Duan Yi Tian Ji readings and category filters"
+      ],
+      "status": "ready",
+      "statusNote": "起卦、分析与存档回写已接入；结果导出以客户端内实际提供的格式为准。",
+      "statusNoteEn": "Casting, analysis and archive write-back are connected; export formats follow what the client actually provides.",
+      "sourceCapability": "client",
+      "subtabs": []
+    },
+    {
+      "id": "taiyi",
+      "name": "太乙",
+      "nameEn": "Tai Yi",
+      "group": "卜",
+      "kind": "taiyi",
+      "summary": "太乙十六宫、主客定算、格局与命法。",
+      "summaryEn": "Tai Yi sixteen palaces, host-guest calculations, patterns and fate methods.",
+      "capabilities": [
+        "十六宫与主客定算",
+        "断法、数理、格局与纳音",
+        "命法相关页签"
+      ],
+      "capabilitiesEn": [
+        "Sixteen palaces and host-guest calculation",
+        "Interpretation, numerology, patterns and Na Yin",
+        "Fate-method panels"
+      ],
+      "status": "ready",
+      "statusNote": "核心盘面与常用断法已接入；原版部分页签仍以客户端实际内容为准。",
+      "statusNoteEn": "Core boards and common readings are connected; remaining panels follow the current client build.",
+      "sourceCapability": "client",
+      "subtabs": []
+    },
+    {
+      "id": "jieqichart",
+      "name": "分至",
+      "nameEn": "Solar Terms",
+      "group": "卜",
+      "kind": "fenzhi",
+      "summary": "二十四节气与四季盘入口，由星历计算关键分至时刻。",
+      "summaryEn": "Twenty-four solar terms and seasonal chart entry points, with key solstice and equinox moments computed from the ephemeris.",
+      "capabilities": [
+        "二十四节气与四季盘",
+        "关键分至时刻",
+        "与星历驱动的节气视图"
+      ],
+      "capabilitiesEn": [
+        "Twenty-four solar terms and seasonal charts",
+        "Key solstice and equinox moments",
+        "Ephemeris-driven solar-term views"
+      ],
+      "status": "partial",
+      "statusNote": "节气与四季盘已接入；原版完整链路与部分宿盘视图仍在补齐。",
+      "statusNoteEn": "Solar terms and seasonal charts are connected; the complete original chain and some mansion views are still being completed.",
+      "sourceCapability": "client",
+      "subtabs": []
+    },
+    {
+      "id": "fengshui",
+      "name": "风水",
+      "nameEn": "Feng Shui",
+      "group": "卜",
+      "kind": "fengshui",
+      "summary": "多派风水与理气工作台，覆盖纳气盘、八卦阳宅与罗盘视图。",
+      "summaryEn": "A multi-school Feng Shui and Li Qi workbench with Qi-intake charts, Bagua house layouts and luopan views.",
+      "capabilities": [
+        "多派风水盘与罗盘视图",
+        "纳气盘、八卦阳宅画布",
+        "18 派理气工作台"
+      ],
+      "capabilitiesEn": [
+        "Multiple Feng Shui schools and luopan views",
+        "Qi-intake charts and Bagua house canvas",
+        "Li Qi workbench with 18 schools"
+      ],
+      "status": "ready",
+      "statusNote": "随包原版规则与画布已接入；未选择流派时不会自动替用户指定。",
+      "statusNoteEn": "Bundled original rules and canvases are connected; no school is selected on the user's behalf.",
+      "sourceCapability": "client",
+      "subtabs": []
+    },
+    {
+      "id": "tarot",
+      "name": "塔罗",
+      "nameEn": "Tarot",
+      "group": "卜",
+      "kind": "tarot",
+      "summary": "多牌组、多牌阵与日课抽牌，阅读记录可留存在本机。",
+      "summaryEn": "Multiple decks and spreads plus a daily draw, with readings kept on the local device.",
+      "capabilities": [
+        "多牌组与多牌阵",
+        "日课抽牌与阅读记录",
+        "本地牌义与个人笔记"
+      ],
+      "capabilitiesEn": [
+        "Multiple decks and spreads",
+        "Daily draw and reading history",
+        "Local meanings and personal notes"
+      ],
+      "status": "ready",
+      "statusNote": "抽牌、牌阵与阅读结果已接入；逐页签的完整验收仍在持续进行。",
+      "statusNoteEn": "Draws, spreads and readings are connected; full per-panel acceptance is still in progress.",
+      "sourceCapability": "client",
+      "subtabs": []
+    },
+    {
+      "id": "cnyibu",
+      "name": "其他",
+      "nameEn": "Other Divination",
+      "group": "卜",
+      "kind": "jinkou",
+      "summary": "宿盘、金口诀、统摄法、皇极系列、小六壬与灵棋经等支系。",
+      "summaryEn": "Lunar mansions, Jin Kou Jue, Tong She Fa, Huang Ji traditions, Xiao Liu Ren and Ling Qi Jing.",
+      "capabilities": [
+        "宿盘、统摄法与小成图",
+        "皇极轨策、小六壬与飞宫小奇门",
+        "灵棋经与事盘入口"
+      ],
+      "capabilitiesEn": [
+        "Lunar mansions, Tong She Fa and Xiao Cheng Tu",
+        "Huang Ji Gui Ce, Xiao Liu Ren and Flying Palace Qi Men",
+        "Ling Qi Jing and case entry points"
+      ],
+      "status": "partial",
+      "statusNote": "各支系已接入本机计算或客户端面板；网页部分计算需要服务，具体结果范围以客户端为准。",
+      "statusNoteEn": "The branches are connected to native calculations or client panels; some browser calculations need a service, and result coverage follows the current client.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": [
+        {
+          "id": "suzhan",
+          "label": "宿盘",
+          "labelEn": "Lunar Mansion",
+          "kind": "suzhan",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "jinkou",
+          "label": "金口诀",
+          "labelEn": "Jin Kou Jue",
+          "kind": "jinkou",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "tongshefa",
+          "label": "统摄法",
+          "labelEn": "Tong She Fa",
+          "kind": "tongshefa",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "huangji",
+          "label": "皇极经世",
+          "labelEn": "Huang Ji Jing Shi",
+          "kind": "wangji",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "wuzhao",
+          "label": "五兆",
+          "labelEn": "Five Omens",
+          "kind": "wuzhao",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "taixuan",
+          "label": "太玄",
+          "labelEn": "Tai Xuan",
+          "kind": "taixuan",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "guice",
+          "label": "皇极轨策",
+          "labelEn": "Huang Ji Gui Ce",
+          "kind": "guice",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "xiaoliuren",
+          "label": "小六壬",
+          "labelEn": "Xiao Liu Ren",
+          "kind": "xiaoliuren",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "xiaochengtu",
+          "label": "小成图",
+          "labelEn": "Xiao Cheng Tu",
+          "kind": "xiaochengtu",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "feigong",
+          "label": "飞宫小奇门",
+          "labelEn": "Flying Palace Qi Men",
+          "kind": "feigong",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "jingjue",
+          "label": "荆诀",
+          "labelEn": "Jing Jue",
+          "kind": "jingjue",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "shenyishu",
+          "label": "神易数",
+          "labelEn": "Shen Yi Shu",
+          "kind": "shenyishu",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "geomancy",
+          "label": "地占",
+          "labelEn": "Geomancy",
+          "kind": "geomancy",
+          "status": "partial",
+          "note": "本机原生计算已接入；浏览器需连接计算服务，具体结果以客户端为准。",
+          "noteEn": "Native calculation is bundled; the browser needs a calculation service. Details follow the current client."
+        },
+        {
+          "id": "lingqi",
+          "label": "灵棋经",
+          "labelEn": "Ling Qi Jing",
+          "kind": "lingqijing",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        }
+      ]
+    },
+    {
+      "id": "aianalysis",
+      "name": "AI分析",
+      "nameEn": "AI Analysis",
+      "group": "工具",
+      "kind": null,
+      "summary": "在明确预览事实后，才把所选盘面摘要发给已配置的 AI 服务。",
+      "summaryEn": "Selected chart facts are sent to a configured AI service only after an explicit preview.",
+      "capabilities": [
+        "发送前事实预览",
+        "任务历史、追问与取消",
+        "服务商未配置时明确不可用"
+      ],
+      "capabilitiesEn": [
+        "Fact preview before sending",
+        "Task history, follow-up and cancellation",
+        "Clear unavailability when no provider is configured"
+      ],
+      "status": "needs-backend",
+      "statusNote": "需服务端配置 AI 服务商；当前仓库不带可用密钥，未配置时不会生成假结果。",
+      "statusNoteEn": "Requires a server-side AI provider. This repository ships no working key; without configuration, no mock result is produced.",
+      "sourceCapability": "page",
+      "subtabs": []
+    },
+    {
+      "id": "planetarium",
+      "name": "天文馆",
+      "nameEn": "Planetarium",
+      "group": "工具",
+      "kind": null,
+      "summary": "实时天球、行星与星官图层，恒星数据随包。",
+      "summaryEn": "A live celestial sphere with planets and star layers, using a bundled star catalogue.",
+      "capabilities": [
+        "行星与南北交点",
+        "随包 BSC5 恒星层",
+        "2D 七图层与 3D 天球"
+      ],
+      "capabilitiesEn": [
+        "Planets and lunar nodes",
+        "Bundled BSC5 star layer",
+        "Seven-layer 2D sky and 3D sphere"
+      ],
+      "status": "partial",
+      "statusNote": "恒星、行星、交点与北斗图层已接入；数据缺失时会明确标注。",
+      "statusNoteEn": "Star, planet, lunar-node and Big Dipper layers are connected; missing data is clearly marked.",
+      "sourceCapability": "page",
+      "subtabs": []
+    },
+    {
+      "id": "calendar",
+      "name": "黄历",
+      "nameEn": "Almanac",
+      "group": "工具",
+      "kind": "calendar",
+      "summary": "月历、黄历日课与通书视图，基于本地历法库计算。",
+      "summaryEn": "Monthly calendars, daily almanac readings and almanac views based on a local calendrical library.",
+      "capabilities": [
+        "月历与每日黄历",
+        "宜忌、吉神凶煞与时辰吉凶",
+        "通书视图与年度榜"
+      ],
+      "capabilitiesEn": [
+        "Monthly calendar and daily almanac",
+        "Suitable/inauspicious activities, spirits and hourly readings",
+        "Almanac views and yearly lists"
+      ],
+      "status": "ready",
+      "statusNote": "本地历法库真算，不依赖网络；具体条目以历法库口径为准。",
+      "statusNoteEn": "Computed locally from the calendrical library without a network; entries follow its established conventions.",
+      "sourceCapability": "client-engine",
+      "subtabs": [
+        {
+          "id": "nongli",
+          "label": "农历",
+          "labelEn": "Lunar Calendar",
+          "kind": "calendar",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "huangli",
+          "label": "老黄历",
+          "labelEn": "Traditional Almanac",
+          "kind": "calendar",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "tongshu",
+          "label": "通书择日",
+          "labelEn": "Tongshu Date Selection",
+          "kind": "calendar",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "rizi",
+          "label": "日子馆",
+          "labelEn": "Personal Date Selection",
+          "kind": "calendar",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        }
+      ]
+    },
+    {
+      "id": "cntradition",
+      "name": "辅助",
+      "nameEn": "Reference",
+      "group": "工具",
+      "kind": "auxiliary-gong12",
+      "summary": "八卦类象、十二串宫与八字规则等随包参考表。",
+      "summaryEn": "Bundled references including Bagua correspondences, the twelve-palace chain and Bazi rules.",
+      "capabilities": [
+        "64 卦与八卦类象",
+        "十二串宫",
+        "八字规则参考表"
+      ],
+      "capabilitiesEn": [
+        "64 hexagrams and Bagua correspondences",
+        "Twelve-palace chain",
+        "Bazi rule reference tables"
+      ],
+      "status": "ready",
+      "statusNote": "随包数据表与原版版式已接入；十二串宫查询需要可用的原生服务。",
+      "statusNoteEn": "Bundled data tables and original layouts are connected; the twelve-palace query needs an available native service.",
+      "sourceCapability": "client",
+      "subtabs": [
+        {
+          "id": "guasym",
+          "label": "八卦类象",
+          "labelEn": "Bagua Correspondences",
+          "kind": "auxiliary-guasym",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "cuangong12",
+          "label": "十二串宫",
+          "labelEn": "Twelve-Palace Chain",
+          "kind": "auxiliary-gong12",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "pithy",
+          "label": "八字规则",
+          "labelEn": "Bazi Rules",
+          "kind": "auxiliary-pithy",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        }
+      ]
+    },
+    {
+      "id": "xuanshi",
+      "name": "玄学史",
+      "nameEn": "History of Chinese Metaphysics",
+      "group": "工具",
+      "kind": null,
+      "summary": "中国玄学史的事件、天象、人物与典籍资料库。",
+      "summaryEn": "A reference library of events, celestial records, figures and texts from the history of Chinese metaphysics.",
+      "capabilities": [
+        "7,921 条玄学事件",
+        "27,196 条历代天象",
+        "3,469 位人物与典籍专题"
+      ],
+      "capabilitiesEn": [
+        "7,921 events",
+        "27,196 historical celestial records",
+        "3,469 figures and text topics"
+      ],
+      "status": "ready",
+      "statusNote": "资料随包离线读取；事件与天象可联动手动排盘，但不自动下结论。",
+      "statusNoteEn": "Data is bundled for offline reading; events and records can seed a manual chart, without automatically drawing conclusions.",
+      "sourceCapability": "page",
+      "subtabs": []
+    },
+    {
+      "id": "astrochart3D",
+      "name": "3D星盘",
+      "nameEn": "3D Chart",
+      "group": "工具",
+      "kind": "chart3d",
+      "summary": "在三维天球中查看星体、轨道与黄道结构。",
+      "summaryEn": "Inspect bodies, orbits and ecliptic structure on a three-dimensional celestial sphere.",
+      "capabilities": [
+        "三维天球与星体位置",
+        "轨道与黄道视图",
+        "与真实星历结果联动"
+      ],
+      "capabilitiesEn": [
+        "3D sphere and body positions",
+        "Orbit and ecliptic views",
+        "Driven by real ephemeris results"
+      ],
+      "status": "ready",
+      "statusNote": "星体位置来自星历结果；不被支持的图层会明确显示未取数。",
+      "statusNoteEn": "Body positions come from ephemeris results; unsupported layers are marked unavailable.",
+      "sourceCapability": "calculate-chart",
+      "subtabs": []
+    },
+    {
+      "id": "astrodata",
+      "name": "数据库",
+      "nameEn": "Astro Database",
+      "group": "工具",
+      "kind": null,
+      "summary": "名人星盘案例库，可检索并带入排盘工作台。",
+      "summaryEn": "A celebrity chart database that can be searched and loaded into the workbench.",
+      "capabilities": [
+        "59,199 份名人案例",
+        "多维检索与筛选",
+        "一键带入多技法排盘"
+      ],
+      "capabilitiesEn": [
+        "59,199 cases",
+        "Multi-field search and filtering",
+        "One-click loading into multiple techniques"
+      ],
+      "status": "ready",
+      "statusNote": "案例数据随包离线检索；Rodden 评级等来源字段按原库保留。",
+      "statusNoteEn": "Cases are searched offline from bundled data; source fields such as Rodden ratings are preserved.",
+      "sourceCapability": "page",
+      "subtabs": []
+    },
+    {
+      "id": "zeri",
+      "name": "择日",
+      "nameEn": "Electional Astrology",
+      "group": "工具",
+      "kind": "zeri",
+      "summary": "多个择日分册与条件筛选，支持本地扫描与方案保存。",
+      "summaryEn": "Multiple electional workbooks with condition filters, local scanning and saved schemes.",
+      "capabilities": [
+        "十个择日分册入口",
+        "本地扫描与条件构建",
+        "方案库与结果预览"
+      ],
+      "capabilitiesEn": [
+        "Ten electional workbooks",
+        "Local scanning and condition building",
+        "Saved schemes and result previews"
+      ],
+      "status": "partial",
+      "statusNote": "多数分册可本地起盘；印度择日扫描与部分七政远端扫描需后端。",
+      "statusNoteEn": "Most workbooks cast charts locally; Vedic electional scanning and some remote Seven Luminaries scans require a backend.",
+      "sourceCapability": "client",
+      "subtabs": [
+        {
+          "id": "tianxing",
+          "label": "天星择日",
+          "labelEn": "Astrological",
+          "kind": "zeri",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "qimenzeri",
+          "label": "奇门择日",
+          "labelEn": "Qi Men",
+          "kind": "zeri",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "huanglizeri",
+          "label": "黄历择日",
+          "labelEn": "Almanac",
+          "kind": "zeri",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "bazizeri",
+          "label": "八字择日",
+          "labelEn": "Bazi",
+          "kind": "zeri",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "taiyizeri",
+          "label": "太乙择日",
+          "labelEn": "Tai Yi",
+          "kind": "zeri",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "ziweizeri",
+          "label": "紫微择日",
+          "labelEn": "Zi Wei",
+          "kind": "zeri",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "liurengzeri",
+          "label": "六壬择日",
+          "labelEn": "Liu Ren",
+          "kind": "zeri",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "sanshizeri",
+          "label": "三式择日",
+          "labelEn": "Three Styles",
+          "kind": "zeri",
+          "status": "ready",
+          "note": "",
+          "noteEn": ""
+        },
+        {
+          "id": "qizhengzeri",
+          "label": "七政择日",
+          "labelEn": "Seven Luminaries",
+          "kind": "zeri",
+          "status": "partial",
+          "note": "部分远端扫描需后端。",
+          "noteEn": "Some remote scans require a backend."
+        },
+        {
+          "id": "indiazeri",
+          "label": "印度择日",
+          "labelEn": "Vedic",
+          "kind": "zeri",
+          "status": "needs-backend",
+          "note": "印度择日选举扫描端点尚未随本机。",
+          "noteEn": "The Vedic electional scan endpoint is not bundled locally."
+        }
+      ]
+    }
+  ]
+}

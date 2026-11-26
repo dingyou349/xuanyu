@@ -1,0 +1,71 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "福州 119e19 / 26n04、东八区。占星地图取星阙等距投影及 Java /location/acg 的日月中天线；骰子以 Java /predict/dice 固定太阳、摩羯、十宫的掷出值；卜卦为经典主流、Regiomontanus、托勒密界、综合能否成事；择日为现代主流婚嫁；世俗为现代回归整宫春分年盘，Java /chart 同一入宫时刻；巴比伦为现代实位 A 规范、春分白羊 10°、塞琉古纪元。"
+  },
+  "clock": "2026-11-20T03:58:35.000Z",
+  "profile": {
+    "name": "辅盘合成样例",
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:58:35",
+    "zone": "+08:00",
+    "latitude": 26.066666666666666,
+    "longitude": 119.31666666666666,
+    "cityName": "福州"
+  },
+  "cases": {
+    "acg": {
+      "root": "[aria-label='占星地图'] svg:has(.acg-lines)",
+      "fields": [
+        { "selector": ".acg-lines > path[style*='pointer']:nth-child(1 of path[style*='pointer'])", "read": "svg-map-meridian", "expected": "116.74" },
+        { "selector": ".acg-lines > path[style*='pointer']:nth-child(6 of path[style*='pointer'])", "read": "svg-map-meridian", "expected": "-120.91" }
+      ]
+    },
+    "aux-dice": {
+      "root": "svg[aria-label='骰子星盘']",
+      "action": ["见证奇迹", "投掷骰子"],
+      "randomDraws": [0.0005, 0.0095, 0.0095],
+      "fields": [
+        { "selector": "[data-natal-point='Sun']", "read": "svg-longitude", "expected": "297.84" },
+        { "selector": "[data-natal-point='Moon']", "read": "svg-longitude", "expected": "358.96" }
+      ]
+    },
+    "horary": {
+      "scope": "document",
+      "root": "[aria-label='卜卦裁决']",
+      "setup": [{ "selector": "button[aria-label='卜卦判读']", "mobileOnly": true }],
+      "fields": [
+        { "selector": ":scope > p:first-of-type", "expected": "倾向：不成 / 受阻" }
+      ]
+    },
+    "electional": {
+      "scope": "document",
+      "root": "[aria-label='择日盘判定']",
+      "setup": [{ "selector": "button[aria-label='择日判读']", "mobileOnly": true }],
+      "fields": [
+        { "selector": ":scope > div:first-child > span:first-child", "expected": "62 /100" },
+        { "selector": ":scope > div:nth-child(2)", "expected": "结婚/订婚择日：中等（62 分）。主要代价：命主（土星）逆行。" }
+      ]
+    },
+    "mundane": {
+      "root": "svg[aria-label='世俗星盘']",
+      "setup": [{ "selector": "button[aria-label='世俗参数']", "mobileOnly": true }],
+      "action": ["排入宫盘"],
+      "fields": [
+        { "selector": "[data-natal-point='Moon']", "read": "svg-longitude", "expected": "20.52" },
+        { "selector": "[data-natal-point='Jupiter']", "read": "svg-longitude", "expected": "105.23" }
+      ]
+    },
+    "babylonian": {
+      "scope": "document",
+      "root": ".babylon-reference-readout",
+      "setup": [{ "selector": "button[aria-label='巴比伦判读']", "mobileOnly": true }],
+      "fields": [
+        { "selector": ".babylon-planet-position", "read": "text-sequence", "expected": "双鱼 3°49′ zibbātu / KUN\n天蝎 2°42′ GÍR.TAB\n狮子 1°3′ UR.A (UR.GU.LA)\n处女 28°28′ AB.SÍN\n天秤 13°15′ RÍN (ZIB.BA)\n双鱼 13°11′ zibbātu / KUN\n狮子 2°27′ UR.A (UR.GU.LA)" }
+      ]
+    }
+  }
+}

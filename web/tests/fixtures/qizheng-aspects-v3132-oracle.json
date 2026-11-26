@@ -1,0 +1,307 @@
+{
+  "revision": "af88b0de95796e3b3024ca9f7709bd5312a96f7e",
+  "hashes": {
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/guolao/GuoLaoMoiraWheel.js": "ab0fa2f343643b6ca5179ae009e74f5f20e215eab100f6615af48238a951a36b",
+    "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/constants/AstroConst.js": "9dd993ddd15427ee2832afdc92de578cbcc487edc6b78736cc68cb852709dcaf"
+  },
+  "cases": [
+    {
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 0,
+            "ra": 0,
+            "lonspeed": 1,
+            "raspeed": 2
+          },
+          {
+            "id": "Moon",
+            "lon": 60,
+            "ra": 89,
+            "lonspeed": 13,
+            "raspeed": -2
+          }
+        ]
+      },
+      "opts": {
+        "aspectSet": [
+          "刑"
+        ]
+      },
+      "pairs": [
+        {
+          "a": "Sun",
+          "b": "Moon",
+          "aspect": "刑",
+          "target": 90,
+          "orb": 1,
+          "state": "离相"
+        }
+      ]
+    },
+    {
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 0,
+            "ra": 10,
+            "lonspeed": 1
+          },
+          {
+            "id": "Mercury",
+            "lon": 135,
+            "ra": 160,
+            "lonspeed": 0.1
+          }
+        ]
+      },
+      "opts": {
+        "aspectSet": [
+          "半刑"
+        ],
+        "aspectOrbs": {
+          "半刑": 0
+        }
+      },
+      "pairs": [
+        {
+          "a": "Sun",
+          "b": "Mercury",
+          "aspect": "半刑",
+          "target": 135,
+          "orb": 0,
+          "state": "精确"
+        }
+      ]
+    },
+    {
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "ra": 359,
+            "raspeed": 2
+          },
+          {
+            "id": "South Node",
+            "ra": 89,
+            "raspeed": 0,
+            "lonspeed": 1
+          },
+          {
+            "id": "North Node",
+            "ra": 179,
+            "raspeed": 0,
+            "lonspeed": -1
+          },
+          {
+            "id": "Purple Clouds",
+            "ra": 119
+          },
+          {
+            "id": "Dark Moon",
+            "ra": 59
+          }
+        ]
+      },
+      "opts": {
+        "aspectSet": [
+          "刑"
+        ]
+      },
+      "pairs": [
+        {
+          "a": "Sun",
+          "b": "South Node",
+          "aspect": "刑",
+          "target": 90,
+          "orb": 0,
+          "state": "精确"
+        },
+        {
+          "a": "South Node",
+          "b": "North Node",
+          "aspect": "刑",
+          "target": 90,
+          "orb": 0,
+          "state": "精确"
+        }
+      ]
+    },
+    {
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "ra": 0,
+            "raspeed": 1
+          },
+          {
+            "id": "Moon",
+            "ra": 90.5,
+            "raspeed": 0
+          },
+          {
+            "id": "Mercury",
+            "ra": 30,
+            "raspeed": 0
+          }
+        ]
+      },
+      "opts": {
+        "aspectSet": [
+          "刑",
+          "四合"
+        ],
+        "aspectOrbs": {
+          "刑": 1
+        },
+        "hiddenPlanets": [
+          "月"
+        ]
+      },
+      "pairs": [
+        {
+          "a": "Sun",
+          "b": "Mercury",
+          "aspect": "四合",
+          "target": 30,
+          "orb": 0,
+          "state": "精确"
+        }
+      ]
+    },
+    {
+      "chart": {
+        "params": {
+          "doubingSu28": 4
+        },
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 0,
+            "ra": 10,
+            "lonspeed": 1
+          },
+          {
+            "id": "Moon",
+            "lon": 90,
+            "ra": 80,
+            "lonspeed": 2
+          }
+        ]
+      },
+      "opts": {
+        "aspectSet": [
+          "刑"
+        ]
+      },
+      "pairs": [
+        {
+          "a": "Sun",
+          "b": "Moon",
+          "aspect": "刑",
+          "target": 90,
+          "orb": 0,
+          "state": "精确"
+        }
+      ]
+    },
+    {
+      "chart": {
+        "params": {
+          "doubingSu28": 2
+        },
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 0,
+            "ra": 10,
+            "raspeed": 1
+          },
+          {
+            "id": "Moon",
+            "lon": 60,
+            "ra": 100,
+            "raspeed": 2
+          }
+        ]
+      },
+      "opts": {
+        "aspectSet": [
+          "刑"
+        ]
+      },
+      "pairs": [
+        {
+          "a": "Sun",
+          "b": "Moon",
+          "aspect": "刑",
+          "target": 90,
+          "orb": 0,
+          "state": "精确"
+        }
+      ]
+    },
+    {
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "ra": 0
+          },
+          {
+            "id": "Moon",
+            "ra": 0
+          }
+        ]
+      },
+      "opts": {
+        "aspectSet": []
+      },
+      "pairs": []
+    },
+    {
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "ra": 0
+          },
+          {
+            "id": "Moon",
+            "ra": 31
+          }
+        ]
+      },
+      "opts": {
+        "aspectSet": [
+          "會",
+          "四合"
+        ],
+        "aspectOrbs": {
+          "會": 35,
+          "四合": 2
+        }
+      },
+      "pairs": [
+        {
+          "a": "Sun",
+          "b": "Moon",
+          "aspect": "會",
+          "target": 0,
+          "orb": 31,
+          "state": "—"
+        }
+      ]
+    }
+  ]
+}

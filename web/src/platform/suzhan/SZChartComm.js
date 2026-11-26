@@ -1,0 +1,136 @@
+/* [vendored-suzhan] 星阙原版逐字移植（Windows Horosa-Web）
+ * 原版路径: components/suzhan/SZChartComm.js
+ * 原版 sha256: 4e368d723f642bdeb9ecfa97cab3ca76844e08fa24b2a8dcb64eb88fac229c7e
+ * 归一化 6 处声明变更（import 路径 / require→import / JSX 扩展名），逐条见
+ *   web/tests/fixtures/suzhan-original-source-oracle.json（meta.files["SZChartComm.js"].normalizations）
+ * 正文与原版逐字一致；还原校验: web/tests/suzhan-vendored-sha256.test.ts
+ */// ── vendored-body-begin ──
+import * as d3 from 'd3';
+import * as AstroConst from '../../renderers/astroClassical/astroConst.js';
+import Su28Chart from './Su28Chart.js';
+import * as SZConst from './SZConst.js';
+import {randomStr, creatTooltip, positionFloatingTooltip} from './helper.js';
+import * as AstroText from '../../renderers/astroClassical/astroText.js';
+import {splitDegree, } from './astroHelper.js';
+
+
+class SZChartComm {
+	// color 按访问时读当前调色板(切明暗后重画即新色);显式赋值仍优先 —— 构造期 this.x = AstroColor.y 会把旧主题的色存进实例
+	get color(){ return this._colorOverride !== undefined ? this._colorOverride : AstroConst.AstroColor.Stroke; }
+	set color(v){ this._colorOverride = v; }
+	constructor(option){
+		this.chartId = option.chartId;
+		this.owner = option.owner;
+		this.fields = option.fields;
+		this.chartObj = option.chartObj;
+
+		this.x = option.x;
+		this.y = option.y;
+		this.width = option.width;
+		this.height = option.height;
+
+		this.divTooltip = option.divTooltip;
+		this.onTipClick = option.onTipClick;
+
+		this.id = 'chart' + randomStr(8);
+
+		this.dirIndex = null;
+
+		this.houses = [];
+		this.svg = null;
+
+		this.su28Offset = option.su28Offset ? option.su28Offset : 50;
+		this.su28OffsetY = this.su28Offset*this.height/this.width;
+		this.su28Options = {
+			...option,
+			x: this.x + this.su28Offset,
+			y: this.y + this.su28OffsetY,
+			width: this.width - this.su28Offset * 2,
+			height: this.height - this.su28OffsetY * 2,
+		}
+
+		this.su28chart = new Su28Chart(this.su28Options);
+
+		this.fontSize = 18;
+		this.bgColor = SZConst.getHouseColor(0);
+		this.margin = 3;
+		this.fontFamily = [
+			AstroConst.NormalFont,
+			AstroConst.NormalFont,
+			AstroConst.NormalFont,
+			AstroConst.NormalFont,
+			AstroConst.AstroChartFont,
+			AstroConst.NormalFont,
+		];
+
+	}
+
+	genTooltipByTips(titleSvg, tipobj){
+		creatTooltip(this.divTooltip, titleSvg, tipobj, this.onTipClick);
+	}
+
+	genTooltip(titleSvg, houseObj, name){
+		if(this.divTooltip === undefined || this.divTooltip === null){
+			return;
+		}
+		
+		let tipobj = {
+			title: name,
+			tips: null,
+		};
+
+		let lbl = name;
+		if(lbl === undefined || lbl === null){
+			if(houseObj.name){
+				lbl = houseObj.name;
+				if(houseObj.wuxing){
+					lbl = lbl + houseObj.wuxing
+				}
+				if(houseObj.animal){
+					lbl = lbl + ', ' + houseObj.name + houseObj.animal;
+				}
+			}else{
+				lbl = AstroText.AstroMsgCN[houseObj.id];
+				if(lbl === undefined || lbl === null){
+					lbl = '';
+				}
+			}
+		}
+
+		if(houseObj.type && (houseObj.type === 'Planet' || houseObj.type === 'Generic')){
+			let sigdeg = houseObj.ra / 30;
+			let sigidx = Math.floor(sigdeg);
+			let sigdegs = splitDegree(houseObj.ra - sigidx*30);
+			let rasig = AstroConst.LIST_SIGNS[sigidx];
+			let zi = AstroText.AstroZiMsg[rasig];
+			let degstr = sigdegs[0] + 'º' + zi + sigdegs[1] + "'";
+			lbl = lbl + ' ' + degstr;
+		}
+
+		let degs = splitDegree(houseObj.ra);
+		tipobj.title = lbl + "";
+		tipobj.tips = ['RA:' +  degs[0] + 'º' + degs[1] + "'； " + Math.round(houseObj.ra*10000)/10000+ 'º'] ;
+
+		titleSvg.on('mouseover', (evt)=>{
+			let degs = splitDegree(houseObj.ra);
+			let str = lbl + '<br />RA:' +  degs[0] + 'º' + degs[1] + "'； " + Math.round(houseObj.ra*10000)/10000+ 'º' ;
+			this.divTooltip.transition()		
+				.duration(200)		
+				.style("opacity", .9);
+			this.divTooltip.html(str);
+			positionFloatingTooltip(this.divTooltip, evt);
+		}).on('mouseout', (evt)=>{
+			this.divTooltip.transition()		
+				.duration(500)		
+				.style("opacity", 0);
+		}).on('click', (evt)=>{
+			if(this.onTipClick){
+				this.onTipClick(tipobj);
+			}
+		});
+	}
+
+
+}
+
+export default SZChartComm;

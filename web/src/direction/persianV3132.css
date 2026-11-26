@@ -1,0 +1,49 @@
+.direction-persian .persian-head { flex: 0 0 auto; min-width: 0; }
+.direction-persian .persian-side .timed-predictive-heading h3 { margin: 0; font-size: 16px; font-weight: 600; }
+.direction-persian .persian-side .timed-predictive-heading h3 small { color: var(--persian-muted); font-size: 12px; font-weight: 400; }
+.direction-persian .persian-side .timed-predictive-heading details { flex: 0 0 auto; white-space: nowrap; }
+.direction-persian .persian-settings { margin-bottom: 8px; }
+.direction-persian .persian-settings .pd-tool-group { align-items:stretch; }
+.direction-persian .persian-settings [data-slot="select-trigger"] { padding-inline:6px; gap:4px; }
+.direction-persian .persian-side .persian-summary { margin: 6px 0; color: var(--persian-muted); }
+.direction-persian .persian-near-table, .direction-persian .persian-full-table { overscroll-behavior: contain; }
+.direction-persian .persian-side table { width: 100%; }
+.direction-persian .persian-side thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-surface-elevated, var(--xy-bg-deep, #202124)); }
+.direction-persian .persian-wheel > [role="status"], .direction-persian .persian-wheel > [role="alert"] { margin: 4px 0; font-size: 12px; }
+
+@media (min-width: 1000px) {
+ .direction-persian.direction-persian { grid-template-columns: minmax(0, 56fr) minmax(300px, 44fr); gap: 18px; }
+ .direction-persian .persian-side { left: 0; width: 100%; }
+ .direction-persian .persian-near-table { flex: 1 1 0; }
+ .direction-persian .persian-full-table { flex: 2 1 0; }
+}
+@container persian-side (max-width: 360px) {
+ .direction-persian .timed-predictive-time { grid-template-columns: 32px minmax(0,1.2fr) 32px minmax(0,.9fr) minmax(0,.9fr); }
+ .direction-persian .timed-predictive-time > :first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+ .direction-persian .persian-side .timed-predictive-time button { min-height: 40px; }
+ .direction-persian .persian-near-table, .direction-persian .persian-full-table { max-height: 40vh; }
+ .direction-persian .persian-side .horosa-pd-pixel-table th, .direction-persian .persian-side .horosa-pd-pixel-table td { white-space: nowrap; }
+}
+
+.persian-scroll-hint { display:none; }
+@media (min-width: 768px) { .direction-persian .persian-extra { grid-column: 1 / -1; } }
+@media (max-width:767px) {
+ .direction-persian.xy-mobile-workbench { display:block; padding-right:0; }
+ .direction-persian .persian-mobile-summary { margin:8px 0; color:var(--xy-text-muted); font-size:13px; }
+ .persian-mobile-overlay .persian-scroll-hint { display:inline; color:var(--xy-text-muted); font-size:12px; font-weight:400; }
+ .persian-mobile-overlay .persian-settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+ .persian-mobile-overlay .persian-settings .pd-tool-group { min-width:0; }
+ .persian-mobile-overlay .persian-settings [role="combobox"] { min-height:44px; }
+ .persian-mobile-overlay :is(.persian-near-table:not([data-slot="table"]),.persian-full-table:not([data-slot="table"]),.desktop-table-container) { display:block; overflow:auto; }
+ .persian-mobile-overlay :is(.persian-near-table,.persian-full-table,.desktop-table-container) { max-width:100%; }
+ .persian-mobile-overlay :is(.persian-near-table,.persian-full-table) { max-height:40vh; }
+ .persian-mobile-overlay table:not([data-slot="table"]).horosa-pd-pixel-table:not([data-slot="table"]) { color:var(--xy-text); }
+ .persian-mobile-overlay table.horosa-pd-pixel-table { display:table; width:100%; min-width:360px; }
+ .persian-mobile-overlay table:not([data-slot="table"]).horosa-pd-pixel-table:not([data-slot="table"]) :is(th,td) { color:var(--xy-text); background:var(--xy-surface); }
+ .persian-mobile-overlay table.horosa-pd-pixel-table :is(th,td) { white-space:nowrap; }
+ .persian-mobile-overlay table:not([data-slot="table"]).horosa-pd-pixel-table:not([data-slot="table"]) thead th { background:var(--xy-surface-sunken); }
+ .persian-mobile-overlay table.horosa-pd-pixel-table tr.persian-current-range td { background:var(--xy-accent-soft); }
+ .persian-mobile-overlay .persian-extra > summary { min-height:44px; padding-block:10px; }
+}

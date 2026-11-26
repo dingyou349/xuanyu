@@ -1,0 +1,404 @@
+{
+  "metadata": {
+    "source": "current unmodified Python WebCalcSrv; CherryPy transport shim only; raw requests",
+    "createdUtc": "2026-11-16T17:24:02.463291+00:00",
+    "referenceHead": "1f86099610876ae7a4ba6d8c36840a483d57c916",
+    "sourceSha256": {
+      "astropy/websrv/webcalc.py": "ba3e6ffa3f730f386f381648613708840853f04295e13a54e7e1b25bc6d417c1",
+      "astropy/websrv/helper.py": "496e42bab8783b74f2333d31045890cef525bb3ccd88c7f607094375b92ffe5f",
+      "flatlib-ctrad2/flatlib/const.py": "c0caa5d10a9089f81a94da284d1bf3ff81874935bef1bdf18c86c12682bb3875",
+      "flatlib-ctrad2/flatlib/utils.py": "7cb9f01d92f6d5d85ba4ea9268966f93df48c7864b4451df31a6b9f13196e0ed"
+    },
+    "recorderSha256": "df8f85b9b5b19b26c461ba3addd9a8a73801f368837db87f2d9ae25bd140f0e0",
+    "pythonVersion": "3.11.7 | packaged by Anaconda, Inc. | (main, Dec 15 2023, 18:05:47) [MSC v.1916 64 bit (AMD64)]",
+    "pythonExecutable": "C:\\ProgramData\\anaconda3\\python.exe",
+    "swissephVersion": "2.10.03",
+    "swissephModule": "C:\\Users\\mi\\Desktop\\Horosa\\horosa-mobile\\.runtime\\core\\90269b7e14cece298898d9c408e8f687feba5ae0a9a0bc04cb055cc1936dbc30\\python\\Lib\\site-packages\\swisseph.cp311-win_amd64.pyd",
+    "swissephModuleSha256": "b2b3277b7fb4b96b2ada7207b1362becbc9a4653903ba92878999558cce23b9e",
+    "jsonpickleVersion": "4.1.1",
+    "jsonpickleModuleSha256": "2df9fb71e35e002bef911412e3c17fef8d3f8395f2eda4df7ee0ef3b227bcfe3",
+    "workingDirectory": "C:\\Users\\mi\\Desktop\\Horosa\\horosa-mobile",
+    "environment": {
+      "SE_EPHE_PATH": null,
+      "HOROSA_SWISSEPH_PATH": null,
+      "HOROSA_SWISSEPH_MODE": null
+    },
+    "caseCount": 20,
+    "unhandledExceptions": 0
+  },
+  "cases": [
+    {
+      "kind": "cotrans",
+      "name": "negative-integer-type",
+      "request": {
+        "lon": 120,
+        "lat": 12,
+        "type": -1
+      },
+      "expected": {
+        "lon": 125.15395145602747,
+        "lat": 31.851610023100402
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "cotrans",
+      "name": "negative-float-type",
+      "request": {
+        "lon": 120,
+        "lat": 12,
+        "type": -1.0
+      },
+      "expected": {
+        "lon": 125.15395145602747,
+        "lat": 31.851610023100402
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "cotrans",
+      "name": "positive-integer-type",
+      "request": {
+        "lon": 120,
+        "lat": 12,
+        "type": 1
+      },
+      "expected": {
+        "lon": 119.62932918385744,
+        "lat": -8.407509565704515
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "cotrans",
+      "name": "negative-string-type",
+      "request": {
+        "lon": 120,
+        "lat": 12,
+        "type": "-1"
+      },
+      "expected": {
+        "lon": 119.62932918385744,
+        "lat": -8.407509565704515
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "cotrans",
+      "name": "fractional-type",
+      "request": {
+        "lon": 120,
+        "lat": 12,
+        "type": -1.9
+      },
+      "expected": {
+        "lon": 119.62932918385744,
+        "lat": -8.407509565704515
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "cotrans",
+      "name": "null-type",
+      "request": {
+        "lon": 120,
+        "lat": 12,
+        "type": null
+      },
+      "expected": {
+        "lon": 119.62932918385744,
+        "lat": -8.407509565704515
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "cotrans",
+      "name": "empty-array-type",
+      "request": {
+        "lon": 120,
+        "lat": 12,
+        "type": []
+      },
+      "expected": {
+        "lon": 119.62932918385744,
+        "lat": -8.407509565704515
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "cotrans",
+      "name": "missing-type",
+      "request": {
+        "lon": 120,
+        "lat": 12
+      },
+      "expected": {
+        "err": "param error"
+      },
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows\\local\\workspace\\Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c\\astropy\\websrv\\webcalc.py\", line 55, in cotrans\n    cotype = data['type']\n             ~~~~^^^^^^^^\nKeyError: 'type'\n",
+      "unhandledException": null
+    },
+    {
+      "kind": "cotrans",
+      "name": "string-longitude",
+      "request": {
+        "lon": "120",
+        "lat": 12,
+        "type": -1
+      },
+      "expected": {
+        "err": "param error"
+      },
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows\\local\\workspace\\Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c\\astropy\\websrv\\webcalc.py\", line 60, in cotrans\n    res = swisseph.cotrans([lon, lat, 1], obliquity)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: swisseph.cotrans: coord: item 0 is not a number\n",
+      "unhandledException": null
+    },
+    {
+      "kind": "cotrans",
+      "name": "boolean-coordinates",
+      "request": {
+        "lon": true,
+        "lat": false,
+        "type": -1
+      },
+      "expected": {
+        "lon": 0.9174918812632793,
+        "lat": 0.3977715073938452
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "ecliptic-integer",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordType": 0,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "azimuth": 245.40580052570638,
+        "altitudeTrue": 20.969173550323195,
+        "altitudeAppa": 21.00947681596213
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "equatorial-integer",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordType": 1,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "azimuth": 265.02184789105956,
+        "altitudeTrue": 12.882799519111542,
+        "altitudeAppa": 12.948806442023189
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "boolean-type",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordType": true,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "azimuth": 265.02184789105956,
+        "altitudeTrue": 12.882799519111542,
+        "altitudeAppa": 12.948806442023189
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "float-type",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordType": 0.0,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "err": "param error"
+      },
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows\\local\\workspace\\Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c\\astropy\\websrv\\webcalc.py\", line 33, in azimuth\n    res = swisseph.azalt(jdn, coordType, [lon, lat, height], press, temp, [coordLon, coordLat, 0.0])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: 'float' object cannot be interpreted as an integer\n",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "string-type",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordType": "1",
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "err": "param error"
+      },
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows\\local\\workspace\\Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c\\astropy\\websrv\\webcalc.py\", line 33, in azimuth\n    res = swisseph.azalt(jdn, coordType, [lon, lat, height], press, temp, [coordLon, coordLat, 0.0])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: 'str' object cannot be interpreted as an integer\n",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "missing-type",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "err": "param error"
+      },
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows\\local\\workspace\\Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c\\astropy\\websrv\\webcalc.py\", line 29, in azimuth\n    coordType = data['coordType']\n                ~~~~^^^^^^^^^^^^^\nKeyError: 'coordType'\n",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "integer-type-overflow",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordType": 4294967296,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "err": "param error"
+      },
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows\\local\\workspace\\Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c\\astropy\\websrv\\webcalc.py\", line 33, in azimuth\n    res = swisseph.azalt(jdn, coordType, [lon, lat, height], press, temp, [coordLon, coordLat, 0.0])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nOverflowError: Python int too large to convert to C long\n",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "string-julian-day",
+      "request": {
+        "jdn": "2451545.0",
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordType": 0,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "err": "param error"
+      },
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows\\local\\workspace\\Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c\\astropy\\websrv\\webcalc.py\", line 33, in azimuth\n    res = swisseph.azalt(jdn, coordType, [lon, lat, height], press, temp, [coordLon, coordLat, 0.0])\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nTypeError: must be real number, not str\n",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "boolean-longitude",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": true,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordType": 0,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "azimuth": 159.30706875677706,
+        "altitudeTrue": -14.964920372039188,
+        "altitudeAppa": -14.964920372039188
+      },
+      "stdout": "",
+      "stderr": "",
+      "unhandledException": null
+    },
+    {
+      "kind": "azimuth",
+      "name": "missing-pressure",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "coordType": 0,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "expected": {
+        "err": "param error"
+      },
+      "stdout": "",
+      "stderr": "Traceback (most recent call last):\n  File \"C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows\\local\\workspace\\Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c\\astropy\\websrv\\webcalc.py\", line 28, in azimuth\n    press = data['press']\n            ~~~~^^^^^^^^^\nKeyError: 'press'\n",
+      "unhandledException": null
+    }
+  ]
+}

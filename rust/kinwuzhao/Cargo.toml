@@ -1,0 +1,19 @@
+[package]
+name = "kinwuzhao"
+version = "0.1.0"
+edition = "2021"
+
+# 五兆（wuzhao）契约迁移 crate：旧核心 `.runtime/core/.../project/vendor/kinwuzhao`
+# （config.py / jieqi.py / kinwuzhao.py）+ `astropy/websrv/webwuzhaosrv.py` 的 Rust 还原。
+# 依赖 horosa-bazi（L0b）复用全仓唯一星历口径：24 节气交节时刻
+# （`traditional_solar_terms`，Swiss 2.10.03）与定朔农历（`bazi_lunar`，寿星表）。
+# 本 crate **不**依赖 horosa-engine（避免反向依赖）；契约层 `horosa-engine/src/contract/wuzhao.rs`
+# 只是把 `Validated` 转成本 crate 的参数再调用 `kinwuzhao::pan`。
+[dependencies]
+serde_json = { version = "1.0", features = ["preserve_order", "arbitrary_precision"] }
+horosa-bazi = { path = "../horosa-bazi" }
+horosa-core = { path = "../horosa-core" }
+horosa-ephe = { path = "../horosa-ephe" }
+
+[dev-dependencies]
+flate2 = "1.1.10"

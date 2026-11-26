@@ -1,0 +1,118 @@
+{
+  "contractVersion": 1,
+  "technique": "fengshui",
+  "displayName": "理气风水",
+  "status": "draft",
+  "generatedBy": "acceptance/contracts/tools/build-contracts.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-fengshui-local-js"
+  },
+  "inputs": {
+    "yun": {
+      "type": "integer",
+      "precision": "C0",
+      "values": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9
+      ]
+    },
+    "zuoShan": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "子",
+        "丑",
+        "寅",
+        "卯",
+        "辰",
+        "巳",
+        "午",
+        "未",
+        "申",
+        "酉",
+        "戌",
+        "亥"
+      ]
+    },
+    "wuYunHalf": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "first",
+        "second"
+      ]
+    },
+    "zhaiType": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "yang",
+        "yin"
+      ]
+    },
+    "zuoGua": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "坎",
+        "坤",
+        "震",
+        "巽",
+        "乾",
+        "兌",
+        "艮",
+        "離"
+      ]
+    },
+    "ming": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "坎",
+        "坤",
+        "震",
+        "巽",
+        "乾",
+        "兌",
+        "艮",
+        "離"
+      ]
+    },
+    "mode": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "zhai",
+        "ming"
+      ]
+    }
+  },
+  "outputs": {
+    "daxuankong": {
+      "type": "object",
+      "precision": "C2"
+    },
+    "bazhai": {
+      "type": "object",
+      "precision": "C2"
+    }
+  },
+  "branches": [],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

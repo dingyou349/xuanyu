@@ -1,0 +1,219 @@
+/* ==========================================================================
+   HOROSA · 寰宇天象仪 · RED DOT AWARD DESIGN SYSTEM
+   Cosmic Obelisk & Celestial Precision Design Architecture
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  /* Color Palette: 墨夜 · 黑金（观象口径；运行时由 applyAppTheme 覆盖） */
+  --bg-space: var(--xy-bg);
+  --bg-canvas: var(--xy-bg-deep);
+  --bg-surface: var(--xy-surface);
+  --bg-surface-elevated: var(--xy-surface-raised);
+  --bg-surface-hover: var(--xy-surface-sunken);
+  --bg-input: var(--xy-surface-sunken);
+  --bg-glass-card: var(--xy-surface);
+  --card-bg: var(--bg-surface-elevated);
+  
+  /* Borders & Hairlines */
+  --border-subtle: var(--xy-border);
+  --border-hairline: var(--xy-border-strong);
+  --border-gold: var(--xy-border-strong);
+  --border-gold-glow: var(--xy-border-strong);
+
+  /* 暖金操作与强调 */
+  --gold-primary: var(--xy-accent);
+  --gold-light: var(--xy-accent-ink);
+  --gold-deep: var(--xy-accent-fill);
+  --gold-glow: var(--xy-accent-soft);
+  --gold-gradient: linear-gradient(135deg, var(--xy-accent-ink), var(--xy-accent), var(--xy-accent-fill));
+
+  /* Starlight & Planetary Hues（观象：改为一律低饱和） */
+  --starlight-cyan: #8facbf;
+  --planetary-indigo: #7f93a8;
+  --nebula-violet: #9a8fa8;
+  --aurora-teal: #6fa08d;
+
+  /* Five Elements (五行正色 · 观象低饱和版) */
+  --wuxing-metal: #c4c9bf;
+  --wuxing-wood: #7fb79a;
+  --wuxing-water: #8fa8c8;
+  --wuxing-fire: #d97757;
+  --wuxing-earth: #d0a85c;
+  /* Six-Ren stems share element hues; local metal/water contrast stays scoped. */
+  --horosa-liureng-stem-wood: var(--horosa-bazi-wood);
+  --horosa-liureng-stem-fire: var(--horosa-bazi-fire);
+  --horosa-liureng-stem-earth: var(--horosa-bazi-earth);
+
+  /* Classical Guoxue Craftsmanship Tokens (国学雅韵装饰与印信色) */
+  --guoxue-cinnabar: #a6392b;
+  --guoxue-cinnabar-glow: rgba(166, 57, 43, 0.22);
+  --guoxue-jade: #7fb79a;
+  --guoxue-amber: #c2a05a;
+  --guoxue-hairline-divider: linear-gradient(90deg, transparent 0%, var(--border-gold) 20%, var(--gold-primary) 50%, var(--border-gold) 80%, transparent 100%);
+
+  /* Typography Colors */
+  --text-primary: var(--xy-text);
+  --text-secondary: var(--xy-text-secondary);
+  --text-tertiary: var(--xy-text-muted);
+  --text-muted: var(--xy-text-muted);
+  --text-gold: var(--xy-accent);
+
+  /* Elevation Shadows & Glassmorphic Reflections */
+  --shadow-glass: none;
+  --shadow-card: none;
+  --shadow-glow: 0 0 25px rgba(212, 175, 55, 0.2);
+  --shadow-gold-button: 0 4px 20px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+
+  /* iOS 18 & iOS 26 Liquid Glass Core Tokens (液态玻璃超未来设计系统) */
+  --glass-blur: 36px;
+  --glass-blur-heavy: 52px;
+  --glass-saturate: 215%;
+  --glass-contrast: 106%;
+  --glass-specular-border: rgba(255, 255, 255, 0.24);
+  --glass-specular-top: inset 0 1.2px 1.5px 0 rgba(255, 255, 255, 0.65);
+  --glass-specular-bottom: inset 0 -1px 1px 0 rgba(0, 0, 0, 0.2);
+  --glass-inner-bevel: inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  --glass-elevation-shadow: 0 18px 48px -8px rgba(0, 0, 0, 0.45), 0 6px 18px -2px rgba(0, 0, 0, 0.22);
+  --glass-surface-gradient: linear-gradient(135deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 100%);
+  --glass-surface-bg: rgba(14, 22, 38, 0.72);
+  --glass-sheen: linear-gradient(135deg, rgba(212, 175, 55, 0.22) 0%, rgba(255, 255, 255, 0.08) 40%, rgba(10, 16, 28, 0.68) 100%);
+  --glass-rim-color: rgba(212, 175, 55, 0.45);
+  --glass-squircle-lg: 26px;
+  --glass-squircle-md: 18px;
+  --glass-squircle-sm: 12px;
+
+  /* iOS 26 Future Tokens */
+  --ios26-spring-curve: cubic-bezier(0.16, 1, 0.3, 1);
+  --ios26-radius-capsule: 9999px;
+  --ios26-radius-squircle: 28px;
+  --ios26-specular-rim: inset 0 1.2px 1.5px rgba(255, 255, 255, 0.7);
+  --ios26-specular-inner: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --ios26-optical-blur: blur(40px) saturate(215%) contrast(106%);
+
+  /* Geometry & Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+  --card-bg: var(--bg-surface-elevated);
+
+  /* Fonts */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "Kaiti SC", "SimSun", Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+
+  font-family: var(--font-sans);
+  color: var(--text-secondary);
+  background: var(--bg-space);
+  font-synthesis: none;
+  line-height: 1.65;
+  font-weight: 400;
+  font-size: 14px;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+}
+
+/* ==========================================================================
+   MULTI-THEME RED DOT PALETTES
+   ========================================================================== */
+
+/* Theme 1: 墨夜 · 黑金 (Default) */
+:root {
+  --bg-space: var(--xy-bg);
+  --bg-canvas: var(--xy-bg-deep);
+  --bg-surface: var(--xy-surface);
+  --bg-surface-elevated: var(--xy-surface-raised);
+  --bg-surface-hover: var(--xy-surface-sunken);
+  --bg-input: var(--xy-surface-sunken);
+  --bg-glass-card: var(--xy-surface);
+  --border-subtle: var(--xy-border);
+  --border-hairline: var(--xy-border-strong);
+  --border-gold: var(--xy-border-strong);
+  --border-gold-glow: var(--xy-border-strong);
+  --gold-primary: var(--xy-accent);
+  --gold-light: var(--xy-accent-ink);
+  --gold-deep: var(--xy-accent-fill);
+  --gold-glow: var(--xy-accent-soft);
+  --gold-gradient: linear-gradient(135deg, var(--xy-accent-ink), var(--xy-accent), var(--xy-accent-fill));
+  --text-primary: var(--xy-text);
+  --text-secondary: var(--xy-text-secondary);
+  --text-tertiary: var(--xy-text-muted);
+  --text-muted: var(--xy-text-muted);
+  --text-gold: var(--xy-accent);
+
+  /* BaZi Five Elements & Calligraphy Tokens */
+  --horosa-bazi-wood: #7fb79a;
+  --horosa-bazi-fire: #d97757;
+  --horosa-bazi-earth: #d0a85c;
+  --horosa-bazi-metal: #c4c9bf;
+  --horosa-bazi-water: #8fa8c8;
+  --horosa-bazi-interaction: #8e948c;
+  --horosa-gold: var(--xy-gold);
+
+  /* Sidebar Theme Tokens */
+  --bg-sidebar: var(--xy-surface-sunken);
+  --bg-sidebar-mobile: var(--xy-surface-sunken);
+  --border-sidebar: var(--xy-border);
+  --shadow-sidebar: none;
+  --brand-badge-bg: var(--xy-accent-fill);
+  --brand-badge-border: rgba(247, 239, 226, 0.42);
+  --brand-badge-glow: none;
+  --nav-btn-hover-bg: var(--xy-accent-soft);
+  --nav-btn-active-bg: var(--xy-accent-soft);
+  --nav-btn-active-border: var(--xy-border-strong);
+  --nav-btn-active-text: var(--xy-text);
+
+  /* iOS 26 Floating Capsule Dock Tokens */
+  --ios26-dock-bg: var(--xy-surface-sunken);
+  --ios26-dock-border: var(--xy-border);
+  --ios26-dock-shadow: none;
+  --ios26-dock-active-pill: rgba(214, 179, 106, 0.14);
+  --ios26-dock-active-border: var(--xy-border-strong);
+  --ios26-dock-active-glow: none;
+  --ios26-dock-active-text: var(--xy-text);
+  --ios26-dock-active-color: #d6b36a;
+}
+
+/* Theme 2: 玉衡青瓷 · Song Celadon Jade */
+
+/* Theme 3: 紫薇辰极 · Imperial Amethyst */
+
+/* Theme 4: 皓月素雪 · Moonlit Zen */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-space);
+  background-image: none;
+  background-attachment: fixed;
+  color: var(--text-secondary);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Custom Minimalist Scrollbars
+   对齐参考 styles.less:2-20：3px 宽、10px 圆角、颜色走主题变量，
+   避免硬编码暗色 rgba 在宣纸/亮色主题下仍是深色轨道。 */
+::-webkit-scrollbar {
+  width: 3px;
+  height: 3px;
+}
+::-webkit-scrollbar-track {
+  border-radius: 10px;
+  background: var(--xy-bg-deep, rgba(6, 9, 14, 0.6));
+}
+::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: var(--xy-border-strong, rgba(255, 255, 255, 0.16));
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--xy-accent, var(--gold-primary));
+}
+

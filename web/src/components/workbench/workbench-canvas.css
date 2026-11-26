@@ -1,0 +1,25 @@
+@reference "tailwindcss";
+
+[data-workbench-canvas] {
+  @apply grid min-h-0 min-w-0 rounded-(--xy-radius-md) border p-(--xy-space-2);
+  border-color: var(--xy-border);
+  background-color: var(--xy-surface);
+}
+
+[data-workbench-canvas="square"] {
+  @apply place-items-center;
+}
+
+.xy-workbench-square {
+  @apply grid aspect-square w-full min-w-0 place-items-center;
+}
+
+@media (min-width: 1024px) {
+  [data-workbench-height="fill"] [data-workbench-canvas="square"] {
+    container-type: size;
+  }
+
+  [data-workbench-height="fill"] [data-workbench-canvas="square"] > .xy-workbench-square {
+    inline-size: min(100cqi, 100cqb);
+  }
+}

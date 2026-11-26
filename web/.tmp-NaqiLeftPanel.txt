@@ -1,0 +1,108 @@
+function NaqiLeftPanel({ engine, vm, fileInputRef, onCanvasAction, onPickCenter }) {
+  const dis = !vm?.imgLoaded;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card$1, { title: "图片与房屋", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", onClick: () => {
+          fileInputRef.current?.click();
+          onCanvasAction?.();
+        }, children: "上传户型图" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => {
+          engine?.startDrawRect();
+          onCanvasAction?.();
+        }, children: "框选房屋" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.resetRect(), children: "重置" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: `矩形旋转角度 ${vm?.rectRotation ?? 0}°`, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "input",
+        {
+          type: "range",
+          min: -45,
+          max: 45,
+          step: 0.5,
+          disabled: dis,
+          value: vm?.rectRotation ?? 0,
+          "aria-label": "矩形旋转角度",
+          onChange: (e) => engine?.setRectRotation(e.target.value),
+          style: { width: "100%" }
+        }
+      ) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card$1, { title: "角度与门向", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: "单元门真北角度 (0-360°)", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "input",
+        {
+          type: "number",
+          min: 0,
+          max: 360,
+          step: 0.1,
+          placeholder: "例如 58.5",
+          disabled: dis,
+          "aria-label": "单元门真北角度",
+          value: vm?.unitAzimuth ?? "",
+          onChange: (e) => engine?.setUnitAngle(e.target.value)
+        }
+      ) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Field, { label: "入户门方向 (0-360°)", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "input",
+          {
+            type: "number",
+            min: 0,
+            max: 360,
+            step: 1,
+            disabled: dis,
+            "aria-label": "入户门方向",
+            value: vm?.doorImageAngle ?? "",
+            onChange: (e) => engine?.setDoorAngle(e.target.value)
+          }
+        ),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => {
+          engine?.startDrawDoor();
+          onCanvasAction?.();
+        }, style: { marginTop: 4 }, children: "在图上画入户门方向" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12, display: "flex", gap: 10, flexWrap: "wrap" }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          "单元门 ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: vm?.unitAngleText ?? "--" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          "入户门 ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: vm?.doorAngleText ?? "--" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+          "盘旋转 ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: vm?.diskRotationText ?? "--" })
+        ] })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(DiskSkinField, { engine, vm })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card$1, { title: "家具与设施标注", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: "选择标记类型", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        XQSelect$2,
+        {
+          ariaLabel: "标记类型",
+          disabled: dis,
+          value: vm?.markerType ?? MARKER_TYPES[0].id,
+          options: MARKER_TYPES.map((t) => ({ value: t.id, label: `${t.label}（${t.category === "wind" ? "气" : t.category === "water" ? "水" : "观"}）` })),
+          onChange: (value) => engine?.setMarkerType(value)
+        }
+      ) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 6 }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => {
+          engine?.startPlaceMarker();
+          onCanvasAction?.();
+        }, children: "放置标记" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.clearMarkers(), children: "清空标记" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 12, color: "#64748b" }, children: "点击画布放置，拖动可调整位置。" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(DiskCard, { engine, vm, onPickCenter }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Card$1, { title: "导出", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.exportPng(), children: "视图 PNG" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.exportReportPng(), children: "报告 PNG" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.exportReportPdf(), children: "报告 PDF" })
+    ] }) })
+  ] });
+}

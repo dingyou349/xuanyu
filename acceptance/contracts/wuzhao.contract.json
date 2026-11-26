@@ -1,0 +1,105 @@
+{
+  "contractVersion": 1,
+  "technique": "wuzhao",
+  "displayName": "五兆神卜",
+  "status": "draft",
+  "generatedBy": "acceptance/contracts/tools/build-contracts.mjs",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "time": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "zone": {
+      "type": "string",
+      "precision": "C1",
+      "required": true
+    },
+    "latitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "longitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "gender": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "male",
+        "female"
+      ],
+      "required": true
+    },
+    "hsys": {
+      "type": "integer",
+      "precision": "C0",
+      "default": 0
+    },
+    "zodiacal": {
+      "type": "integer",
+      "precision": "C0",
+      "values": [
+        0,
+        1
+      ],
+      "default": 0
+    },
+    "number": {
+      "type": "integer",
+      "precision": "C0",
+      "default": 0,
+      "range": [
+        0,
+        9
+      ]
+    }
+  },
+  "outputs": {
+    "ganzhi": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "gua": {
+      "type": "object",
+      "precision": "C2"
+    },
+    "solarTerm": {
+      "type": "string",
+      "precision": "C3"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.WUZHAO.NUMBER",
+      "option": "number",
+      "values": [
+        "0",
+        "3"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    }
+  ],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

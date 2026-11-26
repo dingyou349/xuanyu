@@ -1,0 +1,6 @@
+data/
+.data/
+*.pem
+*.key
+*.mv.db
+*.trace.db

@@ -1,0 +1,95 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙黄历模块，农历取 2026-11-20 格，老黄历及通书董公取同一日。日子馆取婚嫁、2026 年、单一男命，出生 2026-11-20 11:29:24 UTC+08:00，记录前 20 名顺序、日期、干支、建除和总分。"
+  },
+  "clock": "2026-11-20T03:29:24.000Z",
+  "profile": {
+    "name": "历法合成样例",
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:29:24",
+    "zone": "+08:00",
+    "latitude": 26.066666666666666,
+    "longitude": 119.31666666666666,
+    "cityName": "福州"
+  },
+  "cases": {
+    "fenzhi": {"root":"[aria-label='二十四节气交节时刻与四柱纳音']","source":"星阙 /jieqi/year 与二十四节气总览，复用 web/tests/fixtures/fenzhi-reference-year-fuzhou.json 的完整 24 项结果。","fields":[{"selector":".fenzhi-term-card h4","read":"text-sequence","expected":"小寒\n大寒\n立春\n雨水\n惊蛰\n春分\n清明\n谷雨\n立夏\n小满\n芒种\n夏至\n小暑\n大暑\n立秋\n处暑\n白露\n秋分\n寒露\n霜降\n立冬\n小雪\n大雪\n冬至"},{"selector":".term-card-time","read":"text-sequence","expected":"2026-01-05 16:23:09\n2026-01-20 09:44:56\n2026-02-04 04:02:08\n2026-02-18 23:51:56\n2026-03-05 21:58:59\n2026-03-20 22:45:57\n2026-04-05 02:39:59\n2026-04-20 09:39:06\n2026-05-05 19:48:44\n2026-05-21 08:36:44\n2026-06-05 23:48:22\n2026-06-21 16:24:30\n2026-07-07 09:56:57\n2026-07-23 03:13:05\n2026-08-07 19:42:45\n2026-08-23 10:18:48\n2026-09-07 22:41:17\n2026-09-23 08:05:13\n2026-10-08 14:29:17\n2026-10-23 17:37:56\n2026-11-07 17:52:04\n2026-11-22 15:23:21\n2026-12-07 10:52:31\n2026-12-22 04:50:14"},{"selector":".term-pillars-grid .pillar-gz","read":"text-sequence","expected":"乙巳\n戊子\n己卯\n壬申\n乙巳\n己丑\n甲午\n己巳\n乙巳\n己丑\n己酉\n丙寅\n丙午\n庚寅\n癸亥\n甲子\n丙午\n庚寅\n戊寅\n癸亥\n丙午\n辛卯\n癸巳\n癸亥\n丙午\n辛卯\n己酉\n乙丑\n丙午\n壬辰\n甲子\n己巳\n丙午\n癸巳\n己卯\n甲戌\n丙午\n癸巳\n乙未\n庚辰\n丙午\n癸巳\n庚戌\n戊子\n丙午\n甲午\n丙寅\n丙申\n丙午\n甲午\n壬午\n乙巳\n丙午\n乙未\n戊戌\n甲寅\n丙午\n乙未\n癸丑\n壬戌\n丙午\n丙申\n己巳\n己巳\n丙午\n丙申\n甲申\n乙亥\n丙午\n丁酉\n庚子\n庚辰\n丙午\n戊戌\n乙卯\n癸未\n丙午\n戊戌\n庚午\n乙酉\n丙午\n己亥\n乙酉\n乙酉\n丙午\n己亥\n庚子\n甲申\n丙午\n庚子\n乙卯\n辛巳\n丙午\n庚子\n庚午\n戊寅"},{"selector":".term-pillars-grid .pillar-ny","read":"text-sequence","expected":"覆灯火\n霹雳火\n城头土\n剑锋金\n覆灯火\n霹雳火\n砂中金\n大林木\n覆灯火\n霹雳火\n大驿土\n炉中火\n天河水\n松柏木\n大海水\n海中金\n天河水\n松柏木\n城头土\n大海水\n天河水\n松柏木\n长流水\n大海水\n天河水\n松柏木\n大驿土\n海中金\n天河水\n长流水\n海中金\n大林木\n天河水\n长流水\n城头土\n山头火\n天河水\n长流水\n砂中金\n白蜡金\n天河水\n长流水\n钗钏金\n霹雳火\n天河水\n砂中金\n炉中火\n山下火\n天河水\n砂中金\n杨柳木\n覆灯火\n天河水\n砂中金\n平地木\n大溪水\n天河水\n砂中金\n桑柘木\n大海水\n天河水\n山下火\n大林木\n大林木\n天河水\n山下火\n井泉水\n山头火\n天河水\n山下火\n壁上土\n白蜡金\n天河水\n平地木\n大溪水\n杨柳木\n天河水\n平地木\n路旁土\n井泉水\n天河水\n平地木\n井泉水\n井泉水\n天河水\n平地木\n壁上土\n井泉水\n天河水\n壁上土\n大溪水\n白蜡金\n天河水\n壁上土\n路旁土\n城头土"}]},
+    "nongli": {
+      "root": "[aria-label='农历整月网格']",
+      "fields": [
+        {
+          "selector": "[aria-label='2026-11-20'] span",
+          "expected": "十二"
+        },
+        {
+          "selector": "[aria-label='2026-11-20'] small",
+          "expected": "戊戌"
+        }
+      ]
+    },
+    "huangli": {
+      "root": "[aria-label='老黄历工作台']",
+      "fields": [
+        {
+          "selector": ".calendar-p4-cell[aria-selected='true'] .calendar-p4-cell-gz",
+          "expected": "戊戌"
+        },
+        {
+          "selector": ".calendar-p4-day-head span:first-of-type",
+          "expected": "二〇二六年十月十二（丙午年 己亥月 戊戌日 · 属马）"
+        },
+        {
+          "selector": ".calendar-p4-chips > span:nth-child(2)",
+          "expected": "黄道 · 金匮（吉）"
+        }
+      ]
+    },
+    "tongshu": {
+      "root": "[aria-label='董公用事宜忌']",
+      "fields": [
+        {
+          "selector": ":scope > div:first-child",
+          "expected": "本日通书宜「嫁娶」（宜 嫁娶）"
+        },
+        {
+          "selector": "[aria-label='董公断语'] > div",
+          "expected": "火星．甲戌月德，宜嫁娶、开张、出行、入宅，但不利动土、起造、埋葬、移居。丙戌、戊戌，百事凶败。"
+        }
+      ]
+    },
+    "rizi": {
+      "root": "[aria-label='个性化吉日榜']",
+      "fields": [
+        {
+          "selector": "tbody > tr > td:nth-child(1)",
+          "read": "text-sequence",
+          "expected": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20"
+        },
+        {
+          "selector": "tbody > tr > td:nth-child(2)",
+          "read": "text-sequence",
+          "expected": "2026-07-16\n2026-07-28\n2026-04-29\n2026-07-15\n2026-03-18\n2026-08-05\n2026-12-24\n2026-02-26\n2026-04-22\n2026-05-27\n2026-07-27\n2026-10-25\n2026-10-28\n2026-11-06\n2026-01-10\n2026-01-16\n2026-01-28\n2026-03-02\n2026-03-10\n2026-03-11"
+        },
+        {
+          "selector": "tbody > tr > td:nth-child(5)",
+          "read": "text-sequence",
+          "expected": "辛卯\n癸卯\n癸酉\n庚寅\n辛卯\n辛亥\n壬申\n辛未\n丙寅\n辛丑\n壬寅\n壬申\n乙亥\n甲申\n甲申\n庚寅\n壬寅\n乙亥\n癸未\n甲申"
+        },
+        {
+          "selector": "tbody > tr > td:nth-child(6)",
+          "read": "text-sequence",
+          "expected": "成\n成\n执\n危\n建\n定\n成\n执\n开\n成\n危\n开\n除\n开\n危\n除\n除\n收\n定\n执"
+        },
+        {
+          "selector": "tbody > tr > td:nth-child(9)",
+          "read": "text-sequence",
+          "expected": "13分\n13分\n12分\n12分\n11分\n11分\n11分\n10分\n10分\n10分\n10分\n10分\n10分\n10分\n9分\n9分\n9分\n9分\n9分\n9分"
+        }
+      ]
+    }
+  }
+}

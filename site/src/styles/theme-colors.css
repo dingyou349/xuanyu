@@ -1,0 +1,84 @@
+/* Generated from shared/design/tokens.ts by scripts/audit/gen-tokens.mjs. */
+:root,
+:root[data-theme="paper"] {
+  --xy-bg: #F1E8DA;
+  --xy-bg-deep: #E0D3BF;
+  --xy-surface: #FBF8F1;
+  --xy-surface-raised: #FFFCF6;
+  --xy-surface-sunken: #E9DECE;
+  --xy-border: #CDBB9D;
+  --xy-border-strong: #9A8157;
+  --xy-text: #172A26;
+  --xy-text-secondary: #3F5149;
+  --xy-text-muted: #4D5B53;
+  --xy-accent: #175B4D;
+  --xy-accent-fill: #12463D;
+  --xy-accent-contrast: #FFF8E8;
+  --xy-accent-soft: #D2E0D6;
+  --xy-accent-deep: #0D3029;
+  --xy-accent-ink: #DEC28A;
+  --xy-seal: #9A3A2F;
+  --xy-gold: #74501E;
+  --xy-success: #2B5F43;
+  --xy-warning: #764A1C;
+  --xy-danger: #963A2F;
+  --xy-focus: #72502D;
+  --xy-shadow-sheet: 0 24px 64px rgba(28, 22, 17, 0.16);
+  color-scheme: light;
+}
+
+:root[data-theme="ink"] {
+  --xy-bg: #050607;
+  --xy-bg-deep: #030405;
+  --xy-surface: #090B0E;
+  --xy-surface-raised: #0D1014;
+  --xy-surface-sunken: #07090C;
+  --xy-border: rgba(215, 173, 105, 0.18);
+  --xy-border-strong: rgba(231, 190, 119, 0.42);
+  --xy-text: #EFE4D2;
+  --xy-text-secondary: #D6C7B0;
+  --xy-text-muted: #928B82;
+  --xy-accent: #E7BD75;
+  --xy-accent-fill: #D8AD63;
+  --xy-accent-contrast: #17130B;
+  --xy-accent-soft: rgba(231, 189, 117, 0.14);
+  --xy-accent-deep: #101319;
+  --xy-accent-ink: #F2CF91;
+  --xy-seal: #D8AD63;
+  --xy-gold: #E7BD75;
+  --xy-success: #7FB79A;
+  --xy-warning: #D0A85C;
+  --xy-danger: #D97757;
+  --xy-focus: #E7BD75;
+  --xy-shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --xy-bg: #050607;
+    --xy-bg-deep: #030405;
+    --xy-surface: #090B0E;
+    --xy-surface-raised: #0D1014;
+    --xy-surface-sunken: #07090C;
+    --xy-border: rgba(215, 173, 105, 0.18);
+    --xy-border-strong: rgba(231, 190, 119, 0.42);
+    --xy-text: #EFE4D2;
+    --xy-text-secondary: #D6C7B0;
+    --xy-text-muted: #928B82;
+    --xy-accent: #E7BD75;
+    --xy-accent-fill: #D8AD63;
+    --xy-accent-contrast: #17130B;
+    --xy-accent-soft: rgba(231, 189, 117, 0.14);
+    --xy-accent-deep: #101319;
+    --xy-accent-ink: #F2CF91;
+    --xy-seal: #D8AD63;
+    --xy-gold: #E7BD75;
+    --xy-success: #7FB79A;
+    --xy-warning: #D0A85C;
+    --xy-danger: #D97757;
+    --xy-focus: #E7BD75;
+    --xy-shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.55);
+    color-scheme: dark;
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "frozenNow": "2026-10-19T04:00:00.000Z",
+  "referenceSha256": "6CE110A28E832A96DF8676394B19028B67AB090410F21455DBF83A9C7AA5D923",
+  "chart": {
+    "params": {
+      "birth": "1990-04-12 08:30:00",
+      "lon": 116.4,
+      "lat": 39.9,
+      "zone": "+08:00",
+      "hsys": 1,
+      "zodiacal": 0
+    },
+    "chart": {
+      "dayofweek": "星期四",
+      "isDiurnal": true
+    }
+  },
+  "rows": [
+    {
+      "year": 2026,
+      "solarReturn": {
+        "datetime": "2026-04-12 14:22:11"
+      },
+      "lunarReturn": {
+        "datetime": "2026-05-09 03:12:45"
+      },
+      "solarAsc": {
+        "sign": "Virgo",
+        "signlon": 21.45
+      },
+      "lunarAsc": {
+        "sign": "Scorpio",
+        "signlon": 3.2
+      }
+    },
+    {
+      "year": 2027,
+      "solarReturn": {
+        "datetime": "2027-04-12 20:11:03"
+      },
+      "lunarReturn": {
+        "datetime": "2027-05-16 17:03:22"
+      },
+      "solarAsc": {
+        "sign": "Libra",
+        "signlon": 4.91
+      },
+      "lunarAsc": {
+        "sign": "Sagittarius",
+        "signlon": 17.6
+      }
+    },
+    {
+      "year": 2028,
+      "solarReturn": {
+        "datetime": "2028-04-12 02:00:59"
+      },
+      "lunarReturn": {
+        "datetime": "2028-05-05 09:44:10"
+      },
+      "solarAsc": {
+        "sign": "Libra",
+        "signlon": 18.7
+      },
+      "lunarAsc": {
+        "sign": "Capricorn",
+        "signlon": 1.3
+      }
+    },
+    {
+      "year": 2029,
+      "solarReturn": {
+        "datetime": "2029-04-12 14:22:11"
+      },
+      "lunarReturn": {
+        "datetime": "2029-05-09 03:12:45"
+      },
+      "solarAsc": {
+        "sign": "Virgo",
+        "signlon": 21.45
+      },
+      "lunarAsc": {
+        "sign": "Scorpio",
+        "signlon": 3.2
+      }
+    },
+    {
+      "year": 2030,
+      "solarReturn": {
+        "datetime": "2030-04-12 20:11:03"
+      },
+      "lunarReturn": {
+        "datetime": "2030-05-16 17:03:22"
+      },
+      "solarAsc": {
+        "sign": "Libra",
+        "signlon": 4.91
+      },
+      "lunarAsc": {
+        "sign": "Sagittarius",
+        "signlon": 17.6
+      }
+    },
+    {
+      "year": 2031,
+      "solarReturn": {
+        "datetime": "2031-04-12 02:00:59"
+      },
+      "lunarReturn": {
+        "datetime": "2031-05-05 09:44:10"
+      },
+      "solarAsc": {
+        "sign": "Libra",
+        "signlon": 18.7
+      },
+      "lunarAsc": {
+        "sign": "Capricorn",
+        "signlon": 1.3
+      }
+    },
+    {
+      "year": 2032,
+      "solarReturn": {
+        "datetime": "2032-04-12 14:22:11"
+      },
+      "lunarReturn": {
+        "datetime": "2032-05-09 03:12:45"
+      },
+      "solarAsc": {
+        "sign": "Virgo",
+        "signlon": 21.45
+      },
+      "lunarAsc": {
+        "sign": "Scorpio",
+        "signlon": 3.2
+      }
+    },
+    {
+      "year": 2033,
+      "solarReturn": {
+        "datetime": "2033-04-12 20:11:03"
+      },
+      "lunarReturn": {
+        "datetime": "2033-05-16 17:03:22"
+      },
+      "solarAsc": {
+        "sign": "Libra",
+        "signlon": 4.91
+      },
+      "lunarAsc": {
+        "sign": "Sagittarius",
+        "signlon": 17.6
+      }
+    },
+    {
+      "year": 2034,
+      "solarReturn": {
+        "datetime": "2034-04-12 02:00:59"
+      },
+      "lunarReturn": {
+        "datetime": "2034-05-05 09:44:10"
+      },
+      "solarAsc": {
+        "sign": "Libra",
+        "signlon": 18.7
+      },
+      "lunarAsc": {
+        "sign": "Capricorn",
+        "signlon": 1.3
+      }
+    },
+    {
+      "year": 2035,
+      "solarReturn": {
+        "datetime": "2035-04-12 14:22:11"
+      },
+      "lunarReturn": {
+        "datetime": "2035-05-09 03:12:45"
+      },
+      "solarAsc": {
+        "sign": "Virgo",
+        "signlon": 21.45
+      },
+      "lunarAsc": {
+        "sign": "Scorpio",
+        "signlon": 3.2
+      }
+    },
+    {
+      "year": 2036,
+      "solarReturn": {
+        "datetime": "2036-04-12 20:11:03"
+      },
+      "lunarReturn": {
+        "datetime": "2036-05-16 17:03:22"
+      },
+      "solarAsc": {
+        "sign": "Libra",
+        "signlon": 4.91
+      },
+      "lunarAsc": {
+        "sign": "Sagittarius",
+        "signlon": 17.6
+      }
+    },
+    {
+      "year": 2037,
+      "solarReturn": {
+        "datetime": "2037-04-12 02:00:59"
+      },
+      "lunarReturn": {
+        "datetime": "2037-05-05 09:44:10"
+      },
+      "solarAsc": {
+        "sign": "Libra",
+        "signlon": 18.7
+      },
+      "lunarAsc": {
+        "sign": "Capricorn",
+        "signlon": 1.3
+      }
+    }
+  ],
+  "expected": "[起盘信息]\n出生时间：1990-04-12 08:30:00 星期四\n经纬度：116.4 39.9\n时区：+08:00\n黄道：回归黄道\n宫制：Alcabitus\n盘型：日生盘\n\n[太阳/月亮返照时间轴]\n区间：2026 年起 12 年（太阳返照 = 太阳回到本命度;首个月亮返照 = 该年首个月亮回本命度）\n| 年份 | 太阳返照 | 首个月亮返照 | 太阳返照上升 | 月亮返照上升 |\n| --- | --- | --- | --- | --- |\n| 2026 | 2026-04-12 14:22:11 | 2026-05-09 03:12:45 | 室女 21.45° | 天蝎 3.20° |\n| 2027 | 2027-04-12 20:11:03 | 2027-05-16 17:03:22 | 天秤 4.91° | 射手 17.60° |\n| 2028 | 2028-04-12 02:00:59 | 2028-05-05 09:44:10 | 天秤 18.70° | 摩羯 1.30° |\n| 2029 | 2029-04-12 14:22:11 | 2029-05-09 03:12:45 | 室女 21.45° | 天蝎 3.20° |\n| 2030 | 2030-04-12 20:11:03 | 2030-05-16 17:03:22 | 天秤 4.91° | 射手 17.60° |\n| 2031 | 2031-04-12 02:00:59 | 2031-05-05 09:44:10 | 天秤 18.70° | 摩羯 1.30° |\n| 2032 | 2032-04-12 14:22:11 | 2032-05-09 03:12:45 | 室女 21.45° | 天蝎 3.20° |\n| 2033 | 2033-04-12 20:11:03 | 2033-05-16 17:03:22 | 天秤 4.91° | 射手 17.60° |\n| 2034 | 2034-04-12 02:00:59 | 2034-05-05 09:44:10 | 天秤 18.70° | 摩羯 1.30° |\n| 2035 | 2035-04-12 14:22:11 | 2035-05-09 03:12:45 | 室女 21.45° | 天蝎 3.20° |\n| 2036 | 2036-04-12 20:11:03 | 2036-05-16 17:03:22 | 天秤 4.91° | 射手 17.60° |\n| 2037 | 2037-04-12 02:00:59 | 2037-05-05 09:44:10 | 天秤 18.70° | 摩羯 1.30° |\n\n[当前时点]\n导出时刻：2026-10-19 12:00\n盘主当前年龄：36.52 岁\n\n[方法说明]\n回归轴：逐年列太阳返照(太阳回本命度)与该年首个月亮返照时刻及两盘上升点。\n读法：返照上升落座定该年/该月主色,上升与本命宫位的对应指示焦点领域;多年并列可见上升轮转的节律。\n",
+  "expectedSha256": "0C3C34C7C88B33415103EB38260BD4A17355A6A442F0D4263961C5F469E28500"
+}

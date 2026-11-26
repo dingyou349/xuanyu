@@ -1,0 +1,421 @@
+{
+  "reference": "v3.13.2 af88b0de95796e3b3024ca9f7709bd5312a96f7e",
+  "sha256": {
+    "astrostudyui/src/utils/primaryDirectionSync.js": "33fd4d104e9e2011c346103f232a16ba991d478f016f02b28af778d2f931637f",
+    "astropy/astrostudy/perchart_parts/timing.py": "e0c129ccb1c8579bf8fdb789182f1b8f4e8a13c65e5df2e2dbb27e38e346daec",
+    "astropy/astrostudy/perchart.py": "36e75645aeeda0a8f96b6890f397e21f55b0c0c3d21706171bafe30fd787ac53",
+    "astropy/astrostudy/astroextra_parts/progressions.py": "31403ba049dc65d1e190ec0cb17ab2f69728583218f32c92725eb4280d27422b",
+    "astropy/astrostudy/perpredict.py": "2994c1f8b27d36bef45576e9fdbb8735d2c065ebbb5b2ede223f87c3f9c4e3ff"
+  },
+  "pdSyncRev": "pd_method_sync_v26",
+  "bce": {
+    "bce-300": {
+      "sunRiseTime": "04:47:08",
+      "sunSetTime": "19:37:56",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 211.97503038212062,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Scorpio",
+        "signlon": 1.9750303821206217,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House2"
+      }
+    },
+    "bce-300-new-moon": {
+      "sunRiseTime": "04:44:25",
+      "sunSetTime": "19:37:05",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 95.48590056990923,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Cancer",
+        "signlon": 5.485900569909234,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House11"
+      }
+    },
+    "bce-44-rome": {
+      "sunRiseTime": "06:31:42",
+      "sunSetTime": "18:09:39",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 291.35619512905475,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Capricorn",
+        "signlon": 21.356195129054754,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House7"
+      }
+    },
+    "bce-1-julian-leap": {
+      "sunRiseTime": "06:58:52",
+      "sunSetTime": "18:00:10",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 16.321675544672075,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Aries",
+        "signlon": 16.321675544672075,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House12"
+      }
+    },
+    "bce-500-winter": {
+      "sunRiseTime": "07:41:27",
+      "sunSetTime": "16:49:54",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 50.41960960677545,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Taurus",
+        "signlon": 20.419609606775452,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House4"
+      }
+    },
+    "bce-300-new-york": {
+      "sunRiseTime": "04:26:24",
+      "sunSetTime": "19:22:06",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 35.724635804152896,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Taurus",
+        "signlon": 5.724635804152896,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House2"
+      }
+    },
+    "bce-300-padded-http": {
+      "sunRiseTime": "04:47:08",
+      "sunSetTime": "19:37:56",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 211.97503038212062,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Scorpio",
+        "signlon": 1.9750303821206217,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House2"
+      }
+    },
+    "bce-1-padded-pc": {
+      "sunRiseTime": "06:58:52",
+      "sunSetTime": "18:00:10",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 16.321675544672075,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Aries",
+        "signlon": 16.321675544672075,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House12"
+      }
+    },
+    "bce-1-solar-crosses-ce": {
+      "sunRiseTime": "07:32:04",
+      "sunSetTime": "16:42:55",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 268.6655565532504,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Sagittarius",
+        "signlon": 28.665556553250383,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House3"
+      }
+    },
+    "ce-1-solar-crosses-bce": {
+      "sunRiseTime": "09:32:04",
+      "sunSetTime": "18:42:54",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 206.08376268896905,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Libra",
+        "signlon": 26.083762688969045,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House2"
+      }
+    },
+    "actual-factory-nondefault-custom-signed": {
+      "sunRiseTime": "19:16:34",
+      "sunSetTime": "04:26:53",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 227.1733135352474,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Scorpio",
+        "signlon": 17.173313535247388,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House1"
+      }
+    },
+    "actual-marked-record-default-reset": {
+      "sunRiseTime": "19:16:34",
+      "sunSetTime": "04:26:53",
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 223.21952238316732,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Scorpio",
+        "signlon": 13.219522383167316,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House1"
+      }
+    }
+  },
+  "civil": {
+    "draconic-b01_1500-02-29": {
+      "chart": {
+        "sunRiseTime": "06:40:13",
+        "sunSetTime": "18:11:10",
+        "eros": {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 288.82335458837713,
+          "lat": 0.0,
+          "ra": 0.0,
+          "decl": 0.0,
+          "sign": "Capricorn",
+          "signlon": 18.82335458837713,
+          "azimuth": 0.0,
+          "altitudeTrue": 0.0,
+          "altitudeAppa": 0.0,
+          "house": "House10"
+        }
+      },
+      "draconicHouses": "whole"
+    },
+    "draconic-b01_-0044-03-15": {
+      "chart": {
+        "sunRiseTime": "06:35:48",
+        "sunSetTime": "18:14:29",
+        "eros": {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 252.11327201962268,
+          "lat": 0.0,
+          "ra": 0.0,
+          "decl": 0.0,
+          "sign": "Sagittarius",
+          "signlon": 12.113272019622684,
+          "azimuth": 0.0,
+          "altitudeTrue": 0.0,
+          "altitudeAppa": 0.0,
+          "house": "House7"
+        }
+      },
+      "draconicHouses": "whole"
+    },
+    "harmonic-b01_1500-02-29": {
+      "chart": {
+        "sunRiseTime": "06:40:13",
+        "sunSetTime": "18:11:10",
+        "eros": {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 7.213745868697345,
+          "lat": 0.0,
+          "ra": 0.0,
+          "decl": 0.0,
+          "sign": "Aries",
+          "signlon": 7.213745868697345,
+          "azimuth": 0.0,
+          "altitudeTrue": 0.0,
+          "altitudeAppa": 0.0,
+          "house": "House10"
+        }
+      }
+    },
+    "harmonic-b01_-0044-03-15": {
+      "chart": {
+        "sunRiseTime": "06:35:48",
+        "sunSetTime": "18:14:29",
+        "eros": {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 70.3932842855993,
+          "lat": 0.0,
+          "ra": 0.0,
+          "decl": 0.0,
+          "sign": "Gemini",
+          "signlon": 10.393284285599293,
+          "azimuth": 0.0,
+          "altitudeTrue": 0.0,
+          "altitudeAppa": 0.0,
+          "house": "House7"
+        }
+      }
+    },
+    "lunarreturn-b01_1500-02-29": {
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 330.97094888811205,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Pisces",
+        "signlon": 0.9709488881120478,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House6"
+      },
+      "dirChart": {
+        "sunRiseTime": "06:37:18",
+        "sunSetTime": "17:19:40",
+        "eros": {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 330.9671308452719,
+          "lat": 0.0,
+          "ra": 0.0,
+          "decl": 0.0,
+          "sign": "Pisces",
+          "signlon": 0.9671308452719245,
+          "azimuth": 0.0,
+          "altitudeTrue": 0.0,
+          "altitudeAppa": 0.0,
+          "house": "House6"
+        }
+      }
+    },
+    "lunarreturn-b01_-0044-03-15": {
+      "eros": {
+        "id": "Pars Eros",
+        "type": "Arabic Part",
+        "lon": 170.44870603955766,
+        "lat": 0.0,
+        "ra": 0.0,
+        "decl": 0.0,
+        "sign": "Virgo",
+        "signlon": 20.448706039557663,
+        "azimuth": 0.0,
+        "altitudeTrue": 0.0,
+        "altitudeAppa": 0.0,
+        "house": "House2"
+      },
+      "dirChart": {
+        "sunRiseTime": "06:32:58",
+        "sunSetTime": "17:25:18",
+        "eros": {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 170.4439014646828,
+          "lat": 0.0,
+          "ra": 0.0,
+          "decl": 0.0,
+          "sign": "Virgo",
+          "signlon": 20.443901464682796,
+          "azimuth": 0.0,
+          "altitudeTrue": 0.0,
+          "altitudeAppa": 0.0,
+          "house": "House2"
+        }
+      }
+    },
+    "relocation-b01_1500-02-29": {
+      "chart": {
+        "sunRiseTime": "06:15:45",
+        "sunSetTime": "17:54:40",
+        "eros": {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 0.8015273187441494,
+          "lat": 0.0,
+          "ra": 0.0,
+          "decl": 0.0,
+          "sign": "Aries",
+          "signlon": 0.8015273187441494,
+          "azimuth": 0.0,
+          "altitudeTrue": 0.0,
+          "altitudeAppa": 0.0,
+          "house": "House10"
+        }
+      }
+    },
+    "relocation-b01_-0044-03-15": {
+      "chart": {
+        "sunRiseTime": "06:12:25",
+        "sunSetTime": "17:56:55",
+        "eros": {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 287.8214760317333,
+          "lat": 0.0,
+          "ra": 0.0,
+          "decl": 0.0,
+          "sign": "Capricorn",
+          "signlon": 17.82147603173331,
+          "azimuth": 0.0,
+          "altitudeTrue": 0.0,
+          "altitudeAppa": 0.0,
+          "house": "House7"
+        }
+      }
+    }
+  }
+}

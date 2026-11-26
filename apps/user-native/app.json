@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Horosa 用户",
+    "slug": "horosa-user",
+    "scheme": "horosa-user",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-secure-store"],
+    "android": { "package": "com.horosa.user" },
+    "ios": { "bundleIdentifier": "com.horosa.user" }
+  }
+}

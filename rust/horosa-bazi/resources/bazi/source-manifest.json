@@ -1,0 +1,411 @@
+{
+  "origin": "Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c",
+  "method": "Unchanged source JSON resources, imported byte-for-byte; source rules rather than expected output fixtures.",
+  "resources": [
+    {
+      "file": "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/helper/gods.json",
+      "sha256": "aa228bbe1bc21582ce16c9dac09e6589f0b5a0b4cdbd37ec7210edaacc793acc",
+      "destination": "gods.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/helper/taisui.json",
+      "sha256": "f533b685ba0049fbde1fd7c7a7a2bc506729e7eb68c537213e45666c8a96c918",
+      "destination": "taisui.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/helper/wuxingphase.json",
+      "sha256": "11d00ae1359133f33f7ca169d1b31e99672f06a6af0f5872e3cec7f81f8e307f",
+      "destination": "wuxingphase.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/helper/ganzirelative.json",
+      "sha256": "b5e7b1e4284efe8253730edbc0a6b9321eabfe78d33511ee9fd1a5616d6a9729",
+      "destination": "ganzirelative.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/helper/gong12.json",
+      "sha256": "c9d9c5e9306f20d8bc373fe6c326d0d7636e447e12df81571c23d131d01856cd",
+      "destination": "gong12.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/helper/gong12Su.json",
+      "sha256": "90d647ee920460ad0ad500b0a9082c3169c28644c56ef1dcfc3359ac8159c9e8",
+      "destination": "gong12Su.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/helper/tiaohou.json",
+      "sha256": "5ce3937f1cee86afcf8d6fed1d0f1af50607fafa7bf046faed470210d7141395",
+      "destination": "tiaohou.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/helper/season.json",
+      "sha256": "eaa2664114c7262a6ebce96891cc33d8fedfc4fa872919b1bc0dd522a4d83f6e",
+      "destination": "season.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/helper/gua.json",
+      "sha256": "8ff7b031899bdcd3f064cb2068dd3935756a7cf330b9385c3003005eefe3e5f1",
+      "destination": "gua.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/000000.json",
+      "sha256": "9808a2b013fcdedc146a56d36e9d162e6fe4e413a797ee22d713f75eacb975dc",
+      "destination": "gua64/000000.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/000001.json",
+      "sha256": "c24661ee478f5d93277218cf934b5c8f848ffd5b5253c195f6df851b6bec19d2",
+      "destination": "gua64/000001.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/000010.json",
+      "sha256": "e6340695727ae31bf5c0d83e6fa14221e1733564c0e5699d41c741d8f63add69",
+      "destination": "gua64/000010.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/000011.json",
+      "sha256": "82aaf510932def43b281e0d6d70ec6b5f20d8ac77d3c94915327af0dc60dd116",
+      "destination": "gua64/000011.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/000100.json",
+      "sha256": "5c9c6decef2c56906f5d574be650e4880628a5317519262900c374b6a5e47b79",
+      "destination": "gua64/000100.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/000101.json",
+      "sha256": "4cdc1b9d1e54f3cda7682e43e264d0d9d1b04da8b721ee0f3dde1162f3eb5802",
+      "destination": "gua64/000101.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/000110.json",
+      "sha256": "bb0ed1469e8e82b8eb2c741356a82356cb547022912c09a767937f123dedf97f",
+      "destination": "gua64/000110.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/000111.json",
+      "sha256": "ca2c69713d0f211160c757dd9f571a8b28a1037c89b3c3daf9c874bb6b4e3327",
+      "destination": "gua64/000111.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/001000.json",
+      "sha256": "97bbf82d96f93680c3f10391fe27d24f1cf3d454627dd2727df775ec4e2c40b7",
+      "destination": "gua64/001000.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/001001.json",
+      "sha256": "717b788daf9fda3ec812f30258011a96609b81defb7e73365d52b923b71da287",
+      "destination": "gua64/001001.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/001010.json",
+      "sha256": "37cda1c37604d11a62f5d2ea7b35894b0c902d0cc150457dd2ed07224cd72d49",
+      "destination": "gua64/001010.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/001011.json",
+      "sha256": "9e5eacb6a49009d4da93744475a164039b832db4f28f4bd727218f58ce512191",
+      "destination": "gua64/001011.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/001100.json",
+      "sha256": "afc4684c55877d24e9de61cc3357225430a43fa9c154b17d6caca20fa875db3c",
+      "destination": "gua64/001100.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/001101.json",
+      "sha256": "47aafab572b30bfc38626ca2da569f22ed122ff3be621487460aaed2dc769bbc",
+      "destination": "gua64/001101.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/001110.json",
+      "sha256": "bbdfbd65cb3d9a7d6c783588b1fdd475fe632bd5fca82dda48ad4140c2daf27a",
+      "destination": "gua64/001110.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/001111.json",
+      "sha256": "a40af6d97e5f8e4f184d0732a0090a905c477ce9dba373f5df599d9350c8e5bf",
+      "destination": "gua64/001111.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/010000.json",
+      "sha256": "ebcb797a4e6172e4f3eeb8c5fe90d1cca7785f5c417d074f534fa33b42835054",
+      "destination": "gua64/010000.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/010001.json",
+      "sha256": "1d60fe9136e10d671138f00df3cdc107a4d750cb56c1c34ee48e8e22bb078504",
+      "destination": "gua64/010001.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/010010.json",
+      "sha256": "53ea7173b5d143d219bbea95a94044587a08558b119fb3929fc08452c9f3d3fb",
+      "destination": "gua64/010010.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/010011.json",
+      "sha256": "697879a9340f02ac3669c324d377249f2fe7fb8c54be0160af62f5c73e086527",
+      "destination": "gua64/010011.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/010100.json",
+      "sha256": "eed6712c81c803d16a92ed11b107e38a8964a22836164d88675703512aabccb5",
+      "destination": "gua64/010100.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/010101.json",
+      "sha256": "ccfcf46d92c3229b3518ede25fe79b396f810d860482fe25bf176bd3096947c8",
+      "destination": "gua64/010101.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/010110.json",
+      "sha256": "74ee44b0ef93843b4245ffb3d8239248e310166dfb51a269fb1691309767136e",
+      "destination": "gua64/010110.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/010111.json",
+      "sha256": "f0f8f5f4301844c0ae485708c4215e470b2081afb62b4d0a226c01298002a70a",
+      "destination": "gua64/010111.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/011000.json",
+      "sha256": "b78ea19b0248e3ba0aa4a3c32c2ef0ed781aa46770f33a550b8a77f288651140",
+      "destination": "gua64/011000.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/011001.json",
+      "sha256": "e5dc03a99d55c8ee30e86486dd14729879d3e65e326f8e156c1c7f5fbcb67fa5",
+      "destination": "gua64/011001.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/011010.json",
+      "sha256": "810443759c43af7e070f1aa4278d2d67d7e7df2dd0c94360cb2d36b02b8f4c55",
+      "destination": "gua64/011010.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/011011.json",
+      "sha256": "aa46e23211fa81b82c2f3abfd050945919f95a5dbea93cf5a6c5a450d504b750",
+      "destination": "gua64/011011.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/011100.json",
+      "sha256": "60d6876b2be41a118a35867dfc3947f4fe8f680b9c5b220344ed70122315e4f3",
+      "destination": "gua64/011100.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/011101.json",
+      "sha256": "f5ec92603638fa43d436fc7b2314dc017240e75b5f455a870fb2da20f9925ee5",
+      "destination": "gua64/011101.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/011110.json",
+      "sha256": "7c364d8bd76320a23a6a62da17a90447b8eae711df1dee8f7a1f609b91d4d8b9",
+      "destination": "gua64/011110.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/011111.json",
+      "sha256": "88cd7bbe42dd53b8784b3c44eba3a317f12794e547aea6255721268d50657a0b",
+      "destination": "gua64/011111.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/100000.json",
+      "sha256": "716b8b523d6ff0a94a81b21d189a20736899c7de123f7158a94e271989f06fdd",
+      "destination": "gua64/100000.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/100001.json",
+      "sha256": "8691f169de2e186166fb85e7f808477f0aa3ce26275204efd286dc653b9b7c58",
+      "destination": "gua64/100001.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/100010.json",
+      "sha256": "acb053512fd81db5551405bbb0891e9bc47eb55bfa6dfdf89db7d54df2ca7875",
+      "destination": "gua64/100010.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/100011.json",
+      "sha256": "a106b7d14859c58ec333c9ad9320ca821e077c1fec34e5fd25978ef2c545c42e",
+      "destination": "gua64/100011.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/100100.json",
+      "sha256": "a97bb43180fbffcc19b043f3ae91e1e0de3f3442fea4777764c94736f255565e",
+      "destination": "gua64/100100.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/100101.json",
+      "sha256": "b2659e1ff5c06a6434eb960ba6249bf2857b0027f6daf504be6e5915398cc738",
+      "destination": "gua64/100101.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/100110.json",
+      "sha256": "16cb4525cc175e682d3f244a0ee8a35620ccf9d9ca8677ab1628e417059e7851",
+      "destination": "gua64/100110.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/100111.json",
+      "sha256": "a26cb4bf81ad0db5fbe964cd86afbeeb1f74b7baef52fa0d2398af9cbfba169b",
+      "destination": "gua64/100111.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/101000.json",
+      "sha256": "5d062e51a460527034d755d9a5656e726287d5d6a0a9d12620d7337287c83112",
+      "destination": "gua64/101000.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/101001.json",
+      "sha256": "a94fdb65e663e60f60dee55d06e0aab39906aa0689f79c02c1e81003c3d8f1cd",
+      "destination": "gua64/101001.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/101010.json",
+      "sha256": "02db2a46b1eed9384ebd4291adde8753660d67175a32b3afbad3092984d72898",
+      "destination": "gua64/101010.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/101011.json",
+      "sha256": "d199928e574876325d8ae06c4b2204c5e0c363cd078c5afd35b89a0605b1589a",
+      "destination": "gua64/101011.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/101100.json",
+      "sha256": "478e86ddf1025d9e250933557943b13cca424b8e2622e5d2d41237868cfd0a5d",
+      "destination": "gua64/101100.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/101101.json",
+      "sha256": "66aba37224aa9726b4a3dcc7c734a66a1a143bc53363e1e9d5625052df592145",
+      "destination": "gua64/101101.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/101110.json",
+      "sha256": "7e4f74ac42a2551867ab8abada7edc5aef05747536a09165bfa186f7d7c87134",
+      "destination": "gua64/101110.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/101111.json",
+      "sha256": "f6275488b2a0d6e85eb582e1d6768706f9ec62e58b2bc9232957732bf6c39c44",
+      "destination": "gua64/101111.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/110000.json",
+      "sha256": "301cfe155632e62f03e781e5fe8c8687998cf4bfa0fcc2220e070e3893da0ce0",
+      "destination": "gua64/110000.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/110001.json",
+      "sha256": "b6b40123d543e7da30938533e1d2eac23d090783fb1e116784feeeec06baca22",
+      "destination": "gua64/110001.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/110010.json",
+      "sha256": "25e610065e640e1ab966905048400bc35c1e5770936340d55265803f6ff6d6ed",
+      "destination": "gua64/110010.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/110011.json",
+      "sha256": "0b89e58e036faa764112ebc737f4e6252b932edf8339314d92a7fbc620bf700c",
+      "destination": "gua64/110011.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/110100.json",
+      "sha256": "f01a7feb45cf231a95b60058e370b0216ee21729ed7de3426cb916512bc38313",
+      "destination": "gua64/110100.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/110101.json",
+      "sha256": "2c7b7b4377f42164da9c145825c99bd77c4391613ec4fca3018dd5cd7809d33e",
+      "destination": "gua64/110101.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/110110.json",
+      "sha256": "d3e7475e96211d65044a0785b8bc2348bbdd34afbb6e1bea0389bf5de819caed",
+      "destination": "gua64/110110.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/110111.json",
+      "sha256": "818efc37ba281bb3c0e74c408fa2c5695bc5b8eac237b21b95fffa2809228e92",
+      "destination": "gua64/110111.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/111000.json",
+      "sha256": "e75b6b30da6b58f132885ff2542166d85b1d8daeaea5127bf239a7275b90951c",
+      "destination": "gua64/111000.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/111001.json",
+      "sha256": "8050e6943fab51b50080c7a08ac5f7375729159eade487663d2b2fd73a2522e7",
+      "destination": "gua64/111001.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/111010.json",
+      "sha256": "cba2eacb752f271c17ac2241b02c711d3d3af93c16cd3de7d67ac7465e3ef61a",
+      "destination": "gua64/111010.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/111011.json",
+      "sha256": "b7d82c55708a09a06ff493cf7fa223c5c7dcf9ec94e812f23eb06f899101cdaa",
+      "destination": "gua64/111011.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/111100.json",
+      "sha256": "ed3812f6655a6b23b7e2ed3fa4b7c034872ddd5f13d876d4d17f9bd32f7ee5fd",
+      "destination": "gua64/111100.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/111101.json",
+      "sha256": "1724908e31fc91bc1091d359e22f2caf335f8fe294e076fdcbc3c51b4782fcbe",
+      "destination": "gua64/111101.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/111110.json",
+      "sha256": "d9daf3478c91f216ce785da26179280fa68339a2e3ddcffb34cfb6db68516980",
+      "destination": "gua64/111110.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/gua/111111.json",
+      "sha256": "a2094a740af1d49126fa8e05b28c3ebd74f97b5b42a4057f20390b62330896a4",
+      "destination": "gua64/111111.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/meihuayi/000.json",
+      "sha256": "c0448f9584af9ad5420cd9858776a56d6d098b3d53faf4a8c95a7034e3a31653",
+      "destination": "meihuayi/000.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/meihuayi/001.json",
+      "sha256": "0976b14eeab4e80e00c831ac1ac22850d0520bef2c1931171815347345631581",
+      "destination": "meihuayi/001.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/meihuayi/010.json",
+      "sha256": "a28482b06e5cb37c4b4eb777d4f2d745c80ef55d4136ba23bc588d491f41b78f",
+      "destination": "meihuayi/010.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/meihuayi/011.json",
+      "sha256": "96bdc0300331bf3d92c52556fd07d0b03ccd7a6e1f3dc9fc551a17c5ef90fbac",
+      "destination": "meihuayi/011.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/meihuayi/100.json",
+      "sha256": "c693d4422d94f86226a351e170624b7d9c869c7f6128b496cc3e47f4faeeebe2",
+      "destination": "meihuayi/100.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/meihuayi/101.json",
+      "sha256": "60f7d8b2c607455a4f146e33ab9a9f58e802d4d7def5d83b579a62d157f55a87",
+      "destination": "meihuayi/101.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/meihuayi/110.json",
+      "sha256": "3fc1190a0dcaac90e2ed8a95ed92b0183edcc94d745859e4a43bcd6d6694763b",
+      "destination": "meihuayi/110.json"
+    },
+    {
+      "file": "astrostudysrv/astrostudycn/src/main/resources/meihuayi/111.json",
+      "sha256": "217a84d91198fd1c15bd5b7599e596ea0bd5db33fee3fa328102e5b17fe8fdbe",
+      "destination": "meihuayi/111.json"
+    }
+  ]
+}

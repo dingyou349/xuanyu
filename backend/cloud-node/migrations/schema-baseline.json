@@ -1,0 +1,906 @@
+{
+  "tables": {
+    "accounts": {
+      "source": "backend/src/main/java/com/horosa/mobile/Entities.java:14",
+      "javaClass": "Account",
+      "columns": {
+        "email": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": true,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:17",
+          "javaField": "email: String",
+          "override": null
+        },
+        "password_hash": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:20",
+          "javaField": "passwordHash: String",
+          "override": null
+        },
+        "display_name": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:21",
+          "javaField": "displayName: String",
+          "override": null
+        },
+        "role": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:22",
+          "javaField": "role: String",
+          "override": null
+        },
+        "status": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:23",
+          "javaField": "status: String",
+          "override": null
+        },
+        "id": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:10"
+        },
+        "created_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:11"
+        }
+      },
+      "uniques": [
+        {
+          "name": null,
+          "columns": [
+            "email"
+          ],
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:17"
+        }
+      ],
+      "indexes": []
+    },
+    "sessions": {
+      "source": "backend/src/main/java/com/horosa/mobile/Entities.java:26",
+      "javaClass": "Session",
+      "columns": {
+        "user_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:29",
+          "javaField": "userId: String",
+          "override": null
+        },
+        "access_hash": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": true,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:31",
+          "javaField": "accessHash: String",
+          "override": null
+        },
+        "refresh_hash": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": true,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:34",
+          "javaField": "refreshHash: String",
+          "override": null
+        },
+        "access_expires": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:37",
+          "javaField": "accessExpires: Instant",
+          "override": null
+        },
+        "refresh_expires": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:38",
+          "javaField": "refreshExpires: Instant",
+          "override": null
+        },
+        "revoked": {
+          "type": "boolean",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:39",
+          "javaField": "revoked: boolean",
+          "override": null
+        },
+        "id": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:10"
+        },
+        "created_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:11"
+        }
+      },
+      "uniques": [
+        {
+          "name": null,
+          "columns": [
+            "access_hash"
+          ],
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:31"
+        },
+        {
+          "name": null,
+          "columns": [
+            "refresh_hash"
+          ],
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:34"
+        }
+      ],
+      "indexes": []
+    },
+    "saved_charts": {
+      "source": "backend/src/main/java/com/horosa/mobile/Entities.java:42",
+      "javaClass": "SavedChart",
+      "columns": {
+        "user_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:46",
+          "javaField": "userId: String",
+          "override": null
+        },
+        "name": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:48",
+          "javaField": "name: String",
+          "override": null
+        },
+        "kind": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:49",
+          "javaField": "kind: String",
+          "override": null
+        },
+        "calculation_format": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:50",
+          "javaField": "calculationFormat: String",
+          "override": null
+        },
+        "core_version": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:52",
+          "javaField": "coreVersion: String",
+          "override": null
+        },
+        "calculated_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:53",
+          "javaField": "calculatedAt: Instant",
+          "override": null
+        },
+        "calculated_at_text": {
+          "type": "varchar(40)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:55",
+          "javaField": "calculatedAtText: String",
+          "override": null
+        },
+        "record_type": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:57",
+          "javaField": "recordType: String",
+          "override": null
+        },
+        "notes": {
+          "type": "varchar(40000)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:59",
+          "javaField": "notes: String",
+          "override": null
+        },
+        "settings_json": {
+          "type": "json",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:62",
+          "javaField": "settingsJson: String",
+          "override": "spec §4.3 规则 3：保键序/尾零；覆盖 Java varchar(262144)"
+        },
+        "client_save_id": {
+          "type": "varchar(36)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:65",
+          "javaField": "clientSaveId: String",
+          "override": null
+        },
+        "payload_hash": {
+          "type": "varchar(64)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:68",
+          "javaField": "payloadHash: String",
+          "override": null
+        },
+        "revision": {
+          "type": "bigint",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:71",
+          "javaField": "revision: Long",
+          "override": null
+        },
+        "updated_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:72",
+          "javaField": "updatedAt: Instant",
+          "override": null
+        },
+        "params_json": {
+          "type": "json",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:74",
+          "javaField": "paramsJson: String",
+          "override": "spec §4.3 规则 3：保键序/尾零；覆盖 Java varchar(2000000)"
+        },
+        "result_json": {
+          "type": "json",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:77",
+          "javaField": "resultJson: String",
+          "override": "spec §4.3 规则 3：保键序/尾零；覆盖 Java varchar(8388608)"
+        },
+        "id": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:10"
+        },
+        "created_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:11"
+        }
+      },
+      "uniques": [
+        {
+          "name": "saved_chart_user_operation",
+          "columns": [
+            "user_id",
+            "client_save_id"
+          ],
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:43"
+        }
+      ],
+      "indexes": []
+    },
+    "products": {
+      "source": "backend/src/main/java/com/horosa/mobile/Entities.java:81",
+      "javaClass": "Product",
+      "columns": {
+        "name": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:84",
+          "javaField": "name: String",
+          "override": null
+        },
+        "description": {
+          "type": "varchar(2000)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:86",
+          "javaField": "description: String",
+          "override": null
+        },
+        "amount_fen": {
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:89",
+          "javaField": "amountFen: int",
+          "override": null
+        },
+        "duration_days": {
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:90",
+          "javaField": "durationDays: int",
+          "override": null
+        },
+        "enabled": {
+          "type": "boolean",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:91",
+          "javaField": "enabled: boolean",
+          "override": null
+        },
+        "id": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:10"
+        },
+        "created_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:11"
+        }
+      },
+      "uniques": [],
+      "indexes": []
+    },
+    "purchase_orders": {
+      "source": "backend/src/main/java/com/horosa/mobile/Entities.java:94",
+      "javaClass": "PurchaseOrder",
+      "columns": {
+        "user_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:99",
+          "javaField": "userId: String",
+          "override": null
+        },
+        "product_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:100",
+          "javaField": "productId: String",
+          "override": null
+        },
+        "product_name": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:101",
+          "javaField": "productName: String",
+          "override": null
+        },
+        "amount_fen": {
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:102",
+          "javaField": "amountFen: int",
+          "override": null
+        },
+        "duration_days": {
+          "type": "integer",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:103",
+          "javaField": "durationDays: int",
+          "override": null
+        },
+        "status": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:104",
+          "javaField": "status: String",
+          "override": null
+        },
+        "provider": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:105",
+          "javaField": "provider: String",
+          "override": null
+        },
+        "transaction_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:106",
+          "javaField": "transactionId: String",
+          "override": null
+        },
+        "refund_requested": {
+          "type": "boolean",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:107",
+          "javaField": "refundRequested: boolean",
+          "override": null
+        },
+        "version": {
+          "type": "bigint",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:108",
+          "javaField": "version: long",
+          "override": null
+        },
+        "id": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:10"
+        },
+        "created_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:11"
+        }
+      },
+      "uniques": [
+        {
+          "name": null,
+          "columns": [
+            "provider",
+            "transaction_id"
+          ],
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:97"
+        }
+      ],
+      "indexes": []
+    },
+    "entitlements": {
+      "source": "backend/src/main/java/com/horosa/mobile/Entities.java:111",
+      "javaClass": "Entitlement",
+      "columns": {
+        "order_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": true,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:114",
+          "javaField": "orderId: String",
+          "override": null
+        },
+        "user_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:117",
+          "javaField": "userId: String",
+          "override": null
+        },
+        "product_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:118",
+          "javaField": "productId: String",
+          "override": null
+        },
+        "starts_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:119",
+          "javaField": "startsAt: Instant",
+          "override": null
+        },
+        "expires_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:120",
+          "javaField": "expiresAt: Instant",
+          "override": null
+        },
+        "revoked": {
+          "type": "boolean",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:121",
+          "javaField": "revoked: boolean",
+          "override": null
+        },
+        "id": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:10"
+        },
+        "created_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:11"
+        }
+      },
+      "uniques": [
+        {
+          "name": null,
+          "columns": [
+            "order_id"
+          ],
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:114"
+        }
+      ],
+      "indexes": []
+    },
+    "audits": {
+      "source": "backend/src/main/java/com/horosa/mobile/Entities.java:124",
+      "javaClass": "Audit",
+      "columns": {
+        "actor": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:127",
+          "javaField": "actor: String",
+          "override": null
+        },
+        "action": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:128",
+          "javaField": "action: String",
+          "override": null
+        },
+        "target": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:129",
+          "javaField": "target: String",
+          "override": null
+        },
+        "id": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:10"
+        },
+        "created_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:11"
+        }
+      },
+      "uniques": [],
+      "indexes": []
+    },
+    "ai_jobs": {
+      "source": "backend/src/main/java/com/horosa/mobile/AiJob.java:7",
+      "javaClass": "AiJob",
+      "columns": {
+        "user_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:12",
+          "javaField": "userId: String",
+          "override": null
+        },
+        "status": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:13",
+          "javaField": "status: String",
+          "override": null
+        },
+        "source_ids_json": {
+          "type": "varchar(500)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:14",
+          "javaField": "sourceIdsJson: String",
+          "override": null
+        },
+        "summaries_json": {
+          "type": "varchar(200000)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:15",
+          "javaField": "summariesJson: String",
+          "override": null
+        },
+        "question": {
+          "type": "varchar(4000)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:16",
+          "javaField": "question: String",
+          "override": null
+        },
+        "template": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:17",
+          "javaField": "template: String",
+          "override": null
+        },
+        "parent_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:18",
+          "javaField": "parentId: String",
+          "override": null
+        },
+        "parent_question": {
+          "type": "varchar(4000)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:19",
+          "javaField": "parentQuestion: String",
+          "override": null
+        },
+        "parent_output": {
+          "type": "varchar(16000)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:20",
+          "javaField": "parentOutput: String",
+          "override": null
+        },
+        "provider_label": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:21",
+          "javaField": "providerLabel: String",
+          "override": null
+        },
+        "model": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:22",
+          "javaField": "model: String",
+          "override": null
+        },
+        "prompt_version": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:23",
+          "javaField": "promptVersion: String",
+          "override": null
+        },
+        "output": {
+          "type": "varchar(32000)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:24",
+          "javaField": "output: String",
+          "override": null
+        },
+        "error_code": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:25",
+          "javaField": "errorCode: String",
+          "override": null
+        },
+        "started_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:26",
+          "javaField": "startedAt: Instant",
+          "override": null
+        },
+        "finished_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:27",
+          "javaField": "finishedAt: Instant",
+          "override": null
+        },
+        "version": {
+          "type": "bigint",
+          "nullable": false,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:28",
+          "javaField": "version: long",
+          "override": null
+        },
+        "id": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:10"
+        },
+        "created_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:11"
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "ai_owner_created",
+          "columns": [
+            "user_id",
+            "created_at"
+          ],
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:8"
+        },
+        {
+          "name": "ai_owner_status",
+          "columns": [
+            "user_id",
+            "status"
+          ],
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:9"
+        }
+      ]
+    },
+    "ai_admissions": {
+      "source": "backend/src/main/java/com/horosa/mobile/AiJob.java:32",
+      "javaClass": "AiAdmission",
+      "columns": {
+        "user_id": {
+          "type": "varchar(255)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:35",
+          "javaField": "userId: String",
+          "override": null
+        },
+        "id": {
+          "type": "varchar(255)",
+          "nullable": false,
+          "primaryKey": true,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:10"
+        },
+        "created_at": {
+          "type": "timestamptz(6)",
+          "nullable": true,
+          "primaryKey": false,
+          "unique": false,
+          "evidence": "backend/src/main/java/com/horosa/mobile/Entities.java:11"
+        }
+      },
+      "uniques": [],
+      "indexes": [
+        {
+          "name": "ai_admission_owner_time",
+          "columns": [
+            "user_id",
+            "created_at"
+          ],
+          "evidence": "backend/src/main/java/com/horosa/mobile/AiJob.java:33"
+        }
+      ]
+    }
+  },
+  "sources": [
+    "backend/cloud-node/migrations/schema-baseline.json"
+  ],
+  "historicalSources": [
+    "backend/src/main/java/com/horosa/mobile/Entities.java",
+    "backend/src/main/java/com/horosa/mobile/AiJob.java"
+  ],
+  "description": "Frozen schema baseline extracted from the retired Spring entities before removal; compare changes against current Node SQL and repositories."
+}

@@ -1,0 +1,21 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙奇门择日主盘及黄历择日。奇门用 2026-11-20 11:17:02 UTC+08:00、119e19 / 26n04、时家转盘、置闰、真太阳时、23 点换日，手动起局。黄陷取同日月历的日柱和农历日。"
+  },
+  "clock": "2026-11-20T03:17:02.000Z",
+  "profile": { "name": "择日合成样例", "gender": "male", "date": "2026-11-20", "time": "11:17:02", "zone": "+08:00", "latitude": 26.066666666666666, "longitude": 119.31666666666666, "cityName": "福州" },
+  "cases": {
+    "qimenzeri": { "root": "[aria-label='奇门核心指标与表头']", "fields": [
+      { "selector": ".dunjia-clock-time", "expected": "直接时间: 11:17 真太阳时: 11:28" },
+      { "selector": ".dunjia-ju-text", "expected": "阴遁五局上元" },
+      { "selector": ".dunjia-duty-text", "expected": "值符:天英 值使:景门" }
+    ] },
+    "huanglizeri": { "root": ".calendar-p4-cell[aria-selected='true']", "fields": [
+      { "selector": ".calendar-p4-cell-gz", "expected": "戊戌" },
+      { "selector": ".calendar-p4-cell-lunar", "expected": "十二" }
+    ] }
+  }
+}

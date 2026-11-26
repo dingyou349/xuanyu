@@ -1,0 +1,188 @@
+{
+  "contractVersion": 1,
+  "technique": "yizhangjing",
+  "displayName": "一掌经",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-yizhangjing.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-yizhangjing-local-js"
+  },
+  "inputs": {
+    "yearBranch": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "子",
+        "丑",
+        "寅",
+        "卯",
+        "辰",
+        "巳",
+        "午",
+        "未",
+        "申",
+        "酉",
+        "戌",
+        "亥"
+      ]
+    },
+    "month": {
+      "type": "integer",
+      "precision": "C0",
+      "min": 1,
+      "max": 12
+    },
+    "day": {
+      "type": "integer",
+      "precision": "C0",
+      "min": 1,
+      "max": 30
+    },
+    "hourBranch": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "子",
+        "丑",
+        "寅",
+        "卯",
+        "辰",
+        "巳",
+        "午",
+        "未",
+        "申",
+        "酉",
+        "戌",
+        "亥"
+      ]
+    },
+    "gender": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        0,
+        1
+      ]
+    },
+    "opts": {
+      "type": "object",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "fourIdx": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "mingIdx": {
+      "type": "integer",
+      "precision": "C0"
+    },
+    "renshi": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "pillars": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "nineGrade": {
+      "type": "string",
+      "precision": "C3"
+    },
+    "dayun": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "xiaoxian": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "flow": {
+      "type": "array",
+      "precision": "C3"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.YIZHANGJING.SHUNNI_RULE",
+      "option": "shunniRule",
+      "values": [
+        "yangNanYinNv",
+        "menShunNvNi"
+      ],
+      "precision": "C0"
+    },
+    {
+      "id": "BR.YIZHANGJING.MINGGONG_METHOD",
+      "option": "mingGongMethod",
+      "values": [
+        "shiShang",
+        "shuZhiMao"
+      ],
+      "precision": "C0"
+    },
+    {
+      "id": "BR.YIZHANGJING.DAYUN_LENGTH",
+      "option": "dayunLength",
+      "values": [
+        "7",
+        "10"
+      ],
+      "precision": "C0"
+    },
+    {
+      "id": "BR.YIZHANGJING.DAYUN_START",
+      "option": "dayunStartAge",
+      "values": [
+        "mi",
+        "age1"
+      ],
+      "precision": "C0"
+    },
+    {
+      "id": "BR.YIZHANGJING.XIAOXIAN_START",
+      "option": "xiaoxianStart",
+      "values": [
+        "ri",
+        "yue"
+      ],
+      "precision": "C0"
+    },
+    {
+      "id": "BR.YIZHANGJING.FLOW_SET",
+      "option": "flowShenSet",
+      "values": [
+        "A",
+        "B",
+        "C"
+      ],
+      "precision": "C0"
+    },
+    {
+      "id": "BR.YIZHANGJING.GRADE_SET",
+      "option": "gradeSet",
+      "values": [
+        "standard",
+        "variant"
+      ],
+      "precision": "C0"
+    }
+  ],
+  "errors": [
+    {
+      "code": "INVALID_INPUT",
+      "when": "yearBranch/hourBranch 非法或 month/day 缺失",
+      "precision": "C6"
+    }
+  ],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

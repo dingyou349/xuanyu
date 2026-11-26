@@ -1,0 +1,109 @@
+/* Control surfaces use the shared theme; chart pixels remain undistorted. */
+.horosa-uranian-gephem { min-width: 0; min-height: 0; }
+.uranian-gephem-content { min-width: 0; }
+.uranian-gephem-canvas[data-workbench-canvas] { min-width: 0; align-content: start; }
+.uranian-gephem-inspector { min-width: 0; padding: 10px; border: 1px solid var(--xy-border); border-radius: var(--xy-radius-md); background: var(--xy-surface); }
+.uranian-gephem-inspector .uranian-gephem-controls { display: flex; flex-direction: column; align-items: stretch; gap: 12px; margin: 0; }
+.uranian-gephem-inspector .uranian-gephem-date-range { width: 100%; }
+.uranian-gephem-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-bottom: 8px;
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+}
+.uranian-gephem-button-group,
+.uranian-gephem-life-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.uranian-gephem-life-controls { gap: 6px; }
+.uranian-gephem-mobile-mode { display: none; }
+.uranian-gephem-date-range {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+  width: min(100%, 310px);
+  min-width: 0;
+}
+.uranian-gephem-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  font: inherit;
+}
+/* The legacy reference layout fixes these controls to 24px with !important. */
+.horosa-uranian-gephem :is(button.uranian-gephem-toggle, input.uranian-gephem-field, select.uranian-gephem-field, .uranian-gephem-focus button[role="combobox"]) {
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0;
+}
+.uranian-gephem-field:focus { background: var(--xy-surface-raised); border-color: var(--xy-focus); }
+.uranian-gephem-focus { width: 92px; }
+.uranian-gephem-moon { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+.uranian-gephem-moon input { accent-color: var(--xy-accent-fill); }
+.uranian-gephem-explanation, .uranian-gephem-scroll-hint { color: var(--xy-text-secondary); }
+.uranian-gephem-notice {
+  padding: 14px 16px;
+  border: 1px dashed var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+  line-height: 1.7;
+}
+.uranian-gephem-plot { position: relative; width: 100%; overflow-x: auto; }
+.uranian-gephem-plot svg { max-width: none; }
+.uranian-gephem-scroll-hint { margin-bottom: 4px; font-size: 12px; }
+.uranian-gephem-plot:focus-visible, .uranian-gephem-field:focus-visible,
+.uranian-gephem-moon input:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
+@media (min-width: 1024px) {
+  .horosa-uranian-gephem:has(.uranian-gephem-workbench[data-workbench-height="fill"]) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+  }
+  .uranian-gephem-workbench[data-workbench-height="fill"] { flex: 1 1 0; }
+  .uranian-gephem-workbench[data-workbench-height="fill"] > :is(.uranian-gephem-canvas, .uranian-gephem-inspector) {
+    min-height: 0;
+    height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 767px) {
+  .aux-center-stage--ephemeris { min-height: 0 !important; border: 0 !important; background: transparent !important; }
+  .uranian-gephem-mobile-mode { display: block; margin-bottom: 10px; }
+  .uranian-gephem-mobile-settings { display: flex; flex-direction: column; align-items: stretch; gap: 14px; }
+  .uranian-gephem-mobile-settings .uranian-gephem-date-range { width: 100%; }
+  .uranian-gephem-mobile-settings .uranian-gephem-button-group { flex-wrap: wrap; }
+  .uranian-gephem-mobile-settings .uranian-gephem-life-controls { display: flex; flex-wrap: wrap; }
+  .horosa-uranian-gephem :is(button.uranian-gephem-toggle, input.uranian-gephem-field, select.uranian-gephem-field, .uranian-gephem-focus button[role="combobox"]),
+  .uranian-gephem-mobile-settings :is(button.uranian-gephem-toggle, input.uranian-gephem-field, .uranian-gephem-focus button[role="combobox"]) {
+    height: 44px !important;
+    min-height: 44px !important;
+  }
+  .uranian-gephem-toggle { min-width: 44px; font-size: 14px; }
+  .uranian-gephem-field { font-size: 16px; }
+  .uranian-gephem-moon { min-height: 44px; }
+}
+@media (forced-colors: active) {
+  .uranian-gephem-toggle[aria-pressed="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+}

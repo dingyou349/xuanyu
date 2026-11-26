@@ -1,0 +1,16 @@
+[package]
+name = "horosa-bazi"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Bazi calendar, four pillars, shensha and interpretation (L0b), extracted from the Tauri shell."
+
+[dependencies]
+chrono = "0.4.45"
+horosa-ephe = { path = "../horosa-ephe" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+# 审计测试复算 sxtwl-jieqi.bin 的 sha256（与常量比对，防偷换口径）
+sha2 = "0.11"

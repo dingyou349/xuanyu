@@ -1,0 +1,12 @@
+[
+  { "name": "portal", "shot": ".artifacts/audit-2026-10-18/flow/01-portal.png" },
+  { "name": "bazi-result", "clickText": "排四柱八字", "after": 7000, "shot": ".artifacts/audit-2026-10-18/flow/02-bazi.png" },
+  { "name": "back-1", "clickText": "返回门户", "after": 2000 },
+  { "name": "ziwei-result", "clickText": "起紫微斗数", "after": 7000, "shot": ".artifacts/audit-2026-10-18/flow/03-ziwei.png" },
+  { "name": "back-2", "clickText": "返回门户", "after": 2000 },
+  { "name": "liuyao-result", "clickText": "摇周易六爻", "after": 6000, "shot": ".artifacts/audit-2026-10-18/flow/04-liuyao.png" },
+  { "name": "back-3", "clickText": "返回门户", "after": 2000 },
+  { "name": "qimen-result", "clickText": "起奇门遁甲", "after": 7000, "shot": ".artifacts/audit-2026-10-18/flow/05-qimen.png" },
+  { "name": "back-4", "clickText": "返回门户", "after": 2000 },
+  { "name": "taiyi-result", "clickText": "太乙", "after": 5000, "shot": ".artifacts/audit-2026-10-18/flow/06-taiyi.png" }
+]

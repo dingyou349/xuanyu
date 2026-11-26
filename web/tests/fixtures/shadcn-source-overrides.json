@@ -1,0 +1,128 @@
+{
+  "note": "记录 shadcn 迁移对原版文件的可逆 UI 改动；移动端 shim 单独记录哈希。",
+  "acg": {
+    "files": {
+      "AcgCompassDial.jsx": {
+        "vendoredSha256": "b48e39961d239430d345e0c0e46a89d069220c9f0e7dec6c576e7f18ce436090",
+        "normalizations": [
+          {
+            "op": "sub",
+            "from": "import { Component } from 'react';",
+            "to": "import { Button as ShadcnButton } from \"@/components/ui/button\";\r\nimport { Component } from 'react';",
+            "count": 1
+          },
+          {
+            "op": "sub",
+            "from": "<button onClick={onClose}",
+            "to": "<ShadcnButton unstyled type=\"submit\" onClick={onClose}",
+            "count": 1
+          },
+          {
+            "op": "sub",
+            "from": "</button>",
+            "to": "</ShadcnButton>",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "shims": {
+      "antd.jsx": {
+        "sha256": "49fc2056f834fc981e0f5df5f0d174429bc13cfab39dcde1b209df8f8d82c1c9"
+      },
+      "xq-ui.jsx": {
+        "sha256": "977657b032dce0bba03a5d3f7c792cfc90b0b97197c25ccf0bf52e62d9496040",
+        "uiBaselineSha256": "1750a343c87f5668681e1fa86567f78b750028e007c43fd07ddc23e1ef8e1f69",
+        "sourceCommit": "1d8db84f5f7a4b359558df563ca937b8b889495e",
+        "normalizations": [
+          {
+            "op": "sub",
+            "from": "<DialogOverlay unstyled className=\"acg-ui-drawer-backdrop-layer\" />",
+            "to": "<DialogOverlay unstyled contained className=\"acg-ui-drawer-backdrop-layer\" />",
+            "count": 1
+          }
+        ]
+      }
+    }
+  },
+  "fengshui": {
+    "files": {
+      "LiqiWorkspace.jsx": {
+        "vendoredSha256": "fe86ab191852e62eff0cc256b900ca34cab9c2d090af027d06a8d86a3e049280",
+        "normalizations": [
+          {
+            "op": "sub",
+            "from": "// 风水 · 理气/水法/大卦/形势/择日 统一工作区",
+            "to": "import { Input as ShadcnInput } from \"@/components/ui/input\";\r\nimport { Button as ShadcnButton } from \"@/components/ui/button\";\r\n// 风水 · 理气/水法/大卦/形势/择日 统一工作区",
+            "count": 1
+          },
+          {
+            "op": "sub",
+            "from": "<input type=\"number\" value={value}",
+            "to": "<ShadcnInput unstyled type=\"number\" value={value ?? ''}",
+            "count": 1
+          },
+          {
+            "op": "sub",
+            "from": "<button key={l.key} type=\"button\"",
+            "to": "<ShadcnButton unstyled key={l.key} type=\"button\"",
+            "count": 1
+          },
+          {
+            "op": "sub",
+            "from": "<button type=\"button\"",
+            "to": "<ShadcnButton unstyled type=\"button\"",
+            "count": 2
+          },
+          {
+            "op": "sub",
+            "from": "</button>",
+            "to": "</ShadcnButton>",
+            "count": 3
+          },
+          {
+            "op": "sub",
+            "from": "<label key={key} className=\"horosa-fengshui-liqi-field\"><span>{label}</span>\r\n\t\t\t\t<XQSegmented value={value} options={opts} onChange={(ev)=>onCh(ev.target ? ev.target.value : ev)} /></label>",
+            "to": "<div key={key} className=\"horosa-fengshui-liqi-field\"><span>{label}</span>\r\n\t\t\t\t<XQSegmented ariaLabel={label} value={value} options={opts} onChange={(ev)=>onCh(ev.target ? ev.target.value : ev)} /></div>",
+            "count": 1
+          }
+        ]
+      },
+      "charts/XingshiFormGallery.jsx": {
+        "vendoredSha256": "1a56c32a0d920c6f547911055acb58df87437dbf556783b3e76d3dafe0e4acde",
+        "normalizations": [
+          {
+            "op": "sub",
+            "from": "// 🔴 图库即选择器",
+            "to": "//  图库即选择器",
+            "count": 1,
+            "note": "工作区既有注释差异"
+          },
+          {
+            "op": "sub",
+            "from": "// 风水 · 形势形体图库",
+            "to": "import { Button as ShadcnButton } from \"@/components/ui/button\";\r\n// 风水 · 形势形体图库",
+            "count": 1
+          },
+          {
+            "op": "sub",
+            "from": "<button type=\"button\" className={`horosa-fs-form-card",
+            "to": "<ShadcnButton unstyled type=\"button\" aria-pressed={!!active} className={`horosa-fs-form-card",
+            "count": 1
+          },
+          {
+            "op": "sub",
+            "from": "</button>",
+            "to": "</ShadcnButton>",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "shims": {
+      "liqiXqUi.jsx": {
+        "sha256": "ccc6b573265e61864b7da2ee77e7e904e877c07a397c24d49f4c6f28e6524441"
+      }
+    }
+  }
+}

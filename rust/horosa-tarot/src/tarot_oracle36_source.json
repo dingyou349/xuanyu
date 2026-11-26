@@ -1,0 +1,3546 @@
+{
+  "sourceHashes": {
+    "decks/lenormand.js": "ea5b2480a9cb50247cab266609f99adefa6f092855fbeda1c9413dc0f30277bd",
+    "decks/kipper.js": "5c336658aad55e0a60c9ea7ff6198d86ece72adf39d24258a707eb13ab6425c1",
+    "engine/lenormandReading.js": "9ed83628e299428a03598a571b47e6ec725ca624793c8455886ca8566cb3681d",
+    "engine/reading.js": "e2df0c8c5cb90f4140178e832950e873527b881ba54fd72d4e39d0d3407c78cb"
+  },
+  "cards": {
+    "lenormand": [
+      {
+        "id": 0,
+        "sid": "lenormand_01",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 1,
+        "court": null,
+        "name_cn": "骑士",
+        "name_en": "Rider",
+        "names": null,
+        "element": "",
+        "symbol": "🐎",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 1,
+        "playingCard": "9♥",
+        "houseName": "骑士",
+        "keywords_upright": [
+          "消息",
+          "到来",
+          "移动",
+          "青年男子"
+        ],
+        "keywords_reversed": [
+          "消息",
+          "到来",
+          "移动",
+          "青年男子"
+        ],
+        "meanings": {
+          "up": [
+            "消息",
+            "到来",
+            "移动",
+            "青年男子"
+          ],
+          "rev": [
+            "消息",
+            "到来",
+            "移动",
+            "青年男子"
+          ]
+        }
+      },
+      {
+        "id": 1,
+        "sid": "lenormand_02",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 2,
+        "court": null,
+        "name_cn": "三叶草",
+        "name_en": "Clover",
+        "names": null,
+        "element": "",
+        "symbol": "🍀",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 2,
+        "playingCard": "6♦",
+        "houseName": "三叶草",
+        "keywords_upright": [
+          "小幸运",
+          "短暂机会",
+          "希望"
+        ],
+        "keywords_reversed": [
+          "小幸运",
+          "短暂机会",
+          "希望"
+        ],
+        "meanings": {
+          "up": [
+            "小幸运",
+            "短暂机会",
+            "希望"
+          ],
+          "rev": [
+            "小幸运",
+            "短暂机会",
+            "希望"
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "sid": "lenormand_03",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 3,
+        "court": null,
+        "name_cn": "船",
+        "name_en": "Ship",
+        "names": null,
+        "element": "",
+        "symbol": "⛵",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 3,
+        "playingCard": "10♠",
+        "houseName": "船",
+        "keywords_upright": [
+          "旅行",
+          "远方",
+          "贸易",
+          "离开"
+        ],
+        "keywords_reversed": [
+          "旅行",
+          "远方",
+          "贸易",
+          "离开"
+        ],
+        "meanings": {
+          "up": [
+            "旅行",
+            "远方",
+            "贸易",
+            "离开"
+          ],
+          "rev": [
+            "旅行",
+            "远方",
+            "贸易",
+            "离开"
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "sid": "lenormand_04",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 4,
+        "court": null,
+        "name_cn": "房子",
+        "name_en": "House",
+        "names": null,
+        "element": "",
+        "symbol": "🏠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 4,
+        "playingCard": "K♥",
+        "houseName": "房子",
+        "keywords_upright": [
+          "家庭",
+          "稳定",
+          "不动产",
+          "安全"
+        ],
+        "keywords_reversed": [
+          "家庭",
+          "稳定",
+          "不动产",
+          "安全"
+        ],
+        "meanings": {
+          "up": [
+            "家庭",
+            "稳定",
+            "不动产",
+            "安全"
+          ],
+          "rev": [
+            "家庭",
+            "稳定",
+            "不动产",
+            "安全"
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "sid": "lenormand_05",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 5,
+        "court": null,
+        "name_cn": "树",
+        "name_en": "Tree",
+        "names": null,
+        "element": "",
+        "symbol": "🌳",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 5,
+        "playingCard": "7♥",
+        "houseName": "树",
+        "keywords_upright": [
+          "健康",
+          "成长",
+          "根基",
+          "缓慢",
+          "宿命"
+        ],
+        "keywords_reversed": [
+          "健康",
+          "成长",
+          "根基",
+          "缓慢",
+          "宿命"
+        ],
+        "meanings": {
+          "up": [
+            "健康",
+            "成长",
+            "根基",
+            "缓慢",
+            "宿命"
+          ],
+          "rev": [
+            "健康",
+            "成长",
+            "根基",
+            "缓慢",
+            "宿命"
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "sid": "lenormand_06",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 6,
+        "court": null,
+        "name_cn": "云",
+        "name_en": "Clouds",
+        "names": null,
+        "element": "",
+        "symbol": "☁",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 6,
+        "playingCard": "K♣",
+        "houseName": "云",
+        "keywords_upright": [
+          "困惑",
+          "不确定",
+          "麻烦"
+        ],
+        "keywords_reversed": [
+          "困惑",
+          "不确定",
+          "麻烦"
+        ],
+        "meanings": {
+          "up": [
+            "困惑",
+            "不确定",
+            "麻烦"
+          ],
+          "rev": [
+            "困惑",
+            "不确定",
+            "麻烦"
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "sid": "lenormand_07",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 7,
+        "court": null,
+        "name_cn": "蛇",
+        "name_en": "Snake",
+        "names": null,
+        "element": "",
+        "symbol": "🐍",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 7,
+        "playingCard": "Q♣",
+        "houseName": "蛇",
+        "keywords_upright": [
+          "背叛",
+          "纠葛",
+          "欲望",
+          "迂回"
+        ],
+        "keywords_reversed": [
+          "背叛",
+          "纠葛",
+          "欲望",
+          "迂回"
+        ],
+        "meanings": {
+          "up": [
+            "背叛",
+            "纠葛",
+            "欲望",
+            "迂回"
+          ],
+          "rev": [
+            "背叛",
+            "纠葛",
+            "欲望",
+            "迂回"
+          ]
+        }
+      },
+      {
+        "id": 7,
+        "sid": "lenormand_08",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 8,
+        "court": null,
+        "name_cn": "棺材",
+        "name_en": "Coffin",
+        "names": null,
+        "element": "",
+        "symbol": "⚰",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 8,
+        "playingCard": "9♦",
+        "houseName": "棺材",
+        "keywords_upright": [
+          "结束",
+          "失去",
+          "疾病",
+          "转化"
+        ],
+        "keywords_reversed": [
+          "结束",
+          "失去",
+          "疾病",
+          "转化"
+        ],
+        "meanings": {
+          "up": [
+            "结束",
+            "失去",
+            "疾病",
+            "转化"
+          ],
+          "rev": [
+            "结束",
+            "失去",
+            "疾病",
+            "转化"
+          ]
+        }
+      },
+      {
+        "id": 8,
+        "sid": "lenormand_09",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 9,
+        "court": null,
+        "name_cn": "花束",
+        "name_en": "Bouquet",
+        "names": null,
+        "element": "",
+        "symbol": "💐",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 9,
+        "playingCard": "Q♠",
+        "houseName": "花束",
+        "keywords_upright": [
+          "礼物",
+          "美好",
+          "邀请",
+          "满意"
+        ],
+        "keywords_reversed": [
+          "礼物",
+          "美好",
+          "邀请",
+          "满意"
+        ],
+        "meanings": {
+          "up": [
+            "礼物",
+            "美好",
+            "邀请",
+            "满意"
+          ],
+          "rev": [
+            "礼物",
+            "美好",
+            "邀请",
+            "满意"
+          ]
+        }
+      },
+      {
+        "id": 9,
+        "sid": "lenormand_10",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 10,
+        "court": null,
+        "name_cn": "镰刀",
+        "name_en": "Scythe",
+        "names": null,
+        "element": "",
+        "symbol": "⚔",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 10,
+        "playingCard": "J♦",
+        "houseName": "镰刀",
+        "keywords_upright": [
+          "突然切断",
+          "危险",
+          "决断",
+          "收获"
+        ],
+        "keywords_reversed": [
+          "突然切断",
+          "危险",
+          "决断",
+          "收获"
+        ],
+        "meanings": {
+          "up": [
+            "突然切断",
+            "危险",
+            "决断",
+            "收获"
+          ],
+          "rev": [
+            "突然切断",
+            "危险",
+            "决断",
+            "收获"
+          ]
+        }
+      },
+      {
+        "id": 10,
+        "sid": "lenormand_11",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 11,
+        "court": null,
+        "name_cn": "鞭",
+        "name_en": "Whip",
+        "names": null,
+        "element": "",
+        "symbol": "〰",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 11,
+        "playingCard": "J♣",
+        "houseName": "鞭",
+        "keywords_upright": [
+          "争吵",
+          "重复",
+          "冲突",
+          "运动"
+        ],
+        "keywords_reversed": [
+          "争吵",
+          "重复",
+          "冲突",
+          "运动"
+        ],
+        "meanings": {
+          "up": [
+            "争吵",
+            "重复",
+            "冲突",
+            "运动"
+          ],
+          "rev": [
+            "争吵",
+            "重复",
+            "冲突",
+            "运动"
+          ]
+        }
+      },
+      {
+        "id": 11,
+        "sid": "lenormand_12",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 12,
+        "court": null,
+        "name_cn": "鸟",
+        "name_en": "Birds",
+        "names": null,
+        "element": "",
+        "symbol": "🐦",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 12,
+        "playingCard": "7♦",
+        "houseName": "鸟",
+        "keywords_upright": [
+          "闲谈",
+          "焦虑",
+          "沟通",
+          "忙碌"
+        ],
+        "keywords_reversed": [
+          "闲谈",
+          "焦虑",
+          "沟通",
+          "忙碌"
+        ],
+        "meanings": {
+          "up": [
+            "闲谈",
+            "焦虑",
+            "沟通",
+            "忙碌"
+          ],
+          "rev": [
+            "闲谈",
+            "焦虑",
+            "沟通",
+            "忙碌"
+          ]
+        }
+      },
+      {
+        "id": 12,
+        "sid": "lenormand_13",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 13,
+        "court": null,
+        "name_cn": "孩子",
+        "name_en": "Child",
+        "names": null,
+        "element": "",
+        "symbol": "🧒",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 13,
+        "playingCard": "J♠",
+        "houseName": "孩子",
+        "keywords_upright": [
+          "新开始",
+          "小",
+          "纯真",
+          "孩子"
+        ],
+        "keywords_reversed": [
+          "新开始",
+          "小",
+          "纯真",
+          "孩子"
+        ],
+        "meanings": {
+          "up": [
+            "新开始",
+            "小",
+            "纯真",
+            "孩子"
+          ],
+          "rev": [
+            "新开始",
+            "小",
+            "纯真",
+            "孩子"
+          ]
+        }
+      },
+      {
+        "id": 13,
+        "sid": "lenormand_14",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 14,
+        "court": null,
+        "name_cn": "狐狸",
+        "name_en": "Fox",
+        "names": null,
+        "element": "",
+        "symbol": "🦊",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 14,
+        "playingCard": "9♣",
+        "houseName": "狐狸",
+        "keywords_upright": [
+          "狡猾",
+          "工作",
+          "欺骗",
+          "自利"
+        ],
+        "keywords_reversed": [
+          "狡猾",
+          "工作",
+          "欺骗",
+          "自利"
+        ],
+        "meanings": {
+          "up": [
+            "狡猾",
+            "工作",
+            "欺骗",
+            "自利"
+          ],
+          "rev": [
+            "狡猾",
+            "工作",
+            "欺骗",
+            "自利"
+          ]
+        }
+      },
+      {
+        "id": 14,
+        "sid": "lenormand_15",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 15,
+        "court": null,
+        "name_cn": "熊",
+        "name_en": "Bear",
+        "names": null,
+        "element": "",
+        "symbol": "🐻",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 15,
+        "playingCard": "10♣",
+        "houseName": "熊",
+        "keywords_upright": [
+          "力量",
+          "上司",
+          "财力",
+          "保护者"
+        ],
+        "keywords_reversed": [
+          "力量",
+          "上司",
+          "财力",
+          "保护者"
+        ],
+        "meanings": {
+          "up": [
+            "力量",
+            "上司",
+            "财力",
+            "保护者"
+          ],
+          "rev": [
+            "力量",
+            "上司",
+            "财力",
+            "保护者"
+          ]
+        }
+      },
+      {
+        "id": 15,
+        "sid": "lenormand_16",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 16,
+        "court": null,
+        "name_cn": "星",
+        "name_en": "Star",
+        "names": null,
+        "element": "",
+        "symbol": "⭐",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 16,
+        "playingCard": "6♥",
+        "houseName": "星",
+        "keywords_upright": [
+          "希望",
+          "指引",
+          "清晰",
+          "灵性",
+          "成功"
+        ],
+        "keywords_reversed": [
+          "希望",
+          "指引",
+          "清晰",
+          "灵性",
+          "成功"
+        ],
+        "meanings": {
+          "up": [
+            "希望",
+            "指引",
+            "清晰",
+            "灵性",
+            "成功"
+          ],
+          "rev": [
+            "希望",
+            "指引",
+            "清晰",
+            "灵性",
+            "成功"
+          ]
+        }
+      },
+      {
+        "id": 16,
+        "sid": "lenormand_17",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 17,
+        "court": null,
+        "name_cn": "鹳",
+        "name_en": "Stork",
+        "names": null,
+        "element": "",
+        "symbol": "🦩",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 17,
+        "playingCard": "Q♥",
+        "houseName": "鹳",
+        "keywords_upright": [
+          "改变",
+          "迁移",
+          "改善",
+          "怀孕"
+        ],
+        "keywords_reversed": [
+          "改变",
+          "迁移",
+          "改善",
+          "怀孕"
+        ],
+        "meanings": {
+          "up": [
+            "改变",
+            "迁移",
+            "改善",
+            "怀孕"
+          ],
+          "rev": [
+            "改变",
+            "迁移",
+            "改善",
+            "怀孕"
+          ]
+        }
+      },
+      {
+        "id": 17,
+        "sid": "lenormand_18",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 18,
+        "court": null,
+        "name_cn": "狗",
+        "name_en": "Dog",
+        "names": null,
+        "element": "",
+        "symbol": "🐕",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 18,
+        "playingCard": "10♥",
+        "houseName": "狗",
+        "keywords_upright": [
+          "友谊",
+          "忠诚",
+          "信任"
+        ],
+        "keywords_reversed": [
+          "友谊",
+          "忠诚",
+          "信任"
+        ],
+        "meanings": {
+          "up": [
+            "友谊",
+            "忠诚",
+            "信任"
+          ],
+          "rev": [
+            "友谊",
+            "忠诚",
+            "信任"
+          ]
+        }
+      },
+      {
+        "id": 18,
+        "sid": "lenormand_19",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 19,
+        "court": null,
+        "name_cn": "塔",
+        "name_en": "Tower",
+        "names": null,
+        "element": "",
+        "symbol": "🗼",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 19,
+        "playingCard": "6♠",
+        "houseName": "塔",
+        "keywords_upright": [
+          "机构",
+          "权威",
+          "孤立",
+          "长久"
+        ],
+        "keywords_reversed": [
+          "机构",
+          "权威",
+          "孤立",
+          "长久"
+        ],
+        "meanings": {
+          "up": [
+            "机构",
+            "权威",
+            "孤立",
+            "长久"
+          ],
+          "rev": [
+            "机构",
+            "权威",
+            "孤立",
+            "长久"
+          ]
+        }
+      },
+      {
+        "id": 19,
+        "sid": "lenormand_20",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 20,
+        "court": null,
+        "name_cn": "花园",
+        "name_en": "Garden",
+        "names": null,
+        "element": "",
+        "symbol": "🌷",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 20,
+        "playingCard": "8♠",
+        "houseName": "花园",
+        "keywords_upright": [
+          "公众",
+          "社交",
+          "网络",
+          "活动"
+        ],
+        "keywords_reversed": [
+          "公众",
+          "社交",
+          "网络",
+          "活动"
+        ],
+        "meanings": {
+          "up": [
+            "公众",
+            "社交",
+            "网络",
+            "活动"
+          ],
+          "rev": [
+            "公众",
+            "社交",
+            "网络",
+            "活动"
+          ]
+        }
+      },
+      {
+        "id": 20,
+        "sid": "lenormand_21",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 21,
+        "court": null,
+        "name_cn": "山",
+        "name_en": "Mountain",
+        "names": null,
+        "element": "",
+        "symbol": "⛰",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 21,
+        "playingCard": "8♣",
+        "houseName": "山",
+        "keywords_upright": [
+          "障碍",
+          "阻滞",
+          "延迟",
+          "敌人"
+        ],
+        "keywords_reversed": [
+          "障碍",
+          "阻滞",
+          "延迟",
+          "敌人"
+        ],
+        "meanings": {
+          "up": [
+            "障碍",
+            "阻滞",
+            "延迟",
+            "敌人"
+          ],
+          "rev": [
+            "障碍",
+            "阻滞",
+            "延迟",
+            "敌人"
+          ]
+        }
+      },
+      {
+        "id": 21,
+        "sid": "lenormand_22",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 22,
+        "court": null,
+        "name_cn": "岔路",
+        "name_en": "Crossroads",
+        "names": null,
+        "element": "",
+        "symbol": "🛤",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 22,
+        "playingCard": "Q♦",
+        "houseName": "岔路",
+        "keywords_upright": [
+          "选择",
+          "多重路径",
+          "决定"
+        ],
+        "keywords_reversed": [
+          "选择",
+          "多重路径",
+          "决定"
+        ],
+        "meanings": {
+          "up": [
+            "选择",
+            "多重路径",
+            "决定"
+          ],
+          "rev": [
+            "选择",
+            "多重路径",
+            "决定"
+          ]
+        }
+      },
+      {
+        "id": 22,
+        "sid": "lenormand_23",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 23,
+        "court": null,
+        "name_cn": "老鼠",
+        "name_en": "Mice",
+        "names": null,
+        "element": "",
+        "symbol": "🐁",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 23,
+        "playingCard": "7♣",
+        "houseName": "老鼠",
+        "keywords_upright": [
+          "损耗",
+          "压力",
+          "失窃",
+          "消减"
+        ],
+        "keywords_reversed": [
+          "损耗",
+          "压力",
+          "失窃",
+          "消减"
+        ],
+        "meanings": {
+          "up": [
+            "损耗",
+            "压力",
+            "失窃",
+            "消减"
+          ],
+          "rev": [
+            "损耗",
+            "压力",
+            "失窃",
+            "消减"
+          ]
+        }
+      },
+      {
+        "id": 23,
+        "sid": "lenormand_24",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 24,
+        "court": null,
+        "name_cn": "心",
+        "name_en": "Heart",
+        "names": null,
+        "element": "",
+        "symbol": "❤",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 24,
+        "playingCard": "J♥",
+        "houseName": "心",
+        "keywords_upright": [
+          "爱",
+          "感情",
+          "浪漫"
+        ],
+        "keywords_reversed": [
+          "爱",
+          "感情",
+          "浪漫"
+        ],
+        "meanings": {
+          "up": [
+            "爱",
+            "感情",
+            "浪漫"
+          ],
+          "rev": [
+            "爱",
+            "感情",
+            "浪漫"
+          ]
+        }
+      },
+      {
+        "id": 24,
+        "sid": "lenormand_25",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 25,
+        "court": null,
+        "name_cn": "戒指",
+        "name_en": "Ring",
+        "names": null,
+        "element": "",
+        "symbol": "💍",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 25,
+        "playingCard": "A♣",
+        "houseName": "戒指",
+        "keywords_upright": [
+          "承诺",
+          "契约",
+          "婚姻",
+          "循环"
+        ],
+        "keywords_reversed": [
+          "承诺",
+          "契约",
+          "婚姻",
+          "循环"
+        ],
+        "meanings": {
+          "up": [
+            "承诺",
+            "契约",
+            "婚姻",
+            "循环"
+          ],
+          "rev": [
+            "承诺",
+            "契约",
+            "婚姻",
+            "循环"
+          ]
+        }
+      },
+      {
+        "id": 25,
+        "sid": "lenormand_26",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 26,
+        "court": null,
+        "name_cn": "书",
+        "name_en": "Book",
+        "names": null,
+        "element": "",
+        "symbol": "📖",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 26,
+        "playingCard": "10♦",
+        "houseName": "书",
+        "keywords_upright": [
+          "秘密",
+          "知识",
+          "教育",
+          "未知"
+        ],
+        "keywords_reversed": [
+          "秘密",
+          "知识",
+          "教育",
+          "未知"
+        ],
+        "meanings": {
+          "up": [
+            "秘密",
+            "知识",
+            "教育",
+            "未知"
+          ],
+          "rev": [
+            "秘密",
+            "知识",
+            "教育",
+            "未知"
+          ]
+        }
+      },
+      {
+        "id": 26,
+        "sid": "lenormand_27",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 27,
+        "court": null,
+        "name_cn": "信",
+        "name_en": "Letter",
+        "names": null,
+        "element": "",
+        "symbol": "✉",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 27,
+        "playingCard": "7♠",
+        "houseName": "信",
+        "keywords_upright": [
+          "信息",
+          "文件",
+          "消息",
+          "沟通"
+        ],
+        "keywords_reversed": [
+          "信息",
+          "文件",
+          "消息",
+          "沟通"
+        ],
+        "meanings": {
+          "up": [
+            "信息",
+            "文件",
+            "消息",
+            "沟通"
+          ],
+          "rev": [
+            "信息",
+            "文件",
+            "消息",
+            "沟通"
+          ]
+        }
+      },
+      {
+        "id": 27,
+        "sid": "lenormand_28",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 28,
+        "court": null,
+        "name_cn": "男人",
+        "name_en": "Man",
+        "names": null,
+        "element": "",
+        "symbol": "👤",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 28,
+        "playingCard": "A♥",
+        "houseName": "男人",
+        "keywords_upright": [
+          "男问者本人",
+          "生命中的男性"
+        ],
+        "keywords_reversed": [
+          "男问者本人",
+          "生命中的男性"
+        ],
+        "meanings": {
+          "up": [
+            "男问者本人",
+            "生命中的男性"
+          ],
+          "rev": [
+            "男问者本人",
+            "生命中的男性"
+          ]
+        }
+      },
+      {
+        "id": 28,
+        "sid": "lenormand_29",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 29,
+        "court": null,
+        "name_cn": "女人",
+        "name_en": "Woman",
+        "names": null,
+        "element": "",
+        "symbol": "👩",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 29,
+        "playingCard": "A♠",
+        "houseName": "女人",
+        "keywords_upright": [
+          "女问者本人",
+          "生命中的女性"
+        ],
+        "keywords_reversed": [
+          "女问者本人",
+          "生命中的女性"
+        ],
+        "meanings": {
+          "up": [
+            "女问者本人",
+            "生命中的女性"
+          ],
+          "rev": [
+            "女问者本人",
+            "生命中的女性"
+          ]
+        }
+      },
+      {
+        "id": 29,
+        "sid": "lenormand_30",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 30,
+        "court": null,
+        "name_cn": "百合",
+        "name_en": "Lily",
+        "names": null,
+        "element": "",
+        "symbol": "⚜",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 30,
+        "playingCard": "K♠",
+        "houseName": "百合",
+        "keywords_upright": [
+          "成熟",
+          "和平",
+          "德行",
+          "家庭",
+          "伦理"
+        ],
+        "keywords_reversed": [
+          "成熟",
+          "和平",
+          "德行",
+          "家庭",
+          "伦理"
+        ],
+        "meanings": {
+          "up": [
+            "成熟",
+            "和平",
+            "德行",
+            "家庭",
+            "伦理"
+          ],
+          "rev": [
+            "成熟",
+            "和平",
+            "德行",
+            "家庭",
+            "伦理"
+          ]
+        }
+      },
+      {
+        "id": 30,
+        "sid": "lenormand_31",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 31,
+        "court": null,
+        "name_cn": "太阳",
+        "name_en": "Sun",
+        "names": null,
+        "element": "",
+        "symbol": "☀",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 31,
+        "playingCard": "A♦",
+        "houseName": "太阳",
+        "keywords_upright": [
+          "成功",
+          "活力",
+          "能量",
+          "幸福"
+        ],
+        "keywords_reversed": [
+          "成功",
+          "活力",
+          "能量",
+          "幸福"
+        ],
+        "meanings": {
+          "up": [
+            "成功",
+            "活力",
+            "能量",
+            "幸福"
+          ],
+          "rev": [
+            "成功",
+            "活力",
+            "能量",
+            "幸福"
+          ]
+        }
+      },
+      {
+        "id": 31,
+        "sid": "lenormand_32",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 32,
+        "court": null,
+        "name_cn": "月亮",
+        "name_en": "Moon",
+        "names": null,
+        "element": "",
+        "symbol": "🌙",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 32,
+        "playingCard": "8♥",
+        "houseName": "月亮",
+        "keywords_upright": [
+          "情感",
+          "名誉",
+          "认可",
+          "直觉"
+        ],
+        "keywords_reversed": [
+          "情感",
+          "名誉",
+          "认可",
+          "直觉"
+        ],
+        "meanings": {
+          "up": [
+            "情感",
+            "名誉",
+            "认可",
+            "直觉"
+          ],
+          "rev": [
+            "情感",
+            "名誉",
+            "认可",
+            "直觉"
+          ]
+        }
+      },
+      {
+        "id": 32,
+        "sid": "lenormand_33",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 33,
+        "court": null,
+        "name_cn": "钥匙",
+        "name_en": "Key",
+        "names": null,
+        "element": "",
+        "symbol": "🗝",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 33,
+        "playingCard": "8♦",
+        "houseName": "钥匙",
+        "keywords_upright": [
+          "解答",
+          "确定",
+          "突破",
+          "命中"
+        ],
+        "keywords_reversed": [
+          "解答",
+          "确定",
+          "突破",
+          "命中"
+        ],
+        "meanings": {
+          "up": [
+            "解答",
+            "确定",
+            "突破",
+            "命中"
+          ],
+          "rev": [
+            "解答",
+            "确定",
+            "突破",
+            "命中"
+          ]
+        }
+      },
+      {
+        "id": 33,
+        "sid": "lenormand_34",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 34,
+        "court": null,
+        "name_cn": "鱼",
+        "name_en": "Fish",
+        "names": null,
+        "element": "",
+        "symbol": "🐟",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 34,
+        "playingCard": "K♦",
+        "houseName": "鱼",
+        "keywords_upright": [
+          "金钱",
+          "生意",
+          "丰盛",
+          "财务"
+        ],
+        "keywords_reversed": [
+          "金钱",
+          "生意",
+          "丰盛",
+          "财务"
+        ],
+        "meanings": {
+          "up": [
+            "金钱",
+            "生意",
+            "丰盛",
+            "财务"
+          ],
+          "rev": [
+            "金钱",
+            "生意",
+            "丰盛",
+            "财务"
+          ]
+        }
+      },
+      {
+        "id": 34,
+        "sid": "lenormand_35",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 35,
+        "court": null,
+        "name_cn": "锚",
+        "name_en": "Anchor",
+        "names": null,
+        "element": "",
+        "symbol": "⚓",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 35,
+        "playingCard": "9♠",
+        "houseName": "锚",
+        "keywords_upright": [
+          "稳定",
+          "工作",
+          "目标",
+          "坚持"
+        ],
+        "keywords_reversed": [
+          "稳定",
+          "工作",
+          "目标",
+          "坚持"
+        ],
+        "meanings": {
+          "up": [
+            "稳定",
+            "工作",
+            "目标",
+            "坚持"
+          ],
+          "rev": [
+            "稳定",
+            "工作",
+            "目标",
+            "坚持"
+          ]
+        }
+      },
+      {
+        "id": 35,
+        "sid": "lenormand_36",
+        "arcana": "lenormand",
+        "suit": "lenormand",
+        "number": 36,
+        "court": null,
+        "name_cn": "十字",
+        "name_en": "Cross",
+        "names": null,
+        "element": "",
+        "symbol": "✝",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 36,
+        "playingCard": "6♣",
+        "houseName": "十字",
+        "keywords_upright": [
+          "负担",
+          "苦难",
+          "命运",
+          "信仰",
+          "终结"
+        ],
+        "keywords_reversed": [
+          "负担",
+          "苦难",
+          "命运",
+          "信仰",
+          "终结"
+        ],
+        "meanings": {
+          "up": [
+            "负担",
+            "苦难",
+            "命运",
+            "信仰",
+            "终结"
+          ],
+          "rev": [
+            "负担",
+            "苦难",
+            "命运",
+            "信仰",
+            "终结"
+          ]
+        }
+      }
+    ],
+    "kipper": [
+      {
+        "id": 0,
+        "sid": "kipper_01",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 1,
+        "court": null,
+        "name_cn": "主牌·男",
+        "name_en": "Main Man",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 1,
+        "houseName": "主牌·男",
+        "keywords_upright": [
+          "本人(男)",
+          "当事男性",
+          "焦点"
+        ],
+        "keywords_reversed": [
+          "本人(男)",
+          "当事男性",
+          "焦点"
+        ],
+        "meanings": {
+          "up": [
+            "本人(男)",
+            "当事男性",
+            "焦点"
+          ],
+          "rev": [
+            "本人(男)",
+            "当事男性",
+            "焦点"
+          ]
+        }
+      },
+      {
+        "id": 1,
+        "sid": "kipper_02",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 2,
+        "court": null,
+        "name_cn": "主牌·女",
+        "name_en": "Main Woman",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 2,
+        "houseName": "主牌·女",
+        "keywords_upright": [
+          "本人(女)",
+          "当事女性",
+          "焦点"
+        ],
+        "keywords_reversed": [
+          "本人(女)",
+          "当事女性",
+          "焦点"
+        ],
+        "meanings": {
+          "up": [
+            "本人(女)",
+            "当事女性",
+            "焦点"
+          ],
+          "rev": [
+            "本人(女)",
+            "当事女性",
+            "焦点"
+          ]
+        }
+      },
+      {
+        "id": 2,
+        "sid": "kipper_03",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 3,
+        "court": null,
+        "name_cn": "婚姻",
+        "name_en": "Marriage",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 3,
+        "houseName": "婚姻",
+        "keywords_upright": [
+          "结合",
+          "婚姻",
+          "伴侣关系"
+        ],
+        "keywords_reversed": [
+          "结合",
+          "婚姻",
+          "伴侣关系"
+        ],
+        "meanings": {
+          "up": [
+            "结合",
+            "婚姻",
+            "伴侣关系"
+          ],
+          "rev": [
+            "结合",
+            "婚姻",
+            "伴侣关系"
+          ]
+        }
+      },
+      {
+        "id": 3,
+        "sid": "kipper_04",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 4,
+        "court": null,
+        "name_cn": "会面",
+        "name_en": "Meeting",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 4,
+        "houseName": "会面",
+        "keywords_upright": [
+          "相聚",
+          "会面",
+          "交往"
+        ],
+        "keywords_reversed": [
+          "相聚",
+          "会面",
+          "交往"
+        ],
+        "meanings": {
+          "up": [
+            "相聚",
+            "会面",
+            "交往"
+          ],
+          "rev": [
+            "相聚",
+            "会面",
+            "交往"
+          ]
+        }
+      },
+      {
+        "id": 4,
+        "sid": "kipper_05",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 5,
+        "court": null,
+        "name_cn": "好先生",
+        "name_en": "Good Lord",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 5,
+        "houseName": "好先生",
+        "keywords_upright": [
+          "可靠男性",
+          "善意",
+          "助力"
+        ],
+        "keywords_reversed": [
+          "可靠男性",
+          "善意",
+          "助力"
+        ],
+        "meanings": {
+          "up": [
+            "可靠男性",
+            "善意",
+            "助力"
+          ],
+          "rev": [
+            "可靠男性",
+            "善意",
+            "助力"
+          ]
+        }
+      },
+      {
+        "id": 5,
+        "sid": "kipper_06",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 6,
+        "court": null,
+        "name_cn": "好女士",
+        "name_en": "Good Lady",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 6,
+        "houseName": "好女士",
+        "keywords_upright": [
+          "可靠女性",
+          "善意",
+          "关怀"
+        ],
+        "keywords_reversed": [
+          "可靠女性",
+          "善意",
+          "关怀"
+        ],
+        "meanings": {
+          "up": [
+            "可靠女性",
+            "善意",
+            "关怀"
+          ],
+          "rev": [
+            "可靠女性",
+            "善意",
+            "关怀"
+          ]
+        }
+      },
+      {
+        "id": 6,
+        "sid": "kipper_07",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 7,
+        "court": null,
+        "name_cn": "愉快的信",
+        "name_en": "Pleasant Letter",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 7,
+        "houseName": "愉快的信",
+        "keywords_upright": [
+          "好消息",
+          "文件",
+          "沟通"
+        ],
+        "keywords_reversed": [
+          "好消息",
+          "文件",
+          "沟通"
+        ],
+        "meanings": {
+          "up": [
+            "好消息",
+            "文件",
+            "沟通"
+          ],
+          "rev": [
+            "好消息",
+            "文件",
+            "沟通"
+          ]
+        }
+      },
+      {
+        "id": 7,
+        "sid": "kipper_08",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 8,
+        "court": null,
+        "name_cn": "虚伪之人",
+        "name_en": "False Person",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 8,
+        "houseName": "虚伪之人",
+        "keywords_upright": [
+          "欺瞒",
+          "不诚",
+          "提防"
+        ],
+        "keywords_reversed": [
+          "欺瞒",
+          "不诚",
+          "提防"
+        ],
+        "meanings": {
+          "up": [
+            "欺瞒",
+            "不诚",
+            "提防"
+          ],
+          "rev": [
+            "欺瞒",
+            "不诚",
+            "提防"
+          ]
+        }
+      },
+      {
+        "id": 8,
+        "sid": "kipper_09",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 9,
+        "court": null,
+        "name_cn": "变化",
+        "name_en": "Change",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 9,
+        "houseName": "变化",
+        "keywords_upright": [
+          "转变",
+          "调整",
+          "不定"
+        ],
+        "keywords_reversed": [
+          "转变",
+          "调整",
+          "不定"
+        ],
+        "meanings": {
+          "up": [
+            "转变",
+            "调整",
+            "不定"
+          ],
+          "rev": [
+            "转变",
+            "调整",
+            "不定"
+          ]
+        }
+      },
+      {
+        "id": 9,
+        "sid": "kipper_10",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 10,
+        "court": null,
+        "name_cn": "旅行",
+        "name_en": "Journey",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 10,
+        "houseName": "旅行",
+        "keywords_upright": [
+          "出行",
+          "远方",
+          "移动"
+        ],
+        "keywords_reversed": [
+          "出行",
+          "远方",
+          "移动"
+        ],
+        "meanings": {
+          "up": [
+            "出行",
+            "远方",
+            "移动"
+          ],
+          "rev": [
+            "出行",
+            "远方",
+            "移动"
+          ]
+        }
+      },
+      {
+        "id": 10,
+        "sid": "kipper_11",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 11,
+        "court": null,
+        "name_cn": "赢得大钱",
+        "name_en": "Lots of Money",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 11,
+        "houseName": "赢得大钱",
+        "keywords_upright": [
+          "财获",
+          "大钱",
+          "富足"
+        ],
+        "keywords_reversed": [
+          "财获",
+          "大钱",
+          "富足"
+        ],
+        "meanings": {
+          "up": [
+            "财获",
+            "大钱",
+            "富足"
+          ],
+          "rev": [
+            "财获",
+            "大钱",
+            "富足"
+          ]
+        }
+      },
+      {
+        "id": 11,
+        "sid": "kipper_12",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 12,
+        "court": null,
+        "name_cn": "富家女",
+        "name_en": "Rich Girl",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 12,
+        "houseName": "富家女",
+        "keywords_upright": [
+          "年轻女子",
+          "财力",
+          "机遇"
+        ],
+        "keywords_reversed": [
+          "年轻女子",
+          "财力",
+          "机遇"
+        ],
+        "meanings": {
+          "up": [
+            "年轻女子",
+            "财力",
+            "机遇"
+          ],
+          "rev": [
+            "年轻女子",
+            "财力",
+            "机遇"
+          ]
+        }
+      },
+      {
+        "id": 12,
+        "sid": "kipper_13",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 13,
+        "court": null,
+        "name_cn": "富贵先生",
+        "name_en": "Rich Lord",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 13,
+        "houseName": "富贵先生",
+        "keywords_upright": [
+          "有力男性",
+          "财富",
+          "地位"
+        ],
+        "keywords_reversed": [
+          "有力男性",
+          "财富",
+          "地位"
+        ],
+        "meanings": {
+          "up": [
+            "有力男性",
+            "财富",
+            "地位"
+          ],
+          "rev": [
+            "有力男性",
+            "财富",
+            "地位"
+          ]
+        }
+      },
+      {
+        "id": 13,
+        "sid": "kipper_14",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 14,
+        "court": null,
+        "name_cn": "悲伤消息",
+        "name_en": "Sad News",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 14,
+        "houseName": "悲伤消息",
+        "keywords_upright": [
+          "坏消息",
+          "忧",
+          "挫折"
+        ],
+        "keywords_reversed": [
+          "坏消息",
+          "忧",
+          "挫折"
+        ],
+        "meanings": {
+          "up": [
+            "坏消息",
+            "忧",
+            "挫折"
+          ],
+          "rev": [
+            "坏消息",
+            "忧",
+            "挫折"
+          ]
+        }
+      },
+      {
+        "id": 14,
+        "sid": "kipper_15",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 15,
+        "court": null,
+        "name_cn": "爱的顺遂",
+        "name_en": "Love & Success",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 15,
+        "houseName": "爱的顺遂",
+        "keywords_upright": [
+          "恋爱顺遂",
+          "情感",
+          "亲密"
+        ],
+        "keywords_reversed": [
+          "恋爱顺遂",
+          "情感",
+          "亲密"
+        ],
+        "meanings": {
+          "up": [
+            "恋爱顺遂",
+            "情感",
+            "亲密"
+          ],
+          "rev": [
+            "恋爱顺遂",
+            "情感",
+            "亲密"
+          ]
+        }
+      },
+      {
+        "id": 15,
+        "sid": "kipper_16",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 16,
+        "court": null,
+        "name_cn": "他的心思",
+        "name_en": "His Thoughts",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 16,
+        "houseName": "他的心思",
+        "keywords_upright": [
+          "念头",
+          "意图",
+          "内心"
+        ],
+        "keywords_reversed": [
+          "念头",
+          "意图",
+          "内心"
+        ],
+        "meanings": {
+          "up": [
+            "念头",
+            "意图",
+            "内心"
+          ],
+          "rev": [
+            "念头",
+            "意图",
+            "内心"
+          ]
+        }
+      },
+      {
+        "id": 16,
+        "sid": "kipper_17",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 17,
+        "court": null,
+        "name_cn": "礼物",
+        "name_en": "A Gift",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 17,
+        "houseName": "礼物",
+        "keywords_upright": [
+          "馈赠",
+          "善意",
+          "惊喜"
+        ],
+        "keywords_reversed": [
+          "馈赠",
+          "善意",
+          "惊喜"
+        ],
+        "meanings": {
+          "up": [
+            "馈赠",
+            "善意",
+            "惊喜"
+          ],
+          "rev": [
+            "馈赠",
+            "善意",
+            "惊喜"
+          ]
+        }
+      },
+      {
+        "id": 17,
+        "sid": "kipper_18",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 18,
+        "court": null,
+        "name_cn": "孩子",
+        "name_en": "A Child",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 18,
+        "houseName": "孩子",
+        "keywords_upright": [
+          "新生",
+          "小",
+          "纯真"
+        ],
+        "keywords_reversed": [
+          "新生",
+          "小",
+          "纯真"
+        ],
+        "meanings": {
+          "up": [
+            "新生",
+            "小",
+            "纯真"
+          ],
+          "rev": [
+            "新生",
+            "小",
+            "纯真"
+          ]
+        }
+      },
+      {
+        "id": 18,
+        "sid": "kipper_19",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 19,
+        "court": null,
+        "name_cn": "丧事",
+        "name_en": "Bereavement",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 19,
+        "houseName": "丧事",
+        "keywords_upright": [
+          "终结",
+          "失去",
+          "哀"
+        ],
+        "keywords_reversed": [
+          "终结",
+          "失去",
+          "哀"
+        ],
+        "meanings": {
+          "up": [
+            "终结",
+            "失去",
+            "哀"
+          ],
+          "rev": [
+            "终结",
+            "失去",
+            "哀"
+          ]
+        }
+      },
+      {
+        "id": 19,
+        "sid": "kipper_20",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 20,
+        "court": null,
+        "name_cn": "房子",
+        "name_en": "House",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 20,
+        "houseName": "房子",
+        "keywords_upright": [
+          "家",
+          "稳定",
+          "不动产"
+        ],
+        "keywords_reversed": [
+          "家",
+          "稳定",
+          "不动产"
+        ],
+        "meanings": {
+          "up": [
+            "家",
+            "稳定",
+            "不动产"
+          ],
+          "rev": [
+            "家",
+            "稳定",
+            "不动产"
+          ]
+        }
+      },
+      {
+        "id": 20,
+        "sid": "kipper_21",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 21,
+        "court": null,
+        "name_cn": "起居室",
+        "name_en": "Living Room",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 21,
+        "houseName": "起居室",
+        "keywords_upright": [
+          "私域",
+          "家内",
+          "亲近"
+        ],
+        "keywords_reversed": [
+          "私域",
+          "家内",
+          "亲近"
+        ],
+        "meanings": {
+          "up": [
+            "私域",
+            "家内",
+            "亲近"
+          ],
+          "rev": [
+            "私域",
+            "家内",
+            "亲近"
+          ]
+        }
+      },
+      {
+        "id": 21,
+        "sid": "kipper_22",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 22,
+        "court": null,
+        "name_cn": "军/高位者",
+        "name_en": "Military Person",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 22,
+        "houseName": "军/高位者",
+        "keywords_upright": [
+          "权威",
+          "纪律",
+          "高位"
+        ],
+        "keywords_reversed": [
+          "权威",
+          "纪律",
+          "高位"
+        ],
+        "meanings": {
+          "up": [
+            "权威",
+            "纪律",
+            "高位"
+          ],
+          "rev": [
+            "权威",
+            "纪律",
+            "高位"
+          ]
+        }
+      },
+      {
+        "id": 22,
+        "sid": "kipper_23",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 23,
+        "court": null,
+        "name_cn": "法庭",
+        "name_en": "Court",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 23,
+        "houseName": "法庭",
+        "keywords_upright": [
+          "诉讼",
+          "裁断",
+          "官非"
+        ],
+        "keywords_reversed": [
+          "诉讼",
+          "裁断",
+          "官非"
+        ],
+        "meanings": {
+          "up": [
+            "诉讼",
+            "裁断",
+            "官非"
+          ],
+          "rev": [
+            "诉讼",
+            "裁断",
+            "官非"
+          ]
+        }
+      },
+      {
+        "id": 23,
+        "sid": "kipper_24",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 24,
+        "court": null,
+        "name_cn": "盗窃/失",
+        "name_en": "Theft",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 24,
+        "houseName": "盗窃/失",
+        "keywords_upright": [
+          "损失",
+          "失窃",
+          "消减"
+        ],
+        "keywords_reversed": [
+          "损失",
+          "失窃",
+          "消减"
+        ],
+        "meanings": {
+          "up": [
+            "损失",
+            "失窃",
+            "消减"
+          ],
+          "rev": [
+            "损失",
+            "失窃",
+            "消减"
+          ]
+        }
+      },
+      {
+        "id": 24,
+        "sid": "kipper_25",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 25,
+        "court": null,
+        "name_cn": "高荣誉",
+        "name_en": "High Honors",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 25,
+        "houseName": "高荣誉",
+        "keywords_upright": [
+          "荣誉",
+          "认可",
+          "提升"
+        ],
+        "keywords_reversed": [
+          "荣誉",
+          "认可",
+          "提升"
+        ],
+        "meanings": {
+          "up": [
+            "荣誉",
+            "认可",
+            "提升"
+          ],
+          "rev": [
+            "荣誉",
+            "认可",
+            "提升"
+          ]
+        }
+      },
+      {
+        "id": 25,
+        "sid": "kipper_26",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 26,
+        "court": null,
+        "name_cn": "大幸运",
+        "name_en": "Great Fortune",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 26,
+        "houseName": "大幸运",
+        "keywords_upright": [
+          "大吉",
+          "好运",
+          "成功"
+        ],
+        "keywords_reversed": [
+          "大吉",
+          "好运",
+          "成功"
+        ],
+        "meanings": {
+          "up": [
+            "大吉",
+            "好运",
+            "成功"
+          ],
+          "rev": [
+            "大吉",
+            "好运",
+            "成功"
+          ]
+        }
+      },
+      {
+        "id": 26,
+        "sid": "kipper_27",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 27,
+        "court": null,
+        "name_cn": "意外之财",
+        "name_en": "Unexpected Money",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 27,
+        "houseName": "意外之财",
+        "keywords_upright": [
+          "横财",
+          "意外",
+          "收入"
+        ],
+        "keywords_reversed": [
+          "横财",
+          "意外",
+          "收入"
+        ],
+        "meanings": {
+          "up": [
+            "横财",
+            "意外",
+            "收入"
+          ],
+          "rev": [
+            "横财",
+            "意外",
+            "收入"
+          ]
+        }
+      },
+      {
+        "id": 27,
+        "sid": "kipper_28",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 28,
+        "court": null,
+        "name_cn": "期待",
+        "name_en": "Expectation",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 28,
+        "houseName": "期待",
+        "keywords_upright": [
+          "等待",
+          "期盼",
+          "悬而未决"
+        ],
+        "keywords_reversed": [
+          "等待",
+          "期盼",
+          "悬而未决"
+        ],
+        "meanings": {
+          "up": [
+            "等待",
+            "期盼",
+            "悬而未决"
+          ],
+          "rev": [
+            "等待",
+            "期盼",
+            "悬而未决"
+          ]
+        }
+      },
+      {
+        "id": 28,
+        "sid": "kipper_29",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 29,
+        "court": null,
+        "name_cn": "监狱",
+        "name_en": "Prison",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 29,
+        "houseName": "监狱",
+        "keywords_upright": [
+          "束缚",
+          "受限",
+          "阻滞"
+        ],
+        "keywords_reversed": [
+          "束缚",
+          "受限",
+          "阻滞"
+        ],
+        "meanings": {
+          "up": [
+            "束缚",
+            "受限",
+            "阻滞"
+          ],
+          "rev": [
+            "束缚",
+            "受限",
+            "阻滞"
+          ]
+        }
+      },
+      {
+        "id": 29,
+        "sid": "kipper_30",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 30,
+        "court": null,
+        "name_cn": "法律人/律师",
+        "name_en": "Legal Person",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 30,
+        "houseName": "法律人/律师",
+        "keywords_upright": [
+          "法务",
+          "裁判",
+          "权威"
+        ],
+        "keywords_reversed": [
+          "法务",
+          "裁判",
+          "权威"
+        ],
+        "meanings": {
+          "up": [
+            "法务",
+            "裁判",
+            "权威"
+          ],
+          "rev": [
+            "法务",
+            "裁判",
+            "权威"
+          ]
+        }
+      },
+      {
+        "id": 30,
+        "sid": "kipper_31",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 31,
+        "court": null,
+        "name_cn": "短病",
+        "name_en": "Short Illness",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 31,
+        "houseName": "短病",
+        "keywords_upright": [
+          "小恙",
+          "短暂不适",
+          "恢复"
+        ],
+        "keywords_reversed": [
+          "小恙",
+          "短暂不适",
+          "恢复"
+        ],
+        "meanings": {
+          "up": [
+            "小恙",
+            "短暂不适",
+            "恢复"
+          ],
+          "rev": [
+            "小恙",
+            "短暂不适",
+            "恢复"
+          ]
+        }
+      },
+      {
+        "id": 31,
+        "sid": "kipper_32",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 32,
+        "court": null,
+        "name_cn": "忧愁与逆境",
+        "name_en": "Grief & Adversity",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 32,
+        "houseName": "忧愁与逆境",
+        "keywords_upright": [
+          "困顿",
+          "逆境",
+          "愁"
+        ],
+        "keywords_reversed": [
+          "困顿",
+          "逆境",
+          "愁"
+        ],
+        "meanings": {
+          "up": [
+            "困顿",
+            "逆境",
+            "愁"
+          ],
+          "rev": [
+            "困顿",
+            "逆境",
+            "愁"
+          ]
+        }
+      },
+      {
+        "id": 32,
+        "sid": "kipper_33",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 33,
+        "court": null,
+        "name_cn": "阴郁心思",
+        "name_en": "Melancholy",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": -1,
+        "countingValue": 33,
+        "houseName": "阴郁心思",
+        "keywords_upright": [
+          "消沉",
+          "阴郁",
+          "内耗"
+        ],
+        "keywords_reversed": [
+          "消沉",
+          "阴郁",
+          "内耗"
+        ],
+        "meanings": {
+          "up": [
+            "消沉",
+            "阴郁",
+            "内耗"
+          ],
+          "rev": [
+            "消沉",
+            "阴郁",
+            "内耗"
+          ]
+        }
+      },
+      {
+        "id": 33,
+        "sid": "kipper_34",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 34,
+        "court": null,
+        "name_cn": "工作/事务",
+        "name_en": "Work",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 34,
+        "houseName": "工作/事务",
+        "keywords_upright": [
+          "事务",
+          "职责",
+          "耕耘"
+        ],
+        "keywords_reversed": [
+          "事务",
+          "职责",
+          "耕耘"
+        ],
+        "meanings": {
+          "up": [
+            "事务",
+            "职责",
+            "耕耘"
+          ],
+          "rev": [
+            "事务",
+            "职责",
+            "耕耘"
+          ]
+        }
+      },
+      {
+        "id": 34,
+        "sid": "kipper_35",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 35,
+        "court": null,
+        "name_cn": "远路",
+        "name_en": "Long Road",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 0,
+        "countingValue": 35,
+        "houseName": "远路",
+        "keywords_upright": [
+          "长途",
+          "迂回",
+          "持久"
+        ],
+        "keywords_reversed": [
+          "长途",
+          "迂回",
+          "持久"
+        ],
+        "meanings": {
+          "up": [
+            "长途",
+            "迂回",
+            "持久"
+          ],
+          "rev": [
+            "长途",
+            "迂回",
+            "持久"
+          ]
+        }
+      },
+      {
+        "id": 35,
+        "sid": "kipper_36",
+        "arcana": "kipper",
+        "suit": "kipper",
+        "number": 36,
+        "court": null,
+        "name_cn": "希望·大水",
+        "name_en": "Hope & Big Water",
+        "names": null,
+        "element": "",
+        "symbol": "🂠",
+        "hebrew": null,
+        "astro": null,
+        "path": null,
+        "decanTitle": null,
+        "decanPlanet": null,
+        "decanSign": null,
+        "courtEie": null,
+        "courtSpan": null,
+        "polarity": 1,
+        "countingValue": 36,
+        "houseName": "希望·大水",
+        "keywords_upright": [
+          "希望",
+          "情感之海",
+          "前景"
+        ],
+        "keywords_reversed": [
+          "希望",
+          "情感之海",
+          "前景"
+        ],
+        "meanings": {
+          "up": [
+            "希望",
+            "情感之海",
+            "前景"
+          ],
+          "rev": [
+            "希望",
+            "情感之海",
+            "前景"
+          ]
+        }
+      }
+    ]
+  },
+  "decks": {
+    "lenormand": {
+      "id": "lenormand",
+      "title": "Lenormand 雷诺曼(36)",
+      "nameKey": "rws",
+      "size": 36,
+      "structure": "36object",
+      "usesReversals": false,
+      "pReversed": 0,
+      "dignities": false,
+      "variant": "A",
+      "illustratedPips": false,
+      "group": "神谕牌",
+      "caps": {
+        "reversals": false,
+        "dignities": false,
+        "variant": false,
+        "significator": false,
+        "numOverride": false,
+        "embeddedPlayingCard": true,
+        "readingMethod": "lenormand",
+        "colorScale": false,
+        "spreads": [
+          "single",
+          "lenormand_3",
+          "lenormand_box9",
+          "grand_tableau"
+        ]
+      }
+    },
+    "kipper": {
+      "id": "kipper",
+      "title": "Kipper 基帕(36)",
+      "nameKey": "rws",
+      "size": 36,
+      "structure": "36object",
+      "usesReversals": false,
+      "pReversed": 0,
+      "dignities": false,
+      "variant": "A",
+      "illustratedPips": false,
+      "group": "神谕牌",
+      "caps": {
+        "reversals": false,
+        "dignities": false,
+        "variant": false,
+        "significator": false,
+        "numOverride": false,
+        "embeddedPlayingCard": false,
+        "readingMethod": "lenormand",
+        "colorScale": false,
+        "spreads": [
+          "single",
+          "lenormand_3",
+          "lenormand_box9",
+          "grand_tableau"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,852 @@
+@reference "../../tailwind.css";
+
+/* ==========================================================================
+   HOROSA · 数算工作台 (KinAstro ShuSuan 1:1 星阙端设计)
+   ========================================================================== */
+
+.shusuan-page-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+  color: var(--text-primary);
+}
+
+.shusuan-technique-tabs { width: 100%; min-width: 0; }
+
+.horosa-kinastro-grid > .shusuan-school-panel:not([hidden]) {
+  display: grid;
+  grid-column: span 2;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 12px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.shusuan-school-panel[hidden] { display: none; }
+.shusuan-school-panel > .horosa-kinastro-board:only-child { grid-column: 1 / -1; }
+
+.shusuan-top-banner {
+  @apply flex justify-between items-center;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.35));
+}
+
+.shusuan-top-banner-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--gold-primary);
+  letter-spacing: 0.5px;
+}
+
+.shusuan-top-banner-sub {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+/* 4 栏布局：左侧设置 + 中间主舞台 + 右侧信息面板 + 最右侧垂直 9 技法切换 Rail */
+.horosa-kinastro-grid {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr) 280px var(--xy-technique-rail-width);
+  gap: 12px;
+  min-height: 640px;
+}
+
+@media (max-width: 1180px) {
+  .horosa-kinastro-grid {
+    grid-template-columns: 250px minmax(0, 1fr) 250px var(--xy-technique-rail-width);
+  }
+  .horosa-kinastro-grid > .shusuan-school-panel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) 250px;
+  }
+}
+
+@media (max-width: 960px) {
+  .horosa-kinastro-grid {
+    display: flex;
+    flex-direction: column;
+  }
+  .horosa-kinastro-grid > .shusuan-school-panel:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* ==========================================
+   中主舞台 (Center Stage) 1:1 图2
+   ========================================== */
+.horosa-kinastro-board {
+  background: var(--bg-surface-elevated, radial-gradient(ellipse at top, #141c2c 0%, #090e17 100%));
+  border: 1.5px solid var(--border-gold, rgba(212, 175, 55, 0.38));
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: var(--shadow-card, 0 18px 44px rgba(0, 0, 0, 0.25));
+  overflow-y: auto;
+}
+
+.horosa-huangji-board-header {
+  @apply flex justify-between items-end flex-wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--border-gold, rgba(212, 175, 55, 0.18));
+  padding-bottom: 8px;
+}
+
+.horosa-taixuan-title {
+  margin: 0;
+  font-size: clamp(18px, 2.5vw, 22px);
+  font-weight: 800;
+  font-family: var(--font-serif);
+  color: var(--gold-primary);
+  letter-spacing: 1.5px;
+}
+
+.horosa-huangji-board-time {
+  font-size: 12px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono, monospace);
+}
+
+/* 六格指标网格 (Meta Grid) */
+.horosa-kinastro-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.horosa-kinastro-meta-grid > div {
+  background: var(--bg-surface, rgba(18, 26, 42, 0.7));
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: 8px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.horosa-kinastro-meta-grid > div span {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.horosa-kinastro-meta-grid > div strong {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+
+/* 四柱卡片网格 (Pillar Grid) */
+.horosa-kinastro-pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.horosa-shenyishu-pillar-card {
+  background: var(--bg-surface, rgba(18, 26, 42, 0.75));
+  border: 1.5px solid var(--border-gold, rgba(212, 175, 55, 0.35));
+  border-radius: 8px;
+  padding: 8px 10px;
+  @apply text-center flex flex-col;
+  gap: 4px;
+}
+
+.horosa-shenyishu-pillar-card span {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.horosa-shenyishu-pillar-card strong {
+  font-size: clamp(17px, 4vw, 20px);
+  font-weight: 800;
+  font-family: var(--font-serif);
+  color: var(--gold-primary);
+  letter-spacing: 2px;
+}
+
+/* 特征卡片网格 (Feature Grid) */
+.horosa-kinastro-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.horosa-kinastro-text-card {
+  background: var(--bg-surface, rgba(18, 26, 42, 0.7));
+  border: 1.2px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.horosa-kinastro-text-card span {
+  font-size: 11px;
+  color: var(--gold-primary);
+  font-weight: 700;
+}
+
+.horosa-kinastro-text-card strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.45;
+}
+
+.horosa-kinastro-text-card p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+/* 鬼谷分定经 6部网格 */
+.horosa-kinastro-fendjing-verse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.horosa-kinastro-fendjing-verse-grid > div {
+  background: var(--bg-surface, rgba(18, 26, 42, 0.6));
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.horosa-kinastro-fendjing-verse-grid > div span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-primary);
+}
+
+.horosa-kinastro-fendjing-verse-grid > div p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* 铁板神数 12 宫位卡片 */
+.horosa-kinastro-tieban-palace-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.horosa-kinastro-tieban-palace-strip > div {
+  background: var(--bg-surface, rgba(18, 26, 42, 0.65));
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.22));
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.horosa-kinastro-tieban-palace-strip > div:hover,
+.horosa-kinastro-tieban-palace-strip > div.is-selected {
+  border-color: var(--gold-primary);
+  background: var(--bg-surface-hover, rgba(26, 38, 62, 0.8));
+}
+
+.horosa-kinastro-tieban-palace-strip > div span {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-primary);
+}
+
+.horosa-kinastro-tieban-palace-strip > div strong {
+  float: right;
+  font-size: 11px;
+  color: var(--starlight-cyan);
+}
+
+.horosa-kinastro-tieban-palace-strip > div p {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ==========================================
+   左侧设置面板 (Options Panel)
+   ========================================== */
+.shusuan-options-shell {
+  @apply flex min-w-0 min-h-0;
+  container-type: inline-size;
+  container-name: shusuan-options;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+}
+
+.shusuan-options-container {
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  color: var(--xy-text);
+}
+
+.shusuan-options-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--xy-text);
+  border-bottom: 1px solid var(--xy-border);
+  padding-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shusuan-time-section { display: flex; flex-direction: column; gap: 6px; }
+.shusuan-date-time { display: flex; flex-wrap: wrap; gap: 6px; }
+.shusuan-time-field, .shusuan-pillar-field {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 32px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-glass-control);
+  color: var(--xy-text);
+  font: inherit;
+  font-size: 12px;
+}
+.shusuan-time-field { flex: 1 1 140px; width: 100%; padding: 5px 8px; }
+.shusuan-pillar-field { width: 100%; padding: 4px 2px; text-align: center; font-weight: 700; }
+.shusuan-time-field:focus, .shusuan-pillar-field:focus {
+  background: var(--xy-glass-control);
+  border-color: var(--xy-focus);
+}
+.shusuan-time-field:focus-visible, .shusuan-pillar-field:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+.shusuan-local-step { display: flex; flex-direction: column; gap: 4px; color: var(--xy-text-secondary); font-size: 12px; }
+.shusuan-step-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  align-items: center;
+}
+.shusuan-step-btn { min-width: 0; min-height: 32px; padding-inline: 2px; font-size: 12px; }
+.shusuan-options-divider { border-top: 1px solid var(--xy-border); margin: 4px 0; }
+.shusuan-section-title { @apply m-0 text-xs font-semibold; color: var(--xy-text); }
+.shusuan-field-label { color: var(--xy-text-secondary); font-size: 12px; }
+.shusuan-options-pair { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.shusuan-pillar-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-top: 4px; }
+.shusuan-options-actions {
+  @apply sticky w-full pt-2;
+  z-index: var(--xy-z-navigation);
+  bottom: 0;
+  margin-top: auto;
+  padding-bottom: 6px;
+  border-top: 1px solid var(--xy-border);
+  background: var(--xy-surface-sunken);
+}
+.shusuan-gold-submit-btn { width: 100%; min-height: 38px; }
+@container shusuan-options (min-width: 164px) {
+  .shusuan-options-pair--short { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container shusuan-options (min-width: 301px) {
+  .shusuan-options-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ==========================================
+   右侧信息面板 (Inspector Panel)
+   ========================================== */
+.shusuan-inspector-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--bg-surface-elevated, rgba(16, 24, 38, 0.65));
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: 10px;
+  overflow-y: auto;
+}
+
+.shusuan-inspector-header {
+  border-bottom: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
+  padding-bottom: 6px;
+}
+
+.shusuan-inspector-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--gold-primary);
+}
+
+.shusuan-inspector-sub {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.shusuan-subtab-strip {
+  display: flex;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border-subtle, rgba(212, 175, 55, 0.15));
+  padding-bottom: 6px;
+}
+
+.shusuan-subtab-strip .shusuan-subtab-btn:focus-visible {
+  outline: 2px solid var(--xy-focus, var(--gold-primary));
+  outline-offset: 2px;
+}
+
+.xct-reading-tabs [role="tab"]:focus-visible,
+.xianqin-subtabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--xy-focus, var(--gold-primary));
+  outline-offset: 2px;
+}
+
+.shusuan-subtab-btn {
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-tertiary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.shusuan-subtab-btn:hover {
+  color: var(--text-primary);
+}
+
+.shusuan-subtab-btn.is-active {
+  background: var(--gold-glow, rgba(212, 175, 55, 0.25));
+  color: var(--gold-primary);
+  font-weight: 700;
+}
+
+.horosa-huangji-info-card {
+  background: var(--bg-surface, rgba(18, 26, 42, 0.6));
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+}
+
+.horosa-huangji-info-heading {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  border-bottom: 1px solid var(--border-subtle, rgba(212, 175, 55, 0.15));
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+.horosa-huangji-info-row {
+  @apply flex justify-between items-center;
+  font-size: 11px;
+  padding: 2.5px 0;
+}
+
+.horosa-huangji-info-row span {
+  color: var(--text-tertiary);
+}
+
+.horosa-huangji-info-row strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+/* ==========================================
+   底栏快捷工具条 (Bottom Dock)
+   ========================================== */
+@media (min-width: 768px) {
+  .shusuan-page-root > .technique-quick-functions {
+    @apply m-0;
+    border-radius: var(--xy-radius-md);
+  }
+  .shusuan-page-root > .technique-quick-functions .technique-quick-function {
+    @apply flex-1 whitespace-nowrap rounded-md;
+    min-width: max-content;
+    background: var(--xy-surface-raised);
+  }
+  .shusuan-page-root > .technique-quick-functions .technique-quick-function[aria-pressed="true"] {
+    border-color: var(--xy-border-strong);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+}
+.shusuan-bottom-dock {
+  @apply flex justify-between items-center flex-wrap;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  background: var(--xy-glass-surface);
+  border: 1px solid var(--xy-border);
+}
+.shusuan-dock-title { display: flex; align-items: center; gap: 6px; color: var(--xy-text); font-size: 12px; font-weight: 700; }
+.shusuan-dock-controls { display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; overflow-x: auto; }
+.shusuan-dock-button { flex: 0 0 auto; min-height: 32px; white-space: nowrap; }
+
+@media (max-width: 767px) {
+  .shusuan-time-field, .shusuan-pillar-field { min-height: 44px; font-size: 16px; }
+  .shusuan-step-btn, .shusuan-gold-submit-btn, .shusuan-dock-button { min-width: 44px; min-height: 44px; }
+  .shusuan-page-root .shusuan-bottom-dock { display: none; }
+  .shusuan-page-root .horosa-kinastro-grid.xy-mobile-workbench { min-height: 0; }
+  .shusuan-mobile-overlay .shusuan-options-shell,
+  .shusuan-mobile-overlay .shusuan-inspector-container { width: 100%; min-width: 0; }
+  .shusuan-mobile-overlay .shusuan-options-shell { border: 0; background: transparent; }
+  .shusuan-mobile-overlay .shusuan-options-container { overflow: visible; padding: 0; }
+  .shusuan-mobile-overlay .shusuan-options-title { display: none; }
+  .shusuan-mobile-overlay .shusuan-inspector-container { overflow: visible; }
+  .shusuan-mobile-overlay [role="tablist"] { max-width: 100%; overflow-x: auto; }
+}
+@media (forced-colors: active) {
+  .shusuan-dock-button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background: Highlight;
+    border-color: Highlight;
+  }
+}
+
+/* ==========================================
+   移动端数算便携响应式布局 (≤ 960px)
+   ========================================== */
+@media (max-width: 1023px) {
+  .horosa-kinastro-grid { grid-template-columns: 250px minmax(0, 1fr) 250px; }
+  .horosa-kinastro-grid > [data-technique-rail-slot="top"] { grid-column: 1 / -1; order: -2; }
+}
+
+@media (max-width: 960px) {
+  .horosa-kinastro-board {
+    order: -1;
+  }
+  .shusuan-inspector-container {
+    order: 1;
+  }
+  .shusuan-options-shell {
+    order: 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .horosa-kinastro-meta-grid,
+  .horosa-kinastro-feature-grid,
+  .horosa-kinastro-fendjing-verse-grid,
+  .horosa-kinastro-tieban-palace-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* ==========================================
+   Kinastro 原生源面板（鬼谷分定经/北极/南极/蠢子）
+   ========================================== */
+.kinastro-native-board {
+  gap: 14px;
+}
+
+.kinastro-native-head {
+  @apply flex justify-between items-start flex-wrap;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
+}
+
+.kinastro-native-head > div:first-child {
+  min-width: min(100%, 320px);
+  flex: 1 1 340px;
+}
+
+.kinastro-native-head > div:first-child > span {
+  font-size: 11px;
+  letter-spacing: 1.2px;
+  color: var(--gold-primary);
+  text-transform: uppercase;
+}
+
+.kinastro-native-head h2 {
+  margin: 5px 0 6px;
+  font-family: var(--font-serif);
+  font-size: clamp(20px, 2.6vw, 26px);
+  color: var(--gold-primary);
+  line-height: 1.25;
+}
+
+.kinastro-native-head p {
+  margin: 0;
+  max-width: 72ch;
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.kinastro-native-head-meta {
+  @apply flex flex-col items-end;
+  gap: 3px;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  text-align: right;
+}
+
+.kinastro-native-head-meta strong {
+  font-size: 14px;
+  color: var(--text-primary);
+  font-family: var(--font-mono, monospace);
+}
+
+.kinastro-native-block {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kinastro-native-block-head {
+  @apply flex justify-between items-center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kinastro-native-block-head h4 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--gold-primary);
+  letter-spacing: 0.5px;
+}
+
+.kinastro-native-block-head > span {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.kinastro-native-section-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kinastro-native-section-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.22));
+  background: var(--bg-surface, rgba(18, 26, 42, 0.65));
+}
+
+.kinastro-native-section-card h5 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--gold-primary);
+}
+
+.kinastro-native-section-card dl {
+  @apply m-0 flex flex-col;
+  gap: 3px;
+}
+
+.kinastro-native-section-card dl > div {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11.5px;
+}
+
+.kinastro-native-section-card dt {
+  flex: 0 0 auto;
+  color: var(--text-tertiary);
+}
+
+.kinastro-native-section-card dd {
+  margin: 0;
+  min-width: 0;
+  text-align: right;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.kinastro-native-section-card p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.kinastro-native-text-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.kinastro-native-text-card {
+  min-width: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
+  background: var(--bg-surface, rgba(18, 26, 42, 0.6));
+}
+
+.kinastro-native-text-card span {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-primary);
+}
+
+.kinastro-native-text-card p {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.kinastro-native-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
+  background: var(--bg-surface, rgba(18, 26, 42, 0.55));
+  -webkit-overflow-scrolling: touch;
+}
+
+.kinastro-native-table:not([data-slot="table"]) {
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.kinastro-native-table {
+  width: 100%;
+  min-width: 560px;
+}
+
+.kinastro-native-table:not([data-slot="table"]) th, .kinastro-native-table:not([data-slot="table"]) td {
+  padding: 7px 9px;
+  border-bottom: 1px solid var(--border-subtle, rgba(212, 175, 55, 0.12));
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.kinastro-native-table th,
+.kinastro-native-table td {
+  text-align: left;
+}
+
+.kinastro-native-table:not([data-slot="table"]) th {
+  background: var(--bg-surface-elevated);
+  color: var(--gold-primary);
+  font-weight: 700;
+}
+
+.kinastro-native-table th {
+  @apply sticky top-0 whitespace-nowrap;
+  z-index: 1;
+}
+
+.kinastro-native-table:not([data-slot="table"]) tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.kinastro-native-table:not([data-slot="table"]) td {
+  color: var(--text-secondary);
+}
+
+.kinastro-native-table td.is-long {
+  min-width: 220px;
+  line-height: 1.55;
+}
+
+.kinastro-native-chips {
+  @apply flex flex-wrap items-center;
+  gap: 6px;
+}
+
+.kinastro-native-chips > span {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.kinastro-native-chips code {
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.28));
+  background: var(--gold-glow, rgba(212, 175, 55, 0.1));
+  color: var(--gold-primary);
+  font-size: 11px;
+}
+
+.kinastro-native-source {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-tertiary);
+}
+
+.kinastro-native-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.kinastro-native-actions button {
+  padding: 4px 10px;
+  font-size: 11px;
+}
+
+.kinastro-native-snapshot {
+  margin: 0;
+  max-height: 420px;
+  overflow: auto;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
+  background: var(--xy-surface);
+  color: var(--text-secondary);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 960px) {
+  .kinastro-native-section-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .kinastro-native-head {
+    flex-direction: column;
+  }
+  .kinastro-native-head > div:first-child {
+    flex: 0 0 auto;
+    min-width: 0;
+  }
+  .kinastro-native-head-meta {
+    align-items: flex-start;
+    text-align: left;
+  }
+  .kinastro-native-section-grid,
+  .kinastro-native-text-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kinastro-native-table {
+    min-width: 480px;
+  }
+}

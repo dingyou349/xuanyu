@@ -1,0 +1,118 @@
+{
+  "version": 1,
+  "accepted": [
+    {
+      "input": "31.2",
+      "actual": 31.2,
+      "expected": 31.2
+    },
+    {
+      "input": "-0.12",
+      "actual": -0.12,
+      "expected": -0.12
+    },
+    {
+      "input": "+39.903333333333336",
+      "actual": 39.903333333333336,
+      "expected": 39.903333333333336
+    },
+    {
+      "input": "26.07N",
+      "actual": 26.07,
+      "expected": 26.07
+    },
+    {
+      "input": "121.5e",
+      "actual": 121.5,
+      "expected": 121.5
+    },
+    {
+      "input": "0.12S",
+      "actual": -0.12,
+      "expected": -0.12
+    },
+    {
+      "input": "12n",
+      "actual": 12,
+      "expected": 12
+    },
+    {
+      "input": "121e30",
+      "actual": 121.5,
+      "expected": 121.5
+    },
+    {
+      "input": "39n54:12",
+      "actual": 39.90333333333333,
+      "expected": 39.90333333333333
+    },
+    {
+      "input": "0s07:12",
+      "actual": -0.12,
+      "expected": -0.12
+    },
+    {
+      "input": "116W23:45",
+      "actual": -116.39583333333334,
+      "expected": -116.39583333333334
+    },
+    {
+      "input": "90n00",
+      "actual": 90,
+      "expected": 90
+    },
+    {
+      "input": "180e00",
+      "actual": 180,
+      "expected": 180
+    },
+    {
+      "input": "-12:30:00",
+      "actual": -12.5,
+      "expected": -12.5
+    },
+    {
+      "input": " 31.2 ",
+      "actual": 31.2,
+      "expected": 31.2
+    }
+  ],
+  "rejected": [
+    {
+      "input": "39n54:12.5",
+      "errorType": "ValueError"
+    },
+    {
+      "input": "1.2e2",
+      "errorType": "ValueError"
+    },
+    {
+      "input": "31.",
+      "errorType": "ValueError"
+    },
+    {
+      "input": ".12",
+      "errorType": "ValueError"
+    },
+    {
+      "input": "12n30:",
+      "errorType": "ValueError"
+    }
+  ],
+  "provenance": {
+    "evidenceId": "pc-coordinate-parser-probe.json",
+    "evidenceSha256": "9dd256900fea0b24d29d1c2850e3345a46191678a63d6d96e278c7189d6d2709",
+    "runtimeFingerprint": "90269b7e14cece298898d9c408e8f687feba5ae0a9a0bc04cb055cc1936dbc30",
+    "sources": [
+      {
+        "provenanceId": "pinned-core:flatlib-ctrad2/flatlib/geopos.py",
+        "sha256": "29ec4c990dc3ee6a06b634cbd54530141b1fe921a8985ea127451a8f16059a82"
+      },
+      {
+        "provenanceId": "pinned-core:flatlib-ctrad2/flatlib/angle.py",
+        "sha256": "9149c3b73ecc95d6b140b7814a47f938b727fba6532f4f7b1a8b245497b758ce"
+      }
+    ],
+    "meaning": "Literal pinned parser evidence; contract additionally enforces axis, ranges and integer DMS minutes/seconds"
+  }
+}

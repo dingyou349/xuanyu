@@ -1,0 +1,111 @@
+function BaguaLeftPanel({ engine, vm, fileInputRef, onCanvasAction }) {
+  const dis = !vm?.imgLoaded;
+  const members = BAGUA_MARKER_TYPES.filter((t) => t.kind === "member");
+  const features = BAGUA_MARKER_TYPES.filter((t) => t.kind === "feature");
+  const chip = (t) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "button",
+    {
+      type: "button",
+      "aria-pressed": vm?.markerType === t.id,
+      style: { borderColor: t.color, fontWeight: vm?.markerType === t.id ? 700 : 400 },
+      className: "pd-btn",
+      disabled: dis,
+      onClick: () => {
+        engine?.setMarkerType(t.id);
+        engine?.startPlaceMarker();
+        onCanvasAction?.();
+      },
+      children: t.label
+    },
+    t.id
+  );
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card$1, { title: "户型图", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", onClick: () => {
+          fileInputRef.current?.click();
+          onCanvasAction?.();
+        }, children: "上传户型图" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => {
+          engine?.startDrawRect();
+          onCanvasAction?.();
+        }, children: "框选房屋" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.resetRect(), children: "重置" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(Field, { label: "正北方向 (0-360°)", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 6 }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "input",
+            {
+              type: "number",
+              min: 0,
+              max: 360,
+              step: 1,
+              placeholder: "例如 0 / 90",
+              disabled: dis,
+              "aria-label": "正北方向",
+              value: vm?.baguaOrient ?? "",
+              onChange: (e) => engine?.setBaguaOrient(e.target.value)
+            }
+          ),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => {
+            engine?.startBaguaNorth();
+            onCanvasAction?.();
+          }, children: "图上画" })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12, color: "#64748b", marginTop: 4 }, children: [
+          "盘旋转 ",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: vm?.diskRotationText ?? "--" }),
+          "，盘心＝房屋正中（太极点）。"
+        ] })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card$1, { title: "成員", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "flex", gap: 4, flexWrap: "wrap" }, children: members.map(chip) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { style: { marginTop: 6 }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { style: { cursor: "pointer", fontSize: 12 }, children: "定卦规则（成员以在家中的名分定卦）" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("p", { style: { fontSize: 12, color: "#64748b" }, children: MEMBER_RULE })
+      ] })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card$1, { title: "四类象格局", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "flex", gap: 4, flexWrap: "wrap" }, children: features.map(chip) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 12, color: "#64748b", marginTop: 4 }, children: "点角色/格局，再到户型图上点对应位置即自动判卦。" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", style: { marginTop: 6 }, disabled: dis, onClick: () => engine?.clearMarkers(), children: "清空本盘标记" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(Card$1, { title: "罗盘", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(DiskSkinField, { engine, vm }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 12, color: "#64748b", marginBottom: 8 }, children: "绘制盘＝引擎绘制；纳气罗盘 / 二十四山阳宅图＝透明底图叠加，可作底盘对位。" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: `透明度 ${Math.round((vm?.globalAlpha ?? 0.3) * 100)}%`, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "input",
+        {
+          type: "range",
+          min: 0.2,
+          max: 0.95,
+          step: 0.05,
+          "aria-label": "盘透明度",
+          value: vm?.globalAlpha ?? 0.3,
+          onChange: (e) => engine?.setOpacity(e.target.value),
+          style: { width: "100%" }
+        }
+      ) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx(Field, { label: `盘大小 ${Math.round((vm?.diskScale ?? 1) * 100)}%`, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        "input",
+        {
+          type: "range",
+          min: 1,
+          max: 1.6,
+          step: 0.05,
+          "aria-label": "盘大小",
+          value: vm?.diskScale ?? 1,
+          onChange: (e) => engine?.setDiskScale(e.target.value),
+          style: { width: "100%" }
+        }
+      ) })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(Card$1, { title: "导出", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 6, flexWrap: "wrap" }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.exportPng(), children: "视图 PNG" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.exportReportPng(), children: "报告 PNG" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.exportReportPdf(), children: "报告 PDF" })
+    ] }) })
+  ] });
+}

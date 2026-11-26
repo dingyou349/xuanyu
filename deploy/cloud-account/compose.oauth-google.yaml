@@ -1,0 +1,20 @@
+# Enable after the Google OAuth migration and provider credentials are ready.
+services:
+  api:
+    environment:
+      HOROSA_GOOGLE_OAUTH_ENABLED: "1"
+      HOROSA_GOOGLE_OAUTH_CALLBACK_URL: https://api.xuanyu.app/api/v1/auth/oauth/google/callback
+      HOROSA_GOOGLE_OAUTH_WEB_ORIGIN: https://xuanyu.app
+    volumes:
+      - type: bind
+        source: ./secrets/google-client-id
+        target: /run/horosa-secrets/google-client-id
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./secrets/google-client-secret
+        target: /run/horosa-secrets/google-client-secret
+        read_only: true
+        bind:
+          create_host_path: false

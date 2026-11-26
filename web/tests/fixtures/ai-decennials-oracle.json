@@ -1,0 +1,972 @@
+{
+  "meta": {
+    "generatedBy": "scripts/ai-oracle/gen-decennials-oracle.mjs",
+    "generatedAt": "2026-10-18T16:45:15.967Z",
+    "frozenNow": "2026-10-18T12:00:00+08:00",
+    "referenceRoot": "astrostudyui/src (Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c)",
+    "sources": [
+      {
+        "file": "components/astro/AstroDecennials.js",
+        "sha256": "E655343F903BE139E4F8B7600EE47A90CEA5FF9E555F0D66FD01FB066CE01634",
+        "sha256Lf": "F710BD9AE41C03CC8D581EAFCFA7A12D51D5D73DC94400678C2D3F74D3FB2603",
+        "ranges": [
+          {
+            "from": 39,
+            "to": 61,
+            "note": "AI_MODE_L1_ALL…AI_MODE_ITEMS（AI 输出模式枚举）"
+          },
+          {
+            "from": 70,
+            "to": 82,
+            "note": "safeIdx（私有 helper）"
+          },
+          {
+            "from": 84,
+            "to": 97,
+            "note": "modeLabel / nodeLine"
+          },
+          {
+            "from": 99,
+            "to": 117,
+            "note": "resolveSelectedNodes"
+          },
+          {
+            "from": 119,
+            "to": 154,
+            "note": "appendBirthAndChart"
+          },
+          {
+            "from": 156,
+            "to": 182,
+            "note": "safeHelperLines / decennialCurrentPeriodLine / buildDecennialAISnapshot"
+          },
+          {
+            "from": 184,
+            "to": 292,
+            "note": "buildDecennialAISnapshotBody + DECENNIALS_DEFAULT_OPTS + 选项数组导出"
+          },
+          {
+            "from": 298,
+            "to": 332,
+            "note": "buildDecennialsSnapshotText（无头入口：buildDecennialTimeline + 默认设置回退）"
+          }
+        ]
+      },
+      {
+        "file": "utils/decennials.js",
+        "sha256": "1EA5777342206F2AE7A4E9C9F40C8DD41C7B26FC7DA48E8B98456166DB0F5EEF",
+        "sha256Lf": "7900F8CAB7307B767986EB9252B20FC3E554D5EB71DEB8DF7E1FAE3D201CE5D0",
+        "fullFileImport": true,
+        "note": "timeline 引擎整文件 import（本仓 direction/decennialsOriginalSource.ts 即该文件 LF 版 sha256 7900F8CA… 的移植件）"
+      },
+      {
+        "file": "utils/astroAiSnapshot.js",
+        "sha256": "FA6C91296A4740BFD65A6BF8EA7C0816900ED2CB537E6D6D1674E79067B282EA",
+        "sha256Lf": "3DA8FCD790AF34FAC1D102CA7C45E7F47BFFC41F746286DC9BD85A10BC9589C9",
+        "ranges": [
+          {
+            "from": 1956,
+            "to": 2146,
+            "note": "buildPredictiveBirthLines…buildMethodNoteLines（含 buildCurrentMomentLines）"
+          }
+        ]
+      }
+    ],
+    "normalizations": [
+      "moment 未随参考端 node_modules 分发 → oracle 注入最小 shim（moment()/parseZone/get-set utcOffset/add(...,'minutes')/diff(...,'minutes')/valueOf/format('YYYY-MM-DD'|'YYYY-MM-DD HH:mm')/isValid/clone），逐条对照 moment.js 语义；固定偏移实例的 minutes 加减不涉 DST",
+      "行区间通道：AstroDecennials.js 的 AI 快照纯函数区间与 astroAiSnapshot.js:1956-2146 按 1-based 行区间逐字节抽取；跨文件依赖由 esbuild 解析到原版 constants/utils 源",
+      "utils/decennials.js 整文件 import（timeline 引擎原版执行；本仓移植件仅在测试侧对拍）",
+      "仅 react/jsx-runtime、antd 等裸包与 .less/.css/图片被 stub（builder 文本不依赖）",
+      "oracle 侧把 Date 冻结为 fixtures.frozenNow；本仓测试用 vi.setSystemTime 同刻",
+      "sha256 同时登记 raw 字节与 LF 归一两种口径（参考端工作副本为 CRLF）"
+    ],
+    "keys": [
+      "dec-l1-all-day-zodiacal-valens-360",
+      "dec-l1-all-night-chaldean-hephaistio-365",
+      "dec-l1-all-day-chaldean-hephaistio-365",
+      "dec-l1-all-day-start-jupiter",
+      "dec-l2-in-l1-start-saturn",
+      "dec-l3-in-l2",
+      "dec-l4-in-l3",
+      "dec-l1-all-screen-datetime-night",
+      "dec-l1-all-partial-planets",
+      "dec-no-birth-empty",
+      "dec-null-chart",
+      "dec-l3-in-l2-index-clamp",
+      "dec-l1-all-leapday-365",
+      "dec-l1-all-no-zone"
+    ]
+  },
+  "cases": {
+    "dec-l1-all-day-zodiacal-valens-360": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "2000-01-01 12:00:00",
+            "zone": "+08:00",
+            "lon": "116.40",
+            "lat": "39.90",
+            "hsys": 1,
+            "tradition": "tropical",
+            "zodiacal": 0
+          },
+          "chart": {
+            "isDiurnal": true,
+            "dayofweek": "星期六",
+            "nongli": {
+              "birth": "2000-01-01 11:57:12"
+            },
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 15
+              },
+              {
+                "id": "Moon",
+                "lon": 100
+              },
+              {
+                "id": "Mercury",
+                "lon": 25
+              },
+              {
+                "id": "Venus",
+                "lon": 220
+              },
+              {
+                "id": "Mars",
+                "lon": 65
+              },
+              {
+                "id": "Jupiter",
+                "lon": 180
+              },
+              {
+                "id": "Saturn",
+                "lon": 290
+              }
+            ]
+          }
+        },
+        "opts": {}
+      },
+      "expected": "[起盘信息]\n出生时间：2000-01-01 12:00:00 星期六\n真太阳时：2000-01-01 11:57:12\n经纬度：116.40 39.90\n时区：+08:00\n历法：tropical\n\n[星盘信息]\n黄道：Tropical\n宫制：Alcabitus\n盘型：日生盘\n\n[十年大运设置]\n起运主星：得时光体（日）\n实际起运：太阳\n分配次序：实际黄道次序\n日限体系：Valens（精确）\n时间口径：360天/年（按30天/月换算）\n\n[基于太阳起运]\nAI输出模式：输出所有L1（年主星+时间）\nL1-1：太阳-2000-01-01 - 2010-08-06（名义：0个月 - 10年9个月）\nL1-2：水星-2010-08-06 - 2021-03-11（名义：10年9个月 - 21年6个月）\nL1-3：火星-2021-03-11 - 2031-10-15（名义：21年6个月 - 32年3个月）-当前\nL1-4：月亮-2031-10-15 - 2042-05-20（名义：32年3个月 - 43年）\nL1-5：木星-2042-05-20 - 2052-12-23（名义：43年 - 53年9个月）\nL1-6：金星-2052-12-23 - 2063-07-29（名义：53年9个月 - 64年6个月）\nL1-7：土星-2063-07-29 - 2074-03-03（名义：64年6个月 - 75年3个月）\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：26.8 岁\n当前所处：L1 火星期（2021-03-11 至 2031-10-15） / L2 土星期（2026-02-13 至 2028-08-01）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "CC72325525853B53095B0B8C1FE98849D25CC95D415F51ABACCC48BE6C4C0727",
+      "probe": {
+        "resolvedStartPlanet": "Sun",
+        "l1Count": 7,
+        "first": {
+          "startText": "2000-01-01",
+          "endText": "2010-08-06",
+          "planet": "Sun"
+        },
+        "last": {
+          "startText": "2063-07-29",
+          "endText": "2074-03-03",
+          "planet": "Saturn"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l1-all-night-chaldean-hephaistio-365": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "1980-12-31 00:01:00",
+            "zone": "+09:30",
+            "lon": "151.21",
+            "lat": "-33.87",
+            "zodiacal": 1
+          },
+          "chart": {
+            "isDiurnal": false,
+            "dayofweek": "星期三",
+            "nongli": {
+              "birth": "1980-12-31 00:01:00"
+            },
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 279.5
+              },
+              {
+                "id": "Moon",
+                "lon": 12
+              },
+              {
+                "id": "Mercury",
+                "lon": 271
+              },
+              {
+                "id": "Venus",
+                "lon": 300
+              },
+              {
+                "id": "Mars",
+                "lon": 250
+              },
+              {
+                "id": "Jupiter",
+                "lon": 190
+              },
+              {
+                "id": "Saturn",
+                "lon": 175
+              }
+            ]
+          }
+        },
+        "opts": {
+          "orderType": "chaldean",
+          "dayMethod": "hephaistio",
+          "calendarType": "calendar_365_25"
+        }
+      },
+      "expected": "[起盘信息]\n出生时间：1980-12-31 00:01:00 星期三\n真太阳时：1980-12-31 00:01:00\n经纬度：151.21 -33.87\n时区：+09:30\n\n[星盘信息]\n黄道：恒星黄道\n盘型：夜生盘\n\n[十年大运设置]\n起运主星：得时光体（月）\n实际起运：月亮\n分配次序：迦勒底星序\n日限体系：Hephaistio（原表日数）\n时间口径：365.25天/年（儒略年；回归年为 365.2422 天）\n\n[基于月亮起运]\nAI输出模式：输出所有L1（年主星+时间）\nL1-1：月亮-1980-12-31 - 1991-10-01\nL1-2：土星-1991-10-01 - 2002-07-01\nL1-3：木星-2002-07-01 - 2013-04-01\nL1-4：火星-2013-04-01 - 2023-12-31\nL1-5：太阳-2023-12-31 - 2034-10-01-当前\nL1-6：金星-2034-10-01 - 2045-07-01\nL1-7：水星-2045-07-01 - 2056-04-01\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：45.8 岁\n当前所处：L1 太阳期（2023-12-31 至 2034-10-01） / L2 水星期（2026-04-01 至 2027-12-01）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "2439C0FBB3F41F788A64C688A168CBCB13D59DE8B2D87A0152DB981AA43FBC37",
+      "probe": {
+        "resolvedStartPlanet": "Moon",
+        "l1Count": 7,
+        "first": {
+          "startText": "1980-12-31",
+          "endText": "1991-10-01",
+          "planet": "Moon"
+        },
+        "last": {
+          "startText": "2045-07-01",
+          "endText": "2056-04-01",
+          "planet": "Mercury"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l1-all-day-chaldean-hephaistio-365": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "2000-01-01 12:00:00",
+            "zone": "+08:00",
+            "lon": "116.40",
+            "lat": "39.90",
+            "hsys": 1,
+            "tradition": "tropical",
+            "zodiacal": 0
+          },
+          "chart": {
+            "isDiurnal": true,
+            "dayofweek": "星期六",
+            "nongli": {
+              "birth": "2000-01-01 11:57:12"
+            },
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 15
+              },
+              {
+                "id": "Moon",
+                "lon": 100
+              },
+              {
+                "id": "Mercury",
+                "lon": 25
+              },
+              {
+                "id": "Venus",
+                "lon": 220
+              },
+              {
+                "id": "Mars",
+                "lon": 65
+              },
+              {
+                "id": "Jupiter",
+                "lon": 180
+              },
+              {
+                "id": "Saturn",
+                "lon": 290
+              }
+            ]
+          }
+        },
+        "opts": {
+          "orderType": "chaldean",
+          "dayMethod": "hephaistio",
+          "calendarType": "calendar_365_25"
+        }
+      },
+      "expected": "[起盘信息]\n出生时间：2000-01-01 12:00:00 星期六\n真太阳时：2000-01-01 11:57:12\n经纬度：116.40 39.90\n时区：+08:00\n历法：tropical\n\n[星盘信息]\n黄道：Tropical\n宫制：Alcabitus\n盘型：日生盘\n\n[十年大运设置]\n起运主星：得时光体（日）\n实际起运：太阳\n分配次序：迦勒底星序\n日限体系：Hephaistio（原表日数）\n时间口径：365.25天/年（儒略年；回归年为 365.2422 天）\n\n[基于太阳起运]\nAI输出模式：输出所有L1（年主星+时间）\nL1-1：太阳-2000-01-01 - 2010-10-01\nL1-2：金星-2010-10-01 - 2021-07-02\nL1-3：水星-2021-07-02 - 2032-04-01-当前\nL1-4：月亮-2032-04-01 - 2043-01-01\nL1-5：土星-2043-01-01 - 2053-10-01\nL1-6：木星-2053-10-01 - 2064-07-02\nL1-7：火星-2064-07-02 - 2075-04-02\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：26.8 岁\n当前所处：L1 水星期（2021-07-02 至 2032-04-01） / L2 土星期（2025-04-02 至 2027-10-02）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "3D0408DB53EA517B5E23F0D8032CDD9A2DCA1B7F4AB3B8B476B3D95ABE8E9E67",
+      "probe": {
+        "resolvedStartPlanet": "Sun",
+        "l1Count": 7,
+        "first": {
+          "startText": "2000-01-01",
+          "endText": "2010-10-01",
+          "planet": "Sun"
+        },
+        "last": {
+          "startText": "2064-07-02",
+          "endText": "2075-04-02",
+          "planet": "Mars"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l1-all-day-start-jupiter": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "2000-01-01 12:00:00",
+            "zone": "+08:00",
+            "lon": "116.40",
+            "lat": "39.90",
+            "hsys": 1,
+            "tradition": "tropical",
+            "zodiacal": 0
+          },
+          "chart": {
+            "isDiurnal": true,
+            "dayofweek": "星期六",
+            "nongli": {
+              "birth": "2000-01-01 11:57:12"
+            },
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 15
+              },
+              {
+                "id": "Moon",
+                "lon": 100
+              },
+              {
+                "id": "Mercury",
+                "lon": 25
+              },
+              {
+                "id": "Venus",
+                "lon": 220
+              },
+              {
+                "id": "Mars",
+                "lon": 65
+              },
+              {
+                "id": "Jupiter",
+                "lon": 180
+              },
+              {
+                "id": "Saturn",
+                "lon": 290
+              }
+            ]
+          }
+        },
+        "opts": {
+          "startMode": "Jupiter"
+        }
+      },
+      "expected": "[起盘信息]\n出生时间：2000-01-01 12:00:00 星期六\n真太阳时：2000-01-01 11:57:12\n经纬度：116.40 39.90\n时区：+08:00\n历法：tropical\n\n[星盘信息]\n黄道：Tropical\n宫制：Alcabitus\n盘型：日生盘\n\n[十年大运设置]\n起运主星：木星\n实际起运：木星\n分配次序：实际黄道次序\n日限体系：Valens（精确）\n时间口径：360天/年（按30天/月换算）\n\n[基于木星起运]\nAI输出模式：输出所有L1（年主星+时间）\nL1-1：木星-2000-01-01 - 2010-08-06（名义：0个月 - 10年9个月）\nL1-2：金星-2010-08-06 - 2021-03-11（名义：10年9个月 - 21年6个月）\nL1-3：土星-2021-03-11 - 2031-10-15（名义：21年6个月 - 32年3个月）-当前\nL1-4：太阳-2031-10-15 - 2042-05-20（名义：32年3个月 - 43年）\nL1-5：水星-2042-05-20 - 2052-12-23（名义：43年 - 53年9个月）\nL1-6：火星-2052-12-23 - 2063-07-29（名义：53年9个月 - 64年6个月）\nL1-7：月亮-2063-07-29 - 2074-03-03（名义：64年6个月 - 75年3个月）\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：26.8 岁\n当前所处：L1 土星期（2021-03-11 至 2031-10-15） / L2 水星期（2025-03-20 至 2026-11-10）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "F2E1B1007A1556A8DA3EAD660B4730FFD3E85F2F363C157A217FBCFB4A969A46",
+      "probe": {
+        "resolvedStartPlanet": "Jupiter",
+        "l1Count": 7,
+        "first": {
+          "startText": "2000-01-01",
+          "endText": "2010-08-06",
+          "planet": "Jupiter"
+        },
+        "last": {
+          "startText": "2063-07-29",
+          "endText": "2074-03-03",
+          "planet": "Moon"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l2-in-l1-start-saturn": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "1996-02-29 23:45:00",
+            "zone": "-05:30",
+            "lon": "-74.00",
+            "lat": "40.71"
+          },
+          "chart": {
+            "isDiurnal": true,
+            "dayofweek": "星期四",
+            "nongli": {
+              "birth": "1996-02-29 23:44:58"
+            },
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 340
+              },
+              {
+                "id": "Moon",
+                "lon": 220
+              },
+              {
+                "id": "Mercury",
+                "lon": 350
+              },
+              {
+                "id": "Venus",
+                "lon": 10
+              },
+              {
+                "id": "Mars",
+                "lon": 100
+              },
+              {
+                "id": "Jupiter",
+                "lon": 280
+              },
+              {
+                "id": "Saturn",
+                "lon": 355
+              }
+            ]
+          }
+        },
+        "opts": {
+          "startMode": "Saturn",
+          "orderType": "zodiacal",
+          "dayMethod": "valens",
+          "calendarType": "calendar_365_25",
+          "aiMode": "l2_in_l1",
+          "aiL1Idx": 1
+        }
+      },
+      "expected": "[起盘信息]\n出生时间：1996-02-29 23:45:00 星期四\n真太阳时：1996-02-29 23:44:58\n经纬度：-74.00 40.71\n时区：-05:30\n\n[星盘信息]\n盘型：日生盘\n\n[十年大运设置]\n起运主星：土星\n实际起运：土星\n分配次序：实际黄道次序\n日限体系：Valens（精确）\n时间口径：365.25天/年（儒略年；回归年为 365.2422 天）\n\n[基于土星起运]\nAI输出模式：输出某个L1下全部L2（月主星+时间）\nL1-2：金星-2006-11-30 - 2017-08-30\nL2-1：金星-2006-11-30 - 2007-07-31\nL2-2：火星-2007-07-31 - 2008-10-30\nL2-3：月亮-2008-10-30 - 2010-11-30\nL2-4：木星-2010-11-30 - 2011-11-30\nL2-5：太阳-2011-11-30 - 2013-06-30\nL2-6：水星-2013-06-30 - 2015-03-01\nL2-7：土星-2015-03-01 - 2017-08-30\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：30.63 岁\n当前所处：L1 火星期（2017-08-30 至 2028-05-31） / L2 土星期（2025-03-31 至 2027-09-30）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "3F1283A4C6551D032665DD2A36FE1854B2908E5DD50C5DD2AC3C8FBA83F02559",
+      "probe": {
+        "resolvedStartPlanet": "Saturn",
+        "l1Count": 7,
+        "first": {
+          "startText": "1996-02-29",
+          "endText": "2006-11-30",
+          "planet": "Saturn"
+        },
+        "last": {
+          "startText": "2060-08-30",
+          "endText": "2071-06-01",
+          "planet": "Mercury"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l3-in-l2": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "2000-01-01 12:00:00",
+            "zone": "+08:00",
+            "lon": "116.40",
+            "lat": "39.90"
+          },
+          "chart": {
+            "isDiurnal": true,
+            "dayofweek": "星期六",
+            "nongli": {
+              "birth": "2000-01-01 11:57:12"
+            },
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 15
+              },
+              {
+                "id": "Moon",
+                "lon": 100
+              },
+              {
+                "id": "Mercury",
+                "lon": 25
+              },
+              {
+                "id": "Venus",
+                "lon": 220
+              },
+              {
+                "id": "Mars",
+                "lon": 65
+              },
+              {
+                "id": "Jupiter",
+                "lon": 180
+              },
+              {
+                "id": "Saturn",
+                "lon": 290
+              }
+            ]
+          }
+        },
+        "opts": {
+          "aiMode": "l3_in_l2",
+          "aiL1Idx": 0,
+          "aiL2Idx": 2
+        }
+      },
+      "expected": "[起盘信息]\n出生时间：2000-01-01 12:00:00 星期六\n真太阳时：2000-01-01 11:57:12\n经纬度：116.40 39.90\n时区：+08:00\n\n[星盘信息]\n盘型：日生盘\n\n[十年大运设置]\n起运主星：得时光体（日）\n实际起运：太阳\n分配次序：实际黄道次序\n日限体系：Valens（精确）\n时间口径：360天/年（按30天/月换算）\n\n[基于太阳起运]\nAI输出模式：输出某个L2下全部L3（日主星+时间）\nL1-1：太阳-2000-01-01 - 2010-08-06（名义：0个月 - 10年9个月）\nL2-3：火星-2003-03-16 - 2004-06-08（名义：3年3个月 - 4年6个月）\nL3-1：火星-2003-03-16 - 2003-05-07（名义：3年3个月 - 3年4个月22天）\nL3-2：月亮-2003-05-07 - 2003-08-03（名义：3年4个月22天 - 3年7个月19天）\nL3-3：木星-2003-08-03 - 2003-09-13（名义：3年7个月19天 - 3年9个月1天）\nL3-4：金星-2003-09-13 - 2003-10-11（名义：3年9个月1天 - 3年9个月29天）\nL3-5：土星-2003-10-11 - 2004-01-24（名义：3年9个月29天 - 4年1个月13天）\nL3-6：太阳-2004-01-24 - 2004-03-30（名义：4年1个月13天 - 4年3个月20天）\nL3-7：水星-2004-03-30 - 2004-06-08（名义：4年3个月20天 - 4年6个月）\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：26.8 岁\n当前所处：L1 火星期（2021-03-11 至 2031-10-15） / L2 土星期（2026-02-13 至 2028-08-01）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "38E622FE3AED1A7DF9CC8C0878047DC55201C48B6DDC40698BBEB0C1832D236E",
+      "probe": {
+        "resolvedStartPlanet": "Sun",
+        "l1Count": 7,
+        "first": {
+          "startText": "2000-01-01",
+          "endText": "2010-08-06",
+          "planet": "Sun"
+        },
+        "last": {
+          "startText": "2063-07-29",
+          "endText": "2074-03-03",
+          "planet": "Saturn"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l4-in-l3": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "2000-01-01 12:00:00",
+            "zone": "+08:00",
+            "lon": "116.40",
+            "lat": "39.90"
+          },
+          "chart": {
+            "isDiurnal": true,
+            "dayofweek": "星期六",
+            "nongli": {
+              "birth": "2000-01-01 11:57:12"
+            },
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 15
+              },
+              {
+                "id": "Moon",
+                "lon": 100
+              },
+              {
+                "id": "Mercury",
+                "lon": 25
+              },
+              {
+                "id": "Venus",
+                "lon": 220
+              },
+              {
+                "id": "Mars",
+                "lon": 65
+              },
+              {
+                "id": "Jupiter",
+                "lon": 180
+              },
+              {
+                "id": "Saturn",
+                "lon": 290
+              }
+            ]
+          }
+        },
+        "opts": {
+          "aiMode": "l4_in_l3",
+          "aiL1Idx": 1,
+          "aiL2Idx": 1,
+          "aiL3Idx": 3
+        }
+      },
+      "expected": "[起盘信息]\n出生时间：2000-01-01 12:00:00 星期六\n真太阳时：2000-01-01 11:57:12\n经纬度：116.40 39.90\n时区：+08:00\n\n[星盘信息]\n盘型：日生盘\n\n[十年大运设置]\n起运主星：得时光体（日）\n实际起运：太阳\n分配次序：实际黄道次序\n日限体系：Valens（精确）\n时间口径：360天/年（按30天/月换算）\n\n[基于太阳起运]\nAI输出模式：输出某个L3下全部L4（时主星+时间）\nL1-2：水星-2010-08-06 - 2021-03-11（名义：10年9个月 - 21年6个月）\nL2-2：火星-2012-03-28 - 2013-06-21（名义：12年5个月 - 13年8个月）\nL3-4：金星-2012-09-25 - 2012-10-23（名义：12年11个月1天 - 12年11个月29天）\nL4-1：金星-2012-09-25 21:30 - 2012-09-27 15:02（名义：12年11个月1天 09:30 - 12年11个月3天 03:02）\nL4-2：土星-2012-09-27 15:02 - 2012-10-04 02:47（名义：12年11个月3天 03:02 - 12年11个月9天 14:47）\nL4-3：太阳-2012-10-04 02:47 - 2012-10-08 05:26（名义：12年11个月9天 14:47 - 12年11个月13天 17:26）\nL4-4：水星-2012-10-08 05:26 - 2012-10-12 13:16（名义：12年11个月13天 17:26 - 12年11个月18天 01:16）\nL4-5：火星-2012-10-12 13:16 - 2012-10-15 19:09（名义：12年11个月18天 01:16 - 12年11个月21天 07:09）\nL4-6：月亮-2012-10-15 19:09 - 2012-10-21 04:57（名义：12年11个月21天 07:09 - 12年11个月26天 16:57）\nL4-7：木星-2012-10-21 04:57 - 2012-10-23 19:15（名义：12年11个月26天 16:57 - 12年11个月29天 07:15）\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：26.8 岁\n当前所处：L1 火星期（2021-03-11 至 2031-10-15） / L2 土星期（2026-02-13 至 2028-08-01）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "9B8218A904ABFB53BE81435717F0E004EE3138DE106D15931C7DCF49782FD71D",
+      "probe": {
+        "resolvedStartPlanet": "Sun",
+        "l1Count": 7,
+        "first": {
+          "startText": "2000-01-01",
+          "endText": "2010-08-06",
+          "planet": "Sun"
+        },
+        "last": {
+          "startText": "2063-07-29",
+          "endText": "2074-03-03",
+          "planet": "Saturn"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l1-all-screen-datetime-night": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "date": "2003-07-15",
+            "time": "21:30:00",
+            "zone": "+05:30",
+            "lon": "77.20",
+            "lat": "28.60"
+          },
+          "chart": {
+            "isDiurnal": false,
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 112
+              },
+              {
+                "id": "Moon",
+                "lon": 300
+              },
+              {
+                "id": "Mercury",
+                "lon": 100
+              },
+              {
+                "id": "Venus",
+                "lon": 130
+              },
+              {
+                "id": "Mars",
+                "lon": 350
+              },
+              {
+                "id": "Jupiter",
+                "lon": 145
+              },
+              {
+                "id": "Saturn",
+                "lon": 95
+              }
+            ]
+          }
+        },
+        "opts": {
+          "orderType": "chaldean",
+          "dayMethod": "hephaistio"
+        }
+      },
+      "expected": "[起盘信息]\n经纬度：77.20 28.60\n时区：+05:30\n\n[星盘信息]\n盘型：夜生盘\n\n[十年大运设置]\n起运主星：得时光体（月）\n实际起运：月亮\n分配次序：迦勒底星序\n日限体系：Hephaistio（原表日数）\n时间口径：360天/年（按30天/月换算）\n\n[基于月亮起运]\nAI输出模式：输出所有L1（年主星+时间）\nL1-1：月亮-2003-07-15 - 2014-02-17（名义：0个月 - 10年9个月）\nL1-2：土星-2014-02-17 - 2024-09-22（名义：10年9个月 - 21年6个月）\nL1-3：木星-2024-09-22 - 2035-04-28（名义：21年6个月 - 32年3个月）-当前\nL1-4：火星-2035-04-28 - 2045-12-01（名义：32年3个月 - 43年）\nL1-5：太阳-2045-12-01 - 2056-07-06（名义：43年 - 53年9个月）\nL1-6：金星-2056-07-06 - 2067-02-09（名义：53年9个月 - 64年6个月）\nL1-7：水星-2067-02-09 - 2077-09-14（名义：64年6个月 - 75年3个月）\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n当前所处：L1 木星期（2024-09-22 至 2035-04-28） / L2 火星期（2025-09-17 至 2026-12-11）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "A25136E6A626292C0D8923BDC686D355F9E475629E9E2DBC8AD78A239D422E09",
+      "probe": {
+        "resolvedStartPlanet": "Moon",
+        "l1Count": 7,
+        "first": {
+          "startText": "2003-07-15",
+          "endText": "2014-02-17",
+          "planet": "Moon"
+        },
+        "last": {
+          "startText": "2067-02-09",
+          "endText": "2077-09-14",
+          "planet": "Mercury"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l1-all-partial-planets": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "2010-05-05 06:30:00",
+            "zone": "+00:00"
+          },
+          "chart": {
+            "isDiurnal": true,
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 44
+              },
+              {
+                "id": "Moon",
+                "lon": 200
+              },
+              {
+                "id": "Mars",
+                "lon": 120
+              }
+            ]
+          }
+        },
+        "opts": {}
+      },
+      "expected": "[起盘信息]\n出生时间：2010-05-05 06:30:00\n时区：+00:00\n\n[星盘信息]\n盘型：日生盘\n\n[十年大运设置]\n起运主星：得时光体（日）\n实际起运：太阳\n分配次序：实际黄道次序\n日限体系：Valens（精确）\n时间口径：360天/年（按30天/月换算）\n\n[基于太阳起运]\nAI输出模式：输出所有L1（年主星+时间）\nL1-1：太阳-2010-05-05 - 2020-12-08（名义：0个月 - 10年9个月）\nL1-2：金星-2020-12-08 - 2031-07-14（名义：10年9个月 - 21年6个月）-当前\nL1-3：水星-2031-07-14 - 2042-02-16（名义：21年6个月 - 32年3个月）\nL1-4：月亮-2042-02-16 - 2052-09-21（名义：32年3个月 - 43年）\nL1-5：土星-2052-09-21 - 2063-04-27（名义：43年 - 53年9个月）\nL1-6：木星-2063-04-27 - 2073-11-30（名义：53年9个月 - 64年6个月）\nL1-7：火星-2073-11-30 - 2084-07-05（名义：64年6个月 - 75年3个月）\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：16.46 岁\n当前所处：L1 金星期（2020-12-08 至 2031-07-14） / L2 土星期（2025-04-16 至 2027-10-03）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "3B46E022C1DB41D9325D84CBB2DEA787DDA3D559FC8A4D822E7F0518758F913F",
+      "probe": {
+        "resolvedStartPlanet": "Sun",
+        "l1Count": 7,
+        "first": {
+          "startText": "2010-05-05",
+          "endText": "2020-12-08",
+          "planet": "Sun"
+        },
+        "last": {
+          "startText": "2073-11-30",
+          "endText": "2084-07-05",
+          "planet": "Mars"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-no-birth-empty": {
+      "fixture": {
+        "chartObj": {
+          "params": {},
+          "chart": {
+            "isDiurnal": true,
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 15
+              },
+              {
+                "id": "Moon",
+                "lon": 100
+              },
+              {
+                "id": "Mercury",
+                "lon": 25
+              },
+              {
+                "id": "Venus",
+                "lon": 220
+              },
+              {
+                "id": "Mars",
+                "lon": 65
+              },
+              {
+                "id": "Jupiter",
+                "lon": 180
+              },
+              {
+                "id": "Saturn",
+                "lon": 290
+              }
+            ]
+          }
+        },
+        "opts": {}
+      },
+      "expected": "",
+      "expectedSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "probe": {
+        "resolvedStartPlanet": "Sun",
+        "l1Count": 0,
+        "first": null,
+        "last": null,
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-null-chart": {
+      "fixture": {
+        "chartObj": null,
+        "opts": {}
+      },
+      "expected": "",
+      "expectedSha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "probe": {
+        "resolvedStartPlanet": "Moon",
+        "l1Count": 0,
+        "first": null,
+        "last": null,
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l3-in-l2-index-clamp": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "2000-01-01 12:00:00",
+            "zone": "+08:00"
+          },
+          "chart": {
+            "isDiurnal": true,
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 15
+              },
+              {
+                "id": "Moon",
+                "lon": 100
+              },
+              {
+                "id": "Mercury",
+                "lon": 25
+              },
+              {
+                "id": "Venus",
+                "lon": 220
+              },
+              {
+                "id": "Mars",
+                "lon": 65
+              },
+              {
+                "id": "Jupiter",
+                "lon": 180
+              },
+              {
+                "id": "Saturn",
+                "lon": 290
+              }
+            ]
+          }
+        },
+        "opts": {
+          "aiMode": "l3_in_l2",
+          "aiL1Idx": 99,
+          "aiL2Idx": 99
+        }
+      },
+      "expected": "[起盘信息]\n出生时间：2000-01-01 12:00:00\n时区：+08:00\n\n[星盘信息]\n盘型：日生盘\n\n[十年大运设置]\n起运主星：得时光体（日）\n实际起运：太阳\n分配次序：实际黄道次序\n日限体系：Valens（精确）\n时间口径：360天/年（按30天/月换算）\n\n[基于太阳起运]\nAI输出模式：输出某个L2下全部L3（日主星+时间）\nL1-7：土星-2063-07-29 - 2074-03-03（名义：64年6个月 - 75年3个月）\nL2-7：金星-2073-07-06 - 2074-03-03（名义：74年7个月 - 75年3个月）\nL3-1：金星-2073-07-06 - 2073-07-21（名义：74年7个月 - 74年7个月14天）\nL3-2：土星-2073-07-21 - 2073-09-15（名义：74年7个月14天 - 74年9个月10天）\nL3-3：太阳-2073-09-15 - 2073-10-20（名义：74年9个月10天 - 74年10个月16天）\nL3-4：水星-2073-10-20 - 2073-11-26（名义：74年10个月16天 - 74年11个月23天）\nL3-5：火星-2073-11-26 - 2073-12-24（名义：74年11个月23天 - 75年21天）\nL3-6：月亮-2073-12-24 - 2074-02-09（名义：75年21天 - 75年2个月7天）\nL3-7：木星-2074-02-09 - 2074-03-03（名义：75年2个月7天 - 75年3个月）\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：26.8 岁\n当前所处：L1 火星期（2021-03-11 至 2031-10-15） / L2 土星期（2026-02-13 至 2028-08-01）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "B687BDB09530A3A9BC8DC219156EE32FBDBB5D323848AFAE90A7B0A4D6318174",
+      "probe": {
+        "resolvedStartPlanet": "Sun",
+        "l1Count": 7,
+        "first": {
+          "startText": "2000-01-01",
+          "endText": "2010-08-06",
+          "planet": "Sun"
+        },
+        "last": {
+          "startText": "2063-07-29",
+          "endText": "2074-03-03",
+          "planet": "Saturn"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l1-all-leapday-365": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "1996-02-29 23:45:00",
+            "zone": "-05:30"
+          },
+          "chart": {
+            "isDiurnal": true,
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 340
+              },
+              {
+                "id": "Moon",
+                "lon": 220
+              },
+              {
+                "id": "Mercury",
+                "lon": 350
+              },
+              {
+                "id": "Venus",
+                "lon": 10
+              },
+              {
+                "id": "Mars",
+                "lon": 100
+              },
+              {
+                "id": "Jupiter",
+                "lon": 280
+              },
+              {
+                "id": "Saturn",
+                "lon": 355
+              }
+            ]
+          }
+        },
+        "opts": {
+          "calendarType": "calendar_365_25"
+        }
+      },
+      "expected": "[起盘信息]\n出生时间：1996-02-29 23:45:00\n时区：-05:30\n\n[星盘信息]\n盘型：日生盘\n\n[十年大运设置]\n起运主星：得时光体（日）\n实际起运：太阳\n分配次序：实际黄道次序\n日限体系：Valens（精确）\n时间口径：365.25天/年（儒略年；回归年为 365.2422 天）\n\n[基于太阳起运]\nAI输出模式：输出所有L1（年主星+时间）\nL1-1：太阳-1996-02-29 - 2006-11-30\nL1-2：水星-2006-11-30 - 2017-08-30\nL1-3：土星-2017-08-30 - 2028-05-31-当前\nL1-4：金星-2028-05-31 - 2039-03-01\nL1-5：火星-2039-03-01 - 2049-11-30\nL1-6：月亮-2049-11-30 - 2060-08-30\nL1-7：木星-2060-08-30 - 2071-06-01\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：30.63 岁\n当前所处：L1 土星期（2017-08-30 至 2028-05-31） / L2 水星期（2026-09-30 至 2028-05-31）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "D7C8CBADF8A8C06BF32CEB14D54D1F0236EF3C81926C698C041E77D150EA6973",
+      "probe": {
+        "resolvedStartPlanet": "Sun",
+        "l1Count": 7,
+        "first": {
+          "startText": "1996-02-29",
+          "endText": "2006-11-30",
+          "planet": "Sun"
+        },
+        "last": {
+          "startText": "2060-08-30",
+          "endText": "2071-06-01",
+          "planet": "Jupiter"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    },
+    "dec-l1-all-no-zone": {
+      "fixture": {
+        "chartObj": {
+          "params": {
+            "birth": "1990-04-12 08:30:00"
+          },
+          "chart": {
+            "isDiurnal": true,
+            "objects": [
+              {
+                "id": "Sun",
+                "lon": 22
+              },
+              {
+                "id": "Moon",
+                "lon": 40
+              },
+              {
+                "id": "Mercury",
+                "lon": 10
+              },
+              {
+                "id": "Venus",
+                "lon": 55
+              },
+              {
+                "id": "Mars",
+                "lon": 300
+              },
+              {
+                "id": "Jupiter",
+                "lon": 95
+              },
+              {
+                "id": "Saturn",
+                "lon": 285
+              }
+            ]
+          }
+        },
+        "opts": {}
+      },
+      "expected": "[起盘信息]\n出生时间：1990-04-12 08:30:00\n\n[星盘信息]\n盘型：日生盘\n\n[十年大运设置]\n起运主星：得时光体（日）\n实际起运：太阳\n分配次序：实际黄道次序\n日限体系：Valens（精确）\n时间口径：360天/年（按30天/月换算）\n\n[基于太阳起运]\nAI输出模式：输出所有L1（年主星+时间）\nL1-1：太阳-1990-04-12 - 2000-11-15（名义：0个月 - 10年9个月）\nL1-2：月亮-2000-11-15 - 2011-06-21（名义：10年9个月 - 21年6个月）\nL1-3：金星-2011-06-21 - 2022-01-24（名义：21年6个月 - 32年3个月）\nL1-4：木星-2022-01-24 - 2032-08-29（名义：32年3个月 - 43年）-当前\nL1-5：土星-2032-08-29 - 2043-04-04（名义：43年 - 53年9个月）\nL1-6：火星-2043-04-04 - 2053-11-07（名义：53年9个月 - 64年6个月）\nL1-7：水星-2053-11-07 - 2064-06-12（名义：64年6个月 - 75年3个月）\n\n[当前时点]\n导出时刻：2026-10-18 12:00\n盘主当前年龄：36.52 岁\n当前所处：L1 木星期（2022-01-24 至 2032-08-29） / L2 水星期（2026-09-30 至 2028-05-22）\n\n[方法说明]\n十年大运(Decennials)：希腊期法,诸星依序轮值主政各 129 个月(约 10.75 年),内按行星小年分子期。\n读法：主政星+子期星组合定阶段主题;换主政为人生大节点。",
+      "expectedSha256": "10018388B8D2068D6B5F0676097243D62C2B8CE27E046F1F7ED190E888990578",
+      "probe": {
+        "resolvedStartPlanet": "Sun",
+        "l1Count": 7,
+        "first": {
+          "startText": "1990-04-12",
+          "endText": "2000-11-15",
+          "planet": "Sun"
+        },
+        "last": {
+          "startText": "2053-11-07",
+          "endText": "2064-06-12",
+          "planet": "Mercury"
+        },
+        "aiModeDefault": "l1_all"
+      }
+    }
+  }
+}

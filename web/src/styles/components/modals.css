@@ -1,0 +1,887 @@
+/* ==========================================================================
+   Archives, Store & Modals
+   ========================================================================== */
+
+.archive-grid,
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.archive-item {
+  border-top: 2px solid var(--gold-primary);
+}
+
+.archive-item h2 {
+  margin: 14px 0 8px;
+  font-size: 18px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.empty {
+  text-align: center;
+  padding: 60px 24px;
+  grid-column: 1 / -1;
+}
+
+.profile {
+  max-width: 600px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.avatar {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-primary), #634f19);
+  color: #0b0f19;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-size: 32px;
+  margin: 0 auto 20px;
+  box-shadow: 0 0 24px var(--gold-glow);
+}
+
+.profile button {
+  display: inline-flex;
+  margin: 24px auto 0;
+}
+
+.price {
+  font-size: 38px;
+  font-weight: 700;
+  color: var(--gold-light);
+  margin: 24px 0;
+  font-family: var(--font-sans);
+}
+
+.price small {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.order-row {
+  padding: 18px 0;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.payment {
+  text-align: center;
+}
+
+.payment img {
+  display: block;
+  width: 220px;
+  height: 220px;
+  margin: 14px auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+}
+
+/* Modal Dialogs */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(3, 6, 12, 0.85);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.auth-modal,
+.save-modal {
+  width: 440px;
+  max-height: 90vh;
+  overflow: auto;
+  position: relative;
+  padding: 40px;
+  background: var(--xy-surface);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-xl);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(212, 175, 55, 0.15);
+}
+
+.close {
+  position: absolute;
+  right: 16px;
+  top: 16px;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--text-tertiary);
+}
+.close:hover {
+  color: var(--text-primary);
+}
+
+.auth-modal h2 {
+  font-size: 26px;
+  margin: 12px 0 24px;
+}
+
+.save-modal, .archive-edit {
+  max-height: 85vh;
+  overflow: auto;
+}
+
+.about-overlay .about-modal { width: min(100%, 700px); }
+
+.about-modal-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+  padding: var(--xy-space-6);
+  color: var(--xy-text);
+}
+
+.about-modal-header { padding-right: 42px; }
+.about-modal-header > :first-child, .about-modal-version { flex: none; }
+.about-modal-title { flex: 1 1 200px; min-width: 0; }
+.about-section-heading { flex-wrap: wrap; }
+.about-section-heading h3 { flex: 1 1 190px; min-width: 0; }
+.about-modal :is(button, a, summary):focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+/* Keep the backdrop clickable and the reading area independently scrollable. */
+.modal-backdrop.glass-form-overlay,
+.technique-glass-backdrop {
+  isolation: isolate;
+  background: transparent;
+}
+
+.modal-backdrop.glass-form-overlay {
+  z-index: var(--xy-z-modal);
+}
+
+:is(.glass-form-backdrop, .technique-glass-backdrop-layer) {
+  background: rgb(0 0 0 / 48%);
+}
+
+:where(.glass-form-dialog, .technique-glass-dialog) {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+  color: var(--xy-text);
+  background: var(--xy-surface-raised);
+}
+
+.glass-form-dialog.auth-modal {
+  width: min(440px, 100%);
+  padding: 0;
+  overflow: hidden;
+  background: var(--xy-surface-raised);
+  border-color: var(--xy-border-strong);
+}
+
+:where(.glass-form-scroll, .technique-glass-dialog-scroll) {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.auth-modal:where(:not(.save-modal)) > .glass-form-scroll {
+  padding: 40px;
+}
+
+:where(.glass-form-dialog, .technique-glass-dialog) :is(button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .about-modal-scroll {
+    padding: var(--xy-space-5) var(--xy-space-4) calc(var(--xy-space-5) + var(--xy-safe-bottom));
+  }
+
+  .about-modal-header { flex-wrap: wrap; }
+  .about-modal :is(button, a, summary) { min-height: var(--xy-touch); }
+
+  .auth-modal:where(:not(.save-modal)) > .glass-form-scroll { padding: 28px 22px; }
+
+  .glass-form-dialog :is(button, textarea, select, input:not([type="hidden"], [type="radio"], [type="checkbox"])) {
+    min-height: var(--xy-touch);
+  }
+
+  .glass-form-dialog :is(textarea, select, input:not([type="hidden"], [type="radio"], [type="checkbox"])) {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-form-overlay { animation: none; }
+}
+
+.save-modal textarea, .archive-edit textarea {
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+}
+
+.archive-item p, .delete-confirm p, .save-modal p {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.archive-item .actions, .save-modal .actions {
+  flex-wrap: wrap;
+}
+
+.archive-edit, .delete-confirm {
+  margin-top: 18px;
+}
+
+.delete-confirm {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 14px;
+}
+
+.backup-import {
+  margin: 0;
+  font-size: 13px;
+}
+
+.raw-result {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 450px;
+  overflow: auto;
+}
+
+.page-foot {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  margin: 40px 0 0;
+  padding: 24px 0;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+
+/* ==========================================================================
+   USER PROFILE MANAGEMENT MODAL (档案管理系统)
+   ========================================================================== */
+.profile-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.profile-dialog-backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.profile-modal-container {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  max-height: 86vh;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold);
+  border-radius: 20px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6), 0 0 24px var(--gold-glow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.profile-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.profile-modal-header h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.profile-modal-header .header-subtitle {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+}
+
+.profile-modal-header .header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-create-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  background: var(--gold-glow);
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gold-primary);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.profile-create-btn:hover {
+  background: var(--gold-primary);
+  color: var(--bg-space);
+}
+
+.profile-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-tertiary);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.profile-close-btn:hover {
+  border-color: var(--border-gold);
+  color: var(--text-primary);
+}
+
+.profile-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 20px;
+  overflow-y: auto;
+  max-height: calc(86vh - 80px);
+}
+
+.profile-card-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.profile-card-item:hover {
+  border-color: var(--border-gold);
+  background: var(--bg-surface-hover);
+  transform: translateY(-1px);
+}
+
+.profile-card-item.active {
+  border-color: var(--border-gold);
+  background: var(--gold-glow);
+  box-shadow: 0 0 16px rgba(212, 175, 55, 0.18);
+}
+
+.profile-card-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.profile-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.profile-avatar.male {
+  background: rgba(2, 132, 199, 0.2);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+  color: var(--starlight-cyan);
+}
+
+.profile-avatar.female {
+  background: rgba(219, 39, 119, 0.2);
+  border: 1px solid rgba(244, 114, 182, 0.4);
+  color: #f472b6;
+}
+
+.profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.profile-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.profile-name {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.profile-zodiac-tag,
+.profile-city-tag {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--xy-surface-sunken);
+  color: var(--text-secondary);
+}
+
+.profile-datetime-row {
+  font-size: 11.5px;
+  color: var(--text-tertiary);
+  display: flex;
+  gap: 6px;
+}
+
+.profile-notes {
+  font-size: 11px;
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+.profile-card-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.profile-active-tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  background: var(--xy-accent-soft);
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+}
+
+.profile-switch-btn {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  border-radius: 999px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.profile-switch-btn:hover {
+  background: var(--gold-primary);
+  color: #000;
+  border-color: var(--gold-primary);
+}
+
+.profile-item-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.profile-tool-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  transition: all 0.15s ease;
+}
+
+.profile-tool-btn:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+.profile-tool-btn.delete:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+/* Edit / Create Form */
+.profile-edit-form {
+  padding: 16px 20px;
+  overflow-y: auto;
+  max-height: calc(86vh - 80px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.form-cancel-btn {
+  font-size: 12px;
+  background: none;
+  border: none;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.profile-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.profile-form-grid .span-full {
+  grid-column: 1 / -1;
+}
+
+.profile-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.profile-form-grid input,
+.profile-form-grid select {
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-size: 12px;
+}
+
+.profile-form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .profile-card-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .profile-card-left {
+    align-items: flex-start;
+  }
+  .profile-card-right {
+    justify-content: flex-end;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 8px;
+    margin-top: 2px;
+  }
+  .profile-datetime-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+}
+
+
+/* ==========================================================================
+   档案管理选择弹窗 (ProfileModal) 先贤案例板块扩展样式 (iOS 26 Liquid Glass)
+   ========================================================================== */
+.profile-modal-tab-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 20px 12px 20px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.profile-modal-tab-pill {
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.profile-modal-tab-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+
+.profile-modal-tab-pill.active {
+  background: var(--gold-gradient, linear-gradient(135deg, var(--gold-light) 0%, var(--gold-deep) 100%));
+  color: #0b0f19;
+  font-weight: 700;
+  border-color: transparent;
+  box-shadow: 0 2px 8px var(--gold-glow, rgba(212, 175, 55, 0.25));
+}
+
+.profile-modal-sage-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  margin-top: 4px;
+  background: var(--xy-surface-sunken);
+  border: 1px dashed var(--border-gold, rgba(212, 175, 55, 0.35));
+  border-radius: 12px;
+  font-size: 12px;
+  color: var(--gold-light);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.profile-modal-sage-tip:hover {
+  border-color: var(--gold-primary);
+  background: var(--xy-accent-soft);
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.2);
+}
+
+.sage-modal-view-container {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: calc(86vh - 120px);
+}
+
+.sage-modal-toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 20px 8px 20px;
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+}
+
+.sage-modal-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 2px;
+}
+
+.sage-modal-filter-btn {
+  padding: 4px 11px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  background: var(--bg-surface, rgba(255, 255, 255, 0.04));
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.sage-modal-filter-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--xy-accent);
+}
+
+.sage-modal-filter-btn.active {
+  background: var(--xy-accent-soft);
+  color: var(--gold-light);
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.45));
+  font-weight: 700;
+}
+
+.sage-modal-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.sage-modal-search-input {
+  width: 100%;
+  padding: 7px 28px 7px 32px !important;
+  font-size: 12px !important;
+  border-radius: 9999px !important;
+  background: var(--bg-surface-elevated, rgba(13, 21, 34, 0.8)) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12)) !important;
+  color: var(--text-primary) !important;
+  box-sizing: border-box;
+}
+
+.sage-modal-search-input:focus {
+  border-color: var(--gold-primary) !important;
+  outline: none;
+}
+
+.sage-modal-search-wrap .sage-search-icon {
+  position: absolute;
+  left: 10px;
+  font-size: 12px;
+  opacity: 0.6;
+  pointer-events: none;
+}
+
+.sage-modal-search-wrap .sage-search-clear-btn {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+/* 先贤卡片定制 */
+.profile-card-item.sage-item {
+  border-color: var(--xy-border-strong);
+}
+
+.profile-card-item.sage-item:hover {
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.4));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3), 0 0 10px rgba(212, 175, 55, 0.1);
+}
+
+.profile-avatar.sage-avatar.eastern {
+  background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-deep) 100%);
+  color: #0b0f19;
+  border: 1.5px solid var(--xy-border-strong);
+  font-family: var(--font-classical, serif);
+  font-size: 18px;
+}
+
+.profile-avatar.sage-avatar.western {
+  background: linear-gradient(135deg, var(--starlight-cyan) 0%, #1e40af 100%);
+  color: #ffffff;
+  border: 1.5px solid var(--xy-border-strong);
+  font-size: 18px;
+}
+
+.sage-era-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--xy-surface-sunken);
+  color: var(--text-secondary);
+}
+
+.sage-modal-source-tag {
+  font-size: 10px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--xy-accent-soft);
+  color: var(--gold-light);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.sage-modal-bazi-line {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 11.5px;
+  margin: 2px 0;
+}
+
+.sage-modal-bazi-line .bazi-label {
+  color: var(--gold-primary);
+  font-size: 10.5px;
+}
+
+.sage-modal-bazi-line .bazi-val {
+  color: var(--gold-light);
+  letter-spacing: 0.1em;
+  font-family: var(--font-classical, serif);
+  font-size: 12.5px;
+}
+
+.profile-tool-btn.import-btn.imported {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.35);
+  background: rgba(74, 222, 128, 0.1);
+}
+
+.sage-modal-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+
+.sage-modal-reset-btn {
+  padding: 5px 14px;
+  font-size: 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.35));
+  background: transparent;
+  color: var(--gold-primary);
+  cursor: pointer;
+}

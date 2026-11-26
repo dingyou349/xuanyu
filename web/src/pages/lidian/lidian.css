@@ -1,0 +1,42 @@
+.xy-lidian .xy-lidian-today {
+  display: block;
+  margin-top: var(--xy-space-4);
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.xy-lidian .xy-lidian-hero {
+  align-self: start;
+}
+
+.xy-lidian .xy-lidian-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.xy-lidian .xy-lidian-entry {
+  min-height: 56px;
+}
+
+@media (min-width: 768px) {
+  .xy-lidian .xy-lidian-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .xy-page.xy-lidian {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: var(--xy-space-6);
+    align-items: start;
+  }
+
+  .xy-lidian .xy-lidian-hero {
+    min-height: 100%;
+  }
+
+  .xy-lidian .xy-lidian-entry {
+    min-height: 88px;
+  }
+}

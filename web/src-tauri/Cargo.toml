@@ -1,0 +1,42 @@
+[package]
+name = "horosa"
+version = "0.3.0"
+description = "Horosa Astrology & Metaphysics App"
+authors = ["Horosa Team"]
+edition = "2021"
+rust-version.workspace = true
+
+[lib]
+name = "horosa_lib"
+crate-type = ["staticlib", "cdylib", "lib"]
+
+[build-dependencies]
+tauri-build = { version = "2.0.0-rc.2", features = [] }
+
+[dependencies]
+horosa-bazi = { path = "../../rust/horosa-bazi" }
+horosa-contract = { path = "../../rust/horosa-contract" }
+horosa-core = { path = "../../rust/horosa-core" }
+horosa-cnyibu = { path = "../../rust/horosa-cnyibu" }
+horosa-ephe = { path = "../../rust/horosa-ephe" }
+horosa-western = { path = "../../rust/horosa-western" }
+horosa-qizheng = { path = "../../rust/horosa-qizheng" }
+horosa-qimen = { path = "../../rust/horosa-qimen" }
+horosa-secondary = { path = "../../rust/horosa-secondary" }
+horosa-shusuan = { path = "../../rust/horosa-shusuan" }
+horosa-india = { path = "../../rust/horosa-india" }
+horosa-tarot = { path = "../../rust/horosa-tarot" }
+horosa-service = { path = "../../rust/horosa-service" }
+serde_json = { version = "1.0", features = ["float_roundtrip", "preserve_order", "arbitrary_precision"] }
+serde = { version = "1.0", features = ["derive"] }
+tauri = { version = "2.0.0-rc.2", features = [] }
+tauri-plugin-opener = "2.7.3"
+chrono = "0.4.45"
+sha2 = "0.11"
+tokio = { version = "1", features = ["sync"] }
+
+[dev-dependencies]
+flate2 = "1.1.10"
+
+# 本包已并入根 workspace：profile 与依赖解析统一由 ../../Cargo.toml / ../../Cargo.lock 管理。
+

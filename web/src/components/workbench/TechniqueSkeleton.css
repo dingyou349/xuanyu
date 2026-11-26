@@ -1,0 +1,117 @@
+.technique-skeleton {
+  --skeleton-fill: color-mix(in srgb, var(--xy-border-strong) 60%, transparent);
+  box-sizing: border-box;
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  padding: clamp(14px, 2vw, 24px);
+  color: var(--xy-text-secondary);
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-lg);
+}
+.technique-skeleton *, .technique-skeleton *::before, .technique-skeleton *::after { box-sizing: border-box; }
+.technique-skeleton__heading { display: flex; align-items: center; gap: 8px; font-size: var(--xy-text-sm); line-height: 1.6; }
+.technique-skeleton__status-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--xy-text-muted); }
+.technique-skeleton__body { display: grid; min-width: 0; gap: 16px; margin-top: 18px; animation: technique-skeleton-pulse 1.6s ease-in-out infinite; }
+.technique-skeleton__body--workbench { grid-template-columns: minmax(140px, .65fr) minmax(0, 2fr) minmax(170px, .85fr); }
+.technique-skeleton__body--sidebar { grid-template-columns: minmax(140px, .6fr) minmax(0, 2fr); }
+.technique-skeleton__settings, .technique-skeleton__inspector { display: grid; align-content: start; gap: 20px; min-width: 0; }
+.technique-skeleton__stage { display: grid; align-content: start; align-items: center; min-width: 0; min-height: 340px; padding: 16px; border: 1px solid var(--xy-border); border-radius: var(--xy-radius-md); background: var(--xy-surface-sunken); }
+.technique-skeleton__stage--wheel, .technique-skeleton__stage--sky, .technique-skeleton__stage--coins, .technique-skeleton__stage--dice { place-items: center; align-content: center; }
+.technique-skeleton__field, .technique-skeleton__block { display: grid; min-width: 0; gap: 14px; }
+.technique-skeleton__field b, .technique-skeleton__form b { display: block; height: 34px; background: var(--skeleton-fill); border-radius: var(--xy-radius-sm); }
+.technique-skeleton__line { display: block; width: 100%; height: 9px; border-radius: var(--xy-radius-full); background: var(--skeleton-fill); }
+.technique-skeleton__line--short { width: 38%; height: 11px; }
+.technique-skeleton__line--medium { width: 70%; }
+.technique-skeleton__tabs { display: flex; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--xy-border); }
+.technique-skeleton__tabs i { width: 24%; height: 20px; background: var(--skeleton-fill); border-radius: var(--xy-radius-sm); }
+.technique-skeleton__wheel { position: relative; display: grid; place-items: center; width: min(100%, 420px); min-width: 0; aspect-ratio: 1; margin: auto; border: 14px solid var(--skeleton-fill); border-radius: 50%; }
+.technique-skeleton__wheel > i { grid-area: 1 / 1; width: 78%; height: 78%; border: 1px solid var(--xy-border-strong); border-radius: 50%; }
+.technique-skeleton__wheel > i + i { width: 59%; height: 59%; }
+.technique-skeleton__wheel > span { position: absolute; inset: 25%; border: 1px solid var(--xy-border-strong); transform: rotate(45deg); }
+.technique-skeleton__palaces { display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); width: 100%; aspect-ratio: 1; border: 1px solid var(--xy-border-strong); }
+.technique-skeleton__six-palaces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(140px, 1fr)); }
+.technique-skeleton__shield { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.technique-skeleton__figure { display: grid; justify-items: center; gap: 12px; min-width: 0; padding: 12px 6px; border: 1px solid var(--xy-border); }
+.technique-skeleton__figure > span { display: grid; grid-template-columns: repeat(2, 5px); gap: 5px; }
+.technique-skeleton__figure > span i { width: 5px; height: 5px; border-radius: 50%; background: var(--skeleton-fill); }
+.technique-skeleton__palaces--nine { grid-template: repeat(3, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); }
+.technique-skeleton__palace { display: grid; align-content: space-between; gap: 8px; min-width: 0; padding: 10px; border: 1px solid var(--xy-border); }
+.technique-skeleton__palace-center { grid-area: 2 / 2 / 4 / 4; display: grid; align-content: center; gap: 16px; padding: 20px; }
+.technique-skeleton__pillars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.technique-skeleton__pillar { display: grid; justify-items: center; gap: 20px; padding: 20px 10px; border: 1px solid var(--xy-border); border-radius: var(--xy-radius-sm); }
+.technique-skeleton__pillar b { width: 32px; max-width: 80%; aspect-ratio: 1; border-radius: var(--xy-radius-sm); background: var(--skeleton-fill); }
+.technique-skeleton__hexagrams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 24px 0; }
+.technique-skeleton__hexagram { display: grid; gap: 20px; }
+.technique-skeleton__yao { display: grid; grid-template-columns: 1fr 1fr .7fr; gap: 6px; align-items: center; }
+.technique-skeleton__yao i { height: 10px; background: var(--skeleton-fill); }
+.technique-skeleton__yao span { height: 6px; margin-left: 6px; background: var(--skeleton-fill); }
+.technique-skeleton__cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(70px, 1fr)); gap: 14px; width: 100%; align-self: center; }
+.technique-skeleton__card { display: grid; align-content: space-between; gap: 16px; min-width: 0; aspect-ratio: .6; max-height: 260px; padding: 12px; border: 2px solid var(--xy-border-strong); border-radius: var(--xy-radius-md); }
+.technique-skeleton__card > i:first-child { width: 60%; aspect-ratio: 1; align-self: center; margin: auto; border: 1px solid var(--xy-border-strong); border-radius: 50%; }
+.technique-skeleton__table { display: grid; min-width: 0; width: 100%; }
+.technique-skeleton__table-row { display: grid; grid-template-columns: repeat(var(--skeleton-columns, 6), minmax(0, 1fr)); gap: 14px; padding: 18px 8px; border-bottom: 1px solid var(--xy-border); }
+.technique-skeleton__table-row:first-child { background: var(--skeleton-fill); }
+.technique-skeleton__table-row .technique-skeleton__line { width: 75%; }
+.technique-skeleton__timeline { display: grid; gap: 26px; padding: 10px 20px; }
+.technique-skeleton__timeline > div { position: relative; display: grid; gap: 10px; padding-left: 25px; border-left: 1px solid var(--xy-border-strong); }
+.technique-skeleton__dot { position: absolute; left: -5px; top: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--skeleton-fill); }
+.technique-skeleton__calendar-heading { display: flex; justify-content: space-between; gap: 25%; padding: 10px 0 24px; }
+.technique-skeleton__days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.technique-skeleton__day { display: grid; align-content: space-between; gap: 12px; min-width: 0; min-height: 64px; padding: 10px 7px; border: 1px solid var(--xy-border); }
+.technique-skeleton__catalog { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 18px; }
+.technique-skeleton__tile { display: grid; align-content: start; gap: 18px; padding: 18px; border: 1px solid var(--xy-border); border-radius: var(--xy-radius-md); }
+.technique-skeleton__icon { display: block; width: 28px; height: 28px; border-radius: var(--xy-radius-sm); background: var(--skeleton-fill); }
+.technique-skeleton__list { display: grid; gap: 8px; }
+.technique-skeleton__list-row { display: grid; grid-template-columns: 38px minmax(0, 1fr) 28px; align-items: center; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--xy-border); }
+.technique-skeleton__list-row > div { display: grid; gap: 12px; }
+.technique-skeleton__avatar { width: 38px; height: 38px; border-radius: 50%; background: var(--skeleton-fill); }
+.technique-skeleton__chat { display: flex; flex-direction: column; gap: 30px; min-height: 470px; }
+.technique-skeleton__messages { display: grid; gap: 28px; flex: 1; }
+.technique-skeleton__messages > div { display: grid; gap: 14px; width: 80%; padding: 18px; border-radius: var(--xy-radius-md); background: var(--skeleton-fill); }
+.technique-skeleton__messages > div:first-child, .technique-skeleton__messages > div:last-child { width: 55%; justify-self: end; }
+.technique-skeleton__composer { display: grid; grid-template-columns: 1fr 28px; align-items: center; gap: 16px; padding: 20px; border: 1px solid var(--xy-border-strong); border-radius: var(--xy-radius-md); }
+.technique-skeleton__composer > i:first-child { grid-row: span 2; }
+.technique-skeleton__form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.technique-skeleton__form > div { display: grid; gap: 14px; }
+.technique-skeleton__reading { display: grid; gap: 34px; }
+.technique-skeleton__reading > div { display: grid; gap: 18px; }
+.technique-skeleton__map, .technique-skeleton__graph { position: relative; width: 100%; height: 360px; overflow: hidden; border: 1px solid var(--xy-border); background: repeating-linear-gradient(0deg, transparent 0 59px, var(--xy-border) 59px 60px); }
+.technique-skeleton__map > i { position: absolute; top: -15%; width: 20%; height: 130%; border: 1px solid var(--xy-border-strong); border-radius: 50%; transform: rotate(15deg); }
+.technique-skeleton__map > span { position: absolute; top: 26%; left: 20%; width: 40%; height: 35%; background: var(--skeleton-fill); border-radius: 45% 30% 50% 20%; }
+.technique-skeleton__map > span + span { top: 55%; left: 65%; width: 20%; height: 28%; }
+.technique-skeleton__graph > i { position: absolute; left: -5%; width: 110%; height: 50%; border-top: 2px solid var(--xy-border-strong); border-radius: 50%; transform: rotate(-12deg); }
+.technique-skeleton__sky { position: relative; width: min(100%, 420px); margin: auto; }
+.technique-skeleton__sky .technique-skeleton__wheel { transform: rotate(-20deg); }
+.technique-skeleton__sky > i { position: absolute; inset: 20% -5%; border: 1px solid var(--xy-border-strong); border-radius: 50%; transform: rotate(30deg); }
+.technique-skeleton__sky > i + i { inset: -5% 30%; transform: rotate(-30deg); }
+.technique-skeleton__multi-board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: center; }
+.technique-skeleton__multi-board > :first-child { grid-column: 1 / -1; width: 60%; }
+.technique-skeleton__coins { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; width: min(100%, 350px); margin: auto; }
+.technique-skeleton__coins > i { aspect-ratio: 1; border: 6px solid var(--skeleton-fill); border-radius: 50%; }
+.technique-skeleton__dice { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; width: 100%; }
+.technique-skeleton__dice > div { display: grid; place-items: center; aspect-ratio: 1; border: 2px solid var(--xy-border-strong); border-radius: 25%; }
+.technique-skeleton__dice i { width: 25%; aspect-ratio: 1; border-radius: 50%; background: var(--skeleton-fill); }
+.technique-skeleton[data-skeleton-scope="stage"] { align-self: start; }
+.technique-skeleton[data-skeleton-scope="stage"] .technique-skeleton__stage { padding: 8px; border: 0; background: transparent; }
+@keyframes technique-skeleton-pulse { 0%, 100% { opacity: .5; } 50% { opacity: .85; } }
+@container (max-width: 740px) {
+  .technique-skeleton__body--workbench, .technique-skeleton__body--sidebar { grid-template-columns: minmax(0, 1fr); }
+  .technique-skeleton__settings, .technique-skeleton__inspector { display: none; }
+  .technique-skeleton__stage { min-height: 280px; padding: 12px; }
+}
+@media (max-width: 767px) {
+  .technique-skeleton__body--workbench, .technique-skeleton__body--sidebar { grid-template-columns: minmax(0, 1fr); }
+  .technique-skeleton__settings, .technique-skeleton__inspector { display: none; }
+  .technique-skeleton__stage { min-height: 280px; padding: 10px; }
+  .technique-skeleton__pillars { gap: 6px; }
+  .technique-skeleton__pillar { gap: 16px; padding: 14px 6px; }
+  .technique-skeleton__palace { padding: 8px 5px; }
+  .technique-skeleton__table-row { gap: 8px; padding-inline: 0; }
+  .technique-skeleton__hexagrams { gap: 16px; }
+  .technique-skeleton__day { min-height: 54px; padding: 8px 4px; }
+  .technique-skeleton__chat { min-height: 400px; }
+  .technique-skeleton__form { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { .technique-skeleton__body { animation: none; opacity: .75; } }

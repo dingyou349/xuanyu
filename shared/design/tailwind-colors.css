@@ -1,0 +1,25 @@
+/* Generated from shared/design/tokens.ts by scripts/audit/gen-tokens.mjs. */
+@theme inline {
+  --color-xy-bg: var(--xy-bg);
+  --color-xy-bg-deep: var(--xy-bg-deep);
+  --color-xy-surface: var(--xy-surface);
+  --color-xy-surface-raised: var(--xy-surface-raised);
+  --color-xy-surface-sunken: var(--xy-surface-sunken);
+  --color-xy-border: var(--xy-border);
+  --color-xy-border-strong: var(--xy-border-strong);
+  --color-xy-text: var(--xy-text);
+  --color-xy-text-secondary: var(--xy-text-secondary);
+  --color-xy-text-muted: var(--xy-text-muted);
+  --color-xy-accent: var(--xy-accent);
+  --color-xy-accent-fill: var(--xy-accent-fill);
+  --color-xy-accent-contrast: var(--xy-accent-contrast);
+  --color-xy-accent-soft: var(--xy-accent-soft);
+  --color-xy-accent-deep: var(--xy-accent-deep);
+  --color-xy-accent-ink: var(--xy-accent-ink);
+  --color-xy-seal: var(--xy-seal);
+  --color-xy-gold: var(--xy-gold);
+  --color-xy-success: var(--xy-success);
+  --color-xy-warning: var(--xy-warning);
+  --color-xy-danger: var(--xy-danger);
+  --color-xy-focus: var(--xy-focus);
+}

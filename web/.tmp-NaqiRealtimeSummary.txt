@@ -1,0 +1,38 @@
+function NaqiRealtimeSummary({ vm }) {
+  const prereq = naqiPrerequisite(vm);
+  if (!prereq.ready || !prereq.na) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "horosa-fs-naqi-summary is-missing", children: /* @__PURE__ */ jsxRuntimeExports.jsx(NaqiMissingCard, { prereq }) });
+  }
+  const na = prereq.na;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "horosa-fs-naqi-summary", role: "status", "aria-label": "纳气盘实时判定", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(NaqiScoreRing, { score: na.score, grade: na.grade }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "horosa-fs-naqi-summary-text", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
+        "吉凶评级：",
+        na.grade,
+        " · ",
+        na.score,
+        " 分"
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "horosa-fs-naqi-source", children: "来源：本地 naqiRules.scoreNaqi / gradeOf 实算" }),
+      na.dragonTiger ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("b", { children: [
+          "龙虎灶台 · ",
+          na.dragonTiger.pattern
+        ] }),
+        "：",
+        na.dragonTiger.text
+      ] }) : na.dragonTigerHint ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "龙虎灶台" }),
+        "：",
+        na.dragonTigerHint
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { children: vm?.summary || "已按当前标记实算；放置门窗灶水标记后自动评分。" }),
+      na.houseHarms && na.houseHarms.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "horosa-fs-naqi-harm", children: [
+        "破局危害 ",
+        na.houseHarms.length,
+        " 项：",
+        na.houseHarms.map((h) => h.label).join("、")
+      ] }) : null
+    ] })
+  ] });
+}

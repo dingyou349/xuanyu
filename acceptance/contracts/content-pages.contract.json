@@ -1,0 +1,23 @@
+{
+  "contractVersion": 1,
+  "technique": "content-pages",
+  "displayName": "内容与管理页面",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-content-pages.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": null
+  },
+  "inputs": {},
+  "outputs": {},
+  "branches": [],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "files": [],
+    "random": false,
+    "aiSnapshot": false
+  }
+}

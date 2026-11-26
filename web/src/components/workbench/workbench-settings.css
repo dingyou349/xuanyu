@@ -1,0 +1,163 @@
+@import "./workbench-inspector.css";
+@reference "tailwindcss";
+
+:root {
+  --xy-workbench-settings-width: clamp(204px, 16vw, 228px);
+}
+
+/* Parameter panels and the phone dialog shells share the theme's panel surface. */
+.xy-workbench-side,
+.xy-workbench[data-workbench-columns="chart-side"]:not(.xy-mobile-workbench) > :nth-child(2),
+.xy-workbench > :is(.xy-chart-side-settings, .xy-triple-settings),
+.xy-mobile-workbench-overlay .xy-dialog,
+.xy-sheet:has([data-workbench-settings="sheet"]),
+.shusuan-options-shell,
+/* Existing workbench shells, including panels nested inside a layout slot. */
+:is(.xy-workbench, .xy-mobile-workbench-overlay) :is(
+  .pc-astro-settings-sidebar, .timed-predictive-side, .pc-bazi-settings-sidebar,
+  .pc-ziwei-settings-sidebar, .qizheng-sidebar-pane, .horosa-sidebar-pane,
+  .xy-qimen-settings, .xy-liuyao-rail, .lr-workbench-sidebar, .jinkou-rail,
+  .taiyi-native-rail, .sanshi-workspace-rail, .tarot-sidebar-settings, .aux-six-house-controls,
+  .relative-settings, .uranian-settings, .horary-reference-settings, .xy-geomancy-settings,
+  .election-reference-settings, .tianxing-settings, .liureng-zeri-sidebar, .cetian-sidebar,
+  .arts-settings, .suzhan-settings, .wangji-settings, .fengshui-three-settings
+):not(.is-drawer-mode, .is-drawer-panel) {
+  background-color: var(--xy-surface);
+  background-image: none;
+}
+
+/* Structural groups show their containing pane. The named legacy groups share this role during migration. */
+.xy-workbench-section,
+.horosa-side-section,
+.horosa-side-section-header,
+.horosa-section-header-btn,
+.ios26-grouped-section,
+.horosa-dunjia-input-section,
+.xy-qimen-archive,
+.space-display-section,
+.tarot-setting-group {
+  background-color: transparent;
+  background-image: none;
+}
+
+/* Apply to the existing parameter pane so its grid position, scroll and form stay intact. */
+[data-workbench-settings] {
+  --xy-settings-inset: var(--xy-space-2);
+  --xy-settings-gap: var(--xy-space-2);
+  --xy-settings-control-height: var(--xy-field-height-compact);
+  --xy-field-height: var(--xy-settings-control-height);
+  min-inline-size: 0;
+}
+
+[data-workbench-settings] .xy-field {
+  @apply gap-(--xy-space-1);
+  min-inline-size: 0;
+}
+
+[data-workbench-settings] .xy-field-label {
+  margin-block: 0;
+}
+
+[data-workbench-settings] :is([data-slot="select-trigger"], [data-slot="combobox-trigger"], select[data-solid-glass="field"]) {
+  @apply gap-(--xy-space-1) min-h-(--xy-settings-control-height) py-(--xy-space-1) px-(--xy-settings-inset);
+}
+
+:is(.horosa-pd-toolbar[data-workbench-settings], [data-workbench-settings] .horosa-pd-toolbar) {
+  gap: var(--xy-settings-gap);
+  padding: var(--xy-space-1) var(--xy-settings-inset);
+}
+
+[data-workbench-settings] .xy-segmented > [data-solid-glass="segment"] {
+  @apply min-h-(--xy-settings-control-height) px-(--xy-settings-inset);
+}
+
+[data-workbench-settings] .xq-side-section {
+  margin-block-end: var(--xy-settings-gap);
+}
+
+[data-workbench-settings] .xq-side-section-header {
+  min-height: var(--xy-settings-control-height);
+  padding: 0 var(--xy-settings-inset);
+}
+
+[data-workbench-settings] .xq-side-section-toggle {
+  min-height: var(--xy-settings-control-height);
+  padding-block: var(--xy-space-1);
+  justify-content: flex-start;
+}
+
+[data-workbench-settings] .xq-side-section-body {
+  padding: var(--xy-space-1) var(--xy-settings-inset) var(--xy-settings-inset);
+}
+
+[data-workbench-settings] .xy-workbench-settings-grid {
+  @apply grid grid-cols-2 gap-(--xy-settings-gap);
+  align-items: start;
+}
+
+[data-workbench-settings] .xy-workbench-settings-grid > :not([data-settings-span="full"]) :is([data-slot="select-trigger"], [data-slot="combobox-trigger"]) {
+  padding-inline: var(--xy-space-1);
+}
+
+[data-workbench-settings] .xy-workbench-settings-stack {
+  @apply grid gap-(--xy-settings-gap);
+  min-inline-size: 0;
+}
+
+.xy-workbench-choice {
+  @apply w-full min-w-0 gap-1.5 rounded-(--xy-radius-sm) px-1 py-1 text-left whitespace-normal transition-colors;
+  min-block-size: var(--xy-settings-control-height, var(--xy-field-height-compact));
+}
+
+.xy-workbench-choice .xy-control-caption {
+  @apply gap-0.5 leading-snug;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.xy-workbench-choice .xy-control-caption [id$="-label"] {
+  font-size: var(--xy-text-xs);
+  line-height: 1.35;
+}
+
+.xy-workbench-choice:has(> [data-slot="checkbox"][data-checked]:not([data-disabled])) {
+  background-color: color-mix(in srgb, var(--xy-accent) 9%, transparent);
+}
+
+.xy-workbench-choice:has(> [data-slot="checkbox"][data-disabled]) {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .xy-workbench-choice:hover:has(> [data-slot="checkbox"]:not([data-disabled])) {
+    background-color: color-mix(in srgb, var(--xy-accent) 16%, transparent);
+  }
+}
+
+.xy-workbench-settings-grid > [data-settings-span="full"] {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+}
+
+[data-workbench-settings] .civil-time-stepper {
+  --xy-time-shift-width: 28px;
+  --xy-time-unit-basis: 54px;
+}
+
+[data-workbench-settings="sheet"] {
+  --xy-settings-control-height: var(--xy-touch);
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  [data-workbench-settings] {
+    --xy-settings-control-height: var(--xy-touch);
+  }
+  [data-workbench-settings] .civil-time-stepper {
+    --xy-time-shift-width: var(--xy-touch);
+    --xy-time-unit-basis: 88px;
+  }
+}
+
+.xy-mobile-workbench-overlay.xy-workbench-settings-overlay .xy-overlay-body {
+  padding: var(--xy-space-3) var(--xy-space-3) calc(var(--xy-space-3) + var(--xy-safe-bottom));
+}

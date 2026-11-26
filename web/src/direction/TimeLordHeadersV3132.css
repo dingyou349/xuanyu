@@ -1,0 +1,22 @@
+@media (min-width: 521px) {
+ .triplicity-head .triplicity-system-options button { flex: 1 1 0; min-width: 0; }
+}
+.triplicity-head .triplicity-controls { margin-bottom: 0; }
+.keypoints-head .keypoints-mode { margin-bottom: 0; }
+
+/* Desktop result workspaces clip their outer frame.  These pages therefore
+   need their own scroll area, as they do in the reference application. */
+@media (min-width: 1024px) {
+ .xy-shell-direction .triplicity-panel,
+ .xy-shell-direction .keypoints-panel,
+ .xy-shell-direction .firdaria-panel {
+  box-sizing: border-box;
+  height: calc(100vh - 96px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 8px 12px;
+ }
+ .xy-shell-direction .triplicity-panel > *,
+ .xy-shell-direction .keypoints-panel > *,
+ .xy-shell-direction .firdaria-panel > * { flex-shrink: 0; }
+}

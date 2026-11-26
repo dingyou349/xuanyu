@@ -1,0 +1,157 @@
+@reference "../../styles/tailwind.css";
+
+.xct-board {
+  container: xct-board / inline-size;
+}
+
+.xct-hex-pair {
+  @apply grid min-w-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-1.5;
+}
+
+.xct-hex-tile {
+  @apply flex min-w-0 items-center gap-2 self-stretch rounded-lg border border-xy-border bg-xy-surface-raised px-2.5 py-1.5;
+}
+
+.xct-hex-name {
+  @apply block break-keep text-sm leading-snug text-xy-text;
+  font-size: clamp(var(--xy-text-sm), 3.8cqi, var(--xy-text-md));
+  overflow-wrap: anywhere;
+}
+
+.xct-gua-glyph {
+  @apply grid shrink-0 content-center;
+  --xct-stroke-width: clamp(1.875rem, 9cqi, 3rem);
+  --xct-stroke-height: clamp(3px, 1cqi, 5px);
+  gap: clamp(2px, 0.65cqi, 4px);
+}
+
+.xct-gua-glyph[data-lines="6"] {
+  --xct-stroke-width: clamp(1.25rem, 6cqi, 1.875rem);
+  --xct-stroke-height: 3px;
+  gap: 1px;
+}
+
+.xct-gua-line {
+  @apply grid items-center;
+}
+
+.xct-gua-glyph[data-lines="6"] .xct-gua-line {
+  grid-template-columns: var(--xct-stroke-width) 0.625rem;
+  column-gap: 2px;
+  min-block-size: 6px;
+}
+
+.xct-gua-stroke {
+  @apply flex;
+  gap: 20%;
+  inline-size: var(--xct-stroke-width);
+  block-size: var(--xct-stroke-height);
+}
+
+.xct-gua-stroke > i {
+  @apply flex-1 rounded-xs;
+  background: currentColor;
+}
+
+.xct-gua-line[data-moving],
+.xct-gua-mark {
+  color: var(--xy-warning);
+}
+
+.xct-gua-mark {
+  @apply text-center font-bold;
+  font-size: 9px;
+  line-height: 6px;
+}
+
+.xct-grid,
+.xct-grid > tbody,
+.xct-grid tr {
+  @apply grid min-w-0;
+  gap: clamp(4px, 1.5cqi, 10px);
+}
+
+.xct-grid > tbody {
+  grid-template-rows: repeat(3, minmax(min-content, 1fr));
+}
+
+.xct-grid tr {
+  @apply grid-cols-3;
+}
+
+.xct-palace {
+  @apply grid min-w-0 justify-items-center gap-1 rounded-lg border border-xy-border px-1 py-1.5 text-center;
+  --xct-palace-surface: var(--xy-surface-raised);
+  background-color: var(--xct-palace-surface);
+  min-block-size: clamp(5.5rem, 19cqi, 7.25rem);
+  grid-template-rows: auto minmax(min-content, 1fr) auto;
+}
+
+.xct-palace--center {
+  @apply content-center border-dashed;
+  --xct-palace-surface: var(--xy-surface-sunken);
+  grid-template-rows: auto auto;
+}
+
+.xct-palace[data-step] {
+  border-color: color-mix(in srgb, var(--xy-accent) 45%, var(--xy-border));
+}
+
+.xct-palace[data-yong] {
+  @apply border-xy-accent;
+  --xct-palace-surface: var(--xy-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--xy-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .xct-palace:hover {
+    background-color: color-mix(in srgb, var(--xy-accent) 9%, var(--xct-palace-surface));
+    border-color: var(--xy-accent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  /* Fade in the current palace and clear the previous one as soon as the pointer leaves. */
+  .xct-palace:hover {
+    transition: background-color var(--xy-fast) var(--xy-ease), border-color var(--xy-fast) var(--xy-ease);
+  }
+}
+
+.xct-palace-flags {
+  @apply flex min-h-4 flex-wrap items-center justify-center gap-x-1;
+}
+
+.xct-palace-flag {
+  @apply rounded-full bg-xy-surface-sunken px-1.5 font-semibold text-xy-text-secondary tabular-nums;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.xct-palace-flag--yong {
+  background: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
+}
+
+.xct-palace-gua {
+  @apply flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 self-center text-xy-text;
+}
+
+.xct-palace-name {
+  font-family: var(--xy-font-display);
+  font-size: clamp(1.375rem, 6.5cqi, 2.375rem);
+  line-height: 1.1;
+}
+
+.xct-palace[data-yong] .xct-palace-gua {
+  color: var(--xy-accent);
+}
+
+.xct-palace--center .xct-palace-name {
+  font-size: clamp(1.125rem, 5.5cqi, 1.875rem);
+}
+
+@container xct-board (width >= 30rem) {
+  .xct-palace-gua {
+    @apply flex-col;
+  }
+}

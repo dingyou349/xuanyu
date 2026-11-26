@@ -1,0 +1,24 @@
+{
+  "sourceRoot": "Horosa-Web-App-comprehensively-improved-Windows/local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c",
+  "use": "Read-only reference XuanShi public/editorial bundles; never user data. Full bytes copied unchanged; immutable SQLite access.",
+  "files": [
+    {
+      "path": "public_data.sqlite",
+      "sha256": "decc8d5a84cbc65481146092f68ccc72b06cf8cb0578382e59598548cf30d36d",
+      "bytes": 36012032,
+      "source": "astropy/astrostudy/xuanshi/data/public_data.sqlite"
+    },
+    {
+      "path": "editorial.sqlite",
+      "sha256": "19fa6d960efdf7ebec19350f6740446bd05d8637c2d8d2ef7453ab68a0fdcf94",
+      "bytes": 66801664,
+      "source": "astropy/astrostudy/xuanshi/data/editorial.sqlite"
+    },
+    {
+      "path": "china.geo.json",
+      "sha256": "9122ee2ea018c6f9195692d25e3c9cb2d5615a944dfa5bb112ec486164f9b491",
+      "bytes": 433387,
+      "source": "astropy/astrostudy/xuanshi/data/china.geo.json"
+    }
+  ]
+}

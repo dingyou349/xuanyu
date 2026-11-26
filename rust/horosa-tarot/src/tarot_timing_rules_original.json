@@ -1,0 +1,457 @@
+{
+  "sourceSha256": "9867c976dfd5e1e4e8de0f3484cb16c77870dba916ce109a674e218240cf2d44",
+  "sourceCorrespondencesSha256": "a42fde0d861786e5250fb354cace6eaba870dd71f2a9a70f4606241830079afc",
+  "seasonCourts": {
+    "wands": [
+      [
+        "wands_queen",
+        "Aries"
+      ],
+      [
+        "pentacles_king",
+        "Taurus"
+      ],
+      [
+        "swords_knight",
+        "Gemini"
+      ]
+    ],
+    "cups": [
+      [
+        "cups_queen",
+        "Cancer"
+      ],
+      [
+        "wands_king",
+        "Leo"
+      ],
+      [
+        "pentacles_knight",
+        "Virgo"
+      ]
+    ],
+    "swords": [
+      [
+        "swords_queen",
+        "Libra"
+      ],
+      [
+        "cups_king",
+        "Scorpio"
+      ],
+      [
+        "wands_knight",
+        "Sagittarius"
+      ]
+    ],
+    "pentacles": [
+      [
+        "pentacles_queen",
+        "Capricorn"
+      ],
+      [
+        "swords_king",
+        "Aquarius"
+      ],
+      [
+        "cups_knight",
+        "Pisces"
+      ]
+    ]
+  },
+  "seasonCn": {
+    "wands": "春",
+    "cups": "夏",
+    "swords": "秋",
+    "pentacles": "冬"
+  },
+  "signCn": {
+    "Aries": "白羊",
+    "Taurus": "金牛",
+    "Gemini": "双子",
+    "Cancer": "巨蟹",
+    "Leo": "狮子",
+    "Virgo": "处女",
+    "Libra": "天秤",
+    "Scorpio": "天蝎",
+    "Sagittarius": "射手",
+    "Capricorn": "摩羯",
+    "Aquarius": "水瓶",
+    "Pisces": "双鱼"
+  },
+  "planetCn": {
+    "Mars": "火星",
+    "Sun": "太阳",
+    "Venus": "金星",
+    "Mercury": "水星",
+    "Moon": "月亮",
+    "Saturn": "土星",
+    "Jupiter": "木星"
+  },
+  "planetWeekday": {
+    "Sun": "周日",
+    "Moon": "周一",
+    "Mars": "周二",
+    "Mercury": "周三",
+    "Jupiter": "周四",
+    "Venus": "周五",
+    "Saturn": "周六"
+  },
+  "signRanges": {
+    "Aries": "03-21~04-20",
+    "Taurus": "04-21~05-20",
+    "Gemini": "05-21~06-20",
+    "Cancer": "06-21~07-21",
+    "Leo": "07-22~08-22",
+    "Virgo": "08-23~09-22",
+    "Libra": "09-23~10-22",
+    "Scorpio": "10-23~11-22",
+    "Sagittarius": "11-23~12-21",
+    "Capricorn": "12-22~01-19",
+    "Aquarius": "01-20~02-18",
+    "Pisces": "02-19~03-20"
+  },
+  "decanDate": {
+    "wands": {
+      "2": "03-21~03-30",
+      "3": "03-31~04-10",
+      "4": "04-11~04-20",
+      "5": "07-22~08-01",
+      "6": "08-02~08-11",
+      "7": "08-12~08-22",
+      "8": "11-23~12-02",
+      "9": "12-03~12-12",
+      "10": "12-13~12-21"
+    },
+    "cups": {
+      "2": "06-21~07-01",
+      "3": "07-02~07-11",
+      "4": "07-12~07-21",
+      "5": "10-23~11-01",
+      "6": "11-02~11-12",
+      "7": "11-13~11-22",
+      "8": "02-19~02-29",
+      "9": "03-01~03-10",
+      "10": "03-11~03-20"
+    },
+    "swords": {
+      "2": "09-23~10-02",
+      "3": "10-03~10-12",
+      "4": "10-13~10-22",
+      "5": "01-20~01-29",
+      "6": "01-30~02-08",
+      "7": "02-09~02-18",
+      "8": "05-21~05-31",
+      "9": "06-01~06-10",
+      "10": "06-11~06-20"
+    },
+    "pentacles": {
+      "2": "12-22~12-30",
+      "3": "12-31~01-09",
+      "4": "01-10~01-19",
+      "5": "04-21~04-30",
+      "6": "05-01~05-10",
+      "7": "05-11~05-20",
+      "8": "08-23~09-01",
+      "9": "09-02~09-11",
+      "10": "09-12~09-22"
+    }
+  },
+  "decan": {
+    "wands": {
+      "2": [
+        "Dominion",
+        "Mars",
+        "Aries"
+      ],
+      "3": [
+        "Virtue",
+        "Sun",
+        "Aries"
+      ],
+      "4": [
+        "Completion",
+        "Venus",
+        "Aries"
+      ],
+      "5": [
+        "Strife",
+        "Saturn",
+        "Leo"
+      ],
+      "6": [
+        "Victory",
+        "Jupiter",
+        "Leo"
+      ],
+      "7": [
+        "Valour",
+        "Mars",
+        "Leo"
+      ],
+      "8": [
+        "Swiftness",
+        "Mercury",
+        "Sagittarius"
+      ],
+      "9": [
+        "Strength",
+        "Moon",
+        "Sagittarius"
+      ],
+      "10": [
+        "Oppression",
+        "Saturn",
+        "Sagittarius"
+      ]
+    },
+    "cups": {
+      "2": [
+        "Love",
+        "Venus",
+        "Cancer"
+      ],
+      "3": [
+        "Abundance",
+        "Mercury",
+        "Cancer"
+      ],
+      "4": [
+        "Luxury",
+        "Moon",
+        "Cancer"
+      ],
+      "5": [
+        "Disappointment",
+        "Mars",
+        "Scorpio"
+      ],
+      "6": [
+        "Pleasure",
+        "Sun",
+        "Scorpio"
+      ],
+      "7": [
+        "Debauch",
+        "Venus",
+        "Scorpio"
+      ],
+      "8": [
+        "Indolence",
+        "Saturn",
+        "Pisces"
+      ],
+      "9": [
+        "Happiness",
+        "Jupiter",
+        "Pisces"
+      ],
+      "10": [
+        "Satiety",
+        "Mars",
+        "Pisces"
+      ]
+    },
+    "swords": {
+      "2": [
+        "Peace",
+        "Moon",
+        "Libra"
+      ],
+      "3": [
+        "Sorrow",
+        "Saturn",
+        "Libra"
+      ],
+      "4": [
+        "Truce",
+        "Jupiter",
+        "Libra"
+      ],
+      "5": [
+        "Defeat",
+        "Venus",
+        "Aquarius"
+      ],
+      "6": [
+        "Science",
+        "Mercury",
+        "Aquarius"
+      ],
+      "7": [
+        "Futility",
+        "Moon",
+        "Aquarius"
+      ],
+      "8": [
+        "Interference",
+        "Jupiter",
+        "Gemini"
+      ],
+      "9": [
+        "Cruelty",
+        "Mars",
+        "Gemini"
+      ],
+      "10": [
+        "Ruin",
+        "Sun",
+        "Gemini"
+      ]
+    },
+    "pentacles": {
+      "2": [
+        "Change",
+        "Jupiter",
+        "Capricorn"
+      ],
+      "3": [
+        "Works",
+        "Mars",
+        "Capricorn"
+      ],
+      "4": [
+        "Power",
+        "Sun",
+        "Capricorn"
+      ],
+      "5": [
+        "Worry",
+        "Mercury",
+        "Taurus"
+      ],
+      "6": [
+        "Success",
+        "Moon",
+        "Taurus"
+      ],
+      "7": [
+        "Failure",
+        "Saturn",
+        "Taurus"
+      ],
+      "8": [
+        "Prudence",
+        "Sun",
+        "Virgo"
+      ],
+      "9": [
+        "Gain",
+        "Venus",
+        "Virgo"
+      ],
+      "10": [
+        "Wealth",
+        "Mercury",
+        "Virgo"
+      ]
+    }
+  },
+  "courtSpanSigns": {
+    "wands": {
+      "king": [
+        "Scorpio",
+        "Sagittarius"
+      ],
+      "queen": [
+        "Pisces",
+        "Aries"
+      ],
+      "knight": [
+        "Cancer",
+        "Leo"
+      ],
+      "page": [
+        "Cancer",
+        "Leo",
+        "Virgo"
+      ]
+    },
+    "cups": {
+      "king": [
+        "Aquarius",
+        "Pisces"
+      ],
+      "queen": [
+        "Gemini",
+        "Cancer"
+      ],
+      "knight": [
+        "Libra",
+        "Scorpio"
+      ],
+      "page": [
+        "Libra",
+        "Scorpio",
+        "Sagittarius"
+      ]
+    },
+    "swords": {
+      "king": [
+        "Taurus",
+        "Gemini"
+      ],
+      "queen": [
+        "Virgo",
+        "Libra"
+      ],
+      "knight": [
+        "Capricorn",
+        "Aquarius"
+      ],
+      "page": [
+        "Capricorn",
+        "Aquarius",
+        "Pisces"
+      ]
+    },
+    "pentacles": {
+      "king": [
+        "Leo",
+        "Virgo"
+      ],
+      "queen": [
+        "Sagittarius",
+        "Capricorn"
+      ],
+      "knight": [
+        "Aries",
+        "Taurus"
+      ],
+      "page": [
+        "Aries",
+        "Taurus",
+        "Gemini"
+      ]
+    }
+  },
+  "aceQuadrantSigns": {
+    "wands": [
+      "Cancer",
+      "Leo",
+      "Virgo"
+    ],
+    "cups": [
+      "Libra",
+      "Scorpio",
+      "Sagittarius"
+    ],
+    "swords": [
+      "Capricorn",
+      "Aquarius",
+      "Pisces"
+    ],
+    "pentacles": [
+      "Aries",
+      "Taurus",
+      "Gemini"
+    ]
+  },
+  "timingMethods": [
+    "suit_unit",
+    "major_number",
+    "major_zodiac",
+    "decan_full",
+    "ace_hunt"
+  ]
+}

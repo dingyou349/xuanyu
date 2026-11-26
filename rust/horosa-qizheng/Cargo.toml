@@ -1,0 +1,12 @@
+[package]
+name = "horosa-qizheng"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Seven Luminaries (Qizheng) natal and election foundation (L0b), extracted from the Tauri shell."
+
+[dependencies]
+horosa-ephe = { path = "../horosa-ephe" }
+horosa-western = { path = "../horosa-western" }
+serde_json = { workspace = true }

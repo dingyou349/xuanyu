@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Horosa",
+  "version": "0.3.0",
+  "identifier": "com.horosa.mobile",
+  "build": {
+    "frontendDist": "../dist",
+    "beforeDevCommand": {
+      "script": "node ./node_modules/vite/bin/vite.js build --mode development --minify false",
+      "wait": true
+    },
+    "beforeBuildCommand": "pnpm build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "玄语 · 观星识己 (Mobile)",
+        "width": 420,
+        "height": 890,
+        "minWidth": 360,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "resources": {
+      "resources/ephe/": "ephe/",
+      "resources/ephemeris-provenance.json": "ephemeris-provenance.json",
+      "../../rust/horosa-core/resources/xuanshi/": "xuanshi/",
+      "../../rust/horosa-core/src/xuanshi/opencc/LICENSE.txt": "licenses/OpenCC-APACHE-2.0.txt",
+      "../../rust/horosa-core/src/xuanshi/opencc/README.md": "licenses/OpenCC-SOURCE.md",
+      "../public/data/planetarium/bsc5-LICENSE.txt": "licenses/BSC5-MIT.txt",
+      "../../OPEN_SOURCE_NOTICES.md": "licenses/OPEN_SOURCE_NOTICES.md"
+    },
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}

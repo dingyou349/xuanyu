@@ -1,0 +1,183 @@
+/* Base UI owns open state, focus, and the lifetime of closing surfaces. */
+:is([data-slot="dialog-overlay"], [data-xy-motion="backdrop"]) {
+  transition: opacity var(--xy-base) var(--xy-ease);
+}
+
+:is([data-slot="dialog-overlay"], [data-xy-motion="backdrop"]):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+:is([data-slot="dialog-popup"], [data-slot="dialog-content"]) {
+  transition:
+    opacity var(--xy-base) var(--xy-ease),
+    scale var(--xy-base) var(--xy-ease),
+    translate var(--xy-base) var(--xy-ease);
+}
+
+:is([data-slot="dialog-popup"], [data-slot="dialog-content"]):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.98;
+}
+
+[data-xy-motion="sheet"]:is([data-starting-style], [data-ending-style]) {
+  scale: none;
+  translate: 0 24px;
+}
+
+[data-xy-motion="side-right"]:is([data-starting-style], [data-ending-style]) {
+  scale: none;
+  translate: 100% 0;
+}
+
+[data-xy-motion="side-left"]:is([data-starting-style], [data-ending-style]) {
+  scale: none;
+  translate: -100% 0;
+}
+
+@media (max-width: 767px) {
+  .xy-dialog:is([data-starting-style], [data-ending-style]) {
+    scale: none;
+    translate: 0 24px;
+  }
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .xy-technique-picker-overlay [data-xy-motion="sheet"]:is([data-starting-style], [data-ending-style]) {
+    scale: 0.98;
+    translate: none;
+  }
+}
+
+:is(
+  [data-slot="select-content"],
+  [data-slot="combobox-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="popover-content"]
+) {
+  transform-origin: var(--transform-origin, center top);
+  transition: opacity var(--xy-fast) var(--xy-ease), scale var(--xy-fast) var(--xy-ease);
+}
+
+:is(
+  [data-slot="select-content"],
+  [data-slot="combobox-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="popover-content"]
+):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.97;
+}
+
+[data-slot="popover-content"][data-instant] {
+  transition-duration: 0s;
+}
+
+[data-slot="toast"] {
+  transition: opacity var(--xy-fast) var(--xy-ease), translate var(--xy-fast) var(--xy-ease);
+}
+
+[data-slot="toast"]:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  translate: 0 -8px;
+}
+
+:is(
+  [data-slot="dialog-popup"],
+  [data-slot="dialog-content"],
+  [data-slot="dialog-overlay"],
+  [data-slot="drawer-popup"],
+  [data-xy-motion="backdrop"],
+  [data-slot="select-content"],
+  [data-slot="combobox-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="popover-content"],
+  [data-slot="toast"]
+)[data-ending-style] {
+  pointer-events: none;
+}
+
+/* Shared controls keep their layout while their indicators give feedback. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, [data-slot="button"]):where(:not(:disabled, [aria-disabled="true"], [data-disabled], [aria-haspopup], [role="tab"])):active {
+    scale: 0.98;
+  }
+}
+
+[data-slot="select-chevron"] {
+  transition: transform var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+}
+
+:is([data-slot="checkbox-indicator"], [data-slot="radio-group-indicator"]) {
+  transition: opacity var(--xy-fast) var(--xy-ease), scale var(--xy-fast) var(--xy-ease);
+}
+
+:is([data-slot="checkbox-indicator"], [data-slot="radio-group-indicator"]):is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+  scale: 0.9;
+}
+
+:is([data-slot="switch-thumb"], [data-slot="switch"], [data-slot="checkbox"],
+    [data-slot="radio-group-item"], [data-slot="select-trigger"], [data-slot="combobox-trigger"]) {
+  transition-duration: var(--xy-fast);
+  transition-timing-function: var(--xy-ease);
+}
+
+:is([data-slot="select-item"], [data-slot="combobox-item"], [data-slot="dropdown-menu-item"], [data-slot="dropdown-menu-radio-item"]) {
+  transition: background-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+}
+
+[data-slot="collapsible-trigger"] > svg:last-child,
+details > summary {
+  transition: color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease),
+    rotate var(--xy-fast) var(--xy-ease), transform var(--xy-fast) var(--xy-ease);
+}
+
+[data-slot="collapsible-content"] {
+  transition: opacity var(--xy-fast) var(--xy-ease);
+}
+
+.xq-side-section [data-slot="collapsible-content"] {
+  transition: opacity var(--xy-fast) var(--xy-ease), grid-template-rows var(--xy-fast) var(--xy-ease);
+}
+
+[data-slot="collapsible-content"]:is([data-starting-style], [data-ending-style]) {
+  opacity: 0;
+}
+
+/* Native details retain their built-in focus, disclosure, and scrolling behavior. */
+@supports selector(details::details-content) {
+  details::details-content {
+    opacity: 0;
+    transition: opacity var(--xy-fast) var(--xy-ease), content-visibility var(--xy-fast) allow-discrete;
+  }
+
+  details[open]::details-content { opacity: 1; }
+}
+
+:where([data-slot="tabs-content"], [data-slot="alert"], .xy-field-error, .xy-empty) {
+  transition: opacity var(--xy-fast) var(--xy-ease);
+
+  @starting-style { opacity: 0.75; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  :is([data-slot="dialog-popup"], [data-slot="dialog-content"], [data-slot="popover-content"],
+      [data-slot="select-content"], [data-slot="combobox-content"], [data-slot="dropdown-menu-content"],
+      [data-slot="toast"]):is([data-starting-style], [data-ending-style]) {
+    scale: none;
+  }
+
+  :is(.xy-dialog, [data-slot="toast"], [data-xy-motion="sheet"],
+      [data-xy-motion^="side-"]):is([data-starting-style], [data-ending-style]) {
+    translate: none;
+  }
+
+  details::details-content { transition: none; }
+}

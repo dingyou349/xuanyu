@@ -1,0 +1,35 @@
+.shenyishu-stage {
+  container: shenyishu-stage / inline-size;
+}
+
+.shenyishu-summary {
+  background-color: color-mix(in srgb, var(--xy-accent) 9%, var(--xy-surface-raised));
+}
+
+.shenyishu-summary-opening {
+  grid-template-columns: minmax(0, 0.65fr) minmax(0, 1.35fr);
+  gap: var(--xy-space-3);
+  padding: var(--xy-space-3);
+}
+
+.shenyishu-inspector {
+  --xy-tab-padding: var(--xy-space-1);
+}
+
+@container shenyishu-stage (min-width: 32rem) {
+  .shenyishu-reading:has(> :nth-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .shenyishu-workspace[data-workbench-height="fill"] > .shenyishu-inspector {
+    overflow: hidden;
+  }
+
+  .shenyishu-workspace[data-workbench-height="fill"] .shenyishu-inspector-content {
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+  }
+}

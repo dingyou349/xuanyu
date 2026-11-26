@@ -1,0 +1,39 @@
+{
+  "endpoint": "/jieqi/year",
+  "referenceWebCommit": "18832889c37bb80eda9211a2b617a3839ae29012",
+  "visibleSha256": "6bb581b87f2e5bfc66457320b91df6c8908d93493952864340965c84c19eb8e7",
+  "input": {
+    "year": 2026,
+    "zone": "+08:00",
+    "lat": "26.066666666666666",
+    "lon": "119.31666666666666",
+    "ad": 1,
+    "timeAlg": 0
+  },
+  "rows": [
+    {"jieqi":"小寒","time":"2026-01-05 16:23:09","ord":22,"bazi":{"fourColumns":{"year":{"ganzi":"乙巳","naying":"覆灯火"},"month":{"ganzi":"戊子","naying":"霹雳火"},"day":{"ganzi":"己卯","naying":"城头土"},"time":{"ganzi":"壬申","naying":"剑锋金"}}}},
+    {"jieqi":"大寒","time":"2026-01-20 09:44:56","ord":23,"bazi":{"fourColumns":{"year":{"ganzi":"乙巳","naying":"覆灯火"},"month":{"ganzi":"己丑","naying":"霹雳火"},"day":{"ganzi":"甲午","naying":"砂中金"},"time":{"ganzi":"己巳","naying":"大林木"}}}},
+    {"jieqi":"立春","time":"2026-02-04 04:02:08","ord":0,"bazi":{"fourColumns":{"year":{"ganzi":"乙巳","naying":"覆灯火"},"month":{"ganzi":"己丑","naying":"霹雳火"},"day":{"ganzi":"己酉","naying":"大驿土"},"time":{"ganzi":"丙寅","naying":"炉中火"}}}},
+    {"jieqi":"雨水","time":"2026-02-18 23:51:56","ord":1,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"庚寅","naying":"松柏木"},"day":{"ganzi":"癸亥","naying":"大海水"},"time":{"ganzi":"甲子","naying":"海中金"}}}},
+    {"jieqi":"惊蛰","time":"2026-03-05 21:58:59","ord":2,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"庚寅","naying":"松柏木"},"day":{"ganzi":"戊寅","naying":"城头土"},"time":{"ganzi":"癸亥","naying":"大海水"}}}},
+    {"jieqi":"春分","time":"2026-03-20 22:45:57","ord":3,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"辛卯","naying":"松柏木"},"day":{"ganzi":"癸巳","naying":"长流水"},"time":{"ganzi":"癸亥","naying":"大海水"}}}},
+    {"jieqi":"清明","time":"2026-04-05 02:39:59","ord":4,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"辛卯","naying":"松柏木"},"day":{"ganzi":"己酉","naying":"大驿土"},"time":{"ganzi":"乙丑","naying":"海中金"}}}},
+    {"jieqi":"谷雨","time":"2026-04-20 09:39:06","ord":5,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"壬辰","naying":"长流水"},"day":{"ganzi":"甲子","naying":"海中金"},"time":{"ganzi":"己巳","naying":"大林木"}}}},
+    {"jieqi":"立夏","time":"2026-05-05 19:48:44","ord":6,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"癸巳","naying":"长流水"},"day":{"ganzi":"己卯","naying":"城头土"},"time":{"ganzi":"甲戌","naying":"山头火"}}}},
+    {"jieqi":"小满","time":"2026-05-21 08:36:44","ord":7,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"癸巳","naying":"长流水"},"day":{"ganzi":"乙未","naying":"砂中金"},"time":{"ganzi":"庚辰","naying":"白蜡金"}}}},
+    {"jieqi":"芒种","time":"2026-06-05 23:48:22","ord":8,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"癸巳","naying":"长流水"},"day":{"ganzi":"庚戌","naying":"钗钏金"},"time":{"ganzi":"戊子","naying":"霹雳火"}}}},
+    {"jieqi":"夏至","time":"2026-06-21 16:24:30","ord":9,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"甲午","naying":"砂中金"},"day":{"ganzi":"丙寅","naying":"炉中火"},"time":{"ganzi":"丙申","naying":"山下火"}}}},
+    {"jieqi":"小暑","time":"2026-07-07 09:56:57","ord":10,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"甲午","naying":"砂中金"},"day":{"ganzi":"壬午","naying":"杨柳木"},"time":{"ganzi":"乙巳","naying":"覆灯火"}}}},
+    {"jieqi":"大暑","time":"2026-07-23 03:13:05","ord":11,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"乙未","naying":"砂中金"},"day":{"ganzi":"戊戌","naying":"平地木"},"time":{"ganzi":"甲寅","naying":"大溪水"}}}},
+    {"jieqi":"立秋","time":"2026-08-07 19:42:45","ord":12,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"乙未","naying":"砂中金"},"day":{"ganzi":"癸丑","naying":"桑柘木"},"time":{"ganzi":"壬戌","naying":"大海水"}}}},
+    {"jieqi":"处暑","time":"2026-08-23 10:18:48","ord":13,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"丙申","naying":"山下火"},"day":{"ganzi":"己巳","naying":"大林木"},"time":{"ganzi":"己巳","naying":"大林木"}}}},
+    {"jieqi":"白露","time":"2026-09-07 22:41:17","ord":14,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"丙申","naying":"山下火"},"day":{"ganzi":"甲申","naying":"井泉水"},"time":{"ganzi":"乙亥","naying":"山头火"}}}},
+    {"jieqi":"秋分","time":"2026-09-23 08:05:13","ord":15,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"丁酉","naying":"山下火"},"day":{"ganzi":"庚子","naying":"壁上土"},"time":{"ganzi":"庚辰","naying":"白蜡金"}}}},
+    {"jieqi":"寒露","time":"2026-10-08 14:29:17","ord":16,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"戊戌","naying":"平地木"},"day":{"ganzi":"乙卯","naying":"大溪水"},"time":{"ganzi":"癸未","naying":"杨柳木"}}}},
+    {"jieqi":"霜降","time":"2026-10-23 17:37:56","ord":17,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"戊戌","naying":"平地木"},"day":{"ganzi":"庚午","naying":"路旁土"},"time":{"ganzi":"乙酉","naying":"井泉水"}}}},
+    {"jieqi":"立冬","time":"2026-11-07 17:52:04","ord":18,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"己亥","naying":"平地木"},"day":{"ganzi":"乙酉","naying":"井泉水"},"time":{"ganzi":"乙酉","naying":"井泉水"}}}},
+    {"jieqi":"小雪","time":"2026-11-22 15:23:21","ord":19,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"己亥","naying":"平地木"},"day":{"ganzi":"庚子","naying":"壁上土"},"time":{"ganzi":"甲申","naying":"井泉水"}}}},
+    {"jieqi":"大雪","time":"2026-12-07 10:52:31","ord":20,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"庚子","naying":"壁上土"},"day":{"ganzi":"乙卯","naying":"大溪水"},"time":{"ganzi":"辛巳","naying":"白蜡金"}}}},
+    {"jieqi":"冬至","time":"2026-12-22 04:50:14","ord":21,"bazi":{"fourColumns":{"year":{"ganzi":"丙午","naying":"天河水"},"month":{"ganzi":"庚子","naying":"壁上土"},"day":{"ganzi":"庚午","naying":"路旁土"},"time":{"ganzi":"戊寅","naying":"城头土"}}}}
+  ]
+}

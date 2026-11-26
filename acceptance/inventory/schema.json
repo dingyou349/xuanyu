@@ -1,0 +1,113 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://horosa.local/acceptance/inventory.schema.json",
+  "title": "Horosa Behavior Inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "technique", "oracleTarget", "generatedAt", "items"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "technique": { "type": "string", "minLength": 1 },
+    "displayName": { "type": "string" },
+    "oracleTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product", "version", "environment"],
+      "properties": {
+        "product": { "type": "string" },
+        "version": { "type": "string" },
+        "environment": { "type": "string" },
+        "oraclePackId": { "type": ["string", "null"] }
+      }
+    },
+    "generatedAt": { "type": "string", "format": "date-time" },
+    "generatedBy": { "type": "string" },
+    "sourceRoots": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/definitions/item" }
+    }
+  },
+  "definitions": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "domain",
+        "technique",
+        "aspect",
+        "description",
+        "sourceRef",
+        "contractRef",
+        "precisionClass",
+        "status",
+        "owner",
+        "oracleCaseIds",
+        "evidence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^HB\\.[A-Z0-9_]+\\.[A-Z0-9_]+(\\.[A-Z0-9_]+){0,3}$"
+        },
+        "domain": {
+          "enum": ["DESTINY", "DIVINATION", "TOOLS", "CONTENT", "ADMIN"]
+        },
+        "technique": { "type": "string", "minLength": 1 },
+        "subTechnique": { "type": ["string", "null"] },
+        "tab": { "type": ["string", "null"] },
+        "aspect": {
+          "enum": ["INPUT", "OUTPUT", "BRANCH", "ERROR", "SIDE_EFFECT", "PERSISTENCE", "PERFORMANCE"]
+        },
+        "description": { "type": "string", "minLength": 1 },
+        "sourceRef": { "type": "string", "minLength": 1 },
+        "uiRef": { "type": ["string", "null"] },
+        "contractRef": { "type": "string", "minLength": 1 },
+        "precisionClass": { "enum": ["C0", "C1", "C2", "C3", "C4", "C5", "C6", "N/A"] },
+        "status": {
+          "enum": ["unverified", "in-progress", "verified", "excepted", "deprecated", "not-applicable"]
+        },
+        "owner": { "type": "string", "minLength": 1 },
+        "oracleCaseIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "status": { "const": "verified" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "oracleCaseIds": { "minItems": 1 },
+              "evidence": { "minItems": 1 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "status": { "const": "excepted" } },
+            "required": ["status"]
+          },
+          "then": {
+            "properties": {
+              "notes": { "minLength": 12 }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

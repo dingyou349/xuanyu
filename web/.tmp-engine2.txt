@@ -1,0 +1,276 @@
+function FengshuiEngineWorkspacePanel({
+  requestedSchool = null,
+  onRequestedSchoolDone,
+  active = true,
+  workspaceSelector
+} = {}) {
+  const phone = useCompactViewport("(max-width: 767px)");
+  const techniqueVisible = reactExports.useContext(TechniqueVisibility);
+  const initial = reactExports.useMemo(loadSettings, []);
+  const [school, setSchool] = reactExports.useState(initial.school);
+  const [lastLiqiSchool, setLastLiqiSchool] = reactExports.useState(
+    LIQI_SCHOOLS.includes(initial.school) ? initial.school : null
+  );
+  const [canvasEverMounted, setCanvasEverMounted] = reactExports.useState(
+    initial.school === "naqi" || initial.school === "bagua"
+  );
+  const [vm, setVm] = reactExports.useState(null);
+  const [engineReady, setEngineReady] = reactExports.useState(false);
+  const [settingsOpen, setSettingsOpen] = reactExports.useState(false);
+  const [detailsOpen, setDetailsOpen] = reactExports.useState(false);
+  const [liqiZoom, setLiqiZoom] = reactExports.useState(false);
+  const closeCanvasSheets = reactExports.useCallback(() => {
+    setSettingsOpen(false);
+    setDetailsOpen(false);
+  }, []);
+  const canvasRef = reactExports.useRef(null);
+  const fileInputRef = reactExports.useRef(null);
+  const engineRef = reactExports.useRef(null);
+  const pendingCustomCenter = reactExports.useRef(false);
+  const isLiqi = LIQI_SCHOOLS.includes(school);
+  const isCanvasSchool = school === "naqi" || school === "bagua";
+  const isNaqi = (vm?.techMode ?? "naqi") !== "bagua";
+  const schoolRef = reactExports.useRef(school);
+  schoolRef.current = school;
+  const onSchoolChange = reactExports.useCallback((value) => {
+    pendingCustomCenter.current = false;
+    setSchool(value);
+    saveSettings({ school: value });
+    if (value === "naqi" || value === "bagua") {
+      setCanvasEverMounted(true);
+      engineRef.current?.setTechMode(value);
+    } else if (LIQI_SCHOOLS.includes(value)) {
+      setLastLiqiSchool(value);
+    }
+  }, []);
+  reactExports.useEffect(() => {
+    if (!requestedSchool) return;
+    if (requestedSchool === "naqi" || requestedSchool === "bagua" || LIQI_SCHOOLS.includes(requestedSchool)) {
+      onSchoolChange(requestedSchool);
+    }
+    onRequestedSchoolDone?.();
+  }, [requestedSchool, onSchoolChange, onRequestedSchoolDone]);
+  reactExports.useEffect(() => {
+    if (!canvasEverMounted) return void 0;
+    const canvas = canvasRef.current;
+    if (!canvas || engineRef.current) return void 0;
+    let ctx = null;
+    try {
+      ctx = canvas.getContext("2d");
+    } catch {
+      ctx = null;
+    }
+    if (!ctx) return void 0;
+    const engine2 = new FengShuiEngine(canvas, { onChange: (next) => setVm(next) });
+    engineRef.current = engine2;
+    const detachPointer = attachPointerInteraction(engine2, { consumeCustomCenter: () => {
+      if (!pendingCustomCenter.current) return false;
+      pendingCustomCenter.current = false;
+      return engine2.diskCenterMode === "custom" && engine2.mode === "none" && !engine2.panMode;
+    } });
+    if (schoolRef.current === "bagua") engine2.setTechMode("bagua");
+    setEngineReady(true);
+    const savedSkin = loadSettings().diskSkin;
+    if (savedSkin !== "draw") engine2.setDiskSkin(savedSkin);
+    const host = canvas.parentElement;
+    let observer = null;
+    if (host && typeof ResizeObserver !== "undefined") {
+      observer = new ResizeObserver(() => engine2.resize());
+      observer.observe(host);
+    }
+    const onWindowResize = () => engine2.resize();
+    window.addEventListener("resize", onWindowResize);
+    window.addEventListener("orientationchange", onWindowResize);
+    const visualViewport = typeof window !== "undefined" ? window.visualViewport : null;
+    visualViewport?.addEventListener("resize", onWindowResize);
+    const timer = setTimeout(() => engine2.resize(), 0);
+    return () => {
+      clearTimeout(timer);
+      if (observer) observer.disconnect();
+      window.removeEventListener("resize", onWindowResize);
+      window.removeEventListener("orientationchange", onWindowResize);
+      visualViewport?.removeEventListener("resize", onWindowResize);
+      detachPointer();
+      engine2.destroy();
+      engineRef.current = null;
+      setEngineReady(false);
+    };
+  }, [canvasEverMounted]);
+  reactExports.useEffect(() => {
+    if (!isCanvasSchool || active === false) return void 0;
+    const timer = setTimeout(() => engineRef.current?.resize(), 0);
+    return () => clearTimeout(timer);
+  }, [isCanvasSchool, active]);
+  reactExports.useEffect(() => {
+    if (!active || !isCanvasSchool) return void 0;
+    const onKeyDown = (e) => {
+      const engine2 = engineRef.current;
+      if (engine2) engine2.handleKey(e);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [active, isCanvasSchool]);
+  reactExports.useEffect(() => {
+    const engine2 = engineRef.current;
+    if (!active || !isCanvasSchool || !engine2 || !vm || !vm.rectActive) return void 0;
+    const mode = vm.techMode === "bagua" ? "bagua" : "naqi";
+    const id = mode === "bagua" ? "fengshui.bagua-canvas" : "fengshui.naqi-canvas";
+    const title = mode === "bagua" ? "来源：风水画布（八卦阳宅法）· 本地引擎实算" : "来源：风水画布（纳气盘法）· 本地引擎实算";
+    return registerAiSnapshot(id, () => ({ id, title, text: engine2.buildAiSnapshotText() }));
+  }, [active, isCanvasSchool, vm, engineReady]);
+  reactExports.useEffect(() => {
+    if (!active || !isLiqi) return void 0;
+    let unregister = null;
+    const apply = () => {
+      const saved = loadModuleAISnapshot("fengshui");
+      const content = saved && saved.content ? String(saved.content) : "";
+      if (unregister) {
+        unregister();
+        unregister = null;
+      }
+      if (content.trim()) {
+        const schoolKey = saved && saved.meta && saved.meta.school || "unknown";
+        if (schoolKey !== school) return;
+        const schoolLabel = SCHOOL_CN[schoolKey] || schoolKey;
+        const persistKey = `fengshui-liqi-${schoolKey}`;
+        for (const record of listTechniqueSnapshots()) {
+          if (record.module === "fengshui" || record.module.startsWith("fengshui-liqi-") && record.module !== persistKey) {
+            removeTechniqueSnapshot(record.module);
+          }
+        }
+        saveMiscSnapshot(persistKey, content, {
+          tab: "liqi",
+          school: schoolKey,
+          source: "liqi",
+          sourceLabel: `风水理气工作台 · ${schoolLabel}（本地理气引擎实算）`
+        });
+        unregister = registerAiSnapshot("fengshui.liqi-workspace", () => ({
+          id: "fengshui.liqi-workspace",
+          title: `来源：风水理气工作台 · ${schoolLabel}（本地理气引擎实算）`,
+          text: content
+        }));
+      }
+    };
+    apply();
+    const off = subscribeModuleAISnapshot((key) => {
+      if (key === "fengshui") apply();
+    });
+    return () => {
+      if (typeof off === "function") off();
+      if (unregister) unregister();
+    };
+  }, [active, isLiqi, school]);
+  const geo = engineRef.current ? engineRef.current.buildNeijuGeoInput() : null;
+  const handleFile = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file && engineRef.current) engineRef.current.loadImageFile(file);
+    e.target.value = "";
+  };
+  const dis = !vm?.imgLoaded;
+  const engine = engineRef.current;
+  const pickCustomCenter = () => {
+    if (!engine || dis) return;
+    engine.handleKey({ key: "Escape", target: canvasRef.current });
+    if (engine.panMode) engine.togglePan();
+    engine.setDiskCenterMode("custom");
+    pendingCustomCenter.current = true;
+    engine.setStatus("点按画布设定自定义盘心。");
+    engine.emit();
+    closeCanvasSheets();
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("section", { className: "technique-sub-panel fengshui-engine-workspace", "aria-label": "风水引擎画布与理气工作台", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("style", { children: LIQI_STYLE }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("input", { ref: fileInputRef, type: "file", accept: "image/*", style: { display: "none" }, onChange: handleFile, "aria-label": "上传户型图文件（引擎工作台）" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fengshui-engine-toolbar", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "fengshui-toolbar-caption", children: isLiqi ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        "理气起盘 · ",
+        SCHOOL_CN[school] || school,
+        " — 在左栏设定坐向/元运即时排盘（无需户型图）"
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(jsxRuntimeExports.Fragment, { children: "户型图阳宅 · 在图上框选房屋并标注方位" }) }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "fengshui-school-selector", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+        XQSelect$2,
+        {
+          ariaLabel: "风水画布与理气流派",
+          value: school,
+          groups: SCHOOL_GROUPS.map((group) => ({ header: group.label, options: group.items })),
+          onChange: onSchoolChange
+        }
+      ) }),
+      workspaceSelector,
+      isCanvasSchool && /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fengshui-canvas-quick-actions", role: "region", "aria-label": "画布操作，可横向滚动", tabIndex: phone ? 0 : void 0, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", onClick: () => fileInputRef.current?.click(), children: "上传户型图" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.startDrawRect(), children: "框选房屋" }),
+        isNaqi ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.startDrawDoor(), children: "在图上画入户门方向" }) : /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.startBaguaNorth(), children: "在图上画正北" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.startPlaceMarker(), children: "放置标记" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: !vm?.canUndo, onClick: () => engine?.undo(), children: "撤销" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: !vm?.canRedo, onClick: () => engine?.redo(), children: "重做" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.exportPng(), children: "导出 PNG" })
+      ] })
+    ] }),
+    isCanvasSchool && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "pd-label fengshui-canvas-status", role: "status", "aria-label": "画布状态", children: vm?.status || "请上传户型图开始。" }),
+    isCanvasSchool && isNaqi && !phone && /* @__PURE__ */ jsxRuntimeExports.jsx(NaqiRealtimeSummary, { vm }),
+    school === "" && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { role: "status", style: { fontSize: 13, color: "#64748b" }, children: "选择「纳气盘法 / 八卦阳宅法」进入户型图画布；或选择任一理气派进入左参数 · 中盘 · 右断事工作区。" }),
+    canvasEverMounted && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "data-testid": "fengshui-canvas-body", style: isCanvasSchool ? { marginTop: 8 } : { display: "none" }, children: /* @__PURE__ */ jsxRuntimeExports.jsx(TechniqueVisibility.Provider, { value: techniqueVisible && active && isCanvasSchool, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+      ResponsiveWorkbench,
+      {
+        title: "风水",
+        className: "horosa-fengshui-canvas-body-grid",
+        desktopStageFirst: true,
+        settingsOpen,
+        onSettingsOpenChange: setSettingsOpen,
+        detailsOpen,
+        onDetailsOpenChange: setDetailsOpen,
+        stage: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "horosa-fengshui-canvas-right", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CanvasStage, { engine, vm, canvasRef, isNaqi, phone }) }),
+        settings: /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "horosa-fengshui-canvas-left", children: isNaqi ? /* @__PURE__ */ jsxRuntimeExports.jsx(NaqiLeftPanel, { engine, vm, fileInputRef, onCanvasAction: phone ? closeCanvasSheets : void 0, onPickCenter: phone ? pickCustomCenter : void 0 }) : /* @__PURE__ */ jsxRuntimeExports.jsx(BaguaLeftPanel, { engine, vm, fileInputRef, onCanvasAction: phone ? closeCanvasSheets : void 0 }) }),
+        details: !phone ? null : isNaqi ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(NaqiRealtimeSummary, { vm }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx(NaqiJudgePanel, { engine, vm, onCanvasAction: closeCanvasSheets })
+        ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(BaguaPanel, { engine, vm })
+      }
+    ) }) }),
+    lastLiqiSchool !== null && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: isLiqi ? { marginTop: 8 } : { display: "none" }, "data-testid": "fengshui-liqi-workspace-host", children: /* @__PURE__ */ jsxRuntimeExports.jsx(TechniqueVisibility.Provider, { value: techniqueVisible && active && isLiqi, children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+      LiqiWorkspace,
+      {
+        school: isLiqi ? school : lastLiqiSchool,
+        active: active && isLiqi,
+        geo,
+        renderLayout: ({ params, stage, details, available }) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+          ResponsiveWorkbench,
+          {
+            title: "风水",
+            className: "horosa-fengshui-liqi",
+            overlayClassName: "fengshui-liqi-mobile-overlay",
+            desktopStageFirst: true,
+            stage: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fengshui-liqi-stage", children: [
+              phone && available && /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "button",
+                {
+                  type: "button",
+                  className: "pd-btn fengshui-liqi-zoom",
+                  "aria-pressed": liqiZoom,
+                  onClick: () => setLiqiZoom((value) => !value),
+                  children: liqiZoom ? "适合屏幕" : "放大盘面"
+                }
+              ),
+              phone && available && liqiZoom && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "fengshui-liqi-pan-hint", children: "左右滑动查看完整盘面" }),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "div",
+                {
+                  className: "fengshui-liqi-chart-scroll",
+                  "data-zoom": phone && liqiZoom ? "true" : "false",
+                  role: phone && liqiZoom ? "region" : void 0,
+                  "aria-label": phone && liqiZoom ? "理气盘面，可横向滚动" : void 0,
+                  tabIndex: phone && liqiZoom ? 0 : void 0,
+                  children: stage
+                }
+              )
+            ] }),
+            settings: params,
+            details,
+            showDetails: available
+          }
+        )
+      }
+    ) }) })
+  ] });
+}

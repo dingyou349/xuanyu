@@ -1,0 +1,568 @@
+/* ==========================================================================
+   ASTROLOGY INFO DECK PC 格局速览 ALIGNED STYLES
+   Aligned with Horosa PC running_horosa_pc_zhanxing.png
+   ========================================================================== */
+
+.deck-pc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.pc-subheading {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  letter-spacing: 0.5px;
+}
+
+.pc-info-kv-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px 12px;
+  padding: 8px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+}
+
+.pc-info-kv-grid .kv-item {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11.5px;
+}
+
+.pc-info-kv-grid .kv-item .k {
+  color: var(--text-tertiary);
+}
+
+.pc-info-kv-grid .kv-item .v {
+  color: var(--text-primary);
+}
+
+.pc-lords-kv-row {
+  display: flex;
+  gap: 12px;
+}
+
+.lord-kv-pill {
+  flex: 1;
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+
+.lord-kv-pill .k {
+  color: var(--text-tertiary);
+}
+
+.lord-kv-pill .v {
+  color: var(--gold-light);
+}
+
+.pc-pattern-deck-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-sm);
+}
+
+.pattern-deck-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.pattern-deck-row .p-label {
+  width: 65px;
+  flex-shrink: 0;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.pattern-deck-row .p-val {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+
+.pattern-deck-row .p-val.wrap {
+  flex-wrap: wrap;
+}
+
+.badge-pill {
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+}
+
+.badge-pill.danger {
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.badge-pill.success {
+  background: rgba(16, 185, 129, 0.15);
+  color: var(--aurora-teal);
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.badge-pill.neutral {
+  background: var(--xy-surface-sunken);
+  color: var(--text-secondary);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.text-chip {
+  padding: 2px 6px;
+  font-size: 11px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+}
+
+/* ── 格局速览 · toOverviewRows 紧凑条目（一条目 = glyph 簇 + note；note 按吉凶染色）── */
+.pattern-deck-row .p-val.wrap .ov-item {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  max-width: 100%;
+}
+
+.pattern-deck-row .p-val.wrap .ov-item .ov-glyphs {
+  white-space: nowrap;
+}
+
+.pattern-deck-row .p-val.wrap .ov-item .ov-glyph {
+  margin: 0 1px;
+}
+
+.pattern-deck-row .p-val.wrap .ov-item .ov-text {
+  margin: 0 1px;
+  color: var(--text-secondary);
+}
+
+.pattern-deck-row .p-val.wrap .ov-item .ov-note {
+  margin-left: 3px;
+  font-size: 11px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: var(--text-tertiary);
+}
+
+.pattern-deck-row .p-val.wrap .ov-item .ov-note.ov-tone-good {
+  color: var(--horosa-jade);
+}
+
+.pattern-deck-row .p-val.wrap .ov-item .ov-note.ov-tone-bad {
+  color: var(--horosa-danger);
+}
+
+.power-chip.gold {
+  padding: 3px 8px;
+  font-size: 11px;
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--gold-light);
+  line-height: 1.4;
+}
+
+
+/* ==========================================================================
+   RESULT & CHART THEME POLISH (排盘与全技法主题深度适配)
+   ========================================================================== */
+
+/* 1. Moonlit (皓月素雪 · 极简雅白) Result & Chart Polish */
+
+/* ── Moonlit / Suxue: 占星右侧信息甲板及全Tab模块浅色深度适配 ── */
+
+/* Tab 1: 盘面 (DeckInfoTab) */
+
+/* Tab 2: 相位 (DeckAspectsTab) */
+
+/* Tab 3: 行星 (DeckPlanetsTab) */
+
+/* Tab 4: 古典 (DeckClassicalTab) */
+
+/* Tab 5: 可能性 (DeckPossibilitiesTab) */
+
+/* Tab 6: 格局 (DeckPatternsTab) */
+
+/* Tab 7: 埃及 (AstroEgyptDecanPanel) */
+
+/* 移动端数据甲板 (AstroMobileDataDeck) 浅色适配 */
+
+/* 紫微斗数选中国位浅色渐变适配 (去除深黑底色) */
+
+/* 紫微星曜文字在素雪浅色模式下的高对比度配色 */
+
+/* 紫微宫位底栏与干支 */
+
+/* 紫微中宫八字胶囊与聚焦指示 */
+
+/* 右侧大限与详析透镜 */
+
+/* 分至八节浅色模式文字与边框 */
+
+/* 奇门九宫浅色模式文字与边框 */
+
+/* 六爻、金口、太乙、双人合盘在浅色模式 */
+
+/* 2. Celadon (玉衡青瓷) Result & Chart Polish */
+
+/* Celadon: 占星右侧信息甲板及全Tab模块青瓷色深度适配 */
+
+/* Tab 1: 盘面 (DeckInfoTab) */
+
+/* Tab 2: 相位 (DeckAspectsTab) */
+
+/* Tab 3: 行星 (DeckPlanetsTab) */
+
+/* Tab 4: 古典 (DeckClassicalTab) */
+
+/* Tab 5: 可能性 (DeckPossibilitiesTab) */
+
+/* Tab 6: 格局 (DeckPatternsTab) */
+
+/* Tab 7: 埃及 (AstroEgyptDecanPanel) */
+
+/* 移动端数据甲板 (AstroMobileDataDeck) 青瓷色适配 */
+
+/* 3. Amethyst (紫薇辰极) Result & Chart Polish */
+
+/* Amethyst: 占星右侧信息甲板及全Tab模块紫薇辰极深度适配 */
+
+/* Tab 1: 盘面 (DeckInfoTab) */
+
+/* Tab 2: 相位 (DeckAspectsTab) */
+
+/* Tab 3: 行星 (DeckPlanetsTab) */
+
+/* Tab 4: 古典 (DeckClassicalTab) */
+
+/* Tab 5: 可能性 (DeckPossibilitiesTab) */
+
+/* Tab 6: 格局 (DeckPatternsTab) */
+
+/* Tab 7: 埃及 (AstroEgyptDecanPanel) */
+
+/* 移动端数据甲板 (AstroMobileDataDeck) 紫薇辰极适配 */
+
+/* ==========================================================================
+   4. iOS 26 (星穹液态) 占星右侧信息甲板及全Tab模块拟态适配
+   ========================================================================== */
+
+/* Tab 1: 盘面 (DeckInfoTab) */
+
+/* Tab 2: 相位 (DeckAspectsTab) */
+
+/* Tab 3: 行星 (DeckPlanetsTab) */
+
+/* Tab 4: 古典 (DeckClassicalTab) */
+
+/* Tab 5: 可能性 (DeckPossibilitiesTab) */
+
+/* Tab 6: 格局 (DeckPatternsTab) */
+
+/* Tab 7: 埃及 (AstroEgyptDecanPanel) */
+
+/* 移动端数据甲板 (AstroMobileDataDeck) 星穹适配 */
+
+
+/* ==========================================================================
+   Integrated Spatio-Temporal Coordinates Dock inside ResultPanel
+   ========================================================================== */
+
+.result-meta-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  margin-bottom: 16px;
+}
+
+/* 独立全屏工作台 (七政四余 / 印度吠陀) 顶部紧凑控制条 */
+.studio-compact-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 12px;
+  margin-bottom: 6px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold);
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+
+.studio-compact-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.studio-compact-badge {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  background: var(--gold-glow);
+  border: 1px solid var(--border-gold);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.studio-compact-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  font-family: var(--font-serif);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.studio-compact-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.studio-compact-save-btn {
+  padding: 4px 12px !important;
+  font-size: 12px !important;
+  min-height: 28px !important;
+  height: 28px !important;
+  border-radius: 999px !important;
+}
+
+@media (max-width: 768px) {
+  .result-meta-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 4px;
+    margin-top: 6px;
+    margin-bottom: 10px;
+    gap: 6px;
+  }
+
+  .result-meta-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 在手机端将高频交互按钮（换档案、微调时空、设置、即时）前置，方便单手拇指触达 */
+  .result-meta-strip .profile-switcher-pill-btn,
+  .result-meta-strip .modify-coordinates-pill-btn,
+  .result-meta-strip .mobile-settings-pill-btn,
+  .result-meta-strip .quick-now-pill-btn {
+    order: -1;
+    flex-shrink: 0;
+  }
+
+  .result-meta-strip .meta-pill,
+  .result-meta-strip .result-about-pill-btn {
+    flex-shrink: 0;
+  }
+}
+
+.profile-switcher-pill-btn,
+.quick-now-pill-btn,
+.modify-coordinates-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11px;
+  font-weight: 500;
+  border-radius: 14px;
+  cursor: pointer;
+  border: 1px solid var(--border-subtle);
+  background: var(--xy-surface-sunken);
+  color: var(--text-secondary);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.profile-switcher-pill-btn:hover {
+  background: var(--gold-glow, rgba(212, 175, 55, 0.12));
+  border-color: var(--gold-primary);
+  color: var(--gold-light);
+}
+
+.quick-now-pill-btn:hover {
+  background: var(--gold-glow, rgba(56, 189, 248, 0.12));
+  border-color: var(--gold-primary);
+  color: var(--gold-light);
+}
+
+.modify-coordinates-pill-btn {
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.3));
+  color: var(--gold-light);
+  background: var(--gold-glow, rgba(212, 175, 55, 0.06));
+}
+
+.modify-coordinates-pill-btn:hover,
+.modify-coordinates-pill-btn.active {
+  background: var(--gold-primary);
+  color: #0c0904;
+  border-color: var(--gold-primary);
+  box-shadow: 0 2px 8px var(--gold-glow, rgba(212, 175, 55, 0.25));
+}
+
+.result-integrated-coords-dock {
+  background: var(--xy-surface);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  animation: fadeInCoordsDock 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeInCoordsDock {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.coords-form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.coords-form-grid label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.coords-form-grid input,
+.coords-form-grid select {
+  height: 34px;
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 12px !important;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  box-sizing: border-box;
+}
+
+.coords-form-grid input:focus,
+.coords-form-grid select:focus {
+  outline: none;
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2);
+}
+
+.coords-stepper-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.coords-stepper-bar .stepper-label {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-right: 4px;
+}
+
+.coords-stepper-bar .stepper-btn {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11px;
+  border-radius: 4px;
+  border: 1px solid var(--border-subtle);
+  background: var(--xy-surface-sunken);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.coords-stepper-bar .stepper-btn:hover {
+  background: var(--xy-accent-soft);
+  border-color: var(--xy-accent);
+  color: var(--gold-primary);
+}
+
+.coords-stepper-bar .stepper-now {
+  background: rgba(56, 189, 248, 0.08);
+  border-color: rgba(56, 189, 248, 0.3);
+  color: var(--starlight-cyan);
+  margin-left: auto;
+}
+
+.coords-stepper-bar .stepper-now:hover {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: var(--starlight-cyan);
+}
+
+.coords-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  justify-content: flex-end;
+}
+
+.btn-apply-coords {
+  height: 32px;
+  padding: 0 16px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-cancel-coords {
+  height: 32px;
+  padding: 0 12px;
+  font-size: 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle);
+  background: transparent;
+  color: var(--text-tertiary);
+  cursor: pointer;
+}
+
+.btn-cancel-coords:hover {
+  color: var(--text-primary);
+  background: var(--xy-accent-soft);
+}
+
+/* Theme variations for coords dock */
+

@@ -1,0 +1,591 @@
+@reference "tailwindcss";
+
+/* The same dimensions are shared by all three-column workspaces.  A split
+   workspace may contain the inspector inside its stage; the rail variant is
+   used when a technique selector occupies a fourth column. */
+.xy-workbench {
+  --xy-workbench-settings: var(--xy-workbench-settings-width);
+  --xy-workbench-inspector: clamp(260px, 21vw, 310px);
+  --xy-workbench-rail: 104px;
+  --xy-workbench-gap: 8px;
+  --xy-workbench-chart-columns: minmax(0, 56fr) minmax(320px, 44fr);
+  min-width: 0;
+}
+
+/* Shared responsive arrangement for settings, a central visual and results. */
+/* Reference pages with a single chart and one information column share the
+   same proportions, whether the right column is one node or mounted slots. */
+@media (min-width: 768px) {
+  html body .xy-workbench.xy-workbench:is([data-workbench-columns="chart-side"], [data-workbench-columns="chart-side-stacked"]):not(.xy-mobile-workbench) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: var(--xy-workbench-gap) !important;
+    align-items: stretch;
+  }
+  .xy-workbench:is([data-workbench-columns="chart-side"], [data-workbench-columns="chart-side-stacked"]) > * { min-width: 0; min-height: 0; }
+  .xy-workbench[data-workbench-columns="chart-side-stacked"] > .xy-chart-side-stage { grid-area: stage !important; }
+  .xy-workbench[data-workbench-columns="chart-side-stacked"] > .xy-chart-side-settings { grid-area: settings !important; }
+  .xy-workbench[data-workbench-columns="chart-side-stacked"] > .xy-chart-side-results { grid-area: results !important; }
+  html body .xy-workbench.xy-workbench[data-workbench-columns="chart-side-stacked"]:not(.xy-mobile-workbench) {
+    grid-template-areas: "stage" "settings" "results";
+    grid-template-rows: auto auto auto;
+  }
+}
+@media (min-width: 901px) {
+  html body .xy-workbench.xy-workbench:is([data-workbench-columns="chart-side"], [data-workbench-columns="chart-side-stacked"]):not(.xy-mobile-workbench) {
+    grid-template-columns: var(--xy-workbench-chart-columns) !important;
+  }
+  html body .xy-workbench.xy-workbench[data-workbench-columns="chart-side-stacked"]:not(.xy-mobile-workbench) {
+    grid-template-areas: "stage settings" "stage results";
+    grid-template-rows: max-content minmax(0, 1fr);
+  }
+  .xy-workbench[data-workbench-columns="chart-side"] > :nth-child(2) { min-height: 0; overflow-y: auto; }
+}
+
+/* Direction techniques share the available frame, even when a retained tab
+   inserts a wrapper around the workbench. Their individual panes own scroll. */
+@media (min-width: 1024px) {
+  .direction-stage-main > :not([hidden]):has(> .xy-workbench:is([data-workbench-columns="chart-side"], [data-workbench-columns="chart-side-stacked"])) {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+  }
+  html body .direction-stage-main .xy-workbench:is([data-workbench-columns="chart-side"], [data-workbench-columns="chart-side-stacked"]) {
+    flex: 1 1 0;
+    box-sizing: border-box;
+    width: 100% !important;
+    height: 100% !important;
+    @apply max-h-full min-h-0 m-0 p-0 items-stretch overflow-hidden;
+  }
+  html body .direction-stage-main .xy-workbench[data-workbench-columns="chart-side"] {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  html body .direction-stage-main .xy-workbench[data-workbench-columns="chart-side-stacked"] {
+    grid-template-rows: minmax(0, max-content) minmax(0, 1fr);
+  }
+  html body .direction-stage-main .xy-workbench[data-workbench-columns="chart-side"] > :is(:first-child, :nth-child(2)),
+  html body .direction-stage-main .xy-workbench[data-workbench-columns="chart-side-stacked"] > :is(.xy-chart-side-stage, .xy-chart-side-settings, .xy-chart-side-results) {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 0;
+    max-height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  html body .direction-stage-main .xy-workbench[data-workbench-columns="chart-side"] > :nth-child(2) {
+    height: 100%;
+  }
+  html body .direction-stage-main .xy-workbench[data-workbench-columns="chart-side-stacked"] > .xy-chart-side-settings {
+    max-height: min(45vh, 360px);
+  }
+  html body .direction-stage-main :is(.decennials-chart, .planetary-ages-chart, .zr-chart, .prenatal-chart) {
+    max-width: none;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+  .direction-stage-main :is(.decennials-chart, .planetary-ages-chart, .zr-chart, .prenatal-chart) .pc-astro-wheel-container {
+    height: 100% !important;
+  }
+  .direction-stage-main .prenatal-stage {
+    display: flex;
+    flex-direction: column;
+  }
+  .direction-stage-main .prenatal-stage > .prenatal-wheel {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  html body .direction-stage-main .xy-workbench:is([data-workbench-columns="chart-side"], [data-workbench-columns="chart-side-stacked"]) .reference-fill-desktop-canvas {
+    height: 100%;
+  }
+}
+
+@media (min-width: 768px) {
+  .xy-workbench-triple:not(.xy-mobile-workbench) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--xy-workbench-gap);
+    align-items: start;
+  }
+  .xy-workbench-triple > :is(.xy-triple-settings, .xy-triple-stage, .xy-triple-results) {
+    min-width: 0;
+    min-height: 0;
+  }
+}
+@media (min-width: 901px) and (max-width: 1200px) {
+  html body .xy-workbench.xy-workbench-triple:not(.xy-mobile-workbench) {
+    grid-template-columns: minmax(280px, 56fr) minmax(0, 44fr) !important;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas: "stage settings" "stage results";
+  }
+  .xy-workbench-triple > .xy-triple-settings { grid-area: settings; }
+  .xy-workbench-triple > .xy-triple-stage { grid-area: stage; }
+  .xy-workbench-triple > .xy-triple-results { grid-area: results; }
+}
+@media (min-width: 1201px) {
+  .xy-workbench-triple:not(.xy-mobile-workbench) {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-areas: "settings stage results";
+    align-items: stretch;
+  }
+  .xy-workbench-triple > .xy-triple-settings { grid-area: settings; }
+  .xy-workbench-triple > .xy-triple-stage { grid-area: stage; }
+  .xy-workbench-triple > .xy-triple-results { grid-area: results; }
+}
+
+/* Desktop workbenches use the same three columns as BaZi at the desktop breakpoint. */
+@media (min-width: 1024px) {
+  html body .xy-workbench.xy-workbench[data-workbench-columns="standard"]:not(.xy-workbench-triple) {
+    grid-template-columns: var(--xy-workbench-settings) minmax(0, 1fr) var(--xy-workbench-inspector) !important;
+    gap: var(--xy-workbench-gap) !important;
+  }
+  html body .xy-workbench.xy-workbench[data-workbench-columns="with-rail"] {
+    grid-template-columns: var(--xy-workbench-settings) minmax(0, 1fr) var(--xy-workbench-inspector) var(--xy-technique-rail-width) !important;
+    gap: var(--xy-workbench-gap) !important;
+  }
+
+  .xy-workbench[data-workbench-height="fill"] {
+    grid-template-rows: minmax(0, 1fr);
+    @apply grid h-full min-h-0 items-stretch overflow-hidden;
+  }
+
+  html body .xy-workbench.xy-workbench[data-workbench-height="fill"][data-workbench-columns="chart-side-stacked"] {
+    grid-template-rows: fit-content(45%) minmax(0, 1fr);
+  }
+
+  /* A result wrapper can contain a quick bar as well as the three panes. */
+  .xy-workbench-frame:has(> .xy-workbench[data-workbench-height="fill"]) {
+    @apply flex h-full min-h-0 flex-col overflow-hidden;
+  }
+
+  .xy-workbench-frame > .xy-workbench[data-workbench-height="fill"] {
+    @apply flex-1;
+  }
+
+  /* Panes with a fixed header can give scrolling to their content instead. */
+  :where(.xy-workbench[data-workbench-height="fill"] > *) {
+    @apply min-w-0 min-h-0 overflow-auto overscroll-contain;
+  }
+
+  .xy-workbench[data-workbench-height="fill"] [data-table-scroll] {
+    @apply overscroll-y-auto;
+  }
+}
+
+/* Natal astrology shares the BaZi frame and column proportions. Supplemental
+   readings live in the inspector, leaving the chart and settings full-height. */
+@media (min-width: 1024px) {
+  .xy-technique-body .pc-astro-container {
+    height: 100%;
+    min-height: 0;
+    gap: var(--xy-workbench-gap);
+    overflow: hidden;
+  }
+  .pc-astro-container > .astro-technique-rail { flex: 0 0 auto; }
+  .pc-astro-container > .astro-workspace-pane:not([hidden]) {
+    @apply flex-auto min-h-0 overflow-auto;
+  }
+  html body .pc-astro-workspace-grid.xy-workbench[data-workbench-columns="standard"] {
+    display: grid !important;
+    grid-template-columns: var(--xy-workbench-settings) minmax(0, 1fr) var(--xy-workbench-inspector) !important;
+    gap: var(--xy-workbench-gap) !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0;
+  }
+  html body .pc-astro-workspace-grid > :is(.pc-astro-settings-stage, .pc-astro-wheel-stage, .pc-astro-info-stage) {
+    display: flex !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0;
+  }
+  .pc-astro-workspace-grid > .pc-astro-wheel-stage { overflow-y: auto; }
+  .pc-astro-workspace-grid > .pc-astro-info-stage {
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .pc-astro-workspace-grid > .pc-astro-wheel-stage > .pc-astro-wheel-container {
+    gap: var(--xy-space-2);
+    padding: var(--xy-space-2);
+  }
+  .pc-astro-workspace-grid .wheel-svg-viewport {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    max-width: 100%;
+    aspect-ratio: auto;
+    margin: 0;
+  }
+  .pc-astro-workspace-grid .pc-astro-svg { filter: none; }
+  .pc-astro-workspace-grid .wheel-aspect-legend { flex-shrink: 0; }
+}
+
+/* The reading deck can grow independently of the shared settings width. */
+@media (min-width: 1200px) {
+  .pc-astro-workspace-grid.xy-workbench {
+    --xy-workbench-inspector: clamp(288px, 23vw, 360px);
+    --xy-workbench-gap: 12px;
+  }
+  .pc-astro-workspace-grid .astro-compact-parameter-trigger { display: none; }
+}
+
+/* A compact desktop uses the existing settings drawer instead of squeezing
+   three columns into a chart too small to read. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  html body .pc-astro-workspace-grid.xy-workbench[data-workbench-columns="standard"]:not(.xy-workbench-triple) {
+    grid-template-columns: minmax(0, 1fr) minmax(264px, 34%) !important;
+  }
+  html body .pc-astro-workspace-grid > .pc-astro-settings-stage { display: none !important; }
+}
+@media (min-width: 901px) and (min-height: 700px) {
+  .xy-workbench-triple:not(.xy-mobile-workbench) { height: calc(100vh - 96px); }
+  .xy-workbench-triple > .xy-triple-results { height: 100%; overflow: auto; }
+}
+
+@media (min-width: 1201px) {
+  html body .xy-workbench.xy-workbench[data-workbench-columns="standard"]:not(.pc-dunjia-workspace-grid, .xy-geomancy-layout) {
+    grid-template-columns: var(--xy-workbench-settings) minmax(0, 1fr) var(--xy-workbench-inspector) !important;
+    gap: var(--xy-workbench-gap) !important;
+  }
+
+  html body .xy-workbench.xy-workbench[data-workbench-columns="split"] {
+    grid-template-columns: var(--xy-workbench-settings) minmax(0, 1fr) !important;
+    gap: var(--xy-workbench-gap) !important;
+  }
+
+  .xy-workbench[data-workbench-columns="standard"] > .xy-workbench-pane {
+    box-sizing: border-box;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: 12px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+  }
+
+  html body .xy-workbench[data-workbench-columns="with-rail"] > .shusuan-school-panel:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) var(--xy-workbench-inspector);
+    gap: var(--xy-workbench-gap);
+  }
+
+  html body .xy-workbench[data-workbench-columns="split"] .relative-single-grid {
+    grid-template-columns: minmax(0, 1fr) var(--xy-workbench-inspector);
+    gap: var(--xy-workbench-gap);
+  }
+
+  /* The natal chart previously used fixed-width flex items. Let the shared
+     grid own those dimensions while retaining its existing child components. */
+  html body .pc-astro-workspace-grid.xy-workbench[data-workbench-columns="standard"] {
+    display: grid;
+  }
+  .pc-astro-workspace-grid.xy-workbench[data-workbench-columns="standard"] > :is(.pc-astro-settings-stage, .pc-astro-wheel-stage, .pc-astro-info-stage) {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+  .pc-astro-workspace-grid.xy-workbench .pc-astro-settings-stage .sidebar-header-box > div,
+  .pc-astro-workspace-grid.xy-workbench .pc-astro-settings-stage .sidebar-header-box [role="radiogroup"] {
+    width: 100%;
+  }
+  .pc-astro-workspace-grid.xy-workbench .pc-astro-settings-stage .time-stepper-control-row {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr) 28px 42px 42px;
+    height: auto;
+  }
+  .pc-astro-workspace-grid.xy-workbench .pc-astro-settings-stage .time-stepper-control-row :is(.stepper-step-btn, .stepper-action-pill, [data-slot="select-trigger"]) {
+    width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding-inline: 4px !important;
+  }
+
+  .xy-workbench.sidebar-is-collapsed,
+  .xy-workbench:has(> .qizheng-sidebar-pane.collapsed) {
+    --xy-workbench-settings: 44px;
+  }
+}
+
+@media (min-width: 1281px) {
+  html body .xy-workbench.xy-workbench.pc-dunjia-workspace-grid[data-workbench-columns="standard"] {
+    grid-template-columns: var(--xy-workbench-settings) minmax(0, 1fr) var(--xy-workbench-inspector) !important;
+    gap: var(--xy-workbench-gap) !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .xy-main:has(.xy-mobile-workbench) { padding-inline: 12px; }
+  .xy-panel-frame:has(.xy-mobile-workbench),
+  .card.result:has(.xy-mobile-workbench) {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    transform: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .xy-technique-body > .xy-panel-frame:has(.xy-mobile-workbench) > .xy-panel-frame-body { padding: var(--xy-space-1); }
+
+  .xy-mobile-workbench[data-mobile-actions="dock"] {
+    padding-bottom: calc(var(--xy-touch) + var(--xy-space-4));
+    scroll-margin-bottom: calc(var(--xy-touch) + var(--xy-space-4));
+  }
+
+  .xy-mobile-workbench-dock {
+    position: fixed;
+    z-index: 39;
+    right: 0;
+    bottom: calc(var(--xy-tabbar-h) + var(--xy-safe-bottom));
+    @apply left-0 flex gap-(--xy-space-2);
+    padding: var(--xy-space-2) max(var(--xy-space-3), env(safe-area-inset-right, 0px)) var(--xy-space-2) max(var(--xy-space-3), env(safe-area-inset-left, 0px));
+    border-top: 1px solid var(--xy-border);
+    background: var(--xy-surface);
+  }
+
+  .xy-mobile-workbench-inline-actions {
+    @apply flex flex-auto gap-(--xy-space-2) min-w-0;
+  }
+
+  .xy-mobile-workbench-dock button,
+  .xy-mobile-workbench-inline-actions button {
+    display: inline-flex;
+    flex: 1 1 0;
+    @apply items-center justify-center gap-(--xy-space-2) min-w-0 min-h-(--xy-touch) px-(--xy-space-2);
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    color: var(--xy-text);
+    background: var(--xy-surface-raised);
+    font-size: var(--xy-text-sm);
+    font-weight: 600;
+    touch-action: manipulation;
+  }
+
+  .xy-mobile-workbench-dock button > span,
+  .xy-mobile-workbench-inline-actions button > span {
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .xy-mobile-workbench-dock button > svg,
+  .xy-mobile-workbench-inline-actions button > svg {
+    flex: 0 0 auto;
+  }
+
+  .xy-mobile-workbench-dock button[aria-expanded="true"],
+  .xy-mobile-workbench-inline-actions button[aria-expanded="true"],
+  .xy-mobile-workbench-dock button:active,
+  .xy-mobile-workbench-inline-actions button:active {
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+  }
+
+  .xy-mobile-workbench-overlay .xy-overlay-body {
+    padding-bottom: calc(var(--xy-space-5) + var(--xy-safe-bottom));
+    overscroll-behavior: contain;
+    scroll-padding-block: var(--xy-space-3);
+  }
+
+  /* The open modal already exposes both actions in its header. Keep the dock
+     mounted so the trigger can receive focus as soon as the modal closes. */
+  .xy-mobile-workbench-dock:has(> [aria-expanded="true"]) {
+    visibility: hidden;
+  }
+
+  .xy-mobile-workbench-overlay .xy-overlay-head {
+    gap: var(--xy-space-2);
+    padding: var(--xy-space-2) var(--xy-space-3);
+  }
+
+  .xy-mobile-workbench-overlay .xy-overlay-head h2 {
+    min-width: 0;
+    font-size: var(--xy-text-md);
+    overflow-wrap: anywhere;
+  }
+
+}
+
+/* 推栈页的根底栏不渲染，但工作台操作条 portal 到 body，无法经 .xy-shell
+   祖先选择；App 把同一推栈判定写到 <html data-shell-stack>，这里据此释放
+   底部 64px 的根底栏占位。 */
+@media (max-width: 1023px) {
+  :root[data-shell-stack="push"] .xy-mobile-workbench-dock {
+    bottom: var(--xy-safe-bottom);
+  }
+}
+
+/* Qimen uses the shared three-column arrangement at the desktop breakpoint. */
+@media (min-width: 1024px) {
+  .qimen-nine-palace-suite .horosa-mobile-workbench-tabs { display: none !important; }
+  .qimen-nine-palace-suite [role="tabpanel"]:has(> .pc-dunjia-workspace-grid) {
+    @apply flex-auto min-h-0 overflow-hidden;
+  }
+  html body .qimen-nine-palace-suite .pc-dunjia-workspace-grid {
+    height: 100% !important; max-height: 100% !important; min-height: 0;
+    grid-template-areas: none !important; grid-template-rows: minmax(0, 1fr);
+    align-items: stretch; overflow: hidden !important;
+  }
+  html body .qimen-nine-palace-suite .pc-dunjia-workspace-grid > :is(.pc-dunjia-settings-stage, .pc-dunjia-center-stage, .pc-dunjia-info-stage) {
+    display: flex !important; grid-area: auto !important;
+    height: 100% !important; max-height: 100% !important; min-height: 0;
+    overflow-y: auto !important; overflow-x: hidden;
+  }
+}
+
+/* Six Ren keeps its quick actions below the shared three-column workspace. */
+@media (min-width: 1024px) {
+  .liureng-workbench.xy-liuren.technique-sub-panel {
+    flex-direction: column;
+    overflow: hidden;
+  }
+  html body .liureng-workbench .lr-workbench-layout.xy-workbench {
+    flex: 1 1 auto;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  html body .liureng-workbench .lr-workbench-layout > :is(.lr-workbench-sidebar, .lr-workbench-chart, .lr-workbench-deck) {
+    grid-column: auto;
+    height: 100%;
+    min-height: 0;
+    overflow: auto;
+  }
+  .liureng-workbench .lr-quick-actions { flex: 0 0 auto; }
+}
+
+@media (min-width: 1024px) {
+  .liureng-workbench.xy-liuren.technique-sub-panel { align-items: stretch; }
+  .xy-liuyao .xy-liuyao-time-actions {
+    display: grid; grid-template-columns: 28px minmax(0, 1fr) 28px 42px; gap: 4px;
+  }
+  .xy-liuyao .xy-liuyao-time-actions [role="combobox"] {
+    min-height: 34px; height: 34px; padding-inline: 4px; gap: 2px;
+  }
+}
+
+/* The twelve-palace chart keeps its text readable in narrower desktop windows. */
+@media (min-width: 1024px) and (max-width: 1200px) {
+  html body .pc-ziwei-center-stage {
+    justify-content: flex-start !important;
+    overflow: auto !important;
+  }
+  .pc-ziwei-center-stage .horosa-ziwei-chart-viewport { min-width: 600px; }
+}
+
+@media (min-width: 1024px) {
+  .xy-workbench:has(> .qizheng-sidebar-pane.collapsed) { --xy-workbench-settings: 44px; }
+}
+
+@media (min-width: 1024px) {
+  .xy-technique-body .horosa-qizheng-studio { min-height: 0; max-height: 100%; }
+}
+@media (min-width: 1024px) and (max-width: 1200px) {
+  .qizheng-stage-toolbar.is-floating {
+    position: static;
+    @apply flex-none flex-col items-stretch;
+    padding: 4px;
+  }
+  .qizheng-stage-chips { flex-wrap: nowrap; overflow-x: auto; }
+  .qizheng-stage-chips > * { flex: 0 0 auto; }
+  .qizheng-floating-right-controls { justify-content: flex-start; }
+  .qizheng-transit-nav { flex-wrap: wrap; }
+}
+
+@media (min-width: 1024px) {
+  .xy-technique-body .horosa-vedic-studio { min-height: 0; max-height: 100%; }
+  .xy-workbench.sidebar-is-collapsed { --xy-workbench-settings: 44px; }
+}
+
+/* The fengshui engine keeps its canvas alive while sharing the workbench frame. */
+@media (min-width: 1024px) {
+  .horosa-fengshui-super-container:has(> [data-testid="fengshui-pane-engine"]:not([hidden])) {
+    height: 100%; min-height: 0; margin: 0;
+  }
+  .horosa-fengshui-super-container > [data-testid="fengshui-pane-engine"]:not([hidden]) {
+    height: 100%; min-height: 0;
+  }
+  .horosa-fengshui-super-container .fengshui-engine-workspace {
+    @apply flex flex-col h-full min-h-0 overflow-hidden; margin-top: 0 !important;
+  }
+  .fengshui-engine-workspace > :is([data-testid="fengshui-canvas-body"], [data-testid="fengshui-liqi-workspace-host"]):not([style*="display: none"]) {
+    @apply flex-auto min-h-0 overflow-hidden; margin-top: 0 !important;
+  }
+  html body .horosa-fengshui-super-container :is(.horosa-fengshui-canvas-body-grid, .horosa-fengshui-liqi).xy-workbench {
+    display: grid !important;
+    height: 100%; max-height: 100%; min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch; gap: var(--xy-workbench-gap) !important;
+  }
+  html body .horosa-fengshui-super-container .horosa-fengshui-canvas-body-grid.xy-workbench {
+    grid-template-columns: var(--xy-workbench-settings) minmax(0, 1fr) !important;
+  }
+  .horosa-fengshui-super-container :is(.horosa-fengshui-canvas-body-grid, .horosa-fengshui-liqi) > * {
+    min-width: 0; min-height: 0; max-height: 100%; overflow: auto;
+  }
+  .horosa-fengshui-super-container :is(.horosa-fengshui-canvas-left, .fengshui-canvas-inspector, .fengshui-liqi-settings) {
+    height: 100%; padding: 10px; border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md); background: var(--xy-surface);
+  }
+  .horosa-fengshui-super-container .fengshui-liqi-settings > .horosa-fengshui-liqi-params {
+    max-height: none; overflow: visible; padding: 0; border: 0; background: transparent;
+  }
+  .horosa-fengshui-super-container .fengshui-engine-toolbar { align-items: stretch !important; }
+  .horosa-fengshui-super-container .fengshui-school-selector,
+  .horosa-fengshui-super-container .fengshui-workspace-selector { width: 100%; margin-left: 0; }
+  .horosa-fengshui-super-container .fengshui-engine-workspace .sub-panel-banner { padding: 8px; }
+  .horosa-fengshui-super-container .fengshui-engine-workspace .sub-panel-banner h3 { font-size: 14px; }
+}
+
+@media (min-width: 1024px) {
+  .horosa-fengshui-canvas-body-grid > .horosa-fengshui-canvas-right { grid-column: 2; grid-row: 1; }
+}
+
+@media (min-width: 1024px) {
+  .horosa-fengshui-canvas-body-grid > .fengshui-canvas-settings {
+    grid-column: 1; grid-row: 1; height: 100%; padding: 10px;
+    border: 1px solid var(--xy-border); border-radius: var(--xy-radius-md); background: var(--xy-surface);
+  }
+  .fengshui-canvas-settings > .horosa-fengshui-canvas-left {
+    height: auto; padding: 0; border: 0; background: transparent; overflow: visible;
+  }
+  .horosa-fengshui-super-container .horosa-fengshui-liqi > .horosa-fengshui-liqi-panel { height: 100%; max-height: 100%; }
+}
+
+/* The technique rail stays visible while the numerology panes fill the frame. */
+@media (min-width: 1024px) {
+  .shusuan-technique-tabs > .shusuan-page-root {
+    height: 100%; min-height: 0; overflow: hidden;
+  }
+  .shusuan-page-root > .horosa-kinastro-grid {
+    flex: 1 1 auto; min-height: 0; grid-template-rows: minmax(0, 1fr); align-items: stretch;
+  }
+  .horosa-kinastro-grid > :is(.shusuan-options-shell, .shusuan-school-panel) {
+    min-height: 0; max-height: 100%; overflow: auto;
+  }
+  .shusuan-page-root > .shusuan-bottom-dock { flex: 0 0 auto; }
+}
+
+/* ---------- Stage 4：工作台手机悬浮操作坞收紧 ---------- */
+@media (max-width: 767px) {
+  :root[data-shell-stack="push"] .xy-mobile-workbench-dock {
+    right: 12px;
+    left: 12px;
+    bottom: calc(var(--xy-safe-bottom) + 8px);
+    padding: 6px;
+    border: 1px solid var(--xy-border-strong);
+    border-radius: var(--xy-radius-lg);
+    box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--xy-accent-deep) 24%, transparent);
+  }
+
+  .xy-mobile-workbench-dock button {
+    min-height: var(--xy-touch);
+    border: 0;
+    background: transparent;
+    font-size: 13px;
+  }
+}

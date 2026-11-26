@@ -1,0 +1,75 @@
+{
+  "contractVersion": 1,
+  "technique": "zeri",
+  "displayName": "择日",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-zeri.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-zeri-local-js"
+  },
+  "inputs": {
+    "chart": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "conditions": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "range": {
+      "type": "object",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "conditions": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "fieldCheck": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "registry": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "intervals": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "explain": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "scans": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "snapshot": {
+      "type": "string",
+      "precision": "C3"
+    },
+    "schemeStore": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "orchestrator": {
+      "type": "object",
+      "precision": "C3"
+    }
+  },
+  "branches": [],
+  "errors": [],
+  "sideEffects": {
+    "storage": [
+      "schemeStore"
+    ],
+    "network": [],
+    "files": [],
+    "random": false,
+    "aiSnapshot": true
+  }
+}

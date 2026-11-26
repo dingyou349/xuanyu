@@ -1,0 +1,819 @@
+{
+  "checkedAt": "2026-10-02T08:39:20.069580+00:00",
+  "status": "static inventory, not complete functional validation",
+  "pcRepository": "C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows",
+  "pcRepositoryHead": "daab60ce05c8f0e78cc51b5e7974120f81aed79c",
+  "readmeVersion": "3.11.3",
+  "pcUiSource": "C:\\Users\\mi\\Desktop\\Horosa\\Horosa-Web-App-comprehensively-improved-Windows\\local\\workspace\\Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c\\astrostudyui",
+  "sourceFiles": 2359,
+  "sourceBytes": 46863407,
+  "sourceFingerprintAlgorithm": "sha256(sorted(relativePath + NUL + sha256(bytes)))",
+  "sourceFingerprint": "fb49bac29692f80c5131af7aba6047c9743b0d05235be5b2c282d2022e14297a",
+  "navigationGroups": [
+    {
+      "label": "占星",
+      "key": "astrochart",
+      "group": "命",
+      "source": "src/components/astro/AstroChartMain.js",
+      "literalTabs": [
+        "信息",
+        "相位",
+        "行星",
+        "古典",
+        "可能性",
+        "格局",
+        "埃及",
+        "解读",
+        "笔记",
+        "批注"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "星运",
+      "key": "direction",
+      "group": "命",
+      "source": "src/components/direction/AstroDirectMain.js",
+      "literalTabs": [
+        "赤纬推运",
+        "恒星推运",
+        "推运",
+        "主限法",
+        "界推运",
+        "年龄推进点",
+        "星历",
+        "回归轴",
+        "主限法盘",
+        "主限天球",
+        "波斯向运",
+        "行星弧",
+        "小限法",
+        "太阳弧",
+        "太阳返照",
+        "月亮返照",
+        "流年法",
+        "法达星限",
+        "十年大运",
+        "黄道星释",
+        "行星年龄",
+        "129年系统",
+        "Balbillus",
+        "三分主星",
+        "数字相位",
+        "月相推运",
+        "产前朔望",
+        "多重回归"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "八字",
+      "key": "bazi",
+      "group": "命",
+      "source": "src/components/cntradition/BaZi.js",
+      "literalTabs": [],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "紫微",
+      "key": "ziwei",
+      "group": "命",
+      "source": "src/components/ziwei/ZiWeiMain.js",
+      "literalTabs": [
+        "命盘",
+        "运限",
+        "格局",
+        "资料参考"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "七政",
+      "key": "guolao",
+      "group": "命",
+      "source": "src/components/guolao/GuoLaoChartMain.js",
+      "literalTabs": [],
+      "dynamicTabExpressions": [
+        "item.label"
+      ]
+    },
+    {
+      "label": "印占",
+      "key": "indiachart",
+      "group": "命",
+      "source": "src/components/astro/IndiaChartMain.js",
+      "literalTabs": [],
+      "dynamicTabExpressions": [
+        "t.tab"
+      ]
+    },
+    {
+      "label": "辅盘",
+      "key": "auxchart",
+      "group": "命",
+      "source": "src/components/auxchart/AuxChartMain.js",
+      "literalTabs": [
+        "量化盘",
+        "十三分盘",
+        "十二分盘",
+        "占星地图",
+        "重置盘",
+        "调波盘",
+        "龙盘",
+        "骰子",
+        "卜卦盘",
+        "择日盘",
+        "世俗盘",
+        "巴比伦"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "合盘",
+      "key": "relativechart",
+      "group": "命",
+      "source": "src/components/astro/AstroRelative.js",
+      "literalTabs": [
+        "比较盘",
+        "组合盘",
+        "影响盘",
+        "时空中点盘",
+        "马克斯盘",
+        "关系量化"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "数算",
+      "key": "shusuan",
+      "group": "命",
+      "source": "src/components/shusuan/ShuSuanMain.js",
+      "literalTabs": [],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "其他",
+      "key": "mingother",
+      "group": "命",
+      "source": "src/components/mingother/MingOtherMain.js",
+      "literalTabs": [],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "三式",
+      "key": "sanshiunited",
+      "group": "卜",
+      "source": "src/components/sanshi/SanShiUnitedMain.js",
+      "literalTabs": [
+        "概览",
+        "太乙",
+        "概览",
+        "十六宫",
+        "八门",
+        "断法",
+        "六壬",
+        "大格",
+        "小局",
+        "毕法",
+        "参考",
+        "概览",
+        "七政",
+        "遁甲",
+        "八宫",
+        "用神",
+        "化解",
+        "紫微四化"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "六壬",
+      "key": "liureng",
+      "group": "卜",
+      "source": "src/components/lrzhan/LiuRengMain.js",
+      "literalTabs": [
+        "格局",
+        "信息",
+        "毕法",
+        "参考",
+        "概览",
+        "占断",
+        "取象",
+        "七政"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "遁甲",
+      "key": "dunjia",
+      "group": "卜",
+      "source": "src/components/dunjia/DunJiaMain.js",
+      "literalTabs": [
+        "概览",
+        "神煞",
+        "八宫",
+        "化解",
+        "用神"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "六爻",
+      "key": "guazhan",
+      "group": "卜",
+      "source": "src/components/guazhan/GuaZhanMain.js",
+      "literalTabs": [
+        "概览",
+        "装卦",
+        "断诀",
+        "占类",
+        "参考",
+        "卦辞"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "太乙",
+      "key": "taiyi",
+      "group": "卜",
+      "source": "src/components/taiyi/TaiYiMain.js",
+      "literalTabs": [
+        "概览",
+        "十六宫",
+        "神煞",
+        "八门",
+        "断法",
+        "命法"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "分至",
+      "key": "jieqichart",
+      "group": "卜",
+      "source": "src/components/jieqi/JieQiChartsMain.js",
+      "literalTabs": [
+        "二十四节气"
+      ],
+      "dynamicTabExpressions": [
+        "title+'星盘'",
+        "title+'宿盘'",
+        "title+'3D盘'",
+        "title+'星盘'",
+        "title+'宿盘'",
+        "title+'3D盘'"
+      ]
+    },
+    {
+      "label": "风水",
+      "key": "fengshui",
+      "group": "卜",
+      "source": "src/components/fengshui/FengShuiMain.js",
+      "literalTabs": [
+        "基础",
+        "纳气盘",
+        "基础",
+        "罗盘",
+        "画布"
+      ],
+      "dynamicTabExpressions": [
+        "isNaqi ? '判定' : '卦象'"
+      ]
+    },
+    {
+      "label": "塔罗",
+      "key": "tarot",
+      "group": "卜",
+      "source": "src/components/tarot/TarotMain.js",
+      "literalTabs": [
+        "总览",
+        "牌位",
+        "牌义",
+        "综合",
+        "对读",
+        "组合读法",
+        "定局",
+        "开钥",
+        "生命牌",
+        "日课"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "其他",
+      "key": "cnyibu",
+      "group": "卜",
+      "source": "src/components/cnyibu/CnYiBuMain.js",
+      "literalTabs": [
+        "宿盘",
+        "金口诀",
+        "统摄法",
+        "皇极经世",
+        "五兆",
+        "太玄",
+        "皇极轨策",
+        "小六壬",
+        "小成图",
+        "飞宫小奇门",
+        "荆诀",
+        "神易数",
+        "地占",
+        "灵棋经"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "AI分析",
+      "key": "aianalysis",
+      "group": "工具"
+    },
+    {
+      "label": "天文馆",
+      "key": "planetarium",
+      "group": "工具"
+    },
+    {
+      "label": "黄历",
+      "key": "calendar",
+      "group": "工具",
+      "source": "src/components/calendar/CalendarMain.js",
+      "literalTabs": [
+        "农历",
+        "老黄历",
+        "通书择日",
+        "日子馆"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "辅助",
+      "key": "cntradition",
+      "group": "工具",
+      "source": "src/components/cntradition/CnTraditionMain.js",
+      "literalTabs": [
+        "八卦类象",
+        "十二串宫",
+        "八字规则"
+      ],
+      "dynamicTabExpressions": []
+    },
+    {
+      "label": "玄学史",
+      "key": "xuanshi",
+      "group": "工具"
+    },
+    {
+      "label": "3D星盘",
+      "key": "astrochart3D",
+      "group": "工具"
+    },
+    {
+      "label": "数据库",
+      "key": "astrodata",
+      "group": "工具"
+    },
+    {
+      "label": "择日",
+      "key": "zeri",
+      "group": "工具",
+      "source": "src/components/zeri/ZeriMain.js",
+      "literalTabs": [
+        "天星择日",
+        "奇门择日",
+        "黄历择日",
+        "八字择日",
+        "太乙择日",
+        "紫微择日",
+        "六壬择日",
+        "三式择日",
+        "七政择日",
+        "印度择日"
+      ],
+      "dynamicTabExpressions": []
+    }
+  ],
+  "retainedSettingsRegistry": [
+    {
+      "page": "liureng",
+      "file": "components/lrzhan/LiuRengMain.js",
+      "retainedFields": [
+        "timeAlg",
+        "guireng",
+        "castMethod",
+        "yueJiangMethod",
+        "fenZhouYe",
+        "seHaiMethod",
+        "seHaiBoundary",
+        "shiRuKe",
+        "yearShenShaSort",
+        "yinyangSystem",
+        "tuWangShuai"
+      ]
+    },
+    {
+      "page": "dunjia",
+      "file": "components/dunjia/DunJiaMain.js",
+      "retainedFields": [
+        "paiPanType",
+        "zhiShiType",
+        "yueJiaQiJuType",
+        "qijuMethod",
+        "school",
+        "kongMode",
+        "yimaMode",
+        "timeAlg",
+        "zhirunLeapDays",
+        "godsPreset",
+        "jiGongMode",
+        "anGanMode",
+        "shiftZhiFuMode",
+        "yearJiaJu",
+        "dayJiaJu",
+        "keJiaFenDun",
+        "jinhanMenPai",
+        "mixTian",
+        "mixXing",
+        "mixMen",
+        "mixShen",
+        "feiXingShun",
+        "feiMenShun",
+        "feiShenShun",
+        "feiMenZhongCan",
+        "feiMenZhongShow",
+        "kongMarkBoth",
+        "showAllKong",
+        "keZiZhengHuanShi",
+        "showAnZhi",
+        "fullNameTips"
+      ]
+    },
+    {
+      "page": "taiyi",
+      "file": "components/taiyi/TaiYiMain.js",
+      "retainedFields": [
+        "style",
+        "tn",
+        "timeBasis",
+        "gameTheory",
+        "showBoardMark",
+        "school"
+      ]
+    },
+    {
+      "page": "sanshiunited",
+      "file": "components/sanshi/SanShiUnitedMain.js",
+      "retainedFields": [
+        "timeAlg",
+        "guireng",
+        "paiPanType",
+        "zhiShiType",
+        "yueJiaQiJuType",
+        "qijuMethod",
+        "school",
+        "kongMode",
+        "yimaMode",
+        "zhirunLeapDays",
+        "godsPreset",
+        "jiGongMode",
+        "anGanMode",
+        "shiftZhiFuMode",
+        "yearJiaJu",
+        "dayJiaJu",
+        "keJiaFenDun",
+        "jinhanMenPai",
+        "mixTian",
+        "mixXing",
+        "mixMen",
+        "mixShen",
+        "feiXingShun",
+        "feiMenShun",
+        "feiShenShun",
+        "feiMenZhongCan",
+        "feiMenZhongShow",
+        "kongMarkBoth",
+        "showAllKong",
+        "keZiZhengHuanShi",
+        "showAnZhi",
+        "taiyiStyle",
+        "taiyiAccum",
+        "taiyiTimeBasis",
+        "gameTheory",
+        "taiyiSchool",
+        "yueJiangMethod",
+        "fenZhouYe",
+        "seHaiMethod",
+        "seHaiBoundary",
+        "shiRuKe",
+        "yearShenShaSort",
+        "yinyangSystem",
+        "tuWangShuai",
+        "outerCoord",
+        "showWeakSolid"
+      ]
+    },
+    {
+      "page": "jinkou",
+      "file": "components/jinkou/JinKouMain.js",
+      "retainedFields": [
+        "schoolYueJiang",
+        "schoolGuiTable",
+        "schoolGuiPan",
+        "panShi",
+        "soilChangSheng",
+        "timeBasis"
+      ]
+    },
+    {
+      "page": "wuzhao",
+      "file": "components/wuzhao/WuZhaoMain.js",
+      "retainedFields": [
+        "mode",
+        "shifaVariant",
+        "xingshenMonth",
+        "beastView",
+        "centerView"
+      ]
+    },
+    {
+      "page": "geomancy",
+      "file": "components/geomancy/GeomancyMain.js",
+      "retainedFields": [
+        "seedMode",
+        "tradition",
+        "readingScope",
+        "zodiacSystem",
+        "granular",
+        "planetaryChart",
+        "planetaryChartZodiac",
+        "planetaryChartNodes",
+        "planetaryChartExtras",
+        "showUnicodeGlyph",
+        "triangleSchool"
+      ]
+    },
+    {
+      "page": "tarot",
+      "file": "components/tarot/TarotMain.js",
+      "retainedFields": [
+        "deckId",
+        "spreadType",
+        "artStyle",
+        "seedMode",
+        "useReversals",
+        "useDignities",
+        "variant",
+        "showCorrespondences",
+        "meaningSystem",
+        "showBottomCard",
+        "showCutCard",
+        "majorsOverlay",
+        "includeBlank",
+        "courtElementSystem",
+        "courtZodiacSystem",
+        "edVersion",
+        "reversalMode",
+        "reversalGen",
+        "astroModern",
+        "suitElementSwap",
+        "crossingUpright",
+        "ookTable",
+        "dummettOrder",
+        "verdictMode",
+        "quintMode",
+        "timingMethod",
+        "timingUnit"
+      ]
+    },
+    {
+      "page": "kinastro",
+      "file": "components/kinastro/KinAstroMain.js",
+      "retainedFields": [
+        "cetianMethod",
+        "cetianLunarMode",
+        "cetianStarOrder",
+        "cetianShowWuXingJu",
+        "cetianShowSihua",
+        "cetianShowFlying",
+        "cetianShowBrightness",
+        "cetianShowSolarTerm",
+        "cetianBrightnessSchool",
+        "cetianShenGongMode",
+        "cetianDaxianMode",
+        "cetianTianluoMode",
+        "cetianPalaceNameMode",
+        "cetianLiunianQishaMode",
+        "cetianShowLiunian",
+        "cetianShowShensha",
+        "cetianShowZaYao",
+        "cetianShowDuanjue",
+        "cetianShowXiu",
+        "cetianShowBianyao",
+        "useKey",
+        "tiebanMethod",
+        "tiebanSchool",
+        "tiebanKeSystem",
+        "tiebanDayunSteps",
+        "chunziResultLimit",
+        "canpingMethod",
+        "canpingDayun",
+        "heluoQuHuaGong",
+        "heluoZiShu",
+        "heluoJiGong",
+        "heluoZhiZun",
+        "heluoPureGanKun",
+        "heluoLiunianStep2",
+        "heluoLiuYueMode",
+        "heluoHuangdiOffset",
+        "heluoShowLiuRi",
+        "zhengchuanSchool",
+        "yizhangjingPreset",
+        "yizhangjingShunni",
+        "yizhangjingMingGong",
+        "yizhangjingDayunLen",
+        "yizhangjingStartAge",
+        "yizhangjingXiaoStart",
+        "yizhangjingXiaoDir",
+        "yizhangjingAnnual",
+        "yizhangjingFlowSet",
+        "yizhangjingTongxian",
+        "yizhangjingChongfan",
+        "yizhangjingDingYue",
+        "yizhangjingLeapRule",
+        "yizhangjingZaoZi",
+        "yizhangjingStarNaming",
+        "yizhangjingDaoTerm",
+        "yizhangjingGradeSet",
+        "yizhangjingShensha"
+      ]
+    },
+    {
+      "page": "horary",
+      "file": "components/horary/HoraryMain.js",
+      "retainedFields": [
+        "horarySchool",
+        "horaryOverrides",
+        "chartFocus",
+        "overlayPerfection",
+        "overlayAntiscia",
+        "overlayTerms",
+        "overlayStars",
+        "zodiacal",
+        "siderealAyanamsa",
+        "hsys"
+      ]
+    },
+    {
+      "page": "mundane",
+      "file": "components/mundane/MundaneMain.js",
+      "retainedFields": [
+        "mundaneRuleset",
+        "mundaneOrbScheme",
+        "mundaneIngressRule",
+        "solunarWeights",
+        "solunarOrb",
+        "vedicDashaYearLen",
+        "zodiacal",
+        "siderealAyanamsa",
+        "hsys"
+      ]
+    },
+    {
+      "page": "election",
+      "file": "components/election/ElectionMain.js",
+      "retainedFields": [
+        "westSchool",
+        "electionParams",
+        "zodiacal",
+        "siderealAyanamsa",
+        "hsys"
+      ]
+    },
+    {
+      "page": "tianxingzeri",
+      "file": "components/zeri/TianxingElectionMain.js",
+      "retainedFields": [
+        "zodiacal",
+        "siderealAyanamsa",
+        "hsys"
+      ]
+    },
+    {
+      "page": "direction",
+      "file": "utils/directionPageSettings.js",
+      "retainedFields": [
+        "nodeRetrograde",
+        "minorVariant",
+        "yearBand",
+        "triplicityDivision",
+        "triplicityLifespan",
+        "ephemerisTransits",
+        "givenYearInverse",
+        "lunarReturnInverse",
+        "solarReturnInverse",
+        "persianRateKey",
+        "persianDirection",
+        "persianMaxYears",
+        "decennialStartMode",
+        "decennialOrderType",
+        "decennialDayMethod",
+        "decennialCalendarType",
+        "profGrain",
+        "profStart",
+        "balbillusStartPlanet",
+        "balbillusYearType",
+        "balbillusMode",
+        "keypointsMode"
+      ]
+    },
+    {
+      "page": "guazhan",
+      "file": "components/guazhan/GuaZhanMain.js",
+      "retainedFields": [
+        "custGuaDongYao",
+        "numGuaDongYao"
+      ]
+    },
+    {
+      "page": "huangji",
+      "file": "components/huangji/HuangJiMain.js",
+      "retainedFields": [
+        "xinyiMethod"
+      ]
+    },
+    {
+      "page": "planetarium",
+      "file": "components/planetarium/PlanetariumBabylon.js",
+      "retainedFields": [
+        "layers",
+        "magLimit",
+        "viewMode"
+      ]
+    },
+    {
+      "page": "acg",
+      "file": "components/acg/AstroAcg.js",
+      "retainedFields": [
+        "lines",
+        "projection",
+        "mapStyle",
+        "showLabels",
+        "showGeo",
+        "showLS",
+        "showAspects",
+        "showPoints",
+        "showMidpoints",
+        "showLots",
+        "showCrossings",
+        "showCuspLines",
+        "showStars",
+        "showStarParans",
+        "showTreasure",
+        "showZones",
+        "zoneWidth",
+        "showGeodetic",
+        "geodetic",
+        "geodeticVar",
+        "geodeticZero",
+        "hsys",
+        "orb",
+        "mode",
+        "coord",
+        "posType",
+        "horizon",
+        "nodeType",
+        "lilithType",
+        "draconic",
+        "harmonic",
+        "vibration",
+        "showVibration",
+        "midpointMode",
+        "ayanamsa",
+        "lsMode",
+        "paranMode"
+      ]
+    },
+    {
+      "page": "babylon",
+      "file": "components/babylon/BabylonMain.js",
+      "retainedFields": [
+        "schemeId",
+        "overrides"
+      ]
+    },
+    {
+      "page": "fengshui",
+      "file": "components/fengshui/FengShuiMain.js",
+      "retainedFields": [
+        "school",
+        "diskSkin"
+      ]
+    }
+  ],
+  "retainedPageCount": 20,
+  "retainedFieldOccurrences": 295,
+  "limits": [
+    "Literal tabs are not a full technique count; nested/dynamic tabs and per-technique settings require further mapping.",
+    "Repository HEAD alone does not pin the ignored prepared UI workspace.",
+    "Installed core identity is separate from the source repository identity."
+  ]
+}

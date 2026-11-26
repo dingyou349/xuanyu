@@ -1,0 +1,3128 @@
+{
+  "sourceCommit": "7d09acb4b75bd1312a312fbee168497a3f59d70a",
+  "cases": [
+    {
+      "id": "same-place-0",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 0,
+        "relative": 1,
+        "zodiacal": 0,
+        "siderealAyanamsa": ""
+      },
+      "note": null,
+      "chartHsys": "Whole Sign",
+      "houses": [
+        {
+          "id": "House12",
+          "lon": 0,
+          "sign": "Aries",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House1",
+          "lon": 30,
+          "sign": "Taurus",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House2",
+          "lon": 60,
+          "sign": "Gemini",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House3",
+          "lon": 90,
+          "sign": "Cancer",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House4",
+          "lon": 120,
+          "sign": "Leo",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House5",
+          "lon": 150,
+          "sign": "Virgo",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House6",
+          "lon": 180,
+          "sign": "Libra",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House7",
+          "lon": 210,
+          "sign": "Scorpio",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House8",
+          "lon": 240,
+          "sign": "Sagittarius",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House9",
+          "lon": 270,
+          "sign": "Capricorn",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House10",
+          "lon": 300,
+          "sign": "Aquarius",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        },
+        {
+          "id": "House11",
+          "lon": 330,
+          "sign": "Pisces",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Intp_Perg",
+          "lon": 3.584700336080118,
+          "sign": "Aries",
+          "signlon": 3.584700336080118,
+          "house": "House12"
+        },
+        {
+          "id": "MoonSun",
+          "lon": 13.197875171599208,
+          "sign": "Aries",
+          "signlon": 13.197875171599208,
+          "house": "House12"
+        },
+        {
+          "id": "Purple Clouds",
+          "lon": 42.16372651312466,
+          "sign": "Taurus",
+          "signlon": 12.163726513124658,
+          "house": "House1"
+        },
+        {
+          "id": "Jupiter",
+          "lon": 49.07661696180497,
+          "sign": "Taurus",
+          "signlon": 19.076616961804973,
+          "house": "House1"
+        },
+        {
+          "id": "Asc",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "house": "House1"
+        },
+        {
+          "id": "Pholus",
+          "lon": 64.87107488475232,
+          "sign": "Gemini",
+          "signlon": 4.871074884752318,
+          "house": "House2"
+        },
+        {
+          "id": "Chiron",
+          "lon": 89.97508873074774,
+          "sign": "Gemini",
+          "signlon": 29.975088730747743,
+          "house": "House2"
+        },
+        {
+          "id": "IC",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "house": "House4"
+        },
+        {
+          "id": "Intp_Apog",
+          "lon": 157.104796665082,
+          "sign": "Virgo",
+          "signlon": 7.104796665082006,
+          "house": "House5"
+        },
+        {
+          "id": "Dark Moon",
+          "lon": 159.46492199078514,
+          "sign": "Virgo",
+          "signlon": 9.464921990785143,
+          "house": "House5"
+        },
+        {
+          "id": "South Node",
+          "lon": 165.53640417533816,
+          "sign": "Virgo",
+          "signlon": 15.536404175338163,
+          "house": "House5"
+        },
+        {
+          "id": "Pluto",
+          "lon": 223.38837612694454,
+          "sign": "Scorpio",
+          "signlon": 13.388376126944536,
+          "house": "House7"
+        },
+        {
+          "id": "Desc",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "house": "House7"
+        },
+        {
+          "id": "Moon",
+          "lon": 249.1400764989762,
+          "sign": "Sagittarius",
+          "signlon": 9.140076498976214,
+          "house": "House8"
+        },
+        {
+          "id": "Juno",
+          "lon": 266.6606549836086,
+          "sign": "Sagittarius",
+          "signlon": 26.660654983608595,
+          "house": "House8"
+        },
+        {
+          "id": "Uranus",
+          "lon": 271.1830764183251,
+          "sign": "Capricorn",
+          "signlon": 1.1830764183250722,
+          "house": "House9"
+        },
+        {
+          "id": "Saturn",
+          "lon": 273.2830290236352,
+          "sign": "Capricorn",
+          "signlon": 3.2830290236352084,
+          "house": "House9"
+        },
+        {
+          "id": "Neptune",
+          "lon": 279.92133284117233,
+          "sign": "Capricorn",
+          "signlon": 9.92133284117233,
+          "house": "House9"
+        },
+        {
+          "id": "SaturnMars",
+          "lon": 300.4479340776089,
+          "sign": "Aquarius",
+          "signlon": 0.44793407760892023,
+          "house": "House10"
+        },
+        {
+          "id": "Pallas",
+          "lon": 301.26156593426026,
+          "sign": "Aquarius",
+          "signlon": 1.2615659342602612,
+          "house": "House10"
+        },
+        {
+          "id": "Syzygy",
+          "lon": 307.6310425700713,
+          "sign": "Aquarius",
+          "signlon": 7.631042570071315,
+          "house": "House10"
+        },
+        {
+          "id": "Venus",
+          "lon": 310.09563733439677,
+          "sign": "Aquarius",
+          "signlon": 10.09563733439677,
+          "house": "House10"
+        },
+        {
+          "id": "Mercury",
+          "lon": 312.98410243447506,
+          "sign": "Aquarius",
+          "signlon": 12.984102434475062,
+          "house": "House10"
+        },
+        {
+          "id": "MC",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "house": "House10"
+        },
+        {
+          "id": "Sun",
+          "lon": 317.25567384422214,
+          "sign": "Aquarius",
+          "signlon": 17.255673844222144,
+          "house": "House10"
+        },
+        {
+          "id": "Mars",
+          "lon": 327.61283913158263,
+          "sign": "Aquarius",
+          "signlon": 27.612839131582632,
+          "house": "House10"
+        },
+        {
+          "id": "Pars Fortuna",
+          "lon": 345.4041954239742,
+          "sign": "Pisces",
+          "signlon": 15.404195423974215,
+          "house": "House11"
+        },
+        {
+          "id": "North Node",
+          "lon": 345.53640417533813,
+          "sign": "Pisces",
+          "signlon": 15.536404175338134,
+          "house": "House11"
+        },
+        {
+          "id": "Vesta",
+          "lon": 355.9283930714124,
+          "sign": "Pisces",
+          "signlon": 25.928393071412415,
+          "house": "House11"
+        },
+        {
+          "id": "Ceres",
+          "lon": 357.6786120053871,
+          "sign": "Pisces",
+          "signlon": 27.678612005387095,
+          "house": "House11"
+        },
+        {
+          "id": "JupiterVenus",
+          "lon": 359.5861271481009,
+          "sign": "Pisces",
+          "signlon": 29.5861271481009,
+          "house": "House11"
+        }
+      ],
+      "angles": null
+    },
+    {
+      "id": "same-place-1",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 1,
+        "relative": 1,
+        "zodiacal": 0,
+        "siderealAyanamsa": ""
+      },
+      "note": null,
+      "chartHsys": "Alcabitus",
+      "houses": [
+        {
+          "id": "House12",
+          "lon": 20.945236111416307,
+          "sign": "Aries",
+          "signlon": 20.945236111416307,
+          "size": 32.57455665780384,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House1",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "size": 27.329560926959715,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House2",
+          "lon": 80.84935369617986,
+          "sign": "Gemini",
+          "signlon": 20.84935369617986,
+          "size": 26.908456499453862,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House3",
+          "lon": 107.75781019563372,
+          "sign": "Cancer",
+          "signlon": 17.757810195633724,
+          "size": 27.175004100293066,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House4",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "size": 33.02622784575175,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House5",
+          "lon": 167.95904214167854,
+          "sign": "Virgo",
+          "signlon": 17.959042141678538,
+          "size": 32.98619396973777,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House6",
+          "lon": 200.9452361114163,
+          "sign": "Libra",
+          "signlon": 20.945236111416307,
+          "size": 32.57455665780384,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House7",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "size": 27.329560926959687,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House8",
+          "lon": 260.84935369617983,
+          "sign": "Sagittarius",
+          "signlon": 20.849353696179833,
+          "size": 26.908456499453905,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House9",
+          "lon": 287.75781019563374,
+          "sign": "Capricorn",
+          "signlon": 17.757810195633738,
+          "size": 27.17500410029305,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House10",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "size": 33.02622784575175,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House11",
+          "lon": 347.95904214167854,
+          "sign": "Pisces",
+          "signlon": 17.959042141678538,
+          "size": 32.98619396973777,
+          "hsys": "Alcabitus"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Intp_Perg",
+          "lon": 3.584700336080118,
+          "sign": "Aries",
+          "signlon": 3.584700336080118,
+          "house": "House11"
+        },
+        {
+          "id": "MoonSun",
+          "lon": 13.197875171599208,
+          "sign": "Aries",
+          "signlon": 13.197875171599208,
+          "house": "House11"
+        },
+        {
+          "id": "Purple Clouds",
+          "lon": 42.16372651312466,
+          "sign": "Taurus",
+          "signlon": 12.163726513124658,
+          "house": "House12"
+        },
+        {
+          "id": "Jupiter",
+          "lon": 49.07661696180497,
+          "sign": "Taurus",
+          "signlon": 19.076616961804973,
+          "house": "House1"
+        },
+        {
+          "id": "Asc",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "house": "House1"
+        },
+        {
+          "id": "Pholus",
+          "lon": 64.87107488475232,
+          "sign": "Gemini",
+          "signlon": 4.871074884752318,
+          "house": "House1"
+        },
+        {
+          "id": "Chiron",
+          "lon": 89.97508873074774,
+          "sign": "Gemini",
+          "signlon": 29.975088730747743,
+          "house": "House2"
+        },
+        {
+          "id": "IC",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "house": "House4"
+        },
+        {
+          "id": "Intp_Apog",
+          "lon": 157.104796665082,
+          "sign": "Virgo",
+          "signlon": 7.104796665082006,
+          "house": "House4"
+        },
+        {
+          "id": "Dark Moon",
+          "lon": 159.46492199078514,
+          "sign": "Virgo",
+          "signlon": 9.464921990785143,
+          "house": "House4"
+        },
+        {
+          "id": "South Node",
+          "lon": 165.53640417533816,
+          "sign": "Virgo",
+          "signlon": 15.536404175338163,
+          "house": "House5"
+        },
+        {
+          "id": "Pluto",
+          "lon": 223.38837612694454,
+          "sign": "Scorpio",
+          "signlon": 13.388376126944536,
+          "house": "House6"
+        },
+        {
+          "id": "Desc",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "house": "House7"
+        },
+        {
+          "id": "Moon",
+          "lon": 249.1400764989762,
+          "sign": "Sagittarius",
+          "signlon": 9.140076498976214,
+          "house": "House7"
+        },
+        {
+          "id": "Juno",
+          "lon": 266.6606549836086,
+          "sign": "Sagittarius",
+          "signlon": 26.660654983608595,
+          "house": "House8"
+        },
+        {
+          "id": "Uranus",
+          "lon": 271.1830764183251,
+          "sign": "Capricorn",
+          "signlon": 1.1830764183250722,
+          "house": "House8"
+        },
+        {
+          "id": "Saturn",
+          "lon": 273.2830290236352,
+          "sign": "Capricorn",
+          "signlon": 3.2830290236352084,
+          "house": "House8"
+        },
+        {
+          "id": "Neptune",
+          "lon": 279.92133284117233,
+          "sign": "Capricorn",
+          "signlon": 9.92133284117233,
+          "house": "House8"
+        },
+        {
+          "id": "SaturnMars",
+          "lon": 300.4479340776089,
+          "sign": "Aquarius",
+          "signlon": 0.44793407760892023,
+          "house": "House9"
+        },
+        {
+          "id": "Pallas",
+          "lon": 301.26156593426026,
+          "sign": "Aquarius",
+          "signlon": 1.2615659342602612,
+          "house": "House9"
+        },
+        {
+          "id": "Syzygy",
+          "lon": 307.6310425700713,
+          "sign": "Aquarius",
+          "signlon": 7.631042570071315,
+          "house": "House9"
+        },
+        {
+          "id": "Venus",
+          "lon": 310.09563733439677,
+          "sign": "Aquarius",
+          "signlon": 10.09563733439677,
+          "house": "House10"
+        },
+        {
+          "id": "Mercury",
+          "lon": 312.98410243447506,
+          "sign": "Aquarius",
+          "signlon": 12.984102434475062,
+          "house": "House10"
+        },
+        {
+          "id": "MC",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "house": "House10"
+        },
+        {
+          "id": "Sun",
+          "lon": 317.25567384422214,
+          "sign": "Aquarius",
+          "signlon": 17.255673844222144,
+          "house": "House10"
+        },
+        {
+          "id": "Mars",
+          "lon": 327.61283913158263,
+          "sign": "Aquarius",
+          "signlon": 27.612839131582632,
+          "house": "House10"
+        },
+        {
+          "id": "Pars Fortuna",
+          "lon": 345.4041954239742,
+          "sign": "Pisces",
+          "signlon": 15.404195423974215,
+          "house": "House11"
+        },
+        {
+          "id": "North Node",
+          "lon": 345.53640417533813,
+          "sign": "Pisces",
+          "signlon": 15.536404175338134,
+          "house": "House11"
+        },
+        {
+          "id": "Vesta",
+          "lon": 355.9283930714124,
+          "sign": "Pisces",
+          "signlon": 25.928393071412415,
+          "house": "House11"
+        },
+        {
+          "id": "Ceres",
+          "lon": 357.6786120053871,
+          "sign": "Pisces",
+          "signlon": 27.678612005387095,
+          "house": "House11"
+        },
+        {
+          "id": "JupiterVenus",
+          "lon": 359.5861271481009,
+          "sign": "Pisces",
+          "signlon": 29.5861271481009,
+          "house": "House11"
+        }
+      ],
+      "angles": null
+    },
+    {
+      "id": "same-place-2",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 2,
+        "relative": 1,
+        "zodiacal": 0,
+        "siderealAyanamsa": ""
+      },
+      "note": null,
+      "chartHsys": "Regiomontanus",
+      "houses": [
+        {
+          "id": "House12",
+          "lon": 18.205206721178,
+          "sign": "Aries",
+          "signlon": 18.205206721178,
+          "size": 35.314586048042145,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House1",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "size": 30.80001453752159,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House2",
+          "lon": 84.31980730674174,
+          "sign": "Gemini",
+          "signlon": 24.319807306741737,
+          "size": 25.471072051108663,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House3",
+          "lon": 109.7908793578504,
+          "sign": "Cancer",
+          "signlon": 19.7908793578504,
+          "size": 25.14193493807639,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House4",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "size": 29.320327255649204,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House5",
+          "lon": 164.253141551576,
+          "sign": "Virgo",
+          "signlon": 14.253141551575993,
+          "size": 33.95206516960195,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House6",
+          "lon": 198.20520672117794,
+          "sign": "Libra",
+          "signlon": 18.205206721177944,
+          "size": 35.3145860480422,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House7",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "size": 30.800014537521577,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House8",
+          "lon": 264.3198073067417,
+          "sign": "Sagittarius",
+          "signlon": 24.319807306741723,
+          "size": 25.47107205110865,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House9",
+          "lon": 289.7908793578504,
+          "sign": "Capricorn",
+          "signlon": 19.790879357850372,
+          "size": 25.141934938076417,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House10",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "size": 29.320327255649204,
+          "hsys": "Regiomontanus"
+        },
+        {
+          "id": "House11",
+          "lon": 344.253141551576,
+          "sign": "Pisces",
+          "signlon": 14.253141551575993,
+          "size": 33.95206516960201,
+          "hsys": "Regiomontanus"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Intp_Perg",
+          "lon": 3.584700336080118,
+          "sign": "Aries",
+          "signlon": 3.584700336080118,
+          "house": "House11"
+        },
+        {
+          "id": "MoonSun",
+          "lon": 13.197875171599208,
+          "sign": "Aries",
+          "signlon": 13.197875171599208,
+          "house": "House11"
+        },
+        {
+          "id": "Purple Clouds",
+          "lon": 42.16372651312466,
+          "sign": "Taurus",
+          "signlon": 12.163726513124658,
+          "house": "House12"
+        },
+        {
+          "id": "Jupiter",
+          "lon": 49.07661696180497,
+          "sign": "Taurus",
+          "signlon": 19.076616961804973,
+          "house": "House1"
+        },
+        {
+          "id": "Asc",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "house": "House1"
+        },
+        {
+          "id": "Pholus",
+          "lon": 64.87107488475232,
+          "sign": "Gemini",
+          "signlon": 4.871074884752318,
+          "house": "House1"
+        },
+        {
+          "id": "Chiron",
+          "lon": 89.97508873074774,
+          "sign": "Gemini",
+          "signlon": 29.975088730747743,
+          "house": "House2"
+        },
+        {
+          "id": "IC",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "house": "House4"
+        },
+        {
+          "id": "Intp_Apog",
+          "lon": 157.104796665082,
+          "sign": "Virgo",
+          "signlon": 7.104796665082006,
+          "house": "House4"
+        },
+        {
+          "id": "Dark Moon",
+          "lon": 159.46492199078514,
+          "sign": "Virgo",
+          "signlon": 9.464921990785143,
+          "house": "House5"
+        },
+        {
+          "id": "South Node",
+          "lon": 165.53640417533816,
+          "sign": "Virgo",
+          "signlon": 15.536404175338163,
+          "house": "House5"
+        },
+        {
+          "id": "Pluto",
+          "lon": 223.38837612694454,
+          "sign": "Scorpio",
+          "signlon": 13.388376126944536,
+          "house": "House6"
+        },
+        {
+          "id": "Desc",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "house": "House7"
+        },
+        {
+          "id": "Moon",
+          "lon": 249.1400764989762,
+          "sign": "Sagittarius",
+          "signlon": 9.140076498976214,
+          "house": "House7"
+        },
+        {
+          "id": "Juno",
+          "lon": 266.6606549836086,
+          "sign": "Sagittarius",
+          "signlon": 26.660654983608595,
+          "house": "House8"
+        },
+        {
+          "id": "Uranus",
+          "lon": 271.1830764183251,
+          "sign": "Capricorn",
+          "signlon": 1.1830764183250722,
+          "house": "House8"
+        },
+        {
+          "id": "Saturn",
+          "lon": 273.2830290236352,
+          "sign": "Capricorn",
+          "signlon": 3.2830290236352084,
+          "house": "House8"
+        },
+        {
+          "id": "Neptune",
+          "lon": 279.92133284117233,
+          "sign": "Capricorn",
+          "signlon": 9.92133284117233,
+          "house": "House8"
+        },
+        {
+          "id": "SaturnMars",
+          "lon": 300.4479340776089,
+          "sign": "Aquarius",
+          "signlon": 0.44793407760892023,
+          "house": "House9"
+        },
+        {
+          "id": "Pallas",
+          "lon": 301.26156593426026,
+          "sign": "Aquarius",
+          "signlon": 1.2615659342602612,
+          "house": "House9"
+        },
+        {
+          "id": "Syzygy",
+          "lon": 307.6310425700713,
+          "sign": "Aquarius",
+          "signlon": 7.631042570071315,
+          "house": "House9"
+        },
+        {
+          "id": "Venus",
+          "lon": 310.09563733439677,
+          "sign": "Aquarius",
+          "signlon": 10.09563733439677,
+          "house": "House10"
+        },
+        {
+          "id": "Mercury",
+          "lon": 312.98410243447506,
+          "sign": "Aquarius",
+          "signlon": 12.984102434475062,
+          "house": "House10"
+        },
+        {
+          "id": "MC",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "house": "House10"
+        },
+        {
+          "id": "Sun",
+          "lon": 317.25567384422214,
+          "sign": "Aquarius",
+          "signlon": 17.255673844222144,
+          "house": "House10"
+        },
+        {
+          "id": "Mars",
+          "lon": 327.61283913158263,
+          "sign": "Aquarius",
+          "signlon": 27.612839131582632,
+          "house": "House10"
+        },
+        {
+          "id": "Pars Fortuna",
+          "lon": 345.4041954239742,
+          "sign": "Pisces",
+          "signlon": 15.404195423974215,
+          "house": "House11"
+        },
+        {
+          "id": "North Node",
+          "lon": 345.53640417533813,
+          "sign": "Pisces",
+          "signlon": 15.536404175338134,
+          "house": "House11"
+        },
+        {
+          "id": "Vesta",
+          "lon": 355.9283930714124,
+          "sign": "Pisces",
+          "signlon": 25.928393071412415,
+          "house": "House11"
+        },
+        {
+          "id": "Ceres",
+          "lon": 357.6786120053871,
+          "sign": "Pisces",
+          "signlon": 27.678612005387095,
+          "house": "House11"
+        },
+        {
+          "id": "JupiterVenus",
+          "lon": 359.5861271481009,
+          "sign": "Pisces",
+          "signlon": 29.5861271481009,
+          "house": "House11"
+        }
+      ],
+      "angles": null
+    },
+    {
+      "id": "same-place-3",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 3,
+        "relative": 1,
+        "zodiacal": 0,
+        "siderealAyanamsa": ""
+      },
+      "note": null,
+      "chartHsys": "Placidus",
+      "houses": [
+        {
+          "id": "House12",
+          "lon": 17.72596276750636,
+          "sign": "Aries",
+          "signlon": 17.72596276750636,
+          "size": 35.793830001713786,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House1",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "size": 28.887653657642048,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House2",
+          "lon": 82.4074464268622,
+          "sign": "Gemini",
+          "signlon": 22.407446426862194,
+          "size": 25.90303612855348,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House3",
+          "lon": 108.31048255541567,
+          "sign": "Cancer",
+          "signlon": 18.310482555415675,
+          "size": 26.622331740511115,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House4",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "size": 29.690090304564762,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House5",
+          "lon": 164.62290460049155,
+          "sign": "Virgo",
+          "signlon": 14.622904600491552,
+          "size": 33.10305816701481,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House6",
+          "lon": 197.72596276750636,
+          "sign": "Libra",
+          "signlon": 17.72596276750636,
+          "size": 35.793830001713786,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House7",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "size": 28.887653657642034,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House8",
+          "lon": 262.4074464268622,
+          "sign": "Sagittarius",
+          "signlon": 22.40744642686218,
+          "size": 25.90303612855348,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House9",
+          "lon": 288.31048255541566,
+          "sign": "Capricorn",
+          "signlon": 18.31048255541566,
+          "size": 26.62233174051113,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House10",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "size": 29.690090304564762,
+          "hsys": "Placidus"
+        },
+        {
+          "id": "House11",
+          "lon": 344.62290460049155,
+          "sign": "Pisces",
+          "signlon": 14.622904600491552,
+          "size": 33.10305816701481,
+          "hsys": "Placidus"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Intp_Perg",
+          "lon": 3.584700336080118,
+          "sign": "Aries",
+          "signlon": 3.584700336080118,
+          "house": "House11"
+        },
+        {
+          "id": "MoonSun",
+          "lon": 13.197875171599208,
+          "sign": "Aries",
+          "signlon": 13.197875171599208,
+          "house": "House12"
+        },
+        {
+          "id": "Purple Clouds",
+          "lon": 42.16372651312466,
+          "sign": "Taurus",
+          "signlon": 12.163726513124658,
+          "house": "House12"
+        },
+        {
+          "id": "Jupiter",
+          "lon": 49.07661696180497,
+          "sign": "Taurus",
+          "signlon": 19.076616961804973,
+          "house": "House1"
+        },
+        {
+          "id": "Asc",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "house": "House1"
+        },
+        {
+          "id": "Pholus",
+          "lon": 64.87107488475232,
+          "sign": "Gemini",
+          "signlon": 4.871074884752318,
+          "house": "House1"
+        },
+        {
+          "id": "Chiron",
+          "lon": 89.97508873074774,
+          "sign": "Gemini",
+          "signlon": 29.975088730747743,
+          "house": "House2"
+        },
+        {
+          "id": "IC",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "house": "House4"
+        },
+        {
+          "id": "Intp_Apog",
+          "lon": 157.104796665082,
+          "sign": "Virgo",
+          "signlon": 7.104796665082006,
+          "house": "House4"
+        },
+        {
+          "id": "Dark Moon",
+          "lon": 159.46492199078514,
+          "sign": "Virgo",
+          "signlon": 9.464921990785143,
+          "house": "House4"
+        },
+        {
+          "id": "South Node",
+          "lon": 165.53640417533816,
+          "sign": "Virgo",
+          "signlon": 15.536404175338163,
+          "house": "House5"
+        },
+        {
+          "id": "Pluto",
+          "lon": 223.38837612694454,
+          "sign": "Scorpio",
+          "signlon": 13.388376126944536,
+          "house": "House6"
+        },
+        {
+          "id": "Desc",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "house": "House7"
+        },
+        {
+          "id": "Moon",
+          "lon": 249.1400764989762,
+          "sign": "Sagittarius",
+          "signlon": 9.140076498976214,
+          "house": "House7"
+        },
+        {
+          "id": "Juno",
+          "lon": 266.6606549836086,
+          "sign": "Sagittarius",
+          "signlon": 26.660654983608595,
+          "house": "House8"
+        },
+        {
+          "id": "Uranus",
+          "lon": 271.1830764183251,
+          "sign": "Capricorn",
+          "signlon": 1.1830764183250722,
+          "house": "House8"
+        },
+        {
+          "id": "Saturn",
+          "lon": 273.2830290236352,
+          "sign": "Capricorn",
+          "signlon": 3.2830290236352084,
+          "house": "House8"
+        },
+        {
+          "id": "Neptune",
+          "lon": 279.92133284117233,
+          "sign": "Capricorn",
+          "signlon": 9.92133284117233,
+          "house": "House8"
+        },
+        {
+          "id": "SaturnMars",
+          "lon": 300.4479340776089,
+          "sign": "Aquarius",
+          "signlon": 0.44793407760892023,
+          "house": "House9"
+        },
+        {
+          "id": "Pallas",
+          "lon": 301.26156593426026,
+          "sign": "Aquarius",
+          "signlon": 1.2615659342602612,
+          "house": "House9"
+        },
+        {
+          "id": "Syzygy",
+          "lon": 307.6310425700713,
+          "sign": "Aquarius",
+          "signlon": 7.631042570071315,
+          "house": "House9"
+        },
+        {
+          "id": "Venus",
+          "lon": 310.09563733439677,
+          "sign": "Aquarius",
+          "signlon": 10.09563733439677,
+          "house": "House10"
+        },
+        {
+          "id": "Mercury",
+          "lon": 312.98410243447506,
+          "sign": "Aquarius",
+          "signlon": 12.984102434475062,
+          "house": "House10"
+        },
+        {
+          "id": "MC",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "house": "House10"
+        },
+        {
+          "id": "Sun",
+          "lon": 317.25567384422214,
+          "sign": "Aquarius",
+          "signlon": 17.255673844222144,
+          "house": "House10"
+        },
+        {
+          "id": "Mars",
+          "lon": 327.61283913158263,
+          "sign": "Aquarius",
+          "signlon": 27.612839131582632,
+          "house": "House10"
+        },
+        {
+          "id": "Pars Fortuna",
+          "lon": 345.4041954239742,
+          "sign": "Pisces",
+          "signlon": 15.404195423974215,
+          "house": "House11"
+        },
+        {
+          "id": "North Node",
+          "lon": 345.53640417533813,
+          "sign": "Pisces",
+          "signlon": 15.536404175338134,
+          "house": "House11"
+        },
+        {
+          "id": "Vesta",
+          "lon": 355.9283930714124,
+          "sign": "Pisces",
+          "signlon": 25.928393071412415,
+          "house": "House11"
+        },
+        {
+          "id": "Ceres",
+          "lon": 357.6786120053871,
+          "sign": "Pisces",
+          "signlon": 27.678612005387095,
+          "house": "House11"
+        },
+        {
+          "id": "JupiterVenus",
+          "lon": 359.5861271481009,
+          "sign": "Pisces",
+          "signlon": 29.5861271481009,
+          "house": "House11"
+        }
+      ],
+      "angles": null
+    },
+    {
+      "id": "same-place-9",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 9,
+        "relative": 1,
+        "zodiacal": 0,
+        "siderealAyanamsa": ""
+      },
+      "note": null,
+      "chartHsys": "Porphyrius",
+      "houses": [
+        {
+          "id": "House12",
+          "lon": 20.657466611455675,
+          "sign": "Aries",
+          "signlon": 20.657466611455675,
+          "size": 32.86232615776447,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House1",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "size": 27.137673842235557,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House2",
+          "lon": 80.6574666114557,
+          "sign": "Gemini",
+          "signlon": 20.657466611455703,
+          "size": 27.137673842235543,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House3",
+          "lon": 107.79514045369125,
+          "sign": "Cancer",
+          "signlon": 17.795140453691246,
+          "size": 27.137673842235543,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House4",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "size": 32.86232615776444,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House5",
+          "lon": 167.79514045369123,
+          "sign": "Virgo",
+          "signlon": 17.795140453691232,
+          "size": 32.86232615776447,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House6",
+          "lon": 200.6574666114557,
+          "sign": "Libra",
+          "signlon": 20.657466611455703,
+          "size": 32.86232615776444,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House7",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "size": 27.13767384223553,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House8",
+          "lon": 260.6574666114557,
+          "sign": "Sagittarius",
+          "signlon": 20.657466611455675,
+          "size": 27.137673842235586,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House9",
+          "lon": 287.79514045369126,
+          "sign": "Capricorn",
+          "signlon": 17.79514045369126,
+          "size": 27.13767384223553,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House10",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "size": 32.86232615776447,
+          "hsys": "Porphyrius"
+        },
+        {
+          "id": "House11",
+          "lon": 347.79514045369126,
+          "sign": "Pisces",
+          "signlon": 17.79514045369126,
+          "size": 32.862326157764414,
+          "hsys": "Porphyrius"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Intp_Perg",
+          "lon": 3.584700336080118,
+          "sign": "Aries",
+          "signlon": 3.584700336080118,
+          "house": "House11"
+        },
+        {
+          "id": "MoonSun",
+          "lon": 13.197875171599208,
+          "sign": "Aries",
+          "signlon": 13.197875171599208,
+          "house": "House11"
+        },
+        {
+          "id": "Purple Clouds",
+          "lon": 42.16372651312466,
+          "sign": "Taurus",
+          "signlon": 12.163726513124658,
+          "house": "House12"
+        },
+        {
+          "id": "Jupiter",
+          "lon": 49.07661696180497,
+          "sign": "Taurus",
+          "signlon": 19.076616961804973,
+          "house": "House1"
+        },
+        {
+          "id": "Asc",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "house": "House1"
+        },
+        {
+          "id": "Pholus",
+          "lon": 64.87107488475232,
+          "sign": "Gemini",
+          "signlon": 4.871074884752318,
+          "house": "House1"
+        },
+        {
+          "id": "Chiron",
+          "lon": 89.97508873074774,
+          "sign": "Gemini",
+          "signlon": 29.975088730747743,
+          "house": "House2"
+        },
+        {
+          "id": "IC",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "house": "House4"
+        },
+        {
+          "id": "Intp_Apog",
+          "lon": 157.104796665082,
+          "sign": "Virgo",
+          "signlon": 7.104796665082006,
+          "house": "House4"
+        },
+        {
+          "id": "Dark Moon",
+          "lon": 159.46492199078514,
+          "sign": "Virgo",
+          "signlon": 9.464921990785143,
+          "house": "House4"
+        },
+        {
+          "id": "South Node",
+          "lon": 165.53640417533816,
+          "sign": "Virgo",
+          "signlon": 15.536404175338163,
+          "house": "House5"
+        },
+        {
+          "id": "Pluto",
+          "lon": 223.38837612694454,
+          "sign": "Scorpio",
+          "signlon": 13.388376126944536,
+          "house": "House6"
+        },
+        {
+          "id": "Desc",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "house": "House7"
+        },
+        {
+          "id": "Moon",
+          "lon": 249.1400764989762,
+          "sign": "Sagittarius",
+          "signlon": 9.140076498976214,
+          "house": "House7"
+        },
+        {
+          "id": "Juno",
+          "lon": 266.6606549836086,
+          "sign": "Sagittarius",
+          "signlon": 26.660654983608595,
+          "house": "House8"
+        },
+        {
+          "id": "Uranus",
+          "lon": 271.1830764183251,
+          "sign": "Capricorn",
+          "signlon": 1.1830764183250722,
+          "house": "House8"
+        },
+        {
+          "id": "Saturn",
+          "lon": 273.2830290236352,
+          "sign": "Capricorn",
+          "signlon": 3.2830290236352084,
+          "house": "House8"
+        },
+        {
+          "id": "Neptune",
+          "lon": 279.92133284117233,
+          "sign": "Capricorn",
+          "signlon": 9.92133284117233,
+          "house": "House8"
+        },
+        {
+          "id": "SaturnMars",
+          "lon": 300.4479340776089,
+          "sign": "Aquarius",
+          "signlon": 0.44793407760892023,
+          "house": "House9"
+        },
+        {
+          "id": "Pallas",
+          "lon": 301.26156593426026,
+          "sign": "Aquarius",
+          "signlon": 1.2615659342602612,
+          "house": "House9"
+        },
+        {
+          "id": "Syzygy",
+          "lon": 307.6310425700713,
+          "sign": "Aquarius",
+          "signlon": 7.631042570071315,
+          "house": "House9"
+        },
+        {
+          "id": "Venus",
+          "lon": 310.09563733439677,
+          "sign": "Aquarius",
+          "signlon": 10.09563733439677,
+          "house": "House10"
+        },
+        {
+          "id": "Mercury",
+          "lon": 312.98410243447506,
+          "sign": "Aquarius",
+          "signlon": 12.984102434475062,
+          "house": "House10"
+        },
+        {
+          "id": "MC",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "house": "House10"
+        },
+        {
+          "id": "Sun",
+          "lon": 317.25567384422214,
+          "sign": "Aquarius",
+          "signlon": 17.255673844222144,
+          "house": "House10"
+        },
+        {
+          "id": "Mars",
+          "lon": 327.61283913158263,
+          "sign": "Aquarius",
+          "signlon": 27.612839131582632,
+          "house": "House10"
+        },
+        {
+          "id": "Pars Fortuna",
+          "lon": 345.4041954239742,
+          "sign": "Pisces",
+          "signlon": 15.404195423974215,
+          "house": "House11"
+        },
+        {
+          "id": "North Node",
+          "lon": 345.53640417533813,
+          "sign": "Pisces",
+          "signlon": 15.536404175338134,
+          "house": "House11"
+        },
+        {
+          "id": "Vesta",
+          "lon": 355.9283930714124,
+          "sign": "Pisces",
+          "signlon": 25.928393071412415,
+          "house": "House11"
+        },
+        {
+          "id": "Ceres",
+          "lon": 357.6786120053871,
+          "sign": "Pisces",
+          "signlon": 27.678612005387095,
+          "house": "House11"
+        },
+        {
+          "id": "JupiterVenus",
+          "lon": 359.5861271481009,
+          "sign": "Pisces",
+          "signlon": 29.5861271481009,
+          "house": "House11"
+        }
+      ],
+      "angles": null
+    },
+    {
+      "id": "same-place-24",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 24,
+        "relative": 1,
+        "zodiacal": 0,
+        "siderealAyanamsa": ""
+      },
+      "note": "整宫一类宫制在组合盘上统一按组合上升所在星座起第一宫",
+      "chartHsys": "Whole Sign",
+      "houses": [
+        {
+          "id": "House12",
+          "lon": 0,
+          "sign": "Aries",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House1",
+          "lon": 30,
+          "sign": "Taurus",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House2",
+          "lon": 60,
+          "sign": "Gemini",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House3",
+          "lon": 90,
+          "sign": "Cancer",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House4",
+          "lon": 120,
+          "sign": "Leo",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House5",
+          "lon": 150,
+          "sign": "Virgo",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House6",
+          "lon": 180,
+          "sign": "Libra",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House7",
+          "lon": 210,
+          "sign": "Scorpio",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House8",
+          "lon": 240,
+          "sign": "Sagittarius",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House9",
+          "lon": 270,
+          "sign": "Capricorn",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House10",
+          "lon": 300,
+          "sign": "Aquarius",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        },
+        {
+          "id": "House11",
+          "lon": 330,
+          "sign": "Pisces",
+          "signlon": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "hsysDerived": "compositeWholeFromAsc"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Intp_Perg",
+          "lon": 3.584700336080118,
+          "sign": "Aries",
+          "signlon": 3.584700336080118,
+          "house": "House12"
+        },
+        {
+          "id": "MoonSun",
+          "lon": 13.197875171599208,
+          "sign": "Aries",
+          "signlon": 13.197875171599208,
+          "house": "House12"
+        },
+        {
+          "id": "Purple Clouds",
+          "lon": 42.16372651312466,
+          "sign": "Taurus",
+          "signlon": 12.163726513124658,
+          "house": "House1"
+        },
+        {
+          "id": "Jupiter",
+          "lon": 49.07661696180497,
+          "sign": "Taurus",
+          "signlon": 19.076616961804973,
+          "house": "House1"
+        },
+        {
+          "id": "Asc",
+          "lon": 53.519792769220146,
+          "sign": "Taurus",
+          "signlon": 23.519792769220146,
+          "house": "House1"
+        },
+        {
+          "id": "Pholus",
+          "lon": 64.87107488475232,
+          "sign": "Gemini",
+          "signlon": 4.871074884752318,
+          "house": "House2"
+        },
+        {
+          "id": "Chiron",
+          "lon": 89.97508873074774,
+          "sign": "Gemini",
+          "signlon": 29.975088730747743,
+          "house": "House2"
+        },
+        {
+          "id": "IC",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "house": "House4"
+        },
+        {
+          "id": "Intp_Apog",
+          "lon": 157.104796665082,
+          "sign": "Virgo",
+          "signlon": 7.104796665082006,
+          "house": "House5"
+        },
+        {
+          "id": "Dark Moon",
+          "lon": 159.46492199078514,
+          "sign": "Virgo",
+          "signlon": 9.464921990785143,
+          "house": "House5"
+        },
+        {
+          "id": "South Node",
+          "lon": 165.53640417533816,
+          "sign": "Virgo",
+          "signlon": 15.536404175338163,
+          "house": "House5"
+        },
+        {
+          "id": "Pluto",
+          "lon": 223.38837612694454,
+          "sign": "Scorpio",
+          "signlon": 13.388376126944536,
+          "house": "House7"
+        },
+        {
+          "id": "Desc",
+          "lon": 233.51979276922015,
+          "sign": "Scorpio",
+          "signlon": 23.519792769220146,
+          "house": "House7"
+        },
+        {
+          "id": "Moon",
+          "lon": 249.1400764989762,
+          "sign": "Sagittarius",
+          "signlon": 9.140076498976214,
+          "house": "House8"
+        },
+        {
+          "id": "Juno",
+          "lon": 266.6606549836086,
+          "sign": "Sagittarius",
+          "signlon": 26.660654983608595,
+          "house": "House8"
+        },
+        {
+          "id": "Uranus",
+          "lon": 271.1830764183251,
+          "sign": "Capricorn",
+          "signlon": 1.1830764183250722,
+          "house": "House9"
+        },
+        {
+          "id": "Saturn",
+          "lon": 273.2830290236352,
+          "sign": "Capricorn",
+          "signlon": 3.2830290236352084,
+          "house": "House9"
+        },
+        {
+          "id": "Neptune",
+          "lon": 279.92133284117233,
+          "sign": "Capricorn",
+          "signlon": 9.92133284117233,
+          "house": "House9"
+        },
+        {
+          "id": "SaturnMars",
+          "lon": 300.4479340776089,
+          "sign": "Aquarius",
+          "signlon": 0.44793407760892023,
+          "house": "House10"
+        },
+        {
+          "id": "Pallas",
+          "lon": 301.26156593426026,
+          "sign": "Aquarius",
+          "signlon": 1.2615659342602612,
+          "house": "House10"
+        },
+        {
+          "id": "Syzygy",
+          "lon": 307.6310425700713,
+          "sign": "Aquarius",
+          "signlon": 7.631042570071315,
+          "house": "House10"
+        },
+        {
+          "id": "Venus",
+          "lon": 310.09563733439677,
+          "sign": "Aquarius",
+          "signlon": 10.09563733439677,
+          "house": "House10"
+        },
+        {
+          "id": "Mercury",
+          "lon": 312.98410243447506,
+          "sign": "Aquarius",
+          "signlon": 12.984102434475062,
+          "house": "House10"
+        },
+        {
+          "id": "MC",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "house": "House10"
+        },
+        {
+          "id": "Sun",
+          "lon": 317.25567384422214,
+          "sign": "Aquarius",
+          "signlon": 17.255673844222144,
+          "house": "House10"
+        },
+        {
+          "id": "Mars",
+          "lon": 327.61283913158263,
+          "sign": "Aquarius",
+          "signlon": 27.612839131582632,
+          "house": "House10"
+        },
+        {
+          "id": "Pars Fortuna",
+          "lon": 345.4041954239742,
+          "sign": "Pisces",
+          "signlon": 15.404195423974215,
+          "house": "House11"
+        },
+        {
+          "id": "North Node",
+          "lon": 345.53640417533813,
+          "sign": "Pisces",
+          "signlon": 15.536404175338134,
+          "house": "House11"
+        },
+        {
+          "id": "Vesta",
+          "lon": 355.9283930714124,
+          "sign": "Pisces",
+          "signlon": 25.928393071412415,
+          "house": "House11"
+        },
+        {
+          "id": "Ceres",
+          "lon": 357.6786120053871,
+          "sign": "Pisces",
+          "signlon": 27.678612005387095,
+          "house": "House11"
+        },
+        {
+          "id": "JupiterVenus",
+          "lon": 359.5861271481009,
+          "sign": "Pisces",
+          "signlon": 29.5861271481009,
+          "house": "House11"
+        }
+      ],
+      "angles": null
+    },
+    {
+      "id": "polar-b-placidus",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "75n00",
+          "lon": "119e19"
+        },
+        "hsys": 3,
+        "relative": 1,
+        "zodiacal": 0,
+        "siderealAyanamsa": ""
+      },
+      "note": "星盘B在所选宫制下处于极区无解,两盘统一改用 Porphyry 合出组合宫头",
+      "chartHsys": "Porphyrius",
+      "houses": [
+        {
+          "id": "House12",
+          "lon": 37.428041532980046,
+          "sign": "Taurus",
+          "signlon": 7.428041532980046,
+          "size": 41.2476136185267,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House1",
+          "lon": 78.67565515150675,
+          "sign": "Gemini",
+          "signlon": 18.675655151506746,
+          "size": 18.752386381473357,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House2",
+          "lon": 97.4280415329801,
+          "sign": "Cancer",
+          "signlon": 7.428041532980103,
+          "size": 18.752386381473343,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House3",
+          "lon": 116.18042791445345,
+          "sign": "Cancer",
+          "signlon": 26.180427914453446,
+          "size": 18.752386381473343,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House4",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "size": 41.24761361852666,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House5",
+          "lon": 176.18042791445345,
+          "sign": "Virgo",
+          "signlon": 26.180427914453446,
+          "size": 41.24761361852663,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House6",
+          "lon": 217.42804153298007,
+          "sign": "Scorpio",
+          "signlon": 7.428041532980075,
+          "size": 41.247613618526685,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House7",
+          "lon": 258.67565515150676,
+          "sign": "Sagittarius",
+          "signlon": 18.67565515150676,
+          "size": 18.752386381473343,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House8",
+          "lon": 277.4280415329801,
+          "sign": "Capricorn",
+          "signlon": 7.428041532980103,
+          "size": 18.752386381473343,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House9",
+          "lon": 296.18042791445345,
+          "sign": "Capricorn",
+          "signlon": 26.180427914453446,
+          "size": 18.752386381473343,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House10",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "size": 41.24761361852666,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House11",
+          "lon": 356.18042791445345,
+          "sign": "Pisces",
+          "signlon": 26.180427914453446,
+          "size": 41.2476136185266,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Intp_Perg",
+          "lon": 3.584700336080118,
+          "sign": "Aries",
+          "signlon": 3.584700336080118,
+          "house": "House11"
+        },
+        {
+          "id": "Pars Fortuna",
+          "lon": 10.56005780626083,
+          "sign": "Aries",
+          "signlon": 10.56005780626083,
+          "house": "House11"
+        },
+        {
+          "id": "MoonSun",
+          "lon": 13.197875171599208,
+          "sign": "Aries",
+          "signlon": 13.197875171599208,
+          "house": "House11"
+        },
+        {
+          "id": "Purple Clouds",
+          "lon": 42.16372651312466,
+          "sign": "Taurus",
+          "signlon": 12.163726513124658,
+          "house": "House12"
+        },
+        {
+          "id": "Jupiter",
+          "lon": 49.07661696180497,
+          "sign": "Taurus",
+          "signlon": 19.076616961804973,
+          "house": "House12"
+        },
+        {
+          "id": "Pholus",
+          "lon": 64.87107488475232,
+          "sign": "Gemini",
+          "signlon": 4.871074884752318,
+          "house": "House12"
+        },
+        {
+          "id": "Asc",
+          "lon": 78.67565515150675,
+          "sign": "Gemini",
+          "signlon": 18.675655151506746,
+          "house": "House1"
+        },
+        {
+          "id": "Chiron",
+          "lon": 89.97508873074774,
+          "sign": "Gemini",
+          "signlon": 29.975088730747743,
+          "house": "House1"
+        },
+        {
+          "id": "IC",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "house": "House4"
+        },
+        {
+          "id": "Intp_Apog",
+          "lon": 157.104796665082,
+          "sign": "Virgo",
+          "signlon": 7.104796665082006,
+          "house": "House4"
+        },
+        {
+          "id": "Dark Moon",
+          "lon": 159.46492199078514,
+          "sign": "Virgo",
+          "signlon": 9.464921990785143,
+          "house": "House4"
+        },
+        {
+          "id": "South Node",
+          "lon": 165.53640417533816,
+          "sign": "Virgo",
+          "signlon": 15.536404175338163,
+          "house": "House4"
+        },
+        {
+          "id": "Pluto",
+          "lon": 223.38837612694454,
+          "sign": "Scorpio",
+          "signlon": 13.388376126944536,
+          "house": "House6"
+        },
+        {
+          "id": "Moon",
+          "lon": 249.1400764989762,
+          "sign": "Sagittarius",
+          "signlon": 9.140076498976214,
+          "house": "House6"
+        },
+        {
+          "id": "Desc",
+          "lon": 258.67565515150676,
+          "sign": "Sagittarius",
+          "signlon": 18.67565515150676,
+          "house": "House7"
+        },
+        {
+          "id": "Juno",
+          "lon": 266.6606549836086,
+          "sign": "Sagittarius",
+          "signlon": 26.660654983608595,
+          "house": "House7"
+        },
+        {
+          "id": "Uranus",
+          "lon": 271.1830764183251,
+          "sign": "Capricorn",
+          "signlon": 1.1830764183250722,
+          "house": "House7"
+        },
+        {
+          "id": "Saturn",
+          "lon": 273.2830290236352,
+          "sign": "Capricorn",
+          "signlon": 3.2830290236352084,
+          "house": "House8"
+        },
+        {
+          "id": "Neptune",
+          "lon": 279.92133284117233,
+          "sign": "Capricorn",
+          "signlon": 9.92133284117233,
+          "house": "House8"
+        },
+        {
+          "id": "SaturnMars",
+          "lon": 300.4479340776089,
+          "sign": "Aquarius",
+          "signlon": 0.44793407760892023,
+          "house": "House9"
+        },
+        {
+          "id": "Pallas",
+          "lon": 301.26156593426026,
+          "sign": "Aquarius",
+          "signlon": 1.2615659342602612,
+          "house": "House9"
+        },
+        {
+          "id": "Syzygy",
+          "lon": 307.6310425700713,
+          "sign": "Aquarius",
+          "signlon": 7.631042570071315,
+          "house": "House9"
+        },
+        {
+          "id": "Venus",
+          "lon": 310.09563733439677,
+          "sign": "Aquarius",
+          "signlon": 10.09563733439677,
+          "house": "House10"
+        },
+        {
+          "id": "Mercury",
+          "lon": 312.98410243447506,
+          "sign": "Aquarius",
+          "signlon": 12.984102434475062,
+          "house": "House10"
+        },
+        {
+          "id": "MC",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "house": "House10"
+        },
+        {
+          "id": "Sun",
+          "lon": 317.25567384422214,
+          "sign": "Aquarius",
+          "signlon": 17.255673844222144,
+          "house": "House10"
+        },
+        {
+          "id": "Mars",
+          "lon": 327.61283913158263,
+          "sign": "Aquarius",
+          "signlon": 27.612839131582632,
+          "house": "House10"
+        },
+        {
+          "id": "North Node",
+          "lon": 345.53640417533813,
+          "sign": "Pisces",
+          "signlon": 15.536404175338134,
+          "house": "House10"
+        },
+        {
+          "id": "Vesta",
+          "lon": 355.9283930714124,
+          "sign": "Pisces",
+          "signlon": 25.928393071412415,
+          "house": "House11"
+        },
+        {
+          "id": "Ceres",
+          "lon": 357.6786120053871,
+          "sign": "Pisces",
+          "signlon": 27.678612005387095,
+          "house": "House11"
+        },
+        {
+          "id": "JupiterVenus",
+          "lon": 359.5861271481009,
+          "sign": "Pisces",
+          "signlon": 29.5861271481009,
+          "house": "House11"
+        }
+      ],
+      "angles": null
+    },
+    {
+      "id": "polar-a-placidus",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "75n00",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 3,
+        "relative": 1,
+        "zodiacal": 0,
+        "siderealAyanamsa": ""
+      },
+      "note": "星盘A在所选宫制下处于极区无解,两盘统一改用 Porphyry 合出组合宫头",
+      "chartHsys": "Porphyrius",
+      "houses": [
+        {
+          "id": "House12",
+          "lon": 10.650178987813547,
+          "sign": "Aries",
+          "signlon": 10.650178987813547,
+          "size": 27.85868234594335,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House1",
+          "lon": 38.5088613337569,
+          "sign": "Taurus",
+          "signlon": 8.508861333756897,
+          "size": 32.14131765405662,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House2",
+          "lon": 70.65017898781352,
+          "sign": "Gemini",
+          "signlon": 10.650178987813518,
+          "size": 32.14131765405665,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House3",
+          "lon": 102.79149664187017,
+          "sign": "Cancer",
+          "signlon": 12.791496641870168,
+          "size": 32.14131765405662,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House4",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "size": 27.85868234594338,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House5",
+          "lon": 162.79149664187017,
+          "sign": "Virgo",
+          "signlon": 12.791496641870168,
+          "size": 27.85868234594338,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House6",
+          "lon": 190.65017898781355,
+          "sign": "Libra",
+          "signlon": 10.650178987813547,
+          "size": 27.858682345943407,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House7",
+          "lon": 218.50886133375695,
+          "sign": "Scorpio",
+          "signlon": 8.508861333756954,
+          "size": 32.141317654056564,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House8",
+          "lon": 250.65017898781352,
+          "sign": "Sagittarius",
+          "signlon": 10.650178987813518,
+          "size": 32.14131765405662,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House9",
+          "lon": 282.79149664187014,
+          "sign": "Capricorn",
+          "signlon": 12.79149664187014,
+          "size": 32.14131765405665,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House10",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "size": 27.85868234594335,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        },
+        {
+          "id": "House11",
+          "lon": 342.79149664187014,
+          "sign": "Pisces",
+          "signlon": 12.79149664187014,
+          "size": 27.858682345943407,
+          "hsys": "Porphyrius",
+          "hsysFallback": "Porphyry"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Intp_Perg",
+          "lon": 3.584700336080118,
+          "sign": "Aries",
+          "signlon": 3.584700336080118,
+          "house": "House11"
+        },
+        {
+          "id": "MoonSun",
+          "lon": 13.197875171599208,
+          "sign": "Aries",
+          "signlon": 13.197875171599208,
+          "house": "House12"
+        },
+        {
+          "id": "Asc",
+          "lon": 38.5088613337569,
+          "sign": "Taurus",
+          "signlon": 8.508861333756897,
+          "house": "House1"
+        },
+        {
+          "id": "Purple Clouds",
+          "lon": 42.16372651312466,
+          "sign": "Taurus",
+          "signlon": 12.163726513124658,
+          "house": "House1"
+        },
+        {
+          "id": "Jupiter",
+          "lon": 49.07661696180497,
+          "sign": "Taurus",
+          "signlon": 19.076616961804973,
+          "house": "House1"
+        },
+        {
+          "id": "Pholus",
+          "lon": 64.87107488475232,
+          "sign": "Gemini",
+          "signlon": 4.871074884752318,
+          "house": "House1"
+        },
+        {
+          "id": "Chiron",
+          "lon": 89.97508873074774,
+          "sign": "Gemini",
+          "signlon": 29.975088730747743,
+          "house": "House2"
+        },
+        {
+          "id": "IC",
+          "lon": 134.9328142959268,
+          "sign": "Leo",
+          "signlon": 14.93281429592679,
+          "house": "House4"
+        },
+        {
+          "id": "Intp_Apog",
+          "lon": 157.104796665082,
+          "sign": "Virgo",
+          "signlon": 7.104796665082006,
+          "house": "House4"
+        },
+        {
+          "id": "Dark Moon",
+          "lon": 159.46492199078514,
+          "sign": "Virgo",
+          "signlon": 9.464921990785143,
+          "house": "House5"
+        },
+        {
+          "id": "South Node",
+          "lon": 165.53640417533816,
+          "sign": "Virgo",
+          "signlon": 15.536404175338163,
+          "house": "House5"
+        },
+        {
+          "id": "Desc",
+          "lon": 218.5088613337569,
+          "sign": "Scorpio",
+          "signlon": 8.508861333756897,
+          "house": "House7"
+        },
+        {
+          "id": "Pluto",
+          "lon": 223.38837612694454,
+          "sign": "Scorpio",
+          "signlon": 13.388376126944536,
+          "house": "House7"
+        },
+        {
+          "id": "Moon",
+          "lon": 249.1400764989762,
+          "sign": "Sagittarius",
+          "signlon": 9.140076498976214,
+          "house": "House8"
+        },
+        {
+          "id": "Juno",
+          "lon": 266.6606549836086,
+          "sign": "Sagittarius",
+          "signlon": 26.660654983608595,
+          "house": "House8"
+        },
+        {
+          "id": "Uranus",
+          "lon": 271.1830764183251,
+          "sign": "Capricorn",
+          "signlon": 1.1830764183250722,
+          "house": "House8"
+        },
+        {
+          "id": "Saturn",
+          "lon": 273.2830290236352,
+          "sign": "Capricorn",
+          "signlon": 3.2830290236352084,
+          "house": "House8"
+        },
+        {
+          "id": "Neptune",
+          "lon": 279.92133284117233,
+          "sign": "Capricorn",
+          "signlon": 9.92133284117233,
+          "house": "House9"
+        },
+        {
+          "id": "Pars Fortuna",
+          "lon": 282.0790668638534,
+          "sign": "Capricorn",
+          "signlon": 12.079066863853427,
+          "house": "House9"
+        },
+        {
+          "id": "SaturnMars",
+          "lon": 300.4479340776089,
+          "sign": "Aquarius",
+          "signlon": 0.44793407760892023,
+          "house": "House9"
+        },
+        {
+          "id": "Pallas",
+          "lon": 301.26156593426026,
+          "sign": "Aquarius",
+          "signlon": 1.2615659342602612,
+          "house": "House9"
+        },
+        {
+          "id": "Syzygy",
+          "lon": 307.6310425700713,
+          "sign": "Aquarius",
+          "signlon": 7.631042570071315,
+          "house": "House9"
+        },
+        {
+          "id": "Venus",
+          "lon": 310.09563733439677,
+          "sign": "Aquarius",
+          "signlon": 10.09563733439677,
+          "house": "House10"
+        },
+        {
+          "id": "Mercury",
+          "lon": 312.98410243447506,
+          "sign": "Aquarius",
+          "signlon": 12.984102434475062,
+          "house": "House10"
+        },
+        {
+          "id": "MC",
+          "lon": 314.9328142959268,
+          "sign": "Aquarius",
+          "signlon": 14.93281429592679,
+          "house": "House10"
+        },
+        {
+          "id": "Sun",
+          "lon": 317.25567384422214,
+          "sign": "Aquarius",
+          "signlon": 17.255673844222144,
+          "house": "House10"
+        },
+        {
+          "id": "Mars",
+          "lon": 327.61283913158263,
+          "sign": "Aquarius",
+          "signlon": 27.612839131582632,
+          "house": "House10"
+        },
+        {
+          "id": "North Node",
+          "lon": 345.53640417533813,
+          "sign": "Pisces",
+          "signlon": 15.536404175338134,
+          "house": "House11"
+        },
+        {
+          "id": "Vesta",
+          "lon": 355.9283930714124,
+          "sign": "Pisces",
+          "signlon": 25.928393071412415,
+          "house": "House11"
+        },
+        {
+          "id": "Ceres",
+          "lon": 357.6786120053871,
+          "sign": "Pisces",
+          "signlon": 27.678612005387095,
+          "house": "House11"
+        },
+        {
+          "id": "JupiterVenus",
+          "lon": 359.5861271481009,
+          "sign": "Pisces",
+          "signlon": 29.5861271481009,
+          "house": "House11"
+        }
+      ],
+      "angles": null
+    },
+    {
+      "id": "different-hemispheres",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "33s52",
+          "lon": "151e12"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+00:00",
+          "lat": "51n30",
+          "lon": "0w08"
+        },
+        "hsys": 1,
+        "relative": 1,
+        "zodiacal": 0,
+        "siderealAyanamsa": ""
+      },
+      "note": null,
+      "chartHsys": "Alcabitus",
+      "houses": [
+        {
+          "id": "House11",
+          "lon": 5.892402327273487,
+          "sign": "Aries",
+          "signlon": 5.892402327273487,
+          "size": 34.18638512319317,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House12",
+          "lon": 40.078787450466656,
+          "sign": "Taurus",
+          "signlon": 10.078787450466656,
+          "size": 32.881998721708875,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House1",
+          "lon": 72.96078617217553,
+          "sign": "Gemini",
+          "signlon": 12.960786172175531,
+          "size": 25.856634438567,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House2",
+          "lon": 98.81742061074253,
+          "sign": "Cancer",
+          "signlon": 8.81742061074253,
+          "size": 25.406700624697194,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House3",
+          "lon": 124.22412123543972,
+          "sign": "Leo",
+          "signlon": 4.224121235439725,
+          "size": 26.308994267036184,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House4",
+          "lon": 150.5331155024759,
+          "sign": "Virgo",
+          "signlon": 0.5331155024759084,
+          "size": 35.359286824797636,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House5",
+          "lon": 185.89240232727354,
+          "sign": "Libra",
+          "signlon": 5.892402327273544,
+          "size": 34.186385123193105,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House6",
+          "lon": 220.07878745046665,
+          "sign": "Scorpio",
+          "signlon": 10.078787450466649,
+          "size": 32.8819987217089,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House7",
+          "lon": 252.96078617217555,
+          "sign": "Sagittarius",
+          "signlon": 12.960786172175546,
+          "size": 25.856634438567,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House8",
+          "lon": 278.81742061074254,
+          "sign": "Capricorn",
+          "signlon": 8.817420610742545,
+          "size": 25.40670062469718,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House9",
+          "lon": 304.2241212354397,
+          "sign": "Aquarius",
+          "signlon": 4.224121235439725,
+          "size": 26.308994267036155,
+          "hsys": "Alcabitus"
+        },
+        {
+          "id": "House10",
+          "lon": 330.5331155024759,
+          "sign": "Pisces",
+          "signlon": 0.53311550247588,
+          "size": 35.35928682479761,
+          "hsys": "Alcabitus"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Intp_Perg",
+          "lon": 3.5561157959457432,
+          "sign": "Aries",
+          "signlon": 3.5561157959457432,
+          "house": "House11"
+        },
+        {
+          "id": "Pars Fortuna",
+          "lon": 6.818021774684382,
+          "sign": "Aries",
+          "signlon": 6.818021774684382,
+          "house": "House11"
+        },
+        {
+          "id": "MoonSun",
+          "lon": 14.350330580275113,
+          "sign": "Aries",
+          "signlon": 14.350330580275113,
+          "house": "House11"
+        },
+        {
+          "id": "Purple Clouds",
+          "lon": 42.16959346169338,
+          "sign": "Taurus",
+          "signlon": 12.169593461693381,
+          "house": "House12"
+        },
+        {
+          "id": "Jupiter",
+          "lon": 49.11675545371113,
+          "sign": "Taurus",
+          "signlon": 19.11675545371113,
+          "house": "House12"
+        },
+        {
+          "id": "Pholus",
+          "lon": 64.88548354563291,
+          "sign": "Gemini",
+          "signlon": 4.885483545632908,
+          "house": "House12"
+        },
+        {
+          "id": "Asc",
+          "lon": 72.96078617217553,
+          "sign": "Gemini",
+          "signlon": 12.960786172175531,
+          "house": "House1"
+        },
+        {
+          "id": "Chiron",
+          "lon": 89.97970211117824,
+          "sign": "Gemini",
+          "signlon": 29.97970211117824,
+          "house": "House1"
+        },
+        {
+          "id": "IC",
+          "lon": 150.53311550247588,
+          "sign": "Virgo",
+          "signlon": 0.53311550247588,
+          "house": "House4"
+        },
+        {
+          "id": "Intp_Apog",
+          "lon": 157.14063991728833,
+          "sign": "Virgo",
+          "signlon": 7.1406399172883255,
+          "house": "House4"
+        },
+        {
+          "id": "Dark Moon",
+          "lon": 159.48359336904872,
+          "sign": "Virgo",
+          "signlon": 9.48359336904872,
+          "house": "House4"
+        },
+        {
+          "id": "South Node",
+          "lon": 165.52757182690428,
+          "sign": "Virgo",
+          "signlon": 15.527571826904278,
+          "house": "House4"
+        },
+        {
+          "id": "Pluto",
+          "lon": 223.38549415815126,
+          "sign": "Scorpio",
+          "signlon": 13.38549415815126,
+          "house": "House6"
+        },
+        {
+          "id": "Moon",
+          "lon": 251.27894838152957,
+          "sign": "Sagittarius",
+          "signlon": 11.278948381529574,
+          "house": "House7"
+        },
+        {
+          "id": "Desc",
+          "lon": 252.96078617217552,
+          "sign": "Sagittarius",
+          "signlon": 12.960786172175517,
+          "house": "House7"
+        },
+        {
+          "id": "Juno",
+          "lon": 266.72136721458315,
+          "sign": "Sagittarius",
+          "signlon": 26.721367214583154,
+          "house": "House7"
+        },
+        {
+          "id": "Uranus",
+          "lon": 271.1855299165991,
+          "sign": "Capricorn",
+          "signlon": 1.18552991659908,
+          "house": "House7"
+        },
+        {
+          "id": "Saturn",
+          "lon": 273.2874254367987,
+          "sign": "Capricorn",
+          "signlon": 3.287425436798685,
+          "house": "House7"
+        },
+        {
+          "id": "Neptune",
+          "lon": 279.92368651126105,
+          "sign": "Capricorn",
+          "signlon": 9.923686511261053,
+          "house": "House8"
+        },
+        {
+          "id": "SaturnMars",
+          "lon": 300.5068203748091,
+          "sign": "Aquarius",
+          "signlon": 0.5068203748090809,
+          "house": "House9"
+        },
+        {
+          "id": "Pallas",
+          "lon": 301.27133720223287,
+          "sign": "Aquarius",
+          "signlon": 1.2713372022328713,
+          "house": "House9"
+        },
+        {
+          "id": "Syzygy",
+          "lon": 307.6310447604618,
+          "sign": "Aquarius",
+          "signlon": 7.631044760461805,
+          "house": "House9"
+        },
+        {
+          "id": "Venus",
+          "lon": 310.2928551824946,
+          "sign": "Aquarius",
+          "signlon": 10.292855182494577,
+          "house": "House9"
+        },
+        {
+          "id": "Mercury",
+          "lon": 313.02375010127037,
+          "sign": "Aquarius",
+          "signlon": 13.023750101270366,
+          "house": "House9"
+        },
+        {
+          "id": "Sun",
+          "lon": 317.4217127790207,
+          "sign": "Aquarius",
+          "signlon": 17.42171277902071,
+          "house": "House9"
+        },
+        {
+          "id": "Mars",
+          "lon": 327.7262153128194,
+          "sign": "Aquarius",
+          "signlon": 27.72621531281942,
+          "house": "House10"
+        },
+        {
+          "id": "MC",
+          "lon": 330.5331155024759,
+          "sign": "Pisces",
+          "signlon": 0.53311550247588,
+          "house": "House10"
+        },
+        {
+          "id": "North Node",
+          "lon": 345.52757182690425,
+          "sign": "Pisces",
+          "signlon": 15.52757182690425,
+          "house": "House10"
+        },
+        {
+          "id": "Vesta",
+          "lon": 355.9969983479011,
+          "sign": "Pisces",
+          "signlon": 25.996998347901126,
+          "house": "House10"
+        },
+        {
+          "id": "Ceres",
+          "lon": 357.71810133088104,
+          "sign": "Pisces",
+          "signlon": 27.71810133088104,
+          "house": "House10"
+        },
+        {
+          "id": "JupiterVenus",
+          "lon": 359.7048053181029,
+          "sign": "Pisces",
+          "signlon": 29.7048053181029,
+          "house": "House10"
+        }
+      ],
+      "angles": null
+    }
+  ]
+}

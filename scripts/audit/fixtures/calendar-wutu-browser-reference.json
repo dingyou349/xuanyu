@@ -1,0 +1,46 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙黄历模块，通书择日切换天元乌兔，选 2026-11-20 取该日所属农历月全部 30 日。值星备注保留星阙的上吉与次吉。"
+  },
+  "clock": "2026-11-20T03:29:24.000Z",
+  "profile": {
+    "name": "历法合成样例",
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:29:24",
+    "zone": "+08:00",
+    "latitude": 26.066666666666666,
+    "longitude": 119.31666666666666,
+    "cityName": "福州"
+  },
+  "preferences": {
+    "horosa.calendar.tongshu": {
+      "school": "wutu"
+    }
+  },
+  "cases": {
+    "tongshu": {
+      "root": "[aria-label='乌兔逐日值星']",
+      "fields": [
+        {
+          "selector": "tbody > tr > td:nth-child(1)",
+          "read": "text-sequence",
+          "expected": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14\n15\n16\n17\n18\n19\n20\n21\n22\n23\n24\n25\n26\n27\n28\n29\n30"
+        },
+        {
+          "selector": "tbody > tr > td:nth-child(2)",
+          "read": "text-sequence",
+          "expected": "丁亥\n戊子\n己丑\n庚寅\n辛卯\n壬辰\n癸巳\n甲午\n乙未\n丙申\n丁酉\n戊戌\n己亥\n庚子\n辛丑\n壬寅\n癸卯\n甲辰\n乙巳\n丙午\n丁未\n戊申\n己酉\n庚戌\n辛亥\n壬子\n癸丑\n甲寅\n乙卯\n丙辰"
+        },
+        {
+          "selector": "tbody > tr > td:nth-child(3)",
+          "read": "text-sequence",
+          "expected": "太阴（太阴·次吉）\n木星\n计都\n土星\n罗喉\n金星\n太阳（太阳·上吉）\n火星\n水星\n太阴（太阴·次吉）\n木星\n计都\n土星\n罗喉\n金星\n太阳（太阳·上吉）\n火星\n水星\n太阴（太阴·次吉）\n木星\n计都\n土星\n罗喉\n金星\n太阳（太阳·上吉）\n火星\n水星\n太阴（太阴·次吉）\n木星\n计都"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1160 @@
+{
+  "provenance": "Original fixed text and static catalogs only; contains no chart answers",
+  "sourceHashes": {
+    "astropy/astrostudy/india/yoga_engine.py": "a5b9511654249e6fa2bb40a92baa852e2aa203c0eb5a3ac299f903845340020e"
+  },
+  "catalog": {
+    "605": {
+      "name": "Yogakaraka Planet",
+      "zhName": "瑜伽成就星",
+      "category": "Raja",
+      "result": "该星是本上升的关键成就星，其大运/小运常触发地位、事业与人生结构性机会。",
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "yogakaraka"
+      ]
+    },
+    "654": {
+      "id": "strong_second_lord_dhana",
+      "name": "Strong 2nd Lord Dhana Yoga",
+      "zhName": "二宫主财富瑜伽",
+      "category": "Dhana",
+      "result": "第2宫主强或得木星支持，有助于收入、家族资源、储蓄与语言带财。",
+      "sources": [
+        "BPHS",
+        "Modern"
+      ],
+      "tags": [
+        "wealth",
+        "second_lord"
+      ]
+    },
+    "795": {
+      "id": "saraswati",
+      "name": "Saraswati Yoga",
+      "zhName": "辩才天瑜伽",
+      "category": "Benefic",
+      "evidence": [
+        "木/金/水分居角/三方/2 宫且木星有力"
+      ],
+      "result": "学识、艺术、辩才、写作与智慧卓越。",
+      "planets": [
+        "Jupiter",
+        "Venus",
+        "Mercury"
+      ],
+      "sources": [
+        "Phaladeepika",
+        "JatakaParijata"
+      ],
+      "tags": [
+        "jupiter",
+        "venus",
+        "mercury"
+      ]
+    },
+    "833": {
+      "id": "nabhasa_rajju",
+      "name": "Rajju Yoga",
+      "zhName": "绳索瑜伽",
+      "category": "Nabhasa",
+      "score": 48,
+      "evidence": [
+        "七曜皆在活动星座"
+      ],
+      "result": "主移动、旅行、变化和主动开拓的人生模式。",
+      "planets": [
+        "Sun",
+        "Moon",
+        "Mars",
+        "Mercury",
+        "Jupiter",
+        "Venus",
+        "Saturn"
+      ],
+      "houses": [],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "modifiers": [],
+      "tags": [
+        "nabhasa"
+      ]
+    },
+    "835": {
+      "id": "nabhasa_musala",
+      "name": "Musala Yoga",
+      "zhName": "杵瑜伽",
+      "category": "Nabhasa",
+      "score": 48,
+      "evidence": [
+        "七曜皆在固定星座"
+      ],
+      "result": "主稳定、积累、固执、产业和长期结构。",
+      "planets": [
+        "Sun",
+        "Moon",
+        "Mars",
+        "Mercury",
+        "Jupiter",
+        "Venus",
+        "Saturn"
+      ],
+      "houses": [],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "modifiers": [],
+      "tags": [
+        "nabhasa"
+      ]
+    },
+    "837": {
+      "id": "nabhasa_nala",
+      "name": "Nala Yoga",
+      "zhName": "芦管瑜伽",
+      "category": "Nabhasa",
+      "score": 48,
+      "evidence": [
+        "七曜皆在双体星座"
+      ],
+      "result": "主适应、学习、多重路径和弹性。",
+      "planets": [
+        "Sun",
+        "Moon",
+        "Mars",
+        "Mercury",
+        "Jupiter",
+        "Venus",
+        "Saturn"
+      ],
+      "houses": [],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "modifiers": [],
+      "tags": [
+        "nabhasa"
+      ]
+    },
+    "843": {
+      "id": "nabhasa_mala",
+      "name": "Mala Yoga",
+      "zhName": "花鬘瑜伽",
+      "category": "Nabhasa",
+      "evidence": [
+        "吉星占据角宫，且角宫少凶星干扰"
+      ],
+      "result": "主舒适、名声、品德与社会支持。",
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "tags": [
+        "nabhasa",
+        "benefic"
+      ]
+    },
+    "845": {
+      "id": "nabhasa_sarpa",
+      "name": "Sarpa Yoga",
+      "zhName": "蛇瑜伽",
+      "category": "Nabhasa",
+      "evidence": [
+        "凶星占据角宫，且角宫缺少吉星平衡"
+      ],
+      "result": "主压力、斗争、警觉和人生紧张感；强盘可转为竞争力。",
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "tags": [
+        "nabhasa",
+        "challenge"
+      ]
+    },
+    "858": {
+      "category": "Nabhasa",
+      "planets": [
+        "Sun",
+        "Moon",
+        "Mars",
+        "Mercury",
+        "Jupiter",
+        "Venus",
+        "Saturn"
+      ],
+      "houses": [],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "modifiers": [],
+      "tags": [
+        "nabhasa",
+        "sankhya",
+        "distribution"
+      ]
+    },
+    "911": {
+      "category": "Aakriti",
+      "planets": [
+        "Sun",
+        "Moon",
+        "Mars",
+        "Mercury",
+        "Jupiter",
+        "Venus",
+        "Saturn"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "modifiers": []
+    },
+    "1042": {
+      "id": "kuja_dosha",
+      "name": "Kuja / Manglik Dosha",
+      "zhName": "火星婚配煞",
+      "category": "Challenge",
+      "result": "婚配与关系中火星能量较强，需看第7宫、金星、木星和婚配盘是否缓解。",
+      "planets": [
+        "Mars"
+      ],
+      "houses": [],
+      "sources": [
+        "Modern",
+        "BPHS"
+      ],
+      "tags": [
+        "marriage",
+        "mars"
+      ]
+    },
+    "1058": {
+      "id": "surya_grahana",
+      "name": "Surya Grahana Yoga",
+      "zhName": "日蚀瑜伽",
+      "category": "Challenge",
+      "score": 44,
+      "result": "太阳受节点吞食，常提示父亲、权威、自我表达或名誉议题需要净化。",
+      "sources": [
+        "Modern",
+        "BPHS"
+      ],
+      "tags": [
+        "eclipse",
+        "node"
+      ]
+    },
+    "1074": {
+      "id": "chandra_grahana",
+      "name": "Chandra Grahana Yoga",
+      "zhName": "月蚀瑜伽",
+      "category": "Challenge",
+      "score": 44,
+      "result": "月亮受节点吞食，常提示情绪、安全感、母亲或公众关系议题需要调节。",
+      "sources": [
+        "Modern",
+        "BPHS"
+      ],
+      "tags": [
+        "eclipse",
+        "node"
+      ]
+    },
+    "1091": {
+      "id": "papa_kartari_lagna",
+      "name": "Papa Kartari Yoga around Lagna",
+      "zhName": "上升凶夹瑜伽",
+      "category": "Challenge",
+      "score": 48,
+      "evidence": [
+        "上升第2宫和第12宫皆由凶星夹持"
+      ],
+      "result": "上升被凶星夹制，主压力、受限和外界逼迫；若上升主强可转化为韧性。",
+      "houses": [
+        2,
+        12
+      ],
+      "sources": [
+        "BPHS",
+        "Modern"
+      ],
+      "tags": [
+        "kartari",
+        "lagna"
+      ]
+    },
+    "1106": {
+      "id": "shubha_kartari_lagna",
+      "name": "Shubha Kartari Yoga around Lagna",
+      "zhName": "上升吉夹瑜伽",
+      "category": "Support",
+      "evidence": [
+        "上升第2宫和第12宫皆由吉星夹持"
+      ],
+      "result": "上升被吉星保护，增强外部支持、恢复力、形象与人生承接力。",
+      "houses": [
+        2,
+        12
+      ],
+      "sources": [
+        "BPHS",
+        "Modern"
+      ],
+      "tags": [
+        "kartari",
+        "lagna"
+      ]
+    },
+    "1121": {
+      "id": "kala_sarpa",
+      "name": "Kala Sarpa Yoga",
+      "zhName": "时蛇瑜伽",
+      "category": "Challenge",
+      "score": 40,
+      "evidence": [
+        "七曜集中在罗睺-计都轴的一侧"
+      ],
+      "result": "现代实践常用的节点轴集中格局，提示人生议题受节点轴强烈牵引；经典争议较多，需谨慎使用。",
+      "planets": [
+        "North Node",
+        "South Node"
+      ],
+      "houses": [],
+      "sources": [
+        "Modern"
+      ],
+      "modifiers": [],
+      "tags": [
+        "node",
+        "contested"
+      ]
+    },
+    "366": {
+      "id": "gaja_kesari",
+      "name": "Gaja Kesari Yoga",
+      "zhName": "象狮瑜伽",
+      "category": "Lunar",
+      "result": "增强名望、智慧、保护力、善行和社会支持；需看月亮与木星强弱。",
+      "planets": [
+        "Moon",
+        "Jupiter"
+      ],
+      "sources": [
+        "BPHS",
+        "JatakaParijata"
+      ],
+      "tags": [
+        "moon",
+        "jupiter",
+        "kendra"
+      ]
+    },
+    "382": {
+      "id": "chandra_mangala",
+      "name": "Chandra Mangala Yoga",
+      "zhName": "月火瑜伽",
+      "category": "Lunar",
+      "result": "增强交易、行动、财务动机和执行力；情绪急切时也易带来冲动。",
+      "planets": [
+        "Moon",
+        "Mars"
+      ],
+      "sources": [
+        "Phaladeepika",
+        "Modern"
+      ],
+      "tags": [
+        "moon",
+        "mars"
+      ]
+    },
+    "399": {
+      "id": "durudhara",
+      "name": "Durudhara Yoga",
+      "zhName": "双夹月瑜伽",
+      "category": "Lunar",
+      "result": "月亮两侧有星体支撑，常主资源、表达、保护与较稳定的生活结构。",
+      "houses": [
+        2,
+        12
+      ],
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "moon",
+        "flanking"
+      ]
+    },
+    "464": {
+      "id": "sakata",
+      "name": "Sakata Yoga",
+      "zhName": "车轮瑜伽",
+      "category": "Challenge",
+      "score": 38,
+      "result": "提示起伏、周期性波动和资源不稳定；若木星/月亮强或受吉星支撑则减轻。",
+      "planets": [
+        "Moon",
+        "Jupiter"
+      ],
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "moon",
+        "jupiter",
+        "challenge"
+      ]
+    },
+    "482": {
+      "id": "chandra_adhi",
+      "name": "Chandra Adhi Yoga",
+      "zhName": "月亮阿迪瑜伽",
+      "category": "Lunar",
+      "result": "有助于被保护、得到顾问/贵人/制度资源，并提升社会应对能力。",
+      "houses": [
+        6,
+        7,
+        8
+      ],
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "moon",
+        "benefic"
+      ]
+    },
+    "503": {
+      "id": "budha_aditya",
+      "name": "Budha-Aditya Yoga",
+      "zhName": "日水瑜伽",
+      "category": "Solar",
+      "result": "增强学习、表达、分析、行政与商业理解力；过近时需看水星是否被太阳压制。",
+      "planets": [
+        "Sun",
+        "Mercury"
+      ],
+      "sources": [
+        "Modern",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "sun",
+        "mercury"
+      ]
+    },
+    "518": {
+      "id": "vesi",
+      "name": "Vesi Yoga",
+      "zhName": "日二瑜伽",
+      "category": "Solar",
+      "result": "太阳前方有星体承接，增强主动表达、事业动机与自我推进。",
+      "houses": [
+        2
+      ],
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "sun"
+      ]
+    },
+    "533": {
+      "id": "vosi",
+      "name": "Vosi Yoga",
+      "zhName": "日十二瑜伽",
+      "category": "Solar",
+      "result": "太阳后方有星体铺垫，增强准备、隐性资源、幕后判断与自我约束。",
+      "houses": [
+        12
+      ],
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "sun"
+      ]
+    },
+    "548": {
+      "id": "ubhayachari",
+      "name": "Ubhayachari Yoga",
+      "zhName": "日双夹瑜伽",
+      "category": "Solar",
+      "evidence": [
+        "太阳第2/12宫两侧皆有星体"
+      ],
+      "result": "太阳两侧有支撑，增强领导、名誉、行动节律和事业承载力。",
+      "houses": [
+        2,
+        12
+      ],
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "sun",
+        "flanking"
+      ]
+    },
+    "681": {
+      "category": "Viparita",
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "dusthana",
+        "reversal"
+      ]
+    },
+    "769": {
+      "name": "Neecha Bhanga Raja Yoga",
+      "zhName": "落陷取消王瑜伽",
+      "category": "Raja",
+      "result": "落陷被取消，常表现为先受挫后反弹；若取消条件强且相关大运触发，可形成上升与突破。",
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "debilitation",
+        "cancellation"
+      ]
+    },
+    "813": {
+      "id": "chamara",
+      "name": "Chamara Yoga",
+      "zhName": "拂尘瑜伽",
+      "category": "Benefic",
+      "result": "雄辩、学识、尊荣与长寿。",
+      "sources": [
+        "Phaladeepika"
+      ],
+      "tags": [
+        "benefic",
+        "kendra"
+      ]
+    },
+    "1147": {
+      "sources": [
+        "Modern",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "association"
+      ]
+    },
+    "1167": {
+      "name": "Pravrajya / Sanyasa Yoga",
+      "zhName": "出离瑜伽",
+      "category": "Spiritual",
+      "result": "多星聚集可形成强烈的人生焦点；若土星或第9/12宫参与，常带出出离、修行或非世俗路径。",
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "tags": [
+        "spiritual",
+        "cluster"
+      ]
+    },
+    "343": {
+      "category": "Pancha Mahapurusha",
+      "sources": [
+        "BPHS",
+        "BJ",
+        "Phaladeepika"
+      ]
+    },
+    "415": {
+      "id": "sunapha",
+      "name": "Sunapha Yoga",
+      "zhName": "月二瑜伽",
+      "category": "Lunar",
+      "result": "有助于自力、表达、财务能力和后天积累。",
+      "houses": [
+        2
+      ],
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "moon"
+      ]
+    },
+    "585": {
+      "name": "Kendra-Trikona Raja Yoga",
+      "zhName": "角宫三分主星王瑜伽",
+      "category": "Raja",
+      "result": "角宫主与三分宫主关联，主地位、机会、上升通道与可见成就；强弱取决于两星状态和大运触发。",
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "kendra",
+        "trikona"
+      ]
+    },
+    "632": {
+      "name": "Dhana Yoga",
+      "zhName": "财富瑜伽",
+      "category": "Dhana",
+      "result": "财富宫、福德宫与收益宫主星相连，增强积累、机会、资源流入和财务成长。",
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "wealth"
+      ]
+    },
+    "724": {
+      "result": "两颗宫主星交换星座，强力绑定其宫位事务；吉凶取决于涉及宫位和星体强弱。",
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "exchange"
+      ]
+    },
+    "430": {
+      "id": "anapha",
+      "name": "Anapha Yoga",
+      "zhName": "月十二瑜伽",
+      "category": "Lunar",
+      "result": "有助于内在涵养、独立性、节制和幕后资源。",
+      "houses": [
+        12
+      ],
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "moon"
+      ]
+    },
+    "449": {
+      "id": "kemadruma",
+      "name": "Kemadruma Yoga",
+      "zhName": "贫月瑜伽",
+      "category": "Challenge",
+      "score": 42,
+      "evidence": [
+        "月亮第2/12宫无非太阳星体，且月亮角宫缺少非节点支撑"
+      ],
+      "result": "提示情绪支持、资源承接或稳定感较弱；若月亮强、角宫强或有吉照，可明显减轻。",
+      "planets": [
+        "Moon"
+      ],
+      "houses": [],
+      "sources": [
+        "BPHS",
+        "Phaladeepika"
+      ],
+      "tags": [
+        "moon",
+        "challenge"
+      ]
+    },
+    "aakriti_sakata": {
+      "id": "aakriti_sakata",
+      "name": "Sakata Yoga",
+      "zhName": "车瑜伽",
+      "category": "Aakriti",
+      "result": "主多病、指甲难看、愚钝，缺亲少友，以拉车为生。Sakata 意为车。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "axis",
+        "pair"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_vihanga": {
+      "id": "aakriti_vihanga",
+      "name": "Vihanga Yoga",
+      "zhName": "鸟瑜伽",
+      "category": "Aakriti",
+      "result": "主好游荡，作信使，重情欲，不知羞且好争吵。Vihanga 意为鸟，亦作 Vihaga。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "axis",
+        "pair"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_gada": {
+      "id": "aakriti_gada",
+      "name": "Gada Yoga",
+      "zhName": "杵瑜伽",
+      "category": "Aakriti",
+      "result": "主有财富、黄金与珍宝，行祭祀之礼，通晓经论与歌乐。Gada 意为杵或棍棒。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "kendra",
+        "pair"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_sringataka": {
+      "id": "aakriti_sringataka",
+      "name": "Sringataka Yoga",
+      "zhName": "三叉路瑜伽",
+      "category": "Aakriti",
+      "result": "主安乐、为君王所喜，妻贤而己厌女色，富有。Sringataka 意为三岔路口。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "trikona"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_hala": {
+      "id": "aakriti_hala",
+      "name": "Hala Yoga",
+      "zhName": "犁瑜伽",
+      "category": "Aakriti",
+      "result": "主为农夫，食量大而贫困，为亲友所弃，忧苦不乐。Hala 意为犁。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "trikona-set"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_vajra": {
+      "id": "aakriti_vajra",
+      "name": "Vajra Yoga",
+      "zhName": "金刚瑜伽",
+      "category": "Aakriti",
+      "result": "主早年与晚年安乐，有勇力；福分一般但少欲，好争斗。Vajra 意为金刚石。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "kendra",
+        "benefic-malefic"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_yava": {
+      "id": "aakriti_yava",
+      "name": "Yava Yoga",
+      "zhName": "麦粒瑜伽",
+      "category": "Aakriti",
+      "result": "主守持戒律，中年安乐，有财富与佳儿，乐善而意志坚定。Yava 意为谷粒等。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "kendra",
+        "benefic-malefic"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_yupa": {
+      "id": "aakriti_yupa",
+      "name": "Yupa Yoga",
+      "zhName": "祭柱瑜伽",
+      "category": "Aakriti",
+      "result": "主有灵性智慧与祭祀之学，妻常相伴，具善性（sattwa），谨守一切戒律。Yupa 意为柱、尤指祭祀之柱。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "quad-run"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_sara": {
+      "id": "aakriti_sara",
+      "name": "Sara Yoga",
+      "zhName": "箭瑜伽",
+      "category": "Aakriti",
+      "result": "主造箭，掌牢狱，为猎人，食肉，且好施暴于人。Sara 意为箭。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "quad-run"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_sakti": {
+      "id": "aakriti_sakti",
+      "name": "Sakti Yoga",
+      "zhName": "力瑜伽",
+      "category": "Aakriti",
+      "result": "主不乐、清贫、不顺、卑微、慵懒、长寿而坚定，于战阵中心思敏锐。Sakti 意为力，亦为一种利器。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "quad-run"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_danda": {
+      "id": "aakriti_danda",
+      "name": "Danda Yoga",
+      "zhName": "杖瑜伽",
+      "category": "Aakriti",
+      "result": "主失妻丧子、为亲众所弃，常不乐而事奉卑劣之人。Danda 意为责罚之杖。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "quad-run"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_chakra": {
+      "id": "aakriti_chakra",
+      "name": "Chakra Yoga",
+      "zhName": "轮瑜伽",
+      "category": "Aakriti",
+      "result": "主为大帝，众王俯首、镶钻王冠触其足（万王朝拜）。Chakra 意为轮，Chakravarti 即转轮帝王。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "alternating"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 60
+    },
+    "aakriti_samudra": {
+      "id": "aakriti_samudra",
+      "name": "Samudra Yoga",
+      "zhName": "海瑜伽",
+      "category": "Aakriti",
+      "result": "主拥有大量财富与珍宝，享受奢华，亲善于人，福禄与显达皆稳固，性情温和。Samudra 意为海洋，亦为海神之名。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "alternating"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 58
+    },
+    "aakriti_kamala": {
+      "id": "aakriti_kamala",
+      "name": "Kamala Yoga",
+      "zhName": "莲花瑜伽",
+      "category": "Aakriti",
+      "result": "主为君王，品格刚强，有名望且长寿，纯净而多行善举。Kamala 意为莲花。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "kendra",
+        "all"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 58
+    },
+    "aakriti_vaapi": {
+      "id": "aakriti_vaapi",
+      "name": "Vaapi Yoga",
+      "zhName": "水池瑜伽",
+      "category": "Aakriti",
+      "result": "主心思善于积财，享有诸般安逸，可成君王。Vaapi 意为池塘、水井或蓄水之所。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "panapara-apoklima",
+        "all"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_nauka": {
+      "id": "aakriti_nauka",
+      "name": "Nauka Yoga",
+      "zhName": "舟瑜伽",
+      "category": "Aakriti",
+      "result": "主以水相关之事生财，多欲望，颇有名声，但奸狡、粗鲁而吝啬。Nauka 意为舟船。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "seven-run"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_koota": {
+      "id": "aakriti_koota",
+      "name": "Koota Yoga",
+      "zhName": "堡瑜伽",
+      "category": "Aakriti",
+      "result": "主作狱卒，好说谎，居于山岭与城堡，贫困而残酷。Koota 意为群，亦有他义。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "seven-run"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_chatra": {
+      "id": "aakriti_chatra",
+      "name": "Chatra Yoga",
+      "zhName": "伞瑜伽",
+      "category": "Aakriti",
+      "result": "主助益己之亲众，仁慈而为众王所喜，聪慧，早年与晚年安乐，且长寿。Chatra 意为伞。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "seven-run"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_chapa": {
+      "id": "aakriti_chapa",
+      "name": "Chapa Yoga",
+      "zhName": "弓瑜伽",
+      "category": "Aakriti",
+      "result": "主好说谎、为盗，护守秘密，游荡于林莽，福薄，惟中年安乐。Chapa 意为弓。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "seven-run"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    },
+    "aakriti_ardha_chandra": {
+      "id": "aakriti_ardha_chandra",
+      "name": "Ardha Chandra Yoga",
+      "zhName": "半月瑜伽",
+      "category": "Aakriti",
+      "result": "主为军中统帅，体魄佳美，为君王所喜，强健而拥有珍宝、黄金与诸多饰物。Ardha Chandra 意为半月。",
+      "tags": [
+        "aakriti",
+        "shape",
+        "seven-run",
+        "half-moon"
+      ],
+      "sources": [
+        "BPHS",
+        "BJ"
+      ],
+      "score": 46
+    }
+  },
+  "mahapurusha": [
+    [
+      "Mars",
+      "ruchaka",
+      "Ruchaka Yoga",
+      "鲁查卡瑜伽",
+      "勇气、行动力、统御与竞争能力增强。"
+    ],
+    [
+      "Mercury",
+      "bhadra",
+      "Bhadra Yoga",
+      "跋陀罗瑜伽",
+      "智性、表达、商业和学习能力增强。"
+    ],
+    [
+      "Jupiter",
+      "hamsa",
+      "Hamsa Yoga",
+      "汉萨瑜伽",
+      "德性、智慧、教学、宗教与保护性增强。"
+    ],
+    [
+      "Venus",
+      "malavya",
+      "Malavya Yoga",
+      "摩罗毗耶瑜伽",
+      "审美、舒适、关系、艺术与享受能力增强。"
+    ],
+    [
+      "Saturn",
+      "shasha",
+      "Shasha Yoga",
+      "沙沙瑜伽",
+      "纪律、组织、长期权力、耐力与制度能力增强。"
+    ]
+  ],
+  "sources": {
+    "BPHS": "Brihat Parashara Hora Shastra",
+    "BJ": "Brihat Jataka",
+    "Phaladeepika": "Phaladeepika",
+    "JatakaParijata": "Jataka Parijata",
+    "Saravali": "Saravali",
+    "Modern": "Modern Jyotish practice / software convention"
+  },
+  "viparita_raja_yogas": [
+    [
+      6,
+      "harsha",
+      "Harsha Viparita Raja Yoga",
+      "哈沙逆转王瑜伽",
+      "第6宫主落入困难宫，能把竞争、疾病、敌人与债务议题转化为胜利经验。"
+    ],
+    [
+      8,
+      "sarala",
+      "Sarala Viparita Raja Yoga",
+      "萨罗逆转王瑜伽",
+      "第8宫主落入困难宫，能在危机、研究、突变和隐秘议题中反转局势。"
+    ],
+    [
+      12,
+      "vimala",
+      "Vimala Viparita Raja Yoga",
+      "毗摩罗逆转王瑜伽",
+      "第12宫主落入困难宫，能把损耗、远方、隐退或隔离议题转化为净化与掌控。"
+    ]
+  ],
+  "special_association_yogas": [
+    [
+      "Jupiter",
+      "Mars",
+      "guru_mangala",
+      "Guru Mangala Yoga",
+      "木火瑜伽",
+      "木星与火星关联，增强行动中的判断力、保护性竞争、技术与创业能力。"
+    ],
+    [
+      "Venus",
+      "Mars",
+      "shukra_mangala",
+      "Shukra Mangala Yoga",
+      "金火瑜伽",
+      "金星与火星关联，增强欲望、艺术表现、关系吸引与创造冲动。"
+    ],
+    [
+      "Saturn",
+      "Moon",
+      "vish_chandra_shani",
+      "Vish / Chandra-Shani Yoga",
+      "月土压力瑜伽",
+      "月亮与土星关联，提示情绪压抑、责任感、延迟成熟和耐受力课题。"
+    ]
+  ],
+  "nabhasa_yogas": {
+    "1": [
+      "Gola Yoga",
+      "球瑜伽",
+      "主体格强壮但清贫、不洁、缺乏教养，常多忧愁。Gola 意为球或天球。"
+    ],
+    "2": [
+      "Yuga Yoga",
+      "轭瑜伽",
+      "主背离正统、贫困、被世人冷落，缺少来自子女与母亲的福乐。Yuga 意为一对、一轭。"
+    ],
+    "3": [
+      "Shoola Yoga",
+      "矛瑜伽",
+      "主性情锋利、慵懒、激烈、清贫且受限，但勇武，能在征战中赢得赞誉。Shoola 为湿婆之兵器。"
+    ],
+    "4": [
+      "Kedara Yoga",
+      "田地瑜伽",
+      "主务农耕作，安乐富足，乐于助人。Kedara 意为田地。"
+    ],
+    "5": [
+      "Pasha Yoga",
+      "绳缚瑜伽",
+      "主有受拘禁之虞，办事干练、健谈、仆从众多，但品行较缺。Pasha 意为绳套。"
+    ],
+    "6": [
+      "Dama Yoga",
+      "花环瑜伽",
+      "主极富且有名望，子女众多，多得珍宝，乐善好施。Dama 意为花环，亦有作 Damini。"
+    ],
+    "7": [
+      "Veena Yoga",
+      "维那琴瑜伽",
+      "主喜好音乐、歌舞，仆从众多，富有而精巧，为众人之领袖。Veena 为弦乐器，亦有作 Vallaki。"
+    ]
+  }
+}

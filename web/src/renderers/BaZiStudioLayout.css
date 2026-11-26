@@ -1,0 +1,692 @@
+/* ==========================================================================
+   P3 · 八字工作室布局层（原版三栏工作台 / 手机单列长卷）
+   --------------------------------------------------------------------------
+   Visual/layout only: no data contracts, no recomputation, no fallback values.
+   Tokens: v2 --xy-* first, legacy --horosa-* / --gold-* / --text-* fallbacks.
+   Scope: .bazi-studio-root, i.e. BaZiResultStudio only.
+   ========================================================================== */
+
+/* ── 1. Zone scaffolding ─────────────────────────────────────────────── */
+
+.bazi-studio-root .pc-bazi-settings-stage[data-bazi-zone="settings"] {
+  grid-area: settings;
+}
+.bazi-studio-root .pc-bazi-center-stage[data-bazi-zone="chart"] {
+  grid-area: chart;
+}
+.bazi-studio-root .pc-bazi-info-stage[data-bazi-zone="info"] {
+  grid-area: info;
+}
+
+.bazi-studio-root .pc-bazi-settings-stage,
+.bazi-studio-root .pc-bazi-center-stage,
+.bazi-studio-root .pc-bazi-info-stage,
+.bazi-studio-root .horosa-bazi-main-stack,
+.bazi-studio-root .horosa-bazi-main-chart-slot,
+.bazi-studio-root .horosa-bazi-main-flow-slot,
+.bazi-studio-root .horosa-bazi-info-deck-container {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* The long calculation summary can use the whole banner width. */
+.bazi-studio-root .horosa-bazi-summary-inner > .summary-extra-line {
+  flex-basis: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.bazi-studio-root .horosa-bazi-summary-style-button.is-active:hover {
+  background: var(--gold-gradient, linear-gradient(135deg, rgba(212, 175, 55, 0.35) 0%, rgba(154, 106, 37, 0.45) 100%));
+  border-color: var(--gold-primary);
+  color: var(--xy-text);
+}
+
+/* Zone anchors must not land underneath the next sticky bar. */
+.bazi-studio-root [id^="bazi-zone-"] {
+  scroll-margin-top: var(--xy-space-3, 12px);
+}
+
+/* Phone-only chapter navigation and zone headings start hidden; the ≤1023px
+   block below turns them on (these base rules must precede that block). */
+.bazi-studio-root .bazi-mobile-longscroll-nav,
+.bazi-studio-root .bazi-mobile-zone-heading {
+  display: none;
+}
+
+/* Legacy hard-coded dark surfaces: route them through theme tokens so the
+   paper theme stays readable and the ink theme keeps its original depth. */
+.bazi-studio-root .horosa-bazi-wuxing-track {
+  background: var(--xy-surface-sunken, rgba(12, 18, 30, 0.85));
+  border-color: var(--xy-border, rgba(255, 255, 255, 0.08));
+}
+.bazi-studio-root .horosa-bazi-wuxing-verdict {
+  background: var(--xy-surface-sunken, rgba(12, 18, 30, 0.7));
+  border-color: var(--xy-border, var(--border-subtle));
+}
+.bazi-studio-root .horosa-bazi-yong-thead {
+  background: var(--xy-surface-sunken, #0c121e);
+  color: var(--xy-gold, var(--gold-light, #f7dfa5));
+  border-bottom-color: var(--xy-border, var(--border-subtle));
+}
+.bazi-studio-root .horosa-bazi-yong-trow {
+  border-bottom-color: var(--xy-border, rgba(255, 255, 255, 0.05));
+}
+.bazi-studio-root .horosa-bazi-info-card {
+  background: var(--xy-surface-raised, var(--bg-surface-elevated));
+  border-color: var(--xy-border, var(--border-subtle));
+  color: var(--xy-text, var(--text-primary));
+}
+.bazi-studio-root .horosa-bazi-legacy-disclosure-content {
+  background: var(--xy-surface-raised, #1c2430);
+  color: var(--xy-text, #eeeeee);
+  border-color: var(--xy-border, #dddddd);
+}
+
+.bazi-studio-root .pc-bazi-settings-sidebar :is(.horosa-text-input, .bazi-step-select, .horosa-place-field, .loc-sub-row input) {
+  background: var(--xy-surface-raised) !important;
+  border-color: var(--xy-border) !important;
+  color: var(--xy-text) !important;
+}
+.bazi-studio-root .pc-bazi-settings-sidebar .bazi-pill-btn.confirm-btn {
+  background: var(--xy-accent-fill) !important;
+  border-color: var(--xy-accent-fill) !important;
+  color: var(--xy-accent-contrast) !important;
+}
+
+/* ── 2. Desktop: the original three-column workbench (≥1024px) ───────── */
+
+@media (min-width: 1024px) {
+  /* Two classes: bazi.css is injected after this module sheet, so the root
+     must out-rank its `.pc-bazi-container` mobile-collapse rule. */
+  .bazi-studio-root.pc-bazi-container {
+    width: 100%;
+    height: 100% !important;
+    max-height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  .bazi-studio-root .pc-bazi-workspace-grid.horosa-bazi-redesign-grid {
+    display: grid !important;
+    grid-template-areas: "settings chart info" !important;
+    grid-template-columns: var(--xy-workbench-settings) minmax(0, 1fr) var(--xy-workbench-inspector) !important;
+    gap: var(--xy-space-2, 8px) !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+
+  /* Restore the left rail at 1024–1080px, where the legacy sheet collapsed it. */
+  .bazi-studio-root .pc-bazi-settings-stage[data-bazi-zone="settings"] {
+    display: flex !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+  }
+
+  .bazi-studio-root .pc-bazi-center-stage[data-bazi-zone="chart"],
+  .bazi-studio-root .pc-bazi-info-stage[data-bazi-zone="info"] {
+    height: 100% !important;
+    max-height: 100% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+  }
+
+  .bazi-studio-root .pc-bazi-settings-sidebar {
+    height: 100% !important;
+    max-height: 100% !important;
+  }
+
+  /* The phone shortcuts duplicate controls that live in the left rail. */
+  .bazi-studio-root .bazi-mobile-longscroll-nav,
+  .bazi-studio-root .bazi-mobile-zone-heading,
+  .bazi-studio-root .bazi-mobile-quick-school-bar {
+    display: none !important;
+  }
+}
+
+/* ── 3. Tablet & phone: one-column long scroll ────────────────────────
+   Document order is chart → info → settings, and the named grid rows keep
+   that order visually: 四柱盘面 → 行运/流年 → 神煞/断语 → 设置.            */
+
+@media (max-width: 1023px) {
+  .bazi-studio-root.pc-bazi-container {
+    width: 100%;
+    max-width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+    overflow-x: clip !important;
+  }
+
+  .bazi-studio-root .pc-bazi-workspace-grid.horosa-bazi-redesign-grid {
+    display: grid !important;
+    grid-template-areas: "chart" "info" "settings" !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    gap: var(--xy-space-4, 16px) !important;
+    overflow: visible !important;
+  }
+
+  .bazi-studio-root .pc-bazi-center-stage[data-bazi-zone="chart"],
+  .bazi-studio-root .pc-bazi-info-stage[data-bazi-zone="info"],
+  .bazi-studio-root .pc-bazi-settings-stage[data-bazi-zone="settings"] {
+    width: 100%;
+    max-width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    padding-right: 0 !important;
+  }
+
+  .bazi-studio-root .pc-bazi-settings-stage[data-bazi-zone="settings"] {
+    display: flex !important;
+  }
+
+  .bazi-studio-root .pc-bazi-settings-stage .pc-bazi-settings-sidebar {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-tab-content {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  /* Chapter jump bar: wraps instead of scrolling at 320/375px. */
+  .bazi-studio-root .bazi-mobile-longscroll-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px;
+    margin: 0 0 var(--xy-space-3, 12px);
+    background: var(--xy-surface, var(--bg-surface-elevated));
+    border: 1px solid var(--xy-border, var(--border-subtle));
+    border-radius: var(--xy-radius-lg, 14px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
+  }
+
+  .bazi-studio-root .bazi-mobile-anchor-btn {
+    flex: 1 1 calc(50% - 6px);
+    min-width: 0;
+    min-height: 38px;
+    padding: 6px 8px;
+    border: 1px solid var(--xy-border, var(--border-subtle));
+    border-radius: var(--xy-radius-md, 10px);
+    background: var(--xy-surface-raised, var(--bg-surface));
+    color: var(--xy-text-secondary, var(--text-secondary));
+    font: inherit;
+    font-size: var(--xy-text-sm, 13px);
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: normal;
+    cursor: pointer;
+  }
+
+  .bazi-studio-root .bazi-mobile-anchor-btn:hover,
+  .bazi-studio-root .bazi-mobile-anchor-btn:focus-visible {
+    border-color: var(--xy-accent, var(--gold-primary));
+    color: var(--xy-text, var(--text-primary));
+  }
+  .bazi-studio-root .bazi-mobile-anchor-btn:focus-visible {
+    outline: 2px solid var(--xy-focus, var(--gold-primary));
+    outline-offset: 1px;
+  }
+  .bazi-studio-root .bazi-mobile-anchor-btn:last-child {
+    color: var(--xy-accent, var(--gold-primary));
+  }
+
+  /* Zone headings keep the long scroll legible without adding controls. */
+  .bazi-studio-root .bazi-mobile-zone-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--xy-space-2, 8px);
+    padding: var(--xy-space-2, 8px) var(--xy-space-3, 12px);
+    margin: 0 0 var(--xy-space-2, 8px);
+    background: var(--xy-surface, var(--bg-surface-elevated));
+    border: 1px solid var(--xy-border, var(--border-subtle));
+    border-radius: var(--xy-radius-md, 10px);
+    color: var(--xy-text, var(--text-primary));
+  }
+
+  .bazi-studio-root .bazi-mobile-zone-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .bazi-studio-root .bazi-mobile-zone-copy strong {
+    font-family: var(--xy-font-display, var(--font-serif, serif));
+    font-size: var(--xy-text-sm, 13px);
+    letter-spacing: 0.04em;
+    color: var(--xy-text, var(--text-primary));
+  }
+
+  .bazi-studio-root .bazi-mobile-zone-copy small {
+    font-size: 11px;
+    line-height: 1.4;
+    color: var(--xy-text-muted, var(--text-tertiary));
+  }
+
+  .bazi-studio-root .bazi-mobile-drawer-trigger {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding: 4px 10px;
+    border: 1px solid var(--xy-border-strong, var(--border-gold));
+    border-radius: var(--xy-radius-full, 999px);
+    background: transparent;
+    color: var(--xy-text-secondary, var(--text-secondary));
+    font: inherit;
+    font-size: 11.5px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+}
+
+/* ── 4. Phone refinements (<768px) ──────────────────────────────────── */
+
+@media (max-width: 767px) {
+  .bazi-studio-root.pc-bazi-container {
+    overflow-x: clip !important;
+  }
+
+  /* Summary banner: static in the long scroll, wrapping meta instead of
+     forcing a page-wide horizontal scroll. */
+  .bazi-studio-root .horosa-bazi-summary {
+    position: static !important;
+    padding: var(--xy-space-2, 8px) var(--xy-space-3, 12px);
+    border-radius: var(--xy-radius-lg, 14px);
+  }
+
+  .bazi-studio-root .horosa-bazi-summary-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--xy-space-2, 8px);
+  }
+
+  .bazi-studio-root .horosa-bazi-summary-copy {
+    display: grid;
+    flex: 0 0 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    font-size: 12px;
+  }
+
+  .bazi-studio-root .summary-gender-tag,
+  .bazi-studio-root .summary-name-tag {
+    align-self: center;
+  }
+
+  .bazi-studio-root .summary-extra-line {
+    grid-column: 1 / -1;
+  }
+
+  .bazi-studio-root .summary-meta-item,
+  .bazi-studio-root .summary-extra-line,
+  .bazi-studio-root .horosa-bazi-info-pair strong,
+  .bazi-studio-root .horosa-bazi-legacy-header > * {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .bazi-studio-root .horosa-bazi-summary-style-actions {
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 0;
+    overflow: visible;
+  }
+
+  .bazi-studio-root .horosa-bazi-summary-style-button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 36px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  /* Flow panel: keep each level's card rail scrollable inside its own row. */
+  .bazi-studio-root .bazi-luck-flow-interactive-panel {
+    padding: 10px 8px;
+    margin: 0;
+    border-radius: var(--xy-radius-lg, 14px);
+  }
+
+  .bazi-studio-root .flow-level-strip,
+  .bazi-studio-root .flow-cards-scroll,
+  .bazi-studio-root .flow-selection-summary {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .bazi-studio-root .level-label {
+    width: 40px;
+  }
+
+  .bazi-studio-root .flow-card-item {
+    min-width: 58px;
+    padding: 5px 6px;
+  }
+
+  /* Right-hand info deck: one readable card column. */
+  .bazi-studio-root .horosa-bazi-info-deck-container {
+    margin: 0;
+    gap: var(--xy-space-3, 12px);
+  }
+
+  .bazi-studio-root .horosa-bazi-info-card {
+    padding: var(--xy-space-3, 12px);
+    border-radius: var(--xy-radius-lg, 14px);
+  }
+
+  .bazi-studio-root .card-header-line {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .bazi-studio-root .horosa-bazi-info-grid {
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  }
+
+  .bazi-studio-root .horosa-bazi-geju-row,
+  .bazi-studio-root .verdict-main-row {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .bazi-studio-root .horosa-bazi-yong-thead,
+  .bazi-studio-root .horosa-bazi-yong-trow {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+    padding-inline: 6px;
+  }
+
+  .bazi-studio-root .yong-school-cell,
+  .bazi-studio-root .yong-xi-cell,
+  .bazi-studio-root .yong-ji-cell {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .bazi-studio-root .horosa-bazi-flow-lines p {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .bazi-studio-root .horosa-bazi-mp-cells {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bazi-studio-root .horosa-bazi-nayin-row {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  }
+
+  .bazi-studio-root .horosa-bazi-nayin-row em {
+    grid-column: 2;
+  }
+
+  /* Legacy original deck: keep its pillar row, tighten everything else. */
+  .bazi-studio-root .horosa-bazi-legacy-main {
+    padding: var(--xy-space-2, 8px);
+    border-radius: var(--xy-radius-lg, 14px);
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-header {
+    gap: 4px 10px;
+    padding: 8px;
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-pillar-grid {
+    gap: 4px;
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-pillar {
+    padding: 6px 3px;
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-glyphs {
+    font-size: clamp(20px, 6vw, 26px);
+    gap: 4px;
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-line {
+    font-size: 10.5px;
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-sub-grid,
+  .bazi-studio-root .horosa-bazi-legacy-main-years {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-tabs {
+    gap: 4px;
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-tabs button {
+    flex: 1 1 calc(25% - 4px);
+    min-width: 0;
+    padding: 6px 4px;
+    font-size: 11.5px;
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-gua-result {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-small-luck-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Settings rail: the last chapter of the scroll, never clipped. */
+  .bazi-studio-root .pc-bazi-settings-sidebar {
+    padding: var(--xy-space-3, 12px) var(--xy-space-2, 8px);
+    border-radius: var(--xy-radius-lg, 14px);
+  }
+
+  .bazi-studio-root .horosa-bazi-input-stack {
+    flex: initial;
+    min-height: 0;
+  }
+
+  .bazi-studio-root .horosa-field-grid {
+    gap: 6px;
+  }
+}
+
+/* ── 5. Narrow phones (320–380px): nothing gets cropped ─────────────── */
+
+@media (max-width: 380px) {
+  .bazi-studio-root .bazi-mobile-anchor-btn {
+    flex-basis: 100%;
+  }
+
+  .bazi-studio-root .horosa-bazi-summary-copy {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bazi-studio-root .horosa-field-grid,
+  .bazi-studio-root .horosa-bazi-info-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bazi-studio-root .horosa-bazi-legacy-zhangsheng-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bazi-studio-root .horosa-bazi-info-card {
+    padding: 10px 8px;
+  }
+}
+
+/* Compact layouts keep a stable board height while allowing page scrolling at its edges. */
+@media (max-width: 1023px) {
+  .bazi-studio-root .bazi-has-flow .horosa-bazi-main-chart-slot {
+    flex: 0 0 auto;
+    height: min(330px, 50vh);
+    overflow: auto;
+    overscroll-behavior: auto;
+    scrollbar-width: thin;
+  }
+}
+
+/* Desktop keeps the natal chart visible while the luck flow scrolls below it. */
+@media (min-width: 1024px) {
+  .bazi-studio-root .pc-bazi-center-stage.bazi-has-flow[data-bazi-zone="chart"] {
+    overflow: hidden !important;
+  }
+
+  .bazi-studio-root .bazi-has-flow .horosa-bazi-main-stack {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .bazi-studio-root .bazi-has-flow .horosa-bazi-main-chart-slot {
+    flex: 0 1 330px;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .bazi-studio-root .bazi-has-flow .horosa-bazi-main-flow-slot {
+    flex: 1 0 160px;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--xy-border-strong, rgba(212, 175, 55, 0.35)) transparent;
+    border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+    border-radius: var(--radius-lg, 14px);
+    background: var(--bg-surface-elevated);
+  }
+
+  .bazi-studio-root .bazi-has-flow .bazi-luck-flow-interactive-panel {
+    margin: 0;
+    border: 0;
+    background: transparent;
+  }
+
+  .bazi-studio-root .bazi-has-flow .horosa-bazi-main-flow-slot > [role="status"] {
+    padding: 14px;
+  }
+
+  .bazi-studio-root .bazi-has-flow .horosa-bazi-summary {
+    position: static;
+    max-height: 40%;
+    overflow: auto;
+  }
+
+  .bazi-studio-root .horosa-bazi-summary {
+    margin: 0;
+    padding: 8px 12px;
+  }
+
+  .bazi-studio-root .horosa-bazi-summary-inner {
+    gap: 6px 12px;
+  }
+
+  .bazi-studio-root .horosa-bazi-summary-copy {
+    order: 1;
+    flex: 1 1 340px;
+    gap: 4px 10px;
+    font-size: 13px;
+  }
+
+  .bazi-studio-root .summary-extra-line {
+    order: 3;
+    flex-basis: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .bazi-studio-root .horosa-bazi-summary-style-actions {
+    order: 2;
+    flex: 0 0 auto;
+    gap: 6px;
+    padding: 0;
+  }
+
+  .bazi-studio-root .horosa-bazi-summary-style-button {
+    min-width: 64px;
+    height: 34px;
+    padding: 0 10px;
+    font-size: 13px;
+  }
+}
+
+/* 原版工作台为全宽三栏：八字结果页不再受 1440 内容卡限制。 */
+@media (min-width: 1024px) {
+  .xy-main:has(.bazi-studio-card) {
+    padding-left: 16px !important;
+    padding-right: 16px !important;
+  }
+  .xy-technique:has(.bazi-studio-card),
+  .xy-technique-body:has(.bazi-studio-card),
+  .xy-panel-frame:has(.bazi-studio-card) {
+    max-width: none !important;
+  }
+}
+
+/* On phones the chart stays in the page; settings and interpretation live in
+   the workbench sheets. The tablet long-scroll layout remains unchanged. */
+@media (max-width: 767px) {
+  .bazi-studio-root .bazi-mobile-longscroll-nav,
+  .bazi-studio-root .bazi-mobile-zone-heading {
+    display: none !important;
+  }
+
+  .bazi-studio-root .pc-bazi-workspace-grid.xy-mobile-workbench {
+    grid-template-areas: "chart" !important;
+    gap: 0 !important;
+  }
+
+  .bazi-studio-root .horosa-bazi-main-chart-slot { order: 0; }
+  .bazi-studio-root .horosa-bazi-summary { order: 1; }
+  .bazi-studio-root .horosa-bazi-main-flow-slot { order: 2; }
+  .bazi-studio-root .bazi-mobile-quick-school-bar { order: 3; }
+
+  .bazi-mobile-overlay .pc-bazi-settings-sidebar {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .bazi-mobile-overlay .pc-bazi-info-stage,
+  .bazi-mobile-overlay .pc-bazi-settings-stage {
+    width: 100%;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .bazi-mobile-overlay .pc-bazi-settings-sidebar .horosa-time-adjust-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .bazi-mobile-overlay .horosa-time-adjust-row > :nth-child(1),
+  .bazi-mobile-overlay .horosa-time-adjust-row > :nth-child(3) { grid-column: span 1; }
+  .bazi-mobile-overlay .horosa-time-adjust-row > :nth-child(2) { grid-column: span 4; min-width: 0; }
+  .bazi-mobile-overlay .horosa-time-adjust-row > :nth-child(4),
+  .bazi-mobile-overlay .horosa-time-adjust-row > :nth-child(5) { grid-column: span 3; }
+  .bazi-mobile-overlay .horosa-time-adjust-row > button { width: 100%; min-width: 0; min-height: 44px; }
+}

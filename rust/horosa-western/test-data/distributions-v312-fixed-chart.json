@@ -1,0 +1,711 @@
+{
+  "params": {
+    "birth": "1990-01-01 12:00:00",
+    "ad": 1,
+    "lat": "30n00",
+    "lon": "120e00",
+    "hsys": 1,
+    "zone": "+08:00",
+    "tradition": false,
+    "zodiacal": 0,
+    "doubingSu28": 0,
+    "siderealAyanamsa": "",
+    "termsVariant": 0,
+    "showPdBounds": 1,
+    "pdtype": 0,
+    "pdMethod": "core_alchabitius",
+    "pdTimeKey": "Ptolemy",
+    "pdDirect": 1,
+    "pdConverse": 1,
+    "pdAntiscia": 0,
+    "pdTerms": 0,
+    "pdSyncRev": "pd_method_sync_v15",
+    "gpsLat": null,
+    "gpsLon": null,
+    "date": "1990/01/01",
+    "time": "12:00:00",
+    "latitude": 30,
+    "longitude": 120,
+    "gender": "male",
+    "asc": 15.236447869153542,
+    "objects": [
+      {
+        "id": "LifeMasterDeg74",
+        "lon": 0.7100337338994956
+      },
+      {
+        "id": "Pallas",
+        "lon": 1.4847109113724781
+      },
+      {
+        "id": "Asc",
+        "lon": 15.236447869153542
+      },
+      {
+        "id": "JupiterVenus",
+        "lon": 20.728351371041583
+      },
+      {
+        "id": "Purple Clouds",
+        "lon": 60.169391662127765
+      },
+      {
+        "id": "Intp_Perg",
+        "lon": 61.35904830577367
+      },
+      {
+        "id": "Pars Fortuna",
+        "lon": 63.55064499381109
+      },
+      {
+        "id": "Pholus",
+        "lon": 85.36607436059283
+      },
+      {
+        "id": "Ceres",
+        "lon": 85.62642452925152
+      },
+      {
+        "id": "Jupiter",
+        "lon": 95.19365033765915
+      },
+      {
+        "id": "IC",
+        "lon": 99.69731050294894
+      },
+      {
+        "id": "Chiron",
+        "lon": 103.83607305958945
+      },
+      {
+        "id": "South Node",
+        "lon": 138.45263614335977
+      },
+      {
+        "id": "Desc",
+        "lon": 195.23644786915355
+      },
+      {
+        "id": "Intp_Apog",
+        "lon": 213.54309266420896
+      },
+      {
+        "id": "Dark Moon",
+        "lon": 216.42665354715373
+      },
+      {
+        "id": "Juno",
+        "lon": 223.90063546115292
+      },
+      {
+        "id": "Pluto",
+        "lon": 227.0839844255524
+      },
+      {
+        "id": "Mars",
+        "lon": 249.76552957456767
+      },
+      {
+        "id": "SaturnMars",
+        "lon": 267.6918045648621
+      },
+      {
+        "id": "Uranus",
+        "lon": 275.76543300290143
+      },
+      {
+        "id": "Syzygy",
+        "lon": 276.36780415701156
+      },
+      {
+        "id": "MC",
+        "lon": 279.69731050294894
+      },
+      {
+        "id": "Sun",
+        "lon": 280.47443215639436
+      },
+      {
+        "id": "Neptune",
+        "lon": 282.0254688963013
+      },
+      {
+        "id": "Saturn",
+        "lon": 285.61807955515644
+      },
+      {
+        "id": "Mercury",
+        "lon": 295.76004331432523
+      },
+      {
+        "id": "MoonSun",
+        "lon": 304.6315307187231
+      },
+      {
+        "id": "Venus",
+        "lon": 306.263052404424
+      },
+      {
+        "id": "Vesta",
+        "lon": 317.2818059975548
+      },
+      {
+        "id": "North Node",
+        "lon": 318.45263614335977
+      },
+      {
+        "id": "Moon",
+        "lon": 328.7886292810519
+      }
+    ]
+  },
+  "expected": {
+    "dist": [
+      {
+        "startArc": 2.29,
+        "endArc": 6.52,
+        "distributor": "Mercury",
+        "sign": "Aries",
+        "startDate": "1992-04-15 04:26:22",
+        "endDate": "1996-07-10 14:15:55",
+        "participants": []
+      },
+      {
+        "startArc": 6.52,
+        "endArc": 10.76,
+        "distributor": "Venus",
+        "sign": "Aries",
+        "startDate": "1996-07-10 14:15:55",
+        "endDate": "2000-10-05 00:05:29",
+        "participants": []
+      },
+      {
+        "startArc": 10.76,
+        "endArc": 33.35,
+        "distributor": "Jupiter",
+        "sign": "Aries",
+        "startDate": "2000-10-05 00:05:29",
+        "endDate": "2023-05-10 20:29:46",
+        "participants": []
+      },
+      {
+        "startArc": 33.35,
+        "endArc": 39.71,
+        "distributor": "Saturn",
+        "sign": "Pisces",
+        "startDate": "2023-05-10 20:29:46",
+        "endDate": "2029-09-16 23:14:06",
+        "participants": [
+          "Purple Clouds",
+          "Pars Fortuna"
+        ]
+      },
+      {
+        "startArc": 39.71,
+        "endArc": 41.83,
+        "distributor": "Mars",
+        "sign": "Pisces",
+        "startDate": "2029-09-16 23:14:06",
+        "endDate": "2031-10-30 16:08:53",
+        "participants": []
+      },
+      {
+        "startArc": 41.83,
+        "endArc": 44.65,
+        "distributor": "Mercury",
+        "sign": "Pisces",
+        "startDate": "2031-10-30 16:08:53",
+        "endDate": "2034-08-27 06:41:55",
+        "participants": []
+      },
+      {
+        "startArc": 44.65,
+        "endArc": 53.13,
+        "distributor": "Jupiter",
+        "sign": "Pisces",
+        "startDate": "2034-08-27 06:41:55",
+        "endDate": "2043-02-16 02:21:02",
+        "participants": []
+      },
+      {
+        "startArc": 53.13,
+        "endArc": 57.19,
+        "distributor": "Venus",
+        "sign": "Pisces",
+        "startDate": "2043-02-16 02:21:02",
+        "endDate": "2047-03-12 09:59:18",
+        "participants": []
+      },
+      {
+        "startArc": 57.19,
+        "endArc": 61.26,
+        "distributor": "Saturn",
+        "sign": "Aquarius",
+        "startDate": "2047-03-12 09:59:18",
+        "endDate": "2051-04-05 17:37:34",
+        "participants": []
+      },
+      {
+        "startArc": 61.26,
+        "endArc": 66.95,
+        "distributor": "Mars",
+        "sign": "Aquarius",
+        "startDate": "2051-04-05 17:37:34",
+        "endDate": "2056-12-14 04:19:08",
+        "participants": []
+      },
+      {
+        "startArc": 66.95,
+        "endArc": 71.83,
+        "distributor": "Jupiter",
+        "sign": "Aquarius",
+        "startDate": "2056-12-14 04:19:08",
+        "endDate": "2061-10-31 13:29:03",
+        "participants": [
+          "Jupiter"
+        ]
+      },
+      {
+        "startArc": 71.83,
+        "endArc": 77.53,
+        "distributor": "Venus",
+        "sign": "Aquarius",
+        "startDate": "2061-10-31 13:29:03",
+        "endDate": "2067-07-12 00:10:38",
+        "participants": []
+      },
+      {
+        "startArc": 77.53,
+        "endArc": 81.51,
+        "distributor": "Mercury",
+        "sign": "Aquarius",
+        "startDate": "2067-07-12 00:10:38",
+        "endDate": "2071-07-07 22:01:46",
+        "participants": []
+      },
+      {
+        "startArc": 81.51,
+        "endArc": 85.5,
+        "distributor": "Mars",
+        "sign": "Capricorn",
+        "startDate": "2071-07-07 22:01:46",
+        "endDate": "2075-07-03 19:52:55",
+        "participants": []
+      },
+      {
+        "startArc": 85.5,
+        "endArc": 93.48,
+        "distributor": "Saturn",
+        "sign": "Capricorn",
+        "startDate": "2075-07-03 19:52:55",
+        "endDate": "2083-06-25 15:35:12",
+        "participants": []
+      },
+      {
+        "startArc": 93.48,
+        "endArc": 100.46,
+        "distributor": "Venus",
+        "sign": "Capricorn",
+        "startDate": "2083-06-25 15:35:12",
+        "endDate": "2090-06-18 05:49:42",
+        "participants": []
+      },
+      {
+        "startArc": 100.46,
+        "endArc": 107.44,
+        "distributor": "Jupiter",
+        "sign": "Capricorn",
+        "startDate": "2090-06-18 05:49:42",
+        "endDate": "2097-06-10 20:04:12",
+        "participants": []
+      },
+      {
+        "startArc": 107.44,
+        "endArc": 112.04,
+        "distributor": "Mercury",
+        "sign": "Capricorn",
+        "startDate": "2097-06-10 20:04:12",
+        "endDate": "2102-01-14 12:22:08",
+        "participants": []
+      },
+      {
+        "startArc": 112.04,
+        "endArc": 117.78,
+        "distributor": "Mars",
+        "sign": "Sagittarius",
+        "startDate": "2102-01-14 12:22:08",
+        "endDate": "2107-10-12 14:44:34",
+        "participants": []
+      },
+      {
+        "startArc": 117.78,
+        "endArc": 122.37,
+        "distributor": "Saturn",
+        "sign": "Sagittarius",
+        "startDate": "2107-10-12 14:44:34",
+        "endDate": "2112-05-16 07:02:31",
+        "participants": []
+      },
+      {
+        "startArc": 122.37,
+        "endArc": 128.11,
+        "distributor": "Mercury",
+        "sign": "Sagittarius",
+        "startDate": "2112-05-16 07:02:31",
+        "endDate": "2118-02-11 09:24:57",
+        "participants": []
+      },
+      {
+        "startArc": 128.11,
+        "endArc": 141.89,
+        "distributor": "Venus",
+        "sign": "Sagittarius",
+        "startDate": "2118-02-11 09:24:57",
+        "endDate": "2131-11-23 10:18:47",
+        "participants": []
+      },
+      {
+        "startArc": 141.89,
+        "endArc": 148.98,
+        "distributor": "Jupiter",
+        "sign": "Sagittarius",
+        "startDate": "2131-11-23 10:18:47",
+        "endDate": "2138-12-23 13:29:07",
+        "participants": []
+      },
+      {
+        "startArc": 148.98,
+        "endArc": 154.88,
+        "distributor": "Saturn",
+        "sign": "Scorpio",
+        "startDate": "2138-12-23 13:29:07",
+        "endDate": "2144-11-17 12:07:44",
+        "participants": []
+      },
+      {
+        "startArc": 154.88,
+        "endArc": 164.32,
+        "distributor": "Jupiter",
+        "sign": "Scorpio",
+        "startDate": "2144-11-17 12:07:44",
+        "endDate": "2154-04-29 00:21:32",
+        "participants": []
+      },
+      {
+        "startArc": 164.32,
+        "endArc": 169.04,
+        "distributor": "Mercury",
+        "sign": "Scorpio",
+        "startDate": "2154-04-29 00:21:32",
+        "endDate": "2159-01-17 18:28:25",
+        "participants": []
+      },
+      {
+        "startArc": 169.04,
+        "endArc": 177.31,
+        "distributor": "Venus",
+        "sign": "Scorpio",
+        "startDate": "2159-01-17 18:28:25",
+        "endDate": "2167-04-24 02:10:29",
+        "participants": []
+      },
+      {
+        "startArc": 177.31,
+        "endArc": 179.62,
+        "distributor": "Mars",
+        "sign": "Scorpio",
+        "startDate": "2167-04-24 02:10:29",
+        "endDate": "2169-08-14 09:27:43",
+        "participants": []
+      },
+      {
+        "startArc": 179.62,
+        "endArc": 187.7,
+        "distributor": "Mars",
+        "sign": "Libra",
+        "startDate": "2169-08-14 09:27:43",
+        "endDate": "2177-09-12 22:58:02",
+        "participants": []
+      },
+      {
+        "startArc": 187.7,
+        "endArc": 195.78,
+        "distributor": "Venus",
+        "sign": "Libra",
+        "startDate": "2177-09-12 22:58:02",
+        "endDate": "2185-10-12 12:28:22",
+        "participants": []
+      },
+      {
+        "startArc": 195.78,
+        "endArc": 205.02,
+        "distributor": "Jupiter",
+        "sign": "Libra",
+        "startDate": "2185-10-12 12:28:22",
+        "endDate": "2195-01-06 17:37:18",
+        "participants": []
+      },
+      {
+        "startArc": 205.02,
+        "endArc": 211.94,
+        "distributor": "Mercury",
+        "sign": "Libra",
+        "startDate": "2195-01-06 17:37:18",
+        "endDate": "2201-12-11 15:29:00",
+        "participants": []
+      },
+      {
+        "startArc": 211.94,
+        "endArc": 214.25,
+        "distributor": "Saturn",
+        "sign": "Libra",
+        "startDate": "2201-12-11 15:29:00",
+        "endDate": "2204-04-02 22:46:14",
+        "participants": []
+      },
+      {
+        "startArc": 214.25,
+        "endArc": 222.33,
+        "distributor": "Saturn",
+        "sign": "Virgo",
+        "startDate": "2204-04-02 22:46:14",
+        "endDate": "2212-05-02 12:16:34",
+        "participants": []
+      },
+      {
+        "startArc": 222.33,
+        "endArc": 226.95,
+        "distributor": "Mars",
+        "sign": "Virgo",
+        "startDate": "2212-05-02 12:16:34",
+        "endDate": "2216-12-14 02:51:02",
+        "participants": []
+      },
+      {
+        "startArc": 226.95,
+        "endArc": 238.49,
+        "distributor": "Jupiter",
+        "sign": "Virgo",
+        "startDate": "2216-12-14 02:51:02",
+        "endDate": "2228-06-30 15:17:12",
+        "participants": []
+      },
+      {
+        "startArc": 238.49,
+        "endArc": 246.58,
+        "distributor": "Venus",
+        "sign": "Virgo",
+        "startDate": "2228-06-30 15:17:12",
+        "endDate": "2236-07-30 04:47:31",
+        "participants": []
+      },
+      {
+        "startArc": 246.58,
+        "endArc": 253.66,
+        "distributor": "Mercury",
+        "sign": "Virgo",
+        "startDate": "2236-07-30 04:47:31",
+        "endDate": "2243-08-30 07:57:52",
+        "participants": []
+      },
+      {
+        "startArc": 253.66,
+        "endArc": 260.74,
+        "distributor": "Mars",
+        "sign": "Leo",
+        "startDate": "2243-08-30 07:57:52",
+        "endDate": "2250-09-29 11:08:13",
+        "participants": []
+      },
+      {
+        "startArc": 260.74,
+        "endArc": 269.01,
+        "distributor": "Mercury",
+        "sign": "Leo",
+        "startDate": "2250-09-29 11:08:13",
+        "endDate": "2259-01-03 18:50:16",
+        "participants": []
+      },
+      {
+        "startArc": 269.01,
+        "endArc": 274.91,
+        "distributor": "Saturn",
+        "sign": "Leo",
+        "startDate": "2259-01-03 18:50:16",
+        "endDate": "2264-11-28 17:28:54",
+        "participants": []
+      },
+      {
+        "startArc": 274.91,
+        "endArc": 281.99,
+        "distributor": "Venus",
+        "sign": "Leo",
+        "startDate": "2264-11-28 17:28:54",
+        "endDate": "2271-12-29 20:39:14",
+        "participants": []
+      },
+      {
+        "startArc": 281.99,
+        "endArc": 286.59,
+        "distributor": "Jupiter",
+        "sign": "Leo",
+        "startDate": "2271-12-29 20:39:14",
+        "endDate": "2276-08-02 12:57:11",
+        "participants": []
+      },
+      {
+        "startArc": 286.59,
+        "endArc": 294.62,
+        "distributor": "Saturn",
+        "sign": "Cancer",
+        "startDate": "2276-08-02 12:57:11",
+        "endDate": "2284-08-16 11:28:35",
+        "participants": []
+      },
+      {
+        "startArc": 294.62,
+        "endArc": 301.51,
+        "distributor": "Jupiter",
+        "sign": "Cancer",
+        "startDate": "2284-08-16 11:28:35",
+        "endDate": "2291-07-07 23:55:30",
+        "participants": []
+      },
+      {
+        "startArc": 301.51,
+        "endArc": 308.4,
+        "distributor": "Mercury",
+        "sign": "Cancer",
+        "startDate": "2291-07-07 23:55:30",
+        "endDate": "2298-05-28 12:22:25",
+        "participants": []
+      },
+      {
+        "startArc": 308.4,
+        "endArc": 316.44,
+        "distributor": "Venus",
+        "sign": "Cancer",
+        "startDate": "2298-05-28 12:22:25",
+        "endDate": "2306-06-12 10:53:49",
+        "participants": []
+      },
+      {
+        "startArc": 316.44,
+        "endArc": 322.43,
+        "distributor": "Mars",
+        "sign": "Cancer",
+        "startDate": "2306-06-12 10:53:49",
+        "endDate": "2312-06-05 19:40:32",
+        "participants": []
+      },
+      {
+        "startArc": 322.43,
+        "endArc": 329.41,
+        "distributor": "Saturn",
+        "sign": "Gemini",
+        "startDate": "2312-06-05 19:40:32",
+        "endDate": "2319-05-30 09:55:02",
+        "participants": []
+      },
+      {
+        "startArc": 329.41,
+        "endArc": 334.39,
+        "distributor": "Mars",
+        "sign": "Gemini",
+        "startDate": "2319-05-30 09:55:02",
+        "endDate": "2324-05-24 13:13:57",
+        "participants": []
+      },
+      {
+        "startArc": 334.39,
+        "endArc": 340.38,
+        "distributor": "Venus",
+        "sign": "Gemini",
+        "startDate": "2324-05-24 13:13:57",
+        "endDate": "2330-05-18 22:00:40",
+        "participants": []
+      },
+      {
+        "startArc": 340.38,
+        "endArc": 346.36,
+        "distributor": "Jupiter",
+        "sign": "Gemini",
+        "startDate": "2330-05-18 22:00:40",
+        "endDate": "2336-05-12 06:47:23",
+        "participants": []
+      },
+      {
+        "startArc": 346.36,
+        "endArc": 348.8,
+        "distributor": "Mercury",
+        "sign": "Gemini",
+        "startDate": "2336-05-12 06:47:23",
+        "endDate": "2338-10-20 11:22:20",
+        "participants": []
+      },
+      {
+        "startArc": 348.8,
+        "endArc": 352.87,
+        "distributor": "Mars",
+        "sign": "Taurus",
+        "startDate": "2338-10-20 11:22:20",
+        "endDate": "2342-11-13 19:00:36",
+        "participants": []
+      },
+      {
+        "startArc": 352.87,
+        "endArc": 359.37,
+        "distributor": "Saturn",
+        "sign": "Taurus",
+        "startDate": "2342-11-13 19:00:36",
+        "endDate": "2349-05-17 07:13:50",
+        "participants": []
+      },
+      {
+        "startArc": 359.37,
+        "endArc": 364.25,
+        "distributor": "Jupiter",
+        "sign": "Taurus",
+        "startDate": "2349-05-17 07:13:50",
+        "endDate": "2354-04-03 16:23:45",
+        "participants": []
+      },
+      {
+        "startArc": 364.25,
+        "endArc": 370.76,
+        "distributor": "Mercury",
+        "sign": "Taurus",
+        "startDate": "2354-04-03 16:23:45",
+        "endDate": "2360-10-05 04:36:59",
+        "participants": []
+      },
+      {
+        "startArc": 370.76,
+        "endArc": 374.29,
+        "distributor": "Venus",
+        "sign": "Taurus",
+        "startDate": "2360-10-05 04:36:59",
+        "endDate": "2364-04-16 16:48:17",
+        "participants": []
+      },
+      {
+        "startArc": 374.29,
+        "endArc": 377.82,
+        "distributor": "Saturn",
+        "sign": "Aries",
+        "startDate": "2364-04-16 16:48:17",
+        "endDate": "2367-10-28 04:59:34",
+        "participants": []
+      },
+      {
+        "startArc": 377.82,
+        "endArc": 100,
+        "distributor": "Mars",
+        "sign": "Aries",
+        "startDate": "2367-10-28 04:59:34",
+        "endDate": "",
+        "participants": []
+      }
+    ]
+  }
+}

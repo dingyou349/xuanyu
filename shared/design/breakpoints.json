@@ -1,0 +1,16 @@
+{
+  "shellDesktop": "(min-width: 1024px)",
+  "shellCompact": "(max-width: 1023px)",
+  "workbenchPhone": "(max-width: 767px)",
+  "taskSheet": "(max-width: 680px)",
+  "smallTools": "(max-width: 700px)",
+  "techniqueTabs": "(max-width: 599px)",
+  "liurenWide": "(min-width: 768px)",
+  "progressionDesktop": "(min-width: 901px)",
+  "progressionCompact": "(max-width: 900px)",
+  "astrodataCompact": "(max-width: 900px)",
+  "techniquePickerNarrow": "(max-width: 768px)",
+  "tarotCardsNarrow": "(max-width: 768px)",
+  "qizhengDense": "(max-width: 640px)",
+  "tarotCompact": "(max-width: 1100px)"
+}

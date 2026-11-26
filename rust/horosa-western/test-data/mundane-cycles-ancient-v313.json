@@ -1,0 +1,345 @@
+{
+  "referenceCommit": "7d09acb4b75bd1312a312fbee168497a3f59d70a",
+  "cases": [
+    {
+      "method": "great_conjunctions",
+      "endpoint": "/astroextra/greatconj",
+      "params": {
+        "startYear": -1220,
+        "endYear": -1180
+      },
+      "expected": {
+        "conjunctions": [
+          {
+            "jd": 1276624.0499,
+            "year": -1217,
+            "month": 3,
+            "day": 17,
+            "hour": 13.1964,
+            "lon": 290.33,
+            "sign": 9
+          },
+          {
+            "jd": 1284155.853,
+            "year": -1197,
+            "month": 10,
+            "day": 30,
+            "hour": 8.4724,
+            "lon": 189.89,
+            "sign": 6
+          }
+        ],
+        "startYear": -1220,
+        "endYear": -1180
+      }
+    },
+    {
+      "method": "great_conjunctions",
+      "endpoint": "/astroextra/greatconj",
+      "params": {
+        "startYear": -3000,
+        "endYear": -2970
+      },
+      "expected": {
+        "conjunctions": [
+          {
+            "jd": 631143.3249,
+            "year": -2985,
+            "month": 12,
+            "day": 23,
+            "hour": 19.7975,
+            "lon": 261.5,
+            "sign": 8
+          }
+        ],
+        "startYear": -3000,
+        "endYear": -2970
+      }
+    },
+    {
+      "method": "planet_cycles",
+      "endpoint": "/astroextra/planetcycles",
+      "params": {
+        "startYear": -3000,
+        "endYear": -2970,
+        "p1": "Mars",
+        "p2": "Saturn",
+        "aspect": 0,
+        "center": "geo"
+      },
+      "expected": {
+        "events": [
+          {
+            "jd": 625893.5936,
+            "year": -2999,
+            "month": 8,
+            "day": 9,
+            "hour": 2.2475,
+            "lon": 103.92,
+            "sign": 3
+          },
+          {
+            "jd": 626639.0879,
+            "year": -2997,
+            "month": 8,
+            "day": 24,
+            "hour": 14.1105,
+            "lon": 126.68,
+            "sign": 4
+          },
+          {
+            "jd": 627380.9967,
+            "year": -2995,
+            "month": 9,
+            "day": 4,
+            "hour": 11.9212,
+            "lon": 148.11,
+            "sign": 4
+          },
+          {
+            "jd": 628120.0364,
+            "year": -2993,
+            "month": 9,
+            "day": 13,
+            "hour": 12.8748,
+            "lon": 168.71,
+            "sign": 5
+          },
+          {
+            "jd": 628856.9175,
+            "year": -2991,
+            "month": 9,
+            "day": 19,
+            "hour": 10.02,
+            "lon": 189.02,
+            "sign": 6
+          },
+          {
+            "jd": 629592.1172,
+            "year": -2989,
+            "month": 9,
+            "day": 24,
+            "hour": 14.8117,
+            "lon": 209.6,
+            "sign": 6
+          },
+          {
+            "jd": 630325.3352,
+            "year": -2987,
+            "month": 9,
+            "day": 26,
+            "hour": 20.0458,
+            "lon": 231.01,
+            "sign": 7
+          },
+          {
+            "jd": 631052.6804,
+            "year": -2985,
+            "month": 9,
+            "day": 24,
+            "hour": 4.3289,
+            "lon": 253.88,
+            "sign": 8
+          },
+          {
+            "jd": 631646.0638,
+            "year": -2983,
+            "month": 5,
+            "day": 9,
+            "hour": 13.5314,
+            "lon": 285.98,
+            "sign": 9
+          },
+          {
+            "jd": 632378.6069,
+            "year": -2981,
+            "month": 5,
+            "day": 12,
+            "hour": 2.5647,
+            "lon": 312.11,
+            "sign": 10
+          },
+          {
+            "jd": 633122.8553,
+            "year": -2979,
+            "month": 5,
+            "day": 25,
+            "hour": 8.5268,
+            "lon": 339.54,
+            "sign": 11
+          },
+          {
+            "jd": 633873.0199,
+            "year": -2977,
+            "month": 6,
+            "day": 14,
+            "hour": 12.478,
+            "lon": 7.87,
+            "sign": 0
+          },
+          {
+            "jd": 634626.4054,
+            "year": -2975,
+            "month": 7,
+            "day": 6,
+            "hour": 21.7291,
+            "lon": 36.19,
+            "sign": 1
+          },
+          {
+            "jd": 635380.1244,
+            "year": -2973,
+            "month": 7,
+            "day": 30,
+            "hour": 14.9852,
+            "lon": 63.52,
+            "sign": 2
+          },
+          {
+            "jd": 636131.6821,
+            "year": -2971,
+            "month": 8,
+            "day": 20,
+            "hour": 4.3708,
+            "lon": 89.24,
+            "sign": 2
+          }
+        ],
+        "startYear": -3000,
+        "endYear": -2970,
+        "p1": "Mars",
+        "p2": "Saturn",
+        "aspect": 0,
+        "center": "geo"
+      }
+    },
+    {
+      "method": "planet_cycles",
+      "endpoint": "/astroextra/planetcycles",
+      "params": {
+        "startYear": -1220,
+        "endYear": -1180,
+        "p1": "Jupiter",
+        "p2": "Saturn",
+        "aspect": 180,
+        "center": "helio"
+      },
+      "expected": {
+        "events": [
+          {
+            "jd": 1280611.9111,
+            "year": -1206,
+            "month": 2,
+            "day": 15,
+            "hour": 9.8663,
+            "lon": 251.11,
+            "sign": 8
+          },
+          {
+            "jd": 1287465.6436,
+            "year": -1188,
+            "month": 11,
+            "day": 21,
+            "hour": 3.4473,
+            "lon": 108.38,
+            "sign": 3
+          }
+        ],
+        "startYear": -1220,
+        "endYear": -1180,
+        "p1": "Jupiter",
+        "p2": "Saturn",
+        "aspect": 180,
+        "center": "helio"
+      }
+    },
+    {
+      "method": "barbault",
+      "endpoint": "/astroextra/barbault",
+      "params": {
+        "startYear": -3000,
+        "endYear": -2998,
+        "stepMonths": 6,
+        "planets": [
+          "Jupiter",
+          "Saturn",
+          "Uranus",
+          "Neptune",
+          "Pluto"
+        ]
+      },
+      "expected": {
+        "points": [
+          {
+            "year": -3000,
+            "month": 1,
+            "index": 510.41
+          },
+          {
+            "year": -3000,
+            "month": 7,
+            "index": 467.91
+          },
+          {
+            "year": -2999,
+            "month": 1,
+            "index": 615.98
+          },
+          {
+            "year": -2999,
+            "month": 7,
+            "index": 570.63
+          },
+          {
+            "year": -2998,
+            "month": 1,
+            "index": 714.85
+          },
+          {
+            "year": -2998,
+            "month": 7,
+            "index": 690.28
+          }
+        ],
+        "extrema": [
+          {
+            "year": -3000,
+            "month": 7,
+            "index": 467.91,
+            "kind": "min"
+          },
+          {
+            "year": -2999,
+            "month": 1,
+            "index": 615.98,
+            "kind": "max"
+          },
+          {
+            "year": -2999,
+            "month": 7,
+            "index": 570.63,
+            "kind": "min"
+          },
+          {
+            "year": -2998,
+            "month": 1,
+            "index": 714.85,
+            "kind": "max"
+          }
+        ],
+        "maxIndex": 1800,
+        "planets": [
+          "Jupiter",
+          "Saturn",
+          "Uranus",
+          "Neptune",
+          "Pluto"
+        ],
+        "startYear": -3000,
+        "endYear": -2998,
+        "stepMonths": 6,
+        "center": "geo"
+      }
+    }
+  ]
+}

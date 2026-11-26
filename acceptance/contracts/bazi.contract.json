@@ -1,0 +1,435 @@
+{
+  "contractVersion": 1,
+  "technique": "bazi",
+  "displayName": "八字 / 四柱",
+  "status": "draft",
+  "generatedBy": "acceptance/contracts/tools/build-contracts.mjs",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "oraclePackId": null
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "precision": "C3",
+      "required": true,
+      "format": "YYYY-MM-DD",
+      "note": "公历日期；年份域需覆盖 BC/9999"
+    },
+    "time": {
+      "type": "string",
+      "precision": "C3",
+      "required": true,
+      "format": "HH:mm:ss"
+    },
+    "zone": {
+      "type": "string",
+      "precision": "C3",
+      "required": true,
+      "note": "±HH:MM 或 IANA；历史时区/DST 必须可表达"
+    },
+    "lat": {
+      "type": "string",
+      "precision": "C2",
+      "required": true,
+      "note": "DMS 或十进制；南半球/极地"
+    },
+    "lon": {
+      "type": "string",
+      "precision": "C2",
+      "required": true
+    },
+    "gender": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "male",
+        "female",
+        "unknown_male_default"
+      ],
+      "default": "male"
+    },
+    "timeAlg": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "real_solar",
+        "mean_solar",
+        "direct",
+        "spring_equinox_unimplemented"
+      ],
+      "default": "real_solar",
+      "unsupported": [
+        "spring_equinox_unimplemented"
+      ]
+    },
+    "phaseType": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "fire_earth",
+        "water_earth",
+        "yang_forward_yin_reverse"
+      ],
+      "default": "fire_earth"
+    },
+    "godKeyPos": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "year",
+        "day",
+        "year_day"
+      ],
+      "default": "year"
+    },
+    "after23NewDay": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": true
+    },
+    "lateZiHourUseNextDay": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": true
+    },
+    "minggongMethod": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "tongxing",
+        "shufa"
+      ],
+      "default": "tongxing"
+    },
+    "fenyeVersion": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "common",
+        "fajue"
+      ],
+      "default": "common"
+    },
+    "southMonth": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "none",
+        "chong"
+      ],
+      "default": "none"
+    },
+    "dayunPrecision": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "precise",
+        "integer"
+      ],
+      "default": "precise"
+    },
+    "cangVersion": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "common",
+        "fenye"
+      ],
+      "default": "common"
+    },
+    "zodiacBoundary": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "lichun",
+        "lunar"
+      ],
+      "default": "lichun"
+    },
+    "chartStyle": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "simple",
+        "fine",
+        "ancient"
+      ],
+      "default": "simple"
+    }
+  },
+  "outputs": {
+    "Result": {
+      "type": "object",
+      "precision": "C0",
+      "required": [
+        "bazi"
+      ],
+      "fields": {
+        "bazi": {
+          "type": "object",
+          "precision": "C0",
+          "required": [
+            "nongli",
+            "season",
+            "fourColumns",
+            "direction",
+            "directTime",
+            "directAge"
+          ],
+          "fields": {
+            "timeOffset": {
+              "type": "number",
+              "precision": "C2"
+            },
+            "timeOffsetJDN": {
+              "type": "number",
+              "precision": "C2"
+            },
+            "nongliMonth": {
+              "type": "number",
+              "precision": "C1"
+            },
+            "timezi": {
+              "type": "number",
+              "precision": "C1"
+            },
+            "ad": {
+              "type": "number",
+              "precision": "C1"
+            },
+            "adjustJieqi": {
+              "type": "boolean",
+              "precision": "C0"
+            },
+            "nongli": {
+              "type": "object",
+              "precision": "C0"
+            },
+            "season": {
+              "type": "object",
+              "precision": "C2"
+            },
+            "fourColumns": {
+              "type": "object",
+              "precision": "C0"
+            },
+            "tiaohou": {
+              "type": "array",
+              "precision": "C0"
+            },
+            "gong12God": {
+              "type": "object",
+              "precision": "C0"
+            },
+            "gender": {
+              "type": "string",
+              "precision": "C3"
+            },
+            "directTimeJdn": {
+              "type": "number",
+              "precision": "C2"
+            },
+            "directTime": {
+              "type": "string",
+              "precision": "C3"
+            },
+            "directAge": {
+              "type": "number",
+              "precision": "C2"
+            },
+            "direction": {
+              "type": "array",
+              "precision": "C1"
+            },
+            "smallDirection": {
+              "type": "array",
+              "precision": "C1"
+            }
+          }
+        }
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.BAZI.SCHOOL",
+      "option": "school",
+      "values": [
+        "ZONGHE",
+        "FUYI",
+        "GEJU",
+        "TIAOHOU",
+        "BINGYAO",
+        "TONGGUAN",
+        "MANGPAI",
+        "NAYIN"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.ZI_HOUR_MODE",
+      "option": "ziHourMode",
+      "values": [
+        "ZICHU",
+        "ZICHU_TODAY",
+        "YEZI",
+        "ZIZHENG"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.TIME_ALG",
+      "option": "timeAlg",
+      "values": [
+        "REAL_SOLAR",
+        "MEAN_SOLAR",
+        "DIRECT",
+        "SPRING_EQUINOX_UNIMPLEMENTED"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.PHASE_TYPE",
+      "option": "phaseType",
+      "values": [
+        "FIRE_EARTH",
+        "WATER_EARTH",
+        "YANG_FORWARD_YIN_REVERSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.GOD_KEY_POS",
+      "option": "godKeyPos",
+      "values": [
+        "YEAR",
+        "DAY",
+        "YEAR_DAY"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.MINGGONG_METHOD",
+      "option": "minggongMethod",
+      "values": [
+        "TONGXING",
+        "SHUFA"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.FENYE_VERSION",
+      "option": "fenyeVersion",
+      "values": [
+        "COMMON",
+        "FAJUE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.SOUTH_MONTH",
+      "option": "southMonth",
+      "values": [
+        "NONE",
+        "CHONG"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.DAYUN_PRECISION",
+      "option": "dayunPrecision",
+      "values": [
+        "PRECISE",
+        "INTEGER"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.CANG_VERSION",
+      "option": "cangVersion",
+      "values": [
+        "COMMON",
+        "FENYE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.ZODIAC_BOUNDARY",
+      "option": "zodiacBoundary",
+      "values": [
+        "LICHUN",
+        "LUNAR"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.BAZI.CHART_STYLE",
+      "option": "chartStyle",
+      "values": [
+        "SIMPLE",
+        "FINE",
+        "ANCIENT"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    }
+  ],
+  "errors": [
+    {
+      "code": "INVALID_DATE",
+      "when": "date/time 无法解析",
+      "precision": "C6",
+      "oracleCases": []
+    },
+    {
+      "code": "MISSING_DATE",
+      "when": "缺日期/时间",
+      "precision": "C6",
+      "oracleCases": []
+    },
+    {
+      "code": "OUT_OF_RANGE_YEAR",
+      "when": "年份超域（BC/9999+）",
+      "precision": "C6",
+      "oracleCases": []
+    },
+    {
+      "code": "UNSUPPORTED_TIME_ALG",
+      "when": "选择未实现时间算法",
+      "precision": "C6",
+      "oracleCases": []
+    },
+    {
+      "code": "TIMEGAN_ERROR",
+      "when": "after23NewDay=1 且 lateZiHourUseNextDay=0 时，参考 Java 核心返回 timegan.error",
+      "precision": "C6",
+      "oracleCases": [
+        "bazi-input-zihour-zichu-today"
+      ]
+    }
+  ],
+  "sideEffects": {
+    "storage": [
+      "BaZiOptKey",
+      "BAZI_CHART_STYLE_KEY",
+      "globalSetup"
+    ],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": true
+  }
+}

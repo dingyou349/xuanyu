@@ -1,0 +1,49 @@
+{
+  "contractVersion": 1,
+  "technique": "guasym",
+  "displayName": "八卦类象",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-guasym.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-guasym-local-js"
+  },
+  "inputs": {
+    "upyao": {
+      "type": "array",
+      "precision": "C0"
+    },
+    "downyao": {
+      "type": "array",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "guaYao": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "huTrigrams": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "dataGua": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "dataMeiyi": {
+      "type": "object",
+      "precision": "C3"
+    }
+  },
+  "branches": [],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "files": [],
+    "random": false,
+    "aiSnapshot": false
+  }
+}

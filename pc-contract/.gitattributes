@@ -1,0 +1,3 @@
+# Literal contract fixtures and registry hashes must survive Git checkout.
+fixtures/** -text
+operations.v1.json -text

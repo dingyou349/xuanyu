@@ -1,0 +1,335 @@
+{
+  "referenceCommit": "b22bf2d0310a779ed9d4d3b5c55071dc0130c43f",
+  "basis": "Pinned v3.14 Git blobs, not the moving reference working tree; historical numerical cases are unchanged.",
+  "generatedBy": "python scripts/audit/sync-classical-v314.py --write",
+  "files": {
+    "classicalParamSpec.js": {
+      "source": "utils/classicalParamSpec.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/classicalParamSpec.js",
+      "sourceGitBlob": "15bde46968965eded490a2ce5bc4bded942a2ac6",
+      "originalSha256": "7fa9397883ea19c807fbe822b266ed65d5a91b190a6a74f996d33a538144c73e",
+      "originalBytes": 22506,
+      "vendoredSha256": "266ccf1e271125fe12fe1a9e06e85754af19eff6b2247e3b8d7438fbf321095d",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 346
+        }
+      ],
+      "supersedesOriginalSha256": "af525c99b845a214e0e77df6cf677723a8f2ce811e51d70d4ece7d0f3757e786"
+    },
+    "chartFacts.js": {
+      "source": "divination/engine/chartFacts.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/divination/engine/chartFacts.js",
+      "sourceGitBlob": "d4d91ee1c3307edaa780cfd20c6b4c0e6192ea10",
+      "originalSha256": "6d10a1b499bd71e3e5400896a1368010c076f508bbfb3c6921a55f4ac3e3aa1a",
+      "originalBytes": 8052,
+      "vendoredSha256": "939e21d8fd9af23c6d91804ad5bd62e5d70ec1252360ca6e09564adb7173f842",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "'../data/houseMeanings'",
+          "to": "'./houseMeanings'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'../data/signs'",
+          "to": "'./signs'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./utils'",
+          "to": "'./chartUtils'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 170
+        }
+      ],
+      "supersedesOriginalSha256": "eed708ca70227d4c59590244cd67dc06e27913ec7e94b8a5d2588d194c3bdd7b"
+    },
+    "safeStorage.js": {
+      "source": "utils/safeStorage.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/safeStorage.js",
+      "sourceGitBlob": "33ef5f0c500de40821204667e6518f56fc156e68",
+      "originalSha256": "62276c73199a1712e61549f8ff9a98f0bf23c20d98c38463f5b8fe4897f97716",
+      "originalBytes": 20722,
+      "vendoredSha256": "67e50301a9ee9ca4ffa0d8e7ca726094fac43f31cea91cbfe126479014d31abd",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 416
+        }
+      ],
+      "supersedesOriginalSha256": "b05b6ca6cc84b4e13b03125c8d3517454200c0807407fa166f5d725a9d056d08"
+    },
+    "storageKeyRegistry.js": {
+      "source": "utils/storageKeyRegistry.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/storageKeyRegistry.js",
+      "sourceGitBlob": "70d823df5f386bb090c12da732313c686fc6391f",
+      "originalSha256": "eadd3097019b60f22b0264ca5880b343417a12090c1d8e11db5442d162f880dd",
+      "originalBytes": 40435,
+      "vendoredSha256": "8aad60820d48a657f72cb058d850667a060c021b2dd94b109a464fa35bd29f65",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "'../divination/zeri/schemeIdentity'",
+          "to": "'./schemeIdentity'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'../components/geomancy/geomancyHistory'",
+          "to": "'./geomancyHistory'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "export const STORAGE_KEY_REGISTRY = [\n",
+          "to": "export const STORAGE_KEY_REGISTRY = [\n\t// [mobile] Additional settings used by this application.\n\t{ key: 'horosa.direction.timeLords.v314', kind: 'settings', backup: true, label: '时主轮转方法及计算选项' },\n\t{ key: 'horosa.ai.technique-content.v1', kind: 'settings', backup: true, label: 'AI 挂载与导出分段选择' },\n\t{ key: 'horosa-gua-sym-v1', kind: 'settings', backup: true, format: 'json', label: '卦象辅助盘选择(上卦 / 下卦 / 卦变)' },\n\t{ key: 'horosa.planetarium.seven-layers.v1', kind: 'settings', backup: true, format: 'json', label: '天文馆七图层显示偏好' },\n\t{ key: 'horosa.india.varga-set.v1', kind: 'settings', backup: true, format: 'json', label: '印占并列分盘选择' },\n",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 336
+        }
+      ],
+      "supersedesOriginalSha256": "1a03e596b03aefa1b58b195263465ba25aa91ec72e22de5c8f441bfa69723d8e"
+    },
+    "wholeSignRulers.js": {
+      "source": "utils/wholeSignRulers.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/wholeSignRulers.js",
+      "sourceGitBlob": "e9b3d7841e345c44a50913795b0dbdb036b7929a",
+      "originalSha256": "d41159e2fd7ea770a975c686701a611fde4609eb0bcd8552a7cbacc3ef06c21d",
+      "originalBytes": 13584,
+      "vendoredSha256": "abf93c7bc075e63784dc9b1e8856a6745957df924f8ff062298ef0e6c4d8b2c5",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "'../constants/AstroConst'",
+          "to": "'./astroConst'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 351
+        }
+      ],
+      "supersedesOriginalSha256": "980d78b63c238e31fcc2504fec32ffd0e4867e5587605a34e237205081d77360"
+    },
+    "astroConst.js": {
+      "source": "constants/AstroConst.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/constants/AstroConst.js",
+      "sourceGitBlob": "5dea155120916d0954abd1e086e31ed177fed0d0",
+      "originalSha256": "38b0b74cd39aa6f306ccd6c53040f60f0b83d3a5ccf461df5fb757a33b6a1898",
+      "originalBytes": 71894,
+      "vendoredSha256": "696a2e93b39adc9a4ff72d5f9db78d02b6ef2f60c125d3d987f8fa396f343394",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "'./AstroColor0'",
+          "to": "'./astroColor0'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroColor1'",
+          "to": "'./astroColor1'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroColor2'",
+          "to": "'./astroColor2'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroColor3'",
+          "to": "'./astroColor3'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroColor4'",
+          "to": "'./astroColor4'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroColor5'",
+          "to": "'./astroColor5'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroColor6'",
+          "to": "'./astroColor6'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroColor7'",
+          "to": "'./astroColor7'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroColor8'",
+          "to": "'./astroColor8'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 1829
+        }
+      ],
+      "supersedesOriginalSha256": "9dd868b6f8400847a956785ec398b8d0d0810ccdcb7ce9c933b78fe535b48105"
+    },
+    "astroClassicalDerived.js": {
+      "source": "utils/astroClassicalDerived.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/astroClassicalDerived.js",
+      "sourceGitBlob": "429ef093976e17a1e46f92a8661e72eee43f01aa",
+      "originalSha256": "1b901982c7e73c9fbbe24224ceaabaf7b5eea7f1b0969649e179ac3a060d6153",
+      "originalBytes": 31422,
+      "vendoredSha256": "6149bc2ac38ce7bd1b8fa6be4ca8747f4d4381f1e1fefc6a0562a575853f9010",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "\tconst { SIGNS } = require('../divination/data/signs');\n",
+          "to": "\t// [mobile-vendored] SIGNS 改用文件顶部 import（原版为函数内运行期 require 局部影子）\n",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "\tconst { termRulerForVariant } = require('../divination/engine/almuten');\n",
+          "to": "\t// [mobile-vendored] termRulerForVariant 改用文件顶部 import（原版为函数内运行期 require）\n",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'../constants/AstroConst'",
+          "to": "'./astroConst'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'../divination/data/signs'",
+          "to": "'./signs'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'../divination/data/hellenisticData'",
+          "to": "'./hellenisticData'",
+          "count": 1
+        },
+        {
+          "op": "insertBefore",
+          "anchor": "import { KLIMATA, SIGN_CN, PLANET_CN, THEMA_MUNDI, parseSignDegree } from './hellenisticData';\n",
+          "text": "import { termRulerForVariant } from './almuten';\n",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 627
+        }
+      ],
+      "supersedesOriginalSha256": "140d9d8d4b0b60c7441a844c39524e6cb217bdcca17de24559311c38040af544"
+    },
+    "schemeIdentity.js": {
+      "source": "divination/zeri/schemeIdentity.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/divination/zeri/schemeIdentity.js",
+      "sourceGitBlob": "5917c4368dd0c3721228d75531ff9f0bce294fa7",
+      "originalSha256": "0299b92da9a563f77b48a6aa5819fdb8af91ed5f20e19095dd590a8a718074df",
+      "originalBytes": 1422,
+      "vendoredSha256": "f5d8f4055a512fecafb0af3d515819038e5d5b1c9138c1e71c4d363ea5a52ed1",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 27
+        }
+      ]
+    },
+    "geomancyHistory.js": {
+      "source": "components/geomancy/geomancyHistory.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/components/geomancy/geomancyHistory.js",
+      "sourceGitBlob": "17d83ff045e0963af67b8d6aa5b1ed341163080d",
+      "originalSha256": "1bf9c6e6820624a14c1ef395d196c5ef463e18f87fb40cb2e11da368c1a9ec6f",
+      "originalBytes": 1549,
+      "vendoredSha256": "a08be8bb5a98e4dc223c10aa5ef0f04e48ce3883a6916d1f6a486a4f12df2867",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 23
+        }
+      ]
+    }
+  },
+  "acgFiles": {
+    "zoomDomain.js": {
+      "source": "utils/zoomDomain.js",
+      "sourceGitPath": "local/workspace/Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src/utils/zoomDomain.js",
+      "sourceGitBlob": "e978793428b1ec479a5a8a34b29724a6eb50fec4",
+      "originalSha256": "09e44a822a8556291dbae0c826253caa076549534b7226a584c9bf7cde155f5c",
+      "originalBytes": 29510,
+      "vendoredSha256": "043289ca1d05074db02ae78d0482a643650ea4b55ff9b2d55f81abca35e75728",
+      "kind": "js",
+      "bodyMark": "// ── vendored-body-begin ──\r\n",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "\n",
+          "to": "\r\n",
+          "count": 573
+        }
+      ]
+    }
+  },
+  "acgStorageShim": {
+    "kind": "mobile-shim",
+    "source": null,
+    "sha256": "c7ab4d76b583b12ac47379dc471978462e972ab1073fa2bb463eeb592508697c",
+    "delegate": "web/src/renderers/astroClassical/safeStorage.js",
+    "referenceCommit": "b22bf2d0310a779ed9d4d3b5c55071dc0130c43f"
+  }
+}

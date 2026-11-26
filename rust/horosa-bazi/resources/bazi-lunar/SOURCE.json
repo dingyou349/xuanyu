@@ -1,0 +1,37 @@
+{
+  "library": "lunar-javascript",
+  "version": "1.7.7",
+  "npm": {
+    "version": "1.7.7",
+    "resolved": "https://registry.npmjs.org/lunar-javascript/-/lunar-javascript-1.7.7.tgz",
+    "integrity": "sha512-u/KYiwPIBo/0bT+WWfU7qO1d+aqeB90Tuy4ErXenr2Gam0QcWeezUvtiOIyXR7HbVnW2I1DKfU0NBvzMZhbVQw==",
+    "license": "MIT"
+  },
+  "sources": [
+    {
+      "file": "astrostudyui/src/utils/dateStrSafe.js",
+      "sha256": "dcaeefd96aed2554e27ff2745e74d6b742aeaae8dd74bcc09ac2c3d1fe9c19be"
+    },
+    {
+      "file": "astrostudyui/src/utils/beijingTimeShift.js",
+      "sha256": "3290012eca1df480a10a67b9e9296f3e5786702ed441ee1d18d6424d7946a54c"
+    },
+    {
+      "file": "astrostudyui/src/utils/lunarDomainGuard.js",
+      "sha256": "482c85e20053b081913ea1ddcd9983b42af9e5b432e2f2510baea1ee33990666"
+    },
+    {
+      "file": "astrostudyui/src/utils/baziLunarLocal.js",
+      "sha256": "4dab08d885efc3ae1db599080144586e72469328c1d564a058d3b55e025d71b6"
+    },
+    {
+      "file": "lunar-javascript@1.7.7/lunar.js",
+      "sha256": "9750324bfe1aa63c146f8c72b1143df924466c11c8a5277d7d9225c541a18aaa"
+    }
+  ],
+  "sourceTable": {
+    "file": "source-coefficients.json",
+    "sha256": "835648c2bfe8d79c6cbe4282c553c09f5c33be8faa085f7dd56e22a68ec91c42"
+  },
+  "method": "Only original immutable numerical and naming tables. No computed date, pillar, lunar-year or luck result is imported into production."
+}

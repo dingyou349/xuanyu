@@ -1,0 +1,98 @@
+{
+  "basis": "Reviewed shared-table presentation adapters. Historical original hashes and all numerical/contents goldens are unchanged; reverse exact declared operations to restore pre-task bytes.",
+  "files": {
+    "AstroExtraCommon.jsx": {
+      "source": "components/astro/AstroExtraCommon.js",
+      "kind": "js",
+      "originalSha256": "31b864975d8bff4b4ad671bd430da9cb81e0cdb48e956db355c4853ca9508c2b",
+      "vendoredSha256": "2999f9e89b61c8db0d04afbeda6918b0f84564479ae0fb51e06169891a4e204b",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "'../../constants/AstroText'",
+          "to": "'./astroText'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'../../utils/classicalChartGlobals'",
+          "to": "'./classicalChartGlobals'",
+          "count": 2
+        },
+        {
+          "op": "sub",
+          "from": "'../../constants/AstroConst'",
+          "to": "'./astroConst'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroMeaningData'",
+          "to": "'./astroMeaningData'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "'./AstroMeaningPopover'",
+          "to": "'./astroMeaningPopover'",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "require('../../utils/customCalibreStores').userAyanParamsFrom",
+          "to": "userAyanParamsFrom",
+          "count": 2
+        },
+        {
+          "op": "insertBefore",
+          "anchor": "export function unwrapResult(data){",
+          "text": "import { userAyanParamsFrom } from '../astroSettings/astroCustomAyanamsa';\r\n\r\n",
+          "count": 1
+        },
+        {
+          "op": "insertBefore",
+          "anchor": "import React from 'react';",
+          "text": "import { Table as SharedTable } from \"@/components/ui/table\";\r\n",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "export function SmallTable({columns, rows, rowKey, rowStyle, rowRef, scrollX}){\r\n\tconst table = (\r\n\t\t<table style={scrollX ? {borderCollapse: 'collapse', fontSize: 12, whiteSpace: 'nowrap'} : {width: '100%', borderCollapse: 'collapse', fontSize: 12}}>\r\n\t\t\t<thead>\r\n\t\t\t\t<tr>\r\n\t\t\t\t\t{columns.map((col)=>(\r\n\t\t\t\t\t\t<th key={col.key} style={{textAlign: 'left', borderBottom: '1px solid rgba(148,163,184,.35)', padding: '6px 4px'}}>\r\n\t\t\t\t\t\t\t{col.title}\r\n\t\t\t\t\t\t</th>\r\n\t\t\t\t\t))}\r\n\t\t\t\t</tr>\r\n\t\t\t</thead>\r\n\t\t\t<tbody>\r\n\t\t\t\t{(rows || []).map((row, idx)=>(\r\n\t\t\t\t\t<tr key={rowKey ? rowKey(row, idx) : idx}\r\n\t\t\t\t\t\tref={rowRef ? (node)=>rowRef(node, row, idx) : undefined}\r\n\t\t\t\t\t\tstyle={rowStyle ? rowStyle(row, idx) : undefined}>\r\n\t\t\t\t\t\t{columns.map((col)=>(\r\n\t\t\t\t\t\t\t<td key={col.key} style={{borderBottom: '1px solid rgba(148,163,184,.16)', padding: '6px 4px', verticalAlign: 'top'}}>\r\n\t\t\t\t\t\t\t\t{col.render ? col.render(row[col.key], row, idx) : row[col.key]}\r\n\t\t\t\t\t\t\t</td>\r\n\t\t\t\t\t\t))}\r\n\t\t\t\t\t</tr>\r\n\t\t\t\t))}\r\n\t\t\t</tbody>\r\n\t\t</table>\r\n\t);\r\n\treturn scrollX ? <div style={{overflowX: 'auto', maxWidth: '100%'}}>{table}</div> : table;\r\n}",
+          "to": "export function SmallTable({columns, rows, rowKey, rowStyle, rowRef, scrollX}){\r\n\tconst table = (\r\n\t\t<SharedTable density=\"compact\" containerProps={{role:\"region\",tabIndex:0,\"aria-label\":\"数据表，可横向滚动\"}} style={{width: scrollX ? \"max-content\" : \"100%\", minWidth: \"100%\", whiteSpace: scrollX ? \"nowrap\" : undefined}}>\r\n\t\t\t<thead>\r\n\t\t\t\t<tr>\r\n\t\t\t\t\t{columns.map((col)=>(\r\n\t\t\t\t\t\t<th key={col.key} style={{textAlign: 'left'}}>\r\n\t\t\t\t\t\t\t{col.title}\r\n\t\t\t\t\t\t</th>\r\n\t\t\t\t\t))}\r\n\t\t\t\t</tr>\r\n\t\t\t</thead>\r\n\t\t\t<tbody>\r\n\t\t\t\t{(rows || []).map((row, idx)=>(\r\n\t\t\t\t\t<tr key={rowKey ? rowKey(row, idx) : idx}\r\n\t\t\t\t\t\tref={rowRef ? (node)=>rowRef(node, row, idx) : undefined}\r\n\t\t\t\t\t\tstyle={rowStyle ? rowStyle(row, idx) : undefined}>\r\n\t\t\t\t\t\t{columns.map((col)=>(\r\n\t\t\t\t\t\t\t<td key={col.key} >\r\n\t\t\t\t\t\t\t\t{col.render ? col.render(row[col.key], row, idx) : row[col.key]}\r\n\t\t\t\t\t\t\t</td>\r\n\t\t\t\t\t\t))}\r\n\t\t\t\t\t</tr>\r\n\t\t\t\t))}\r\n\t\t\t</tbody>\r\n\t\t</SharedTable>\r\n\t);\r\n\treturn table;\r\n}",
+          "count": 1
+        }
+      ],
+      "uiBaselineSha256": "e5dd452037e2cc40db449f24298d585f0322057687ee5cde2a2eb53b845421e2"
+    }
+  },
+  "acgShims": {
+    "AcgLayerData.jsx": {
+      "source": null,
+      "kind": "mobile-shim",
+      "originalSha256": null,
+      "sha256": "ecaacda122318bc4060f6843c3b6597bc5b7ac6909b2298256008a9d93bec341",
+      "note": "Local keyboard-readable overlay data and non-color legend. Plain tables compose the shared table; data and overlay model remain local.",
+      "uiBaselineSha256": "c55a619d439585c9db62fdc8021384fe89cfbc68b0406de4e6d7eca62ef6eed0",
+      "normalizations": [
+        {
+          "op": "sub",
+          "from": "// 移动端 shim：地图图层的可读表格与文字图例，数据来自真实响应及同源纬度函数。",
+          "to": "import { Table as SharedTable } from \"@/components/ui/table\";\n// 移动端 shim：地图图层的可读表格与文字图例，数据来自真实响应及同源纬度函数。",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "function EclipseSamples({ eclipse }) {\n  const [open, setOpen] = useState(false);\n  const groups = [[eclipse.central ? '中心线' : '最大食分点轨迹', eclipse.track], ['北界', eclipse.north], ['南界', eclipse.south]];\n  return <details onToggle={event => setOpen(event.currentTarget.open)}>\n    <summary>查看日食路径采样坐标</summary>\n    {open && <div className=\"acg-layer-table\" role=\"region\" aria-label=\"日食路径采样坐标\" tabIndex={0}>\n      <table aria-label=\"日食路径采样坐标\"><thead><tr><th scope=\"col\">轨迹</th><th scope=\"col\">纬度</th><th scope=\"col\">经度</th></tr></thead>\n        <tbody>{groups.flatMap(([name, points]) => (points || []).map((point, index) => <tr key={`${name}-${index}`}>\n          <th scope=\"row\">{name} {index + 1}</th><td>{latitude(point.lat)}</td><td>{longitude(point.lon)}</td>\n        </tr>))}</tbody>\n      </table>\n    </div>}\n  </details>;\n}",
+          "to": "function EclipseSamples({ eclipse }) {\n  const [open, setOpen] = useState(false);\n  const groups = [[eclipse.central ? '中心线' : '最大食分点轨迹', eclipse.track], ['北界', eclipse.north], ['南界', eclipse.south]];\n  return <details onToggle={event => setOpen(event.currentTarget.open)}>\n    <summary>查看日食路径采样坐标</summary>\n    {open && \n      <SharedTable density=\"compact\" containerProps={{\"className\":\"acg-layer-table\",\"role\":\"region\",\"aria-label\":\"日食路径采样坐标\",\"tabIndex\":0}} aria-label=\"日食路径采样坐标\"><thead><tr><th scope=\"col\">轨迹</th><th scope=\"col\">纬度</th><th scope=\"col\">经度</th></tr></thead>\n        <tbody>{groups.flatMap(([name, points]) => (points || []).map((point, index) => <tr key={`${name}-${index}`}>\n          <th scope=\"row\">{name} {index + 1}</th><td>{latitude(point.lat)}</td><td>{longitude(point.lon)}</td>\n        </tr>))}</tbody>\n      </SharedTable>\n    }\n  </details>;\n}",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "export default function AcgLayerData({ data, eclipseMode, climes, climesObliquity, pending, error, onRetry }) {\n  const [open, setOpen] = useState(false);\n  const eclipse = data?.eclipse;\n  const unavailable = eclipseMode !== 'off' && !pending && data && !eclipse;\n  const obliquity = data?.meta?.obliquity;\n  const missingObliquity = climes !== 'off' && climesObliquity !== 'ptolemy' && !(Number.isFinite(obliquity) && obliquity > 0 && obliquity < 90);\n  const climateRows = open && !missingObliquity ? climesLines(climes, climesObliquity, obliquity) : [];\n  return <div className=\"acg-layer-data\">\n    {(error || unavailable) && <p role=\"status\">{error || '本次未取得日食路径，基础地图仍可使用。'}{' '}\n      <Button unstyled type=\"button\" onClick={onRetry}>重试日食路径</Button>\n    </p>}\n    <details onToggle={event => setOpen(event.currentTarget.open)}>\n      <summary>查看日食与气候带数据</summary>\n      {open && <>\n        {eclipse ? <>\n          {eclipseSummaryLines(eclipse).map((line, index) => <p key={index}>{line}</p>)}\n          <p className=\"acg-layer-legend\"><span className={eclipse.central ? 'acg-layer-swatch' : 'acg-layer-swatch dashed'} aria-hidden=\"true\" />\n            {eclipse.central ? '实线：日食中心线；虚线：食带北界、南界。' : '虚线：最大食分点轨迹。'}</p>\n          {eclipse.central && (!eclipse.north?.length || !eclipse.south?.length) && <p>本次未取得完整食带边界，无法给出地面带宽。</p>}\n          <EclipseSamples eclipse={eclipse} />\n        </> : <p>{eclipseMode === 'off' ? '日食路径已关闭。' : pending ? '正在计算日食路径…' : '暂无可用日食路径。'}</p>}\n        {climateRows.length ? <>\n          <p>{climesSummaryLines(climes, climesObliquity, data?.meta?.obliquity)[0]}</p>\n          <p className=\"acg-layer-legend\"><span className={`acg-layer-swatch climate${climes === 'parallels' ? ' dashed' : ''}`} aria-hidden=\"true\" />\n            {climes === 'klimata' ? '实线：七带中线；虚线：最长昼相差 ¼ 时的边界。七带取北半球。' : '虚线：最长昼纬圈，南北半球对称。'}</p>\n          <div className=\"acg-layer-table\" role=\"region\" aria-label=\"气候带纬度\" tabIndex={0}>\n            <table aria-label=\"气候带纬度\"><thead><tr><th scope=\"col\">纬线</th><th scope=\"col\">最长昼（时）</th><th scope=\"col\">纬度</th></tr></thead>\n              <tbody>{climateRows.map((row, index) => <tr key={index}><th scope=\"row\">{row.label}{row.kind === 'center' ? ' · 中线' : ''}</th><td>{row.hours}</td><td>{latitude(row.lat)}</td></tr>)}</tbody>\n            </table>\n          </div>\n        </> : <p>{missingObliquity ? '本次未取得出生时刻黄赤交角，改进纬度暂不可用。' : '气候带与纬圈已关闭。'}</p>}\n      </>}\n    </details>\n  </div>;\n}",
+          "to": "export default function AcgLayerData({ data, eclipseMode, climes, climesObliquity, pending, error, onRetry }) {\n  const [open, setOpen] = useState(false);\n  const eclipse = data?.eclipse;\n  const unavailable = eclipseMode !== 'off' && !pending && data && !eclipse;\n  const obliquity = data?.meta?.obliquity;\n  const missingObliquity = climes !== 'off' && climesObliquity !== 'ptolemy' && !(Number.isFinite(obliquity) && obliquity > 0 && obliquity < 90);\n  const climateRows = open && !missingObliquity ? climesLines(climes, climesObliquity, obliquity) : [];\n  return <div className=\"acg-layer-data\">\n    {(error || unavailable) && <p role=\"status\">{error || '本次未取得日食路径，基础地图仍可使用。'}{' '}\n      <Button unstyled type=\"button\" onClick={onRetry}>重试日食路径</Button>\n    </p>}\n    <details onToggle={event => setOpen(event.currentTarget.open)}>\n      <summary>查看日食与气候带数据</summary>\n      {open && <>\n        {eclipse ? <>\n          {eclipseSummaryLines(eclipse).map((line, index) => <p key={index}>{line}</p>)}\n          <p className=\"acg-layer-legend\"><span className={eclipse.central ? 'acg-layer-swatch' : 'acg-layer-swatch dashed'} aria-hidden=\"true\" />\n            {eclipse.central ? '实线：日食中心线；虚线：食带北界、南界。' : '虚线：最大食分点轨迹。'}</p>\n          {eclipse.central && (!eclipse.north?.length || !eclipse.south?.length) && <p>本次未取得完整食带边界，无法给出地面带宽。</p>}\n          <EclipseSamples eclipse={eclipse} />\n        </> : <p>{eclipseMode === 'off' ? '日食路径已关闭。' : pending ? '正在计算日食路径…' : '暂无可用日食路径。'}</p>}\n        {climateRows.length ? <>\n          <p>{climesSummaryLines(climes, climesObliquity, data?.meta?.obliquity)[0]}</p>\n          <p className=\"acg-layer-legend\"><span className={`acg-layer-swatch climate${climes === 'parallels' ? ' dashed' : ''}`} aria-hidden=\"true\" />\n            {climes === 'klimata' ? '实线：七带中线；虚线：最长昼相差 ¼ 时的边界。七带取北半球。' : '虚线：最长昼纬圈，南北半球对称。'}</p>\n          \n            <SharedTable density=\"compact\" containerProps={{\"className\":\"acg-layer-table\",\"role\":\"region\",\"aria-label\":\"气候带纬度\",\"tabIndex\":0}} aria-label=\"气候带纬度\"><thead><tr><th scope=\"col\">纬线</th><th scope=\"col\">最长昼（时）</th><th scope=\"col\">纬度</th></tr></thead>\n              <tbody>{climateRows.map((row, index) => <tr key={index}><th scope=\"row\">{row.label}{row.kind === 'center' ? ' · 中线' : ''}</th><td>{row.hours}</td><td>{latitude(row.lat)}</td></tr>)}</tbody>\n            </SharedTable>\n          \n        </> : <p>{missingObliquity ? '本次未取得出生时刻黄赤交角，改进纬度暂不可用。' : '气候带与纬圈已关闭。'}</p>}\n      </>}\n    </details>\n  </div>;\n}",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

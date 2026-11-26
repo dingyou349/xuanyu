@@ -1,0 +1,69 @@
+{
+  "contractVersion": 1,
+  "technique": "dice",
+  "displayName": "骰子占",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-dice.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-dice-local-js"
+  },
+  "inputs": {
+    "state": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "draws": {
+      "type": "array",
+      "precision": "C0"
+    },
+    "chart": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "params": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "result": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "text": {
+      "type": "object",
+      "precision": "C3"
+    }
+  },
+  "outputs": {
+    "cast": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "objectLines": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "aspectLines": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "snapshot": {
+      "type": "string",
+      "precision": "C3"
+    },
+    "helpers": {
+      "type": "any",
+      "precision": "C3"
+    }
+  },
+  "branches": [],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

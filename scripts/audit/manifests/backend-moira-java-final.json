@@ -1,0 +1,2787 @@
+{
+  "version": 1,
+  "scope": "Actual Java final HTTP envelopes for four unchanged complete Moira inputs; independent controller probe kept separately",
+  "sourceBuildVerified": false,
+  "mapperSources": {},
+  "inputs": {
+    "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json": "05d3c242b131af44f5a816b986d50563b86eb0b1dfdd71c4ba766e6e74d7fac9"
+  },
+  "cases": [
+    {
+      "suite": "qizheng-moira",
+      "id": "cycle-000",
+      "fixture": "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json",
+      "originalRequest": {
+        "chartObj": {
+          "chart": {
+            "displayCoord": "ecliptic",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 0.4,
+                "ra": 33.9
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 60.4,
+                "ra": 90.4
+              },
+              {
+                "id": "Sun",
+                "lon": 204.2,
+                "ra": 204.2,
+                "sign": "Libra",
+                "signlon": 24.19999999999999,
+                "lonspeed": -0.13,
+                "su28": "角",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 181.2,
+                "ra": 192.2,
+                "sign": "Libra",
+                "signlon": 1.1999999999999886,
+                "lonspeed": 0.74,
+                "su28": "尾",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 136.2,
+                "ra": 158.2,
+                "sign": "Leo",
+                "signlon": 16.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "虚",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 222.2,
+                "ra": 255.2,
+                "sign": "Scorpio",
+                "signlon": 12.199999999999989,
+                "lonspeed": -0.13,
+                "su28": "娄",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 135.2,
+                "ra": 179.2,
+                "sign": "Leo",
+                "signlon": 15.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "参",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 168.2,
+                "ra": 170.2,
+                "sign": "Virgo",
+                "signlon": 18.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "张",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 106.2,
+                "ra": 119.2,
+                "sign": "Cancer",
+                "signlon": 16.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "氐",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 69.2,
+                "ra": 93.2,
+                "sign": "Gemini",
+                "signlon": 9.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "斗",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 84.2,
+                "ra": 119.2,
+                "sign": "Gemini",
+                "signlon": 24.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "室",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 49.2,
+                "ra": 95.2,
+                "sign": "Taurus",
+                "signlon": 19.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "昴",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 149.2,
+                "ra": 153.2,
+                "sign": "Leo",
+                "signlon": 29.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "鬼",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 4.2
+              },
+              {
+                "ra": 17.057
+              },
+              {
+                "ra": 29.913999999999998
+              },
+              {
+                "ra": 42.771
+              },
+              {
+                "ra": 55.628
+              },
+              {
+                "ra": 68.485
+              },
+              {
+                "ra": 81.342
+              },
+              {
+                "ra": 94.199
+              },
+              {
+                "ra": 107.056
+              },
+              {
+                "ra": 119.913
+              },
+              {
+                "ra": 132.76999999999998
+              },
+              {
+                "ra": 145.62699999999998
+              },
+              {
+                "ra": 158.48399999999998
+              },
+              {
+                "ra": 171.34099999999998
+              },
+              {
+                "ra": 184.19799999999998
+              },
+              {
+                "ra": 197.05499999999998
+              },
+              {
+                "ra": 209.91199999999998
+              },
+              {
+                "ra": 222.76899999999998
+              },
+              {
+                "ra": 235.62599999999998
+              },
+              {
+                "ra": 248.48299999999998
+              },
+              {
+                "ra": 261.34
+              },
+              {
+                "ra": 274.19699999999995
+              },
+              {
+                "ra": 287.054
+              },
+              {
+                "ra": 299.911
+              },
+              {
+                "ra": 312.768
+              },
+              {
+                "ra": 325.62499999999994
+              },
+              {
+                "ra": 338.48199999999997
+              },
+              {
+                "ra": 351.339
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "甲子"
+                },
+                "month": {
+                  "text": "乙亥"
+                },
+                "day": {
+                  "text": "丙戌"
+                },
+                "time": {
+                  "text": "丁酉"
+                }
+              }
+            }
+          }
+        },
+        "params": {
+          "date": "1990-01-15",
+          "time": "00:30:00",
+          "guolaoLifeMode": "asc",
+          "guolaoBodyMode": "taiyin"
+        },
+        "transitParams": {
+          "date": "2024-08-15",
+          "time": "00:00:00"
+        }
+      },
+      "endpoint": "/qizheng/moira",
+      "request": {
+        "chartObj": {
+          "chart": {
+            "displayCoord": "ecliptic",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 0.4,
+                "ra": 33.9
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 60.4,
+                "ra": 90.4
+              },
+              {
+                "id": "Sun",
+                "lon": 204.2,
+                "ra": 204.2,
+                "sign": "Libra",
+                "signlon": 24.19999999999999,
+                "lonspeed": -0.13,
+                "su28": "角",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 181.2,
+                "ra": 192.2,
+                "sign": "Libra",
+                "signlon": 1.1999999999999886,
+                "lonspeed": 0.74,
+                "su28": "尾",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 136.2,
+                "ra": 158.2,
+                "sign": "Leo",
+                "signlon": 16.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "虚",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 222.2,
+                "ra": 255.2,
+                "sign": "Scorpio",
+                "signlon": 12.199999999999989,
+                "lonspeed": -0.13,
+                "su28": "娄",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 135.2,
+                "ra": 179.2,
+                "sign": "Leo",
+                "signlon": 15.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "参",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 168.2,
+                "ra": 170.2,
+                "sign": "Virgo",
+                "signlon": 18.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "张",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 106.2,
+                "ra": 119.2,
+                "sign": "Cancer",
+                "signlon": 16.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "氐",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 69.2,
+                "ra": 93.2,
+                "sign": "Gemini",
+                "signlon": 9.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "斗",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 84.2,
+                "ra": 119.2,
+                "sign": "Gemini",
+                "signlon": 24.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "室",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 49.2,
+                "ra": 95.2,
+                "sign": "Taurus",
+                "signlon": 19.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "昴",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 149.2,
+                "ra": 153.2,
+                "sign": "Leo",
+                "signlon": 29.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "鬼",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 4.2
+              },
+              {
+                "ra": 17.057
+              },
+              {
+                "ra": 29.913999999999998
+              },
+              {
+                "ra": 42.771
+              },
+              {
+                "ra": 55.628
+              },
+              {
+                "ra": 68.485
+              },
+              {
+                "ra": 81.342
+              },
+              {
+                "ra": 94.199
+              },
+              {
+                "ra": 107.056
+              },
+              {
+                "ra": 119.913
+              },
+              {
+                "ra": 132.76999999999998
+              },
+              {
+                "ra": 145.62699999999998
+              },
+              {
+                "ra": 158.48399999999998
+              },
+              {
+                "ra": 171.34099999999998
+              },
+              {
+                "ra": 184.19799999999998
+              },
+              {
+                "ra": 197.05499999999998
+              },
+              {
+                "ra": 209.91199999999998
+              },
+              {
+                "ra": 222.76899999999998
+              },
+              {
+                "ra": 235.62599999999998
+              },
+              {
+                "ra": 248.48299999999998
+              },
+              {
+                "ra": 261.34
+              },
+              {
+                "ra": 274.19699999999995
+              },
+              {
+                "ra": 287.054
+              },
+              {
+                "ra": 299.911
+              },
+              {
+                "ra": 312.768
+              },
+              {
+                "ra": 325.62499999999994
+              },
+              {
+                "ra": 338.48199999999997
+              },
+              {
+                "ra": 351.339
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "甲子"
+                },
+                "month": {
+                  "text": "乙亥"
+                },
+                "day": {
+                  "text": "丙戌"
+                },
+                "time": {
+                  "text": "丁酉"
+                }
+              }
+            }
+          }
+        },
+        "params": {
+          "date": "1990-01-15",
+          "time": "00:30:00",
+          "guolaoLifeMode": "asc",
+          "guolaoBodyMode": "taiyin"
+        },
+        "transitParams": {
+          "date": "2024-08-15",
+          "time": "00:00:00"
+        }
+      }
+    },
+    {
+      "suite": "qizheng-moira",
+      "id": "cycle-060",
+      "fixture": "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json",
+      "originalRequest": {
+        "chartObj": {
+          "chart": {
+            "displayCoord": "ecliptic",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 300.4000000000001,
+                "ra": 333.9000000000001
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 0.40000000000009095,
+                "ra": 30.40000000000009
+              },
+              {
+                "id": "Sun",
+                "lon": 129.2,
+                "ra": 136.2,
+                "sign": "Leo",
+                "signlon": 9.199999999999989,
+                "lonspeed": -0.13,
+                "su28": "室",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 274.2,
+                "ra": 292.2,
+                "sign": "Capricorn",
+                "signlon": 4.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "昴",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 127.2,
+                "ra": 156.2,
+                "sign": "Leo",
+                "signlon": 7.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "鬼",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 224.2,
+                "ra": 264.2,
+                "sign": "Scorpio",
+                "signlon": 14.199999999999989,
+                "lonspeed": -0.13,
+                "su28": "轸",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 178.2,
+                "ra": 229.2,
+                "sign": "Virgo",
+                "signlon": 28.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "心",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 25.2,
+                "ra": 34.2,
+                "sign": "Aries",
+                "signlon": 25.2,
+                "lonspeed": 0.74,
+                "su28": "女",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 51.2,
+                "ra": 71.2,
+                "sign": "Taurus",
+                "signlon": 21.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "奎",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 64.2,
+                "ra": 95.2,
+                "sign": "Gemini",
+                "signlon": 4.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "觜",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 181.2,
+                "ra": 223.2,
+                "sign": "Libra",
+                "signlon": 1.1999999999999886,
+                "lonspeed": 0.74,
+                "su28": "星",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 110.2,
+                "ra": 110.2,
+                "sign": "Cancer",
+                "signlon": 20.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "亢",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 13.2,
+                "ra": 24.2,
+                "sign": "Aries",
+                "signlon": 13.2,
+                "lonspeed": 0.74,
+                "su28": "箕",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 304.20000000000005
+              },
+              {
+                "ra": 317.057
+              },
+              {
+                "ra": 329.914
+              },
+              {
+                "ra": 342.77099999999996
+              },
+              {
+                "ra": 355.62800000000016
+              },
+              {
+                "ra": 8.485000000000127
+              },
+              {
+                "ra": 21.3420000000001
+              },
+              {
+                "ra": 34.19900000000007
+              },
+              {
+                "ra": 47.05600000000004
+              },
+              {
+                "ra": 59.91300000000001
+              },
+              {
+                "ra": 72.76999999999998
+              },
+              {
+                "ra": 85.62699999999995
+              },
+              {
+                "ra": 98.48399999999992
+              },
+              {
+                "ra": 111.34100000000012
+              },
+              {
+                "ra": 124.19800000000009
+              },
+              {
+                "ra": 137.05500000000006
+              },
+              {
+                "ra": 149.91200000000003
+              },
+              {
+                "ra": 162.769
+              },
+              {
+                "ra": 175.62599999999998
+              },
+              {
+                "ra": 188.48299999999995
+              },
+              {
+                "ra": 201.34000000000015
+              },
+              {
+                "ra": 214.19700000000012
+              },
+              {
+                "ra": 227.0540000000001
+              },
+              {
+                "ra": 239.91100000000006
+              },
+              {
+                "ra": 252.76800000000003
+              },
+              {
+                "ra": 265.625
+              },
+              {
+                "ra": 278.48199999999997
+              },
+              {
+                "ra": 291.33899999999994
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "甲子"
+                },
+                "month": {
+                  "text": "乙亥"
+                },
+                "day": {
+                  "text": "丙戌"
+                },
+                "time": {
+                  "text": "丁酉"
+                }
+              }
+            }
+          }
+        },
+        "params": {
+          "date": "1990-01-15",
+          "time": "12:30:00",
+          "guolaoLifeMode": "asc",
+          "guolaoBodyMode": "taiyin"
+        },
+        "transitParams": {
+          "date": "2028-08-15",
+          "time": "12:00:00"
+        }
+      },
+      "endpoint": "/qizheng/moira",
+      "request": {
+        "chartObj": {
+          "chart": {
+            "displayCoord": "ecliptic",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 300.4000000000001,
+                "ra": 333.9000000000001
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 0.40000000000009095,
+                "ra": 30.40000000000009
+              },
+              {
+                "id": "Sun",
+                "lon": 129.2,
+                "ra": 136.2,
+                "sign": "Leo",
+                "signlon": 9.199999999999989,
+                "lonspeed": -0.13,
+                "su28": "室",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 274.2,
+                "ra": 292.2,
+                "sign": "Capricorn",
+                "signlon": 4.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "昴",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 127.2,
+                "ra": 156.2,
+                "sign": "Leo",
+                "signlon": 7.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "鬼",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 224.2,
+                "ra": 264.2,
+                "sign": "Scorpio",
+                "signlon": 14.199999999999989,
+                "lonspeed": -0.13,
+                "su28": "轸",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 178.2,
+                "ra": 229.2,
+                "sign": "Virgo",
+                "signlon": 28.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "心",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 25.2,
+                "ra": 34.2,
+                "sign": "Aries",
+                "signlon": 25.2,
+                "lonspeed": 0.74,
+                "su28": "女",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 51.2,
+                "ra": 71.2,
+                "sign": "Taurus",
+                "signlon": 21.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "奎",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 64.2,
+                "ra": 95.2,
+                "sign": "Gemini",
+                "signlon": 4.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "觜",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 181.2,
+                "ra": 223.2,
+                "sign": "Libra",
+                "signlon": 1.1999999999999886,
+                "lonspeed": 0.74,
+                "su28": "星",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 110.2,
+                "ra": 110.2,
+                "sign": "Cancer",
+                "signlon": 20.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "亢",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 13.2,
+                "ra": 24.2,
+                "sign": "Aries",
+                "signlon": 13.2,
+                "lonspeed": 0.74,
+                "su28": "箕",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 304.20000000000005
+              },
+              {
+                "ra": 317.057
+              },
+              {
+                "ra": 329.914
+              },
+              {
+                "ra": 342.77099999999996
+              },
+              {
+                "ra": 355.62800000000016
+              },
+              {
+                "ra": 8.485000000000127
+              },
+              {
+                "ra": 21.3420000000001
+              },
+              {
+                "ra": 34.19900000000007
+              },
+              {
+                "ra": 47.05600000000004
+              },
+              {
+                "ra": 59.91300000000001
+              },
+              {
+                "ra": 72.76999999999998
+              },
+              {
+                "ra": 85.62699999999995
+              },
+              {
+                "ra": 98.48399999999992
+              },
+              {
+                "ra": 111.34100000000012
+              },
+              {
+                "ra": 124.19800000000009
+              },
+              {
+                "ra": 137.05500000000006
+              },
+              {
+                "ra": 149.91200000000003
+              },
+              {
+                "ra": 162.769
+              },
+              {
+                "ra": 175.62599999999998
+              },
+              {
+                "ra": 188.48299999999995
+              },
+              {
+                "ra": 201.34000000000015
+              },
+              {
+                "ra": 214.19700000000012
+              },
+              {
+                "ra": 227.0540000000001
+              },
+              {
+                "ra": 239.91100000000006
+              },
+              {
+                "ra": 252.76800000000003
+              },
+              {
+                "ra": 265.625
+              },
+              {
+                "ra": 278.48199999999997
+              },
+              {
+                "ra": 291.33899999999994
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "甲子"
+                },
+                "month": {
+                  "text": "乙亥"
+                },
+                "day": {
+                  "text": "丙戌"
+                },
+                "time": {
+                  "text": "丁酉"
+                }
+              }
+            }
+          }
+        },
+        "params": {
+          "date": "1990-01-15",
+          "time": "12:30:00",
+          "guolaoLifeMode": "asc",
+          "guolaoBodyMode": "taiyin"
+        },
+        "transitParams": {
+          "date": "2028-08-15",
+          "time": "12:00:00"
+        }
+      }
+    },
+    {
+      "suite": "qizheng-moira",
+      "id": "cycle-119",
+      "fixture": "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json",
+      "originalRequest": {
+        "chartObj": {
+          "chart": {
+            "displayCoord": "equatorial",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 215.19999999999982,
+                "ra": 248.69999999999982
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 275.1999999999998,
+                "ra": 305.1999999999998
+              },
+              {
+                "id": "Sun",
+                "lon": 125.2,
+                "ra": 138.2,
+                "sign": "Leo",
+                "signlon": 5.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "井",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 355.2,
+                "ra": 19.19999999999999,
+                "sign": "Pisces",
+                "signlon": 25.19999999999999,
+                "lonspeed": -0.13,
+                "su28": "翼",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 261.2,
+                "ra": 296.2,
+                "sign": "Sagittarius",
+                "signlon": 21.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "房",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 264.2,
+                "ra": 310.2,
+                "sign": "Sagittarius",
+                "signlon": 24.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "牛",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 183.2,
+                "ra": 187.2,
+                "sign": "Libra",
+                "signlon": 3.1999999999999886,
+                "lonspeed": -0.13,
+                "su28": "壁",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 58.2,
+                "ra": 73.2,
+                "sign": "Taurus",
+                "signlon": 28.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "毕",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 200.2,
+                "ra": 226.2,
+                "sign": "Libra",
+                "signlon": 20.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "柳",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 95.2,
+                "ra": 132.2,
+                "sign": "Cancer",
+                "signlon": 5.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "角",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 145.2,
+                "ra": 193.2,
+                "sign": "Leo",
+                "signlon": 25.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "尾",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 126.2,
+                "ra": 132.2,
+                "sign": "Leo",
+                "signlon": 6.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "虚",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 228.2,
+                "ra": 245.2,
+                "sign": "Scorpio",
+                "signlon": 18.19999999999999,
+                "lonspeed": -0.13,
+                "su28": "娄",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 215.19999999999982
+              },
+              {
+                "ra": 228.0569999999998
+              },
+              {
+                "ra": 240.91399999999976
+              },
+              {
+                "ra": 253.77099999999973
+              },
+              {
+                "ra": 266.6279999999997
+              },
+              {
+                "ra": 279.4849999999997
+              },
+              {
+                "ra": 292.34199999999964
+              },
+              {
+                "ra": 305.1989999999996
+              },
+              {
+                "ra": 318.0559999999996
+              },
+              {
+                "ra": 330.913
+              },
+              {
+                "ra": 343.77
+              },
+              {
+                "ra": 356.62699999999995
+              },
+              {
+                "ra": 9.483999999999924
+              },
+              {
+                "ra": 22.340999999999894
+              },
+              {
+                "ra": 35.197999999999865
+              },
+              {
+                "ra": 48.054999999999836
+              },
+              {
+                "ra": 60.91199999999981
+              },
+              {
+                "ra": 73.76899999999978
+              },
+              {
+                "ra": 86.62599999999975
+              },
+              {
+                "ra": 99.48299999999972
+              },
+              {
+                "ra": 112.33999999999969
+              },
+              {
+                "ra": 125.19699999999966
+              },
+              {
+                "ra": 138.05399999999963
+              },
+              {
+                "ra": 150.91100000000006
+              },
+              {
+                "ra": 163.76800000000003
+              },
+              {
+                "ra": 176.625
+              },
+              {
+                "ra": 189.48199999999997
+              },
+              {
+                "ra": 202.33899999999994
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "丁巳"
+                },
+                "month": {
+                  "text": "戊辰"
+                },
+                "day": {
+                  "text": "己卯"
+                },
+                "time": {
+                  "text": "庚寅"
+                }
+              }
+            }
+          }
+        },
+        "params": {
+          "date": "-0300-12-10",
+          "time": "17:30:00",
+          "guolaoLifeMode": "亥",
+          "guolaoBodyMode": "卯"
+        },
+        "transitParams": {
+          "date": "2024-08-15",
+          "time": "19:00:00"
+        },
+        "transitChartObj": {
+          "chart": {
+            "displayCoord": "equatorial",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 55.20000000000073,
+                "ra": 88.70000000000073
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 115.20000000000073,
+                "ra": 145.20000000000073
+              },
+              {
+                "id": "Sun",
+                "lon": 17.2,
+                "ra": 23.2,
+                "sign": "Aries",
+                "signlon": 17.2,
+                "lonspeed": -0.13,
+                "su28": "张",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 297.2,
+                "ra": 314.2,
+                "sign": "Capricorn",
+                "signlon": 27.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "氐",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 25.2,
+                "ra": 53.2,
+                "sign": "Aries",
+                "signlon": 25.2,
+                "lonspeed": 0.74,
+                "su28": "斗",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 121.2,
+                "ra": 160.2,
+                "sign": "Leo",
+                "signlon": 1.2000000000000028,
+                "lonspeed": -0.13,
+                "su28": "室",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 45.2,
+                "ra": 95.2,
+                "sign": "Taurus",
+                "signlon": 15.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "昴",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 175.2,
+                "ra": 183.2,
+                "sign": "Virgo",
+                "signlon": 25.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "鬼",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 20.2,
+                "ra": 39.2,
+                "sign": "Aries",
+                "signlon": 20.2,
+                "lonspeed": -0.13,
+                "su28": "轸",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 306.2,
+                "ra": 336.2,
+                "sign": "Aquarius",
+                "signlon": 6.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "心",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 25.2,
+                "ra": 66.2,
+                "sign": "Aries",
+                "signlon": 25.2,
+                "lonspeed": 0.74,
+                "su28": "女",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 127.2,
+                "ra": 179.2,
+                "sign": "Leo",
+                "signlon": 7.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "奎",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 337.2,
+                "ra": 347.2,
+                "sign": "Pisces",
+                "signlon": 7.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "觜",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 55.20000000000073
+              },
+              {
+                "ra": 68.0570000000007
+              },
+              {
+                "ra": 80.91400000000067
+              },
+              {
+                "ra": 93.77100000000064
+              },
+              {
+                "ra": 106.62800000000061
+              },
+              {
+                "ra": 119.48500000000058
+              },
+              {
+                "ra": 132.34200000000055
+              },
+              {
+                "ra": 145.19900000000052
+              },
+              {
+                "ra": 158.0560000000005
+              },
+              {
+                "ra": 170.91300000000047
+              },
+              {
+                "ra": 183.77000000000044
+              },
+              {
+                "ra": 196.6270000000004
+              },
+              {
+                "ra": 209.48400000000038
+              },
+              {
+                "ra": 222.34100000000035
+              },
+              {
+                "ra": 235.19800000000032
+              },
+              {
+                "ra": 248.0550000000003
+              },
+              {
+                "ra": 260.91200000000026
+              },
+              {
+                "ra": 273.76900000000023
+              },
+              {
+                "ra": 286.6260000000002
+              },
+              {
+                "ra": 299.4830000000002
+              },
+              {
+                "ra": 312.34000000000015
+              },
+              {
+                "ra": 325.1970000000001
+              },
+              {
+                "ra": 338.0540000000001
+              },
+              {
+                "ra": 350.91100000000006
+              },
+              {
+                "ra": 3.768000000000029
+              },
+              {
+                "ra": 16.625
+              },
+              {
+                "ra": 29.48200000000361
+              },
+              {
+                "ra": 42.33899999999994
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "庚申"
+                },
+                "month": {
+                  "text": "丁丑"
+                },
+                "day": {
+                  "text": "甲午"
+                },
+                "time": {
+                  "text": "辛亥"
+                }
+              }
+            }
+          }
+        }
+      },
+      "endpoint": "/qizheng/moira",
+      "request": {
+        "chartObj": {
+          "chart": {
+            "displayCoord": "equatorial",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 215.19999999999982,
+                "ra": 248.69999999999982
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 275.1999999999998,
+                "ra": 305.1999999999998
+              },
+              {
+                "id": "Sun",
+                "lon": 125.2,
+                "ra": 138.2,
+                "sign": "Leo",
+                "signlon": 5.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "井",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 355.2,
+                "ra": 19.19999999999999,
+                "sign": "Pisces",
+                "signlon": 25.19999999999999,
+                "lonspeed": -0.13,
+                "su28": "翼",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 261.2,
+                "ra": 296.2,
+                "sign": "Sagittarius",
+                "signlon": 21.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "房",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 264.2,
+                "ra": 310.2,
+                "sign": "Sagittarius",
+                "signlon": 24.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "牛",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 183.2,
+                "ra": 187.2,
+                "sign": "Libra",
+                "signlon": 3.1999999999999886,
+                "lonspeed": -0.13,
+                "su28": "壁",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 58.2,
+                "ra": 73.2,
+                "sign": "Taurus",
+                "signlon": 28.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "毕",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 200.2,
+                "ra": 226.2,
+                "sign": "Libra",
+                "signlon": 20.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "柳",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 95.2,
+                "ra": 132.2,
+                "sign": "Cancer",
+                "signlon": 5.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "角",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 145.2,
+                "ra": 193.2,
+                "sign": "Leo",
+                "signlon": 25.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "尾",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 126.2,
+                "ra": 132.2,
+                "sign": "Leo",
+                "signlon": 6.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "虚",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 228.2,
+                "ra": 245.2,
+                "sign": "Scorpio",
+                "signlon": 18.19999999999999,
+                "lonspeed": -0.13,
+                "su28": "娄",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 215.19999999999982
+              },
+              {
+                "ra": 228.0569999999998
+              },
+              {
+                "ra": 240.91399999999976
+              },
+              {
+                "ra": 253.77099999999973
+              },
+              {
+                "ra": 266.6279999999997
+              },
+              {
+                "ra": 279.4849999999997
+              },
+              {
+                "ra": 292.34199999999964
+              },
+              {
+                "ra": 305.1989999999996
+              },
+              {
+                "ra": 318.0559999999996
+              },
+              {
+                "ra": 330.913
+              },
+              {
+                "ra": 343.77
+              },
+              {
+                "ra": 356.62699999999995
+              },
+              {
+                "ra": 9.483999999999924
+              },
+              {
+                "ra": 22.340999999999894
+              },
+              {
+                "ra": 35.197999999999865
+              },
+              {
+                "ra": 48.054999999999836
+              },
+              {
+                "ra": 60.91199999999981
+              },
+              {
+                "ra": 73.76899999999978
+              },
+              {
+                "ra": 86.62599999999975
+              },
+              {
+                "ra": 99.48299999999972
+              },
+              {
+                "ra": 112.33999999999969
+              },
+              {
+                "ra": 125.19699999999966
+              },
+              {
+                "ra": 138.05399999999963
+              },
+              {
+                "ra": 150.91100000000006
+              },
+              {
+                "ra": 163.76800000000003
+              },
+              {
+                "ra": 176.625
+              },
+              {
+                "ra": 189.48199999999997
+              },
+              {
+                "ra": 202.33899999999994
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "丁巳"
+                },
+                "month": {
+                  "text": "戊辰"
+                },
+                "day": {
+                  "text": "己卯"
+                },
+                "time": {
+                  "text": "庚寅"
+                }
+              }
+            }
+          }
+        },
+        "params": {
+          "date": "-0300-12-10",
+          "time": "17:30:00",
+          "guolaoLifeMode": "亥",
+          "guolaoBodyMode": "卯"
+        },
+        "transitParams": {
+          "date": "2024-08-15",
+          "time": "19:00:00"
+        },
+        "transitChartObj": {
+          "chart": {
+            "displayCoord": "equatorial",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 55.20000000000073,
+                "ra": 88.70000000000073
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 115.20000000000073,
+                "ra": 145.20000000000073
+              },
+              {
+                "id": "Sun",
+                "lon": 17.2,
+                "ra": 23.2,
+                "sign": "Aries",
+                "signlon": 17.2,
+                "lonspeed": -0.13,
+                "su28": "张",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 297.2,
+                "ra": 314.2,
+                "sign": "Capricorn",
+                "signlon": 27.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "氐",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 25.2,
+                "ra": 53.2,
+                "sign": "Aries",
+                "signlon": 25.2,
+                "lonspeed": 0.74,
+                "su28": "斗",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 121.2,
+                "ra": 160.2,
+                "sign": "Leo",
+                "signlon": 1.2000000000000028,
+                "lonspeed": -0.13,
+                "su28": "室",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 45.2,
+                "ra": 95.2,
+                "sign": "Taurus",
+                "signlon": 15.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "昴",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 175.2,
+                "ra": 183.2,
+                "sign": "Virgo",
+                "signlon": 25.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "鬼",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 20.2,
+                "ra": 39.2,
+                "sign": "Aries",
+                "signlon": 20.2,
+                "lonspeed": -0.13,
+                "su28": "轸",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 306.2,
+                "ra": 336.2,
+                "sign": "Aquarius",
+                "signlon": 6.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "心",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 25.2,
+                "ra": 66.2,
+                "sign": "Aries",
+                "signlon": 25.2,
+                "lonspeed": 0.74,
+                "su28": "女",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 127.2,
+                "ra": 179.2,
+                "sign": "Leo",
+                "signlon": 7.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "奎",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 337.2,
+                "ra": 347.2,
+                "sign": "Pisces",
+                "signlon": 7.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "觜",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 55.20000000000073
+              },
+              {
+                "ra": 68.0570000000007
+              },
+              {
+                "ra": 80.91400000000067
+              },
+              {
+                "ra": 93.77100000000064
+              },
+              {
+                "ra": 106.62800000000061
+              },
+              {
+                "ra": 119.48500000000058
+              },
+              {
+                "ra": 132.34200000000055
+              },
+              {
+                "ra": 145.19900000000052
+              },
+              {
+                "ra": 158.0560000000005
+              },
+              {
+                "ra": 170.91300000000047
+              },
+              {
+                "ra": 183.77000000000044
+              },
+              {
+                "ra": 196.6270000000004
+              },
+              {
+                "ra": 209.48400000000038
+              },
+              {
+                "ra": 222.34100000000035
+              },
+              {
+                "ra": 235.19800000000032
+              },
+              {
+                "ra": 248.0550000000003
+              },
+              {
+                "ra": 260.91200000000026
+              },
+              {
+                "ra": 273.76900000000023
+              },
+              {
+                "ra": 286.6260000000002
+              },
+              {
+                "ra": 299.4830000000002
+              },
+              {
+                "ra": 312.34000000000015
+              },
+              {
+                "ra": 325.1970000000001
+              },
+              {
+                "ra": 338.0540000000001
+              },
+              {
+                "ra": 350.91100000000006
+              },
+              {
+                "ra": 3.768000000000029
+              },
+              {
+                "ra": 16.625
+              },
+              {
+                "ra": 29.48200000000361
+              },
+              {
+                "ra": 42.33899999999994
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "庚申"
+                },
+                "month": {
+                  "text": "丁丑"
+                },
+                "day": {
+                  "text": "甲午"
+                },
+                "time": {
+                  "text": "辛亥"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "suite": "qizheng-moira",
+      "id": "controller-all-null",
+      "fixture": "rust/horosa-qizheng/test-data/backend-moira-original-oracle.json",
+      "originalRequest": {
+        "chartObj": {
+          "chart": {
+            "displayCoord": "ecliptic",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 0.4,
+                "ra": 33.9
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 60.4,
+                "ra": 90.4
+              },
+              {
+                "id": "Sun",
+                "lon": 204.2,
+                "ra": 204.2,
+                "sign": "Libra",
+                "signlon": 24.19999999999999,
+                "lonspeed": -0.13,
+                "su28": "角",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 181.2,
+                "ra": 192.2,
+                "sign": "Libra",
+                "signlon": 1.1999999999999886,
+                "lonspeed": 0.74,
+                "su28": "尾",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 136.2,
+                "ra": 158.2,
+                "sign": "Leo",
+                "signlon": 16.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "虚",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 222.2,
+                "ra": 255.2,
+                "sign": "Scorpio",
+                "signlon": 12.199999999999989,
+                "lonspeed": -0.13,
+                "su28": "娄",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 135.2,
+                "ra": 179.2,
+                "sign": "Leo",
+                "signlon": 15.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "参",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 168.2,
+                "ra": 170.2,
+                "sign": "Virgo",
+                "signlon": 18.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "张",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 106.2,
+                "ra": 119.2,
+                "sign": "Cancer",
+                "signlon": 16.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "氐",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 69.2,
+                "ra": 93.2,
+                "sign": "Gemini",
+                "signlon": 9.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "斗",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 84.2,
+                "ra": 119.2,
+                "sign": "Gemini",
+                "signlon": 24.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "室",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 49.2,
+                "ra": 95.2,
+                "sign": "Taurus",
+                "signlon": 19.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "昴",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 149.2,
+                "ra": 153.2,
+                "sign": "Leo",
+                "signlon": 29.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "鬼",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 4.2
+              },
+              {
+                "ra": 17.057
+              },
+              {
+                "ra": 29.913999999999998
+              },
+              {
+                "ra": 42.771
+              },
+              {
+                "ra": 55.628
+              },
+              {
+                "ra": 68.485
+              },
+              {
+                "ra": 81.342
+              },
+              {
+                "ra": 94.199
+              },
+              {
+                "ra": 107.056
+              },
+              {
+                "ra": 119.913
+              },
+              {
+                "ra": 132.76999999999998
+              },
+              {
+                "ra": 145.62699999999998
+              },
+              {
+                "ra": 158.48399999999998
+              },
+              {
+                "ra": 171.34099999999998
+              },
+              {
+                "ra": 184.19799999999998
+              },
+              {
+                "ra": 197.05499999999998
+              },
+              {
+                "ra": 209.91199999999998
+              },
+              {
+                "ra": 222.76899999999998
+              },
+              {
+                "ra": 235.62599999999998
+              },
+              {
+                "ra": 248.48299999999998
+              },
+              {
+                "ra": 261.34
+              },
+              {
+                "ra": 274.19699999999995
+              },
+              {
+                "ra": 287.054
+              },
+              {
+                "ra": 299.911
+              },
+              {
+                "ra": 312.768
+              },
+              {
+                "ra": 325.62499999999994
+              },
+              {
+                "ra": 338.48199999999997
+              },
+              {
+                "ra": 351.339
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "甲子"
+                },
+                "month": {
+                  "text": "乙亥"
+                },
+                "day": {
+                  "text": "丙戌"
+                },
+                "time": {
+                  "text": "丁酉"
+                }
+              }
+            }
+          }
+        },
+        "params": null,
+        "transitChartObj": null,
+        "transitParams": null
+      },
+      "endpoint": "/qizheng/moira",
+      "request": {
+        "chartObj": {
+          "chart": {
+            "displayCoord": "ecliptic",
+            "objects": [
+              {
+                "id": "Asc",
+                "lon": 0.4,
+                "ra": 33.9
+              },
+              {
+                "id": "LifeMasterDeg74",
+                "lon": 60.4,
+                "ra": 90.4
+              },
+              {
+                "id": "Sun",
+                "lon": 204.2,
+                "ra": 204.2,
+                "sign": "Libra",
+                "signlon": 24.19999999999999,
+                "lonspeed": -0.13,
+                "su28": "角",
+                "house": "House1"
+              },
+              {
+                "id": "Moon",
+                "lon": 181.2,
+                "ra": 192.2,
+                "sign": "Libra",
+                "signlon": 1.1999999999999886,
+                "lonspeed": 0.74,
+                "su28": "尾",
+                "house": "House2"
+              },
+              {
+                "id": "Mercury",
+                "lon": 136.2,
+                "ra": 158.2,
+                "sign": "Leo",
+                "signlon": 16.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "虚",
+                "house": "House3"
+              },
+              {
+                "id": "Venus",
+                "lon": 222.2,
+                "ra": 255.2,
+                "sign": "Scorpio",
+                "signlon": 12.199999999999989,
+                "lonspeed": -0.13,
+                "su28": "娄",
+                "house": "House4"
+              },
+              {
+                "id": "Mars",
+                "lon": 135.2,
+                "ra": 179.2,
+                "sign": "Leo",
+                "signlon": 15.199999999999989,
+                "lonspeed": 0.74,
+                "su28": "参",
+                "house": "House5"
+              },
+              {
+                "id": "Jupiter",
+                "lon": 168.2,
+                "ra": 170.2,
+                "sign": "Virgo",
+                "signlon": 18.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "张",
+                "house": "House6"
+              },
+              {
+                "id": "Saturn",
+                "lon": 106.2,
+                "ra": 119.2,
+                "sign": "Cancer",
+                "signlon": 16.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "氐",
+                "house": "House7"
+              },
+              {
+                "id": "North Node",
+                "lon": 69.2,
+                "ra": 93.2,
+                "sign": "Gemini",
+                "signlon": 9.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "斗",
+                "house": "House8"
+              },
+              {
+                "id": "South Node",
+                "lon": 84.2,
+                "ra": 119.2,
+                "sign": "Gemini",
+                "signlon": 24.200000000000003,
+                "lonspeed": 0.74,
+                "su28": "室",
+                "house": "House9"
+              },
+              {
+                "id": "Purple Clouds",
+                "lon": 49.2,
+                "ra": 95.2,
+                "sign": "Taurus",
+                "signlon": 19.200000000000003,
+                "lonspeed": -0.13,
+                "su28": "昴",
+                "house": "House10"
+              },
+              {
+                "id": "Dark Moon",
+                "lon": 149.2,
+                "ra": 153.2,
+                "sign": "Leo",
+                "signlon": 29.19999999999999,
+                "lonspeed": 0.74,
+                "su28": "鬼",
+                "house": "House11"
+              }
+            ],
+            "houses": [
+              {
+                "id": "House1"
+              },
+              {
+                "id": "House2"
+              },
+              {
+                "id": "House3"
+              },
+              {
+                "id": "House4"
+              },
+              {
+                "id": "House5"
+              },
+              {
+                "id": "House6"
+              },
+              {
+                "id": "House7"
+              },
+              {
+                "id": "House8"
+              },
+              {
+                "id": "House9"
+              },
+              {
+                "id": "House10"
+              },
+              {
+                "id": "House11"
+              },
+              {
+                "id": "House12"
+              }
+            ],
+            "fixedStarSu28": [
+              {
+                "ra": 4.2
+              },
+              {
+                "ra": 17.057
+              },
+              {
+                "ra": 29.913999999999998
+              },
+              {
+                "ra": 42.771
+              },
+              {
+                "ra": 55.628
+              },
+              {
+                "ra": 68.485
+              },
+              {
+                "ra": 81.342
+              },
+              {
+                "ra": 94.199
+              },
+              {
+                "ra": 107.056
+              },
+              {
+                "ra": 119.913
+              },
+              {
+                "ra": 132.76999999999998
+              },
+              {
+                "ra": 145.62699999999998
+              },
+              {
+                "ra": 158.48399999999998
+              },
+              {
+                "ra": 171.34099999999998
+              },
+              {
+                "ra": 184.19799999999998
+              },
+              {
+                "ra": 197.05499999999998
+              },
+              {
+                "ra": 209.91199999999998
+              },
+              {
+                "ra": 222.76899999999998
+              },
+              {
+                "ra": 235.62599999999998
+              },
+              {
+                "ra": 248.48299999999998
+              },
+              {
+                "ra": 261.34
+              },
+              {
+                "ra": 274.19699999999995
+              },
+              {
+                "ra": 287.054
+              },
+              {
+                "ra": 299.911
+              },
+              {
+                "ra": 312.768
+              },
+              {
+                "ra": 325.62499999999994
+              },
+              {
+                "ra": 338.48199999999997
+              },
+              {
+                "ra": 351.339
+              }
+            ],
+            "nongli": {
+              "bazi": {
+                "year": {
+                  "text": "甲子"
+                },
+                "month": {
+                  "text": "乙亥"
+                },
+                "day": {
+                  "text": "丙戌"
+                },
+                "time": {
+                  "text": "丁酉"
+                }
+              }
+            }
+          }
+        },
+        "params": null,
+        "transitChartObj": null,
+        "transitParams": null
+      }
+    }
+  ]
+}

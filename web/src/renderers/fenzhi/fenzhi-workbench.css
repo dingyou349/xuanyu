@@ -1,0 +1,42 @@
+.fenzhi-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(10rem, 23%)), 1fr));
+  gap: 8px;
+}
+
+.fenzhi-tabs-sidebar { --xy-tab-padding: 6px 8px; }
+
+.fenzhi-season-card:has(.fenzhi-season-link:focus-visible) {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) {
+  .fenzhi-season-card:has(.fenzhi-season-link:hover) { border-color: var(--xy-accent); }
+}
+
+@media (min-width: 768px) {
+  html body .fenzhi-workbench.xy-workbench[data-workbench-columns="split"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(218px, 23vw, 308px) !important;
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .fenzhi-settings-content { grid-column: 1 / -1; }
+  .fenzhi-settings-grid { grid-template-columns: minmax(140px, 0.85fr) minmax(210px, 1.2fr) minmax(0, 1fr); align-items: end; }
+  .fenzhi-settings-grid .civil-place-trigger { min-height: var(--xy-field-height); }
+
+  html body .fenzhi-workbench.space-chart.is-immersive[data-workbench-columns="split"] {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) !important;
+  }
+  .fenzhi-workbench.space-chart.is-immersive > .fenzhi-inspector { display: none; }
+}
+
+@media (min-width: 1024px) {
+  .horosa-fenzhi-super-container { height: 100%; }
+  .fenzhi-workbench { flex: 1 1 0; min-height: 0; }
+  .fenzhi-workbench > :is(.fenzhi-stage-layout, .fenzhi-inspector) { min-height: 0; max-height: 100%; overflow: auto; }
+  .fenzhi-space-stage { align-self: stretch; }
+  .fenzhi-workbench.space-chart > .fenzhi-inspector { overscroll-behavior: contain; }
+}

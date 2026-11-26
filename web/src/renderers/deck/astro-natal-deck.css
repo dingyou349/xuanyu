@@ -1,0 +1,325 @@
+@reference "tailwindcss";
+
+.pc-astro-info-deck.astro-natal-deck {
+  @apply min-h-0 w-full min-w-0 p-0;
+  container-type: inline-size;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.astro-natal-deck-header {
+  @apply grid shrink-0 gap-2 border-b px-2.5 py-2.5;
+  border-color: var(--xy-border);
+}
+
+.astro-natal-deck-title {
+  @apply px-0.5;
+}
+
+.astro-natal-deck-tabs.xy-shared-tab-list {
+  @apply grid w-full;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 2px !important;
+  border-radius: var(--xy-radius-lg) !important;
+}
+
+.astro-natal-deck-tabs .xy-shared-tab {
+  @apply min-h-8 min-w-0 whitespace-nowrap;
+  padding-inline: 0 !important;
+}
+
+.astro-natal-deck-scroll { min-width: 0; }
+
+.pc-astro-info-stage .astro-natal-deck-scroll {
+  @apply min-h-0 flex-1 overflow-auto overscroll-contain p-3;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+}
+
+.astro-natal-deck :is(.deck-tab-content, .deck-planets-scroll, .deck-lots-scroll) {
+  @apply min-h-0 max-h-none overflow-visible pr-0;
+}
+
+.astro-natal-deck :is(.deck-planets-scroll, .deck-lots-scroll, .deck-lots-section) { flex: none; }
+
+.astro-natal-deck .deck-planets-grouped { @apply gap-1.5; }
+.astro-natal-deck .deck-lots-section { @apply min-h-0 border-0 bg-transparent p-0; }
+.astro-natal-deck .deck-lots-title { @apply m-0 mb-1.5 text-sm; color: var(--xy-accent); }
+
+/* Inset sections share the same contrast as the information and settings surfaces. */
+.astro-natal-deck :is(.deck-pc-section, .astro-natal-planet-card, .deck-asp-group, .deck-asp-rows,
+  .classical-card, .pos-planet-sign-card, .pattern-eval-card, .astro-egypt-asc-card) {
+  @apply min-w-0;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-inspector-card);
+  color: var(--xy-text);
+  box-shadow: none;
+}
+
+.astro-natal-deck .astro-natal-planet-card { @apply overflow-hidden p-0; }
+.astro-natal-planet-trigger {
+  @apply grid min-h-9 w-full cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)_auto_1rem] items-center gap-2 px-2.5 py-1.5 text-left text-xs;
+  color: var(--xy-text);
+}
+.astro-natal-planet-trigger strong { overflow-wrap: anywhere; }
+.astro-natal-planet-trigger:hover,
+.astro-natal-planet-trigger[aria-expanded="true"] { background: var(--xy-accent-soft); }
+.astro-natal-planet-trigger:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: -2px; }
+.astro-natal-planet-trigger[aria-expanded="true"] > svg { transform: rotate(180deg); }
+.astro-natal-planet-glyph {
+  @apply grid size-5 place-items-center rounded text-base;
+  background: var(--xy-inspector-wash);
+  color: var(--xy-accent);
+}
+.astro-natal-planet-position {
+  @apply flex items-baseline gap-1 whitespace-nowrap tabular-nums;
+  color: var(--xy-text-secondary);
+}
+.astro-natal-planet-position .astro-zodiac-glyph { color: var(--xy-accent); }
+.astro-natal-planet-table { border-top: 1px solid var(--xy-inspector-divider); }
+.astro-natal-planet-table [data-table-scroll] { border-radius: 0; box-shadow: none; }
+.astro-natal-planet-table .deck-planets-table th.pl { color: var(--xy-text-secondary); }
+.astro-natal-planet-table .deck-planets-table td.pv { overflow-wrap: anywhere; }
+
+.astro-natal-deck :is(.pc-subheading, .deck-section-header h4, .classical-card-title h4,
+  .pattern-eval-card h5, .pos-planet-sign-card-title) {
+  @apply m-0 text-[13px] font-semibold leading-snug tracking-normal;
+  color: var(--xy-text);
+}
+
+.astro-natal-deck .deck-section-header {
+  @apply m-0 flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-0 p-0;
+}
+.astro-natal-deck .deck-section-header h4 { color: var(--xy-accent); }
+.astro-natal-deck .deck-section-header > .eyebrow { @apply order-1 m-0 text-[10px]; color: var(--xy-text-muted); }
+
+.astro-natal-deck .deck-info-pane { @apply gap-2.5; }
+.astro-natal-deck .deck-info-pane > .deck-pc-section { @apply m-0 gap-0 p-0; }
+.astro-natal-deck :is(.pc-info-kv-grid, .lord-kv-pill, .pc-pattern-deck-box) {
+  @apply gap-0 rounded-none border-0 bg-transparent p-0;
+}
+.astro-natal-deck .pc-info-kv-grid { @apply grid-cols-2; }
+.astro-natal-deck .pc-info-kv-grid .kv-item {
+  @apply flex min-w-0 flex-wrap items-baseline justify-start gap-x-2 gap-y-0.5 px-3 py-1.5 text-xs leading-normal;
+  overflow-wrap: anywhere;
+}
+.astro-natal-deck .pc-info-kv-grid .kv-item-wide {
+  @apply col-span-full grid grid-cols-[3.6rem_minmax(0,1fr)];
+}
+.astro-natal-deck .pc-info-kv-grid .kv-item:nth-child(2n+3):not(.kv-item-wide) {
+  border-inline-end: 1px solid var(--xy-inspector-divider);
+}
+.astro-natal-deck .pc-info-kv-grid .kv-item:nth-child(-n+4),
+.astro-natal-deck .pc-info-kv-grid .kv-item:nth-child(n+5):has(~ .kv-item-wide) {
+  border-block-end: 1px solid var(--xy-inspector-divider);
+}
+.astro-natal-deck :is(.pc-info-kv-grid, .pc-lords-kv-row, .pattern-deck-row) :is(.k, .p-label) { color: var(--xy-text-secondary); }
+.astro-natal-deck .pc-info-kv-grid .v { color: var(--xy-text); }
+.astro-natal-deck .astro-deck-identity .pc-info-kv-grid > :first-child .v { @apply text-sm; }
+.astro-natal-deck .pc-lords-kv-row { @apply gap-0; }
+.astro-natal-deck .lord-kv-pill {
+  @apply min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 px-3 py-2;
+  overflow-wrap: anywhere;
+}
+.astro-natal-deck .lord-kv-pill + .lord-kv-pill { border-inline-start: 1px solid var(--xy-inspector-divider); }
+.astro-natal-deck .lord-kv-pill .v { color: var(--xy-accent); }
+
+.astro-natal-deck .pattern-deck-row {
+  @apply grid grid-cols-[4.5rem_minmax(0,1fr)] items-baseline gap-2 px-3 py-2 text-xs leading-relaxed;
+}
+.astro-natal-deck .pattern-deck-row + .pattern-deck-row { border-top: 1px solid var(--xy-inspector-divider); }
+.astro-natal-deck .pattern-deck-row .p-label { @apply w-auto; }
+.astro-natal-deck .pattern-deck-row .p-val { @apply min-w-0; overflow-wrap: anywhere; }
+.astro-natal-deck .astro-deck-asc-lord {
+  background: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-inspector-card));
+}
+.astro-natal-deck .astro-deck-asc-lord strong { color: var(--xy-accent); }
+.astro-natal-deck .pattern-deck-row .p-val:has(> .ov-item) { @apply flex-col items-start gap-1; }
+.astro-natal-deck .pattern-deck-row .p-val.wrap .ov-glyphs { white-space: normal; }
+.astro-natal-deck .pattern-deck-row .p-val.wrap .ov-note { font-size: inherit; }
+
+.astro-deck-section-index {
+  @apply sticky top-0 z-10 flex justify-end py-1;
+  background: var(--xy-surface);
+}
+.astro-natal-deck :is(.deck-asp-section, .classical-section-group) { scroll-margin-block-start: 3rem; }
+.astro-natal-deck [data-deck-section-title]:focus-visible {
+  outline: 1px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.astro-natal-deck .deck-aspects-pane { @apply gap-2.5; }
+.astro-natal-deck .deck-asp-section { @apply gap-2; }
+.astro-natal-deck .deck-asp-groups { @apply gap-2; }
+.astro-natal-deck .deck-asp-group { @apply gap-0; }
+.astro-natal-deck .deck-asp-group-title {
+  @apply rounded-t-[inherit] px-2.5 py-1.5 text-xs;
+  background: var(--xy-inspector-wash);
+  color: var(--xy-text);
+}
+.astro-natal-deck .aspects-list-grid { @apply min-w-0 gap-0; }
+.astro-natal-deck .aspect-item-card {
+  @apply min-w-0 rounded-none border-x-0 border-b-0 px-2.5 py-1.5 text-xs;
+  border-color: var(--xy-inspector-divider);
+  background: transparent;
+  transition: none;
+}
+.astro-natal-deck .deck-asp-rows .aspect-item-card:first-child { border-top: 0; }
+.astro-natal-deck .deck-asp-section[aria-label="标准相位"] .aspect-item-card {
+  @apply grid grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-1.5;
+}
+.astro-natal-deck .asp-bodies { @apply inline-flex min-w-0 flex-wrap items-baseline gap-1; }
+.astro-natal-deck :is(.asp-body, .deck-asp-pair) { min-width: 0; white-space: normal; }
+.astro-natal-deck .asp-body-name { @apply min-w-0; color: var(--xy-text); overflow-wrap: anywhere; }
+.astro-natal-deck .asp-body--has-reference-glyph .asp-body-glyph { display: none; }
+.astro-natal-deck .asp-body-reference-glyph { display: inline; }
+.astro-natal-deck :is(.asp-body-reference-glyph, .asp-body-glyph) { @apply shrink-0 text-sm; color: var(--xy-accent); }
+.astro-natal-deck .asp-asp-glyph { @apply m-0 shrink-0; color: var(--xy-text-secondary); }
+.astro-natal-deck .asp-phase { @apply inline-flex flex-wrap justify-end gap-1; }
+.astro-natal-deck .asp-orb { @apply text-[11px] tabular-nums; font-family: inherit; color: var(--xy-text-secondary); }
+.astro-natal-deck :is(.asp-type-tag, .asp-partile) {
+  @apply rounded px-1.5 py-px text-[11px] font-semibold;
+  border: 0;
+  color: var(--xy-text-secondary);
+  background: var(--xy-inspector-wash);
+}
+.astro-natal-deck :is(.asp-type-tag.exact, .asp-partile) {
+  color: var(--xy-warning);
+  background: color-mix(in srgb, var(--xy-warning) 12%, var(--xy-inspector-card));
+}
+.astro-natal-deck .asp-type-tag.app {
+  color: var(--xy-success);
+  background: color-mix(in srgb, var(--xy-success) 13%, var(--xy-inspector-card));
+}
+.astro-natal-deck .deck-sign-asp-grid { grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); }
+.astro-natal-deck .deck-asp-group--sign .aspect-item-card { @apply justify-start gap-1; }
+.astro-natal-deck .aspect-item-card.anti { @apply flex-wrap; }
+.astro-natal-deck .deck-empty-tip { @apply not-italic; color: var(--xy-text-secondary); }
+
+.astro-natal-deck .classical-section-group { @apply m-0 grid min-w-0 grid-cols-1 gap-2; }
+.astro-natal-deck .classical-section-group > * { min-width: 0; }
+.astro-natal-deck .classical-section-group .deck-section-header > :first-child,
+.astro-natal-deck .classical-card-title > :first-child { @apply flex flex-wrap items-baseline gap-x-2; }
+.astro-natal-deck .classical-section-group .deck-section-header > :first-child > :last-child,
+.astro-natal-deck .classical-card-title > :first-child > :last-child { @apply m-0 text-[11px]; }
+.astro-natal-deck .classical-card { @apply gap-1 px-2.5 py-2.5; }
+.astro-natal-deck .classical-card-title { border-color: var(--xy-inspector-divider); }
+.astro-natal-deck .classical-line + .classical-line { border-top: 1px solid var(--xy-inspector-divider); }
+.astro-natal-deck .classical-line { @apply py-0.5; }
+
+.astro-natal-deck :is(.pos-planet-sign-card, .pattern-eval-card) { @apply p-3; transition: none; }
+.astro-natal-deck :is(.pos-planet-sign-card-title, .pattern-eval-card h5) { @apply mb-2; }
+.astro-natal-deck .pos-planet-sign-title { @apply flex flex-wrap items-baseline gap-1; }
+.astro-natal-deck .pos-planet-sign-glyph { @apply text-lg; color: var(--xy-accent); }
+.astro-natal-deck .pos-planet-sign-list {
+  @apply border-t pt-2 text-[13px] leading-relaxed;
+  border-color: var(--xy-inspector-divider);
+  color: var(--xy-text);
+  overflow-wrap: anywhere;
+}
+.astro-natal-deck .pos-planet-sign-list li::marker { color: var(--xy-accent); }
+.astro-natal-deck :is(.pattern-eval-card, .pos-planet-sign-empty, .deck-empty-tip) { overflow-wrap: anywhere; }
+.astro-natal-deck .pattern-eval-card [role="alert"] { color: var(--xy-danger); }
+
+.astro-deck-distribution { @apply grid grid-flow-col auto-cols-fr gap-1; }
+.astro-deck-distribution-cell {
+  @apply grid min-w-0 gap-1.5 rounded-md px-1.5 py-2 text-center text-xs leading-tight;
+  color: var(--xy-text-secondary);
+  background: var(--xy-surface);
+}
+.astro-deck-distribution-cell strong { @apply ml-0.5 text-sm font-semibold tabular-nums; color: var(--xy-text); }
+.astro-deck-distribution-track {
+  @apply block h-1 overflow-hidden rounded-full;
+  background: var(--xy-surface-sunken);
+}
+.astro-deck-distribution-track > span { @apply block h-full rounded-full; background: var(--xy-accent); }
+.pattern-eval-card .astro-deck-distribution-total { @apply mt-2; color: var(--xy-text-secondary); }
+
+.astro-natal-deck .astro-chart-details-controls {
+  @apply grid-cols-2 rounded-lg border p-2;
+  border-color: var(--xy-border);
+  background: var(--xy-inspector-card);
+}
+.astro-natal-deck .astro-chart-details-primary { @apply col-span-full; }
+.astro-natal-deck .astro-chart-details-note {
+  @apply m-0 text-xs leading-relaxed;
+  color: var(--xy-text-secondary);
+}
+.astro-natal-deck .astro-chart-details :is([role="alert"], [role="status"]) { @apply p-2; }
+.astro-natal-deck .astro-chart-details [role="alert"] { color: var(--xy-danger); }
+.astro-natal-deck .astro-chart-details [data-topical-winner] { background: var(--xy-accent-soft); color: var(--xy-text); font-weight: 700; }
+.astro-natal-deck .astro-chart-note-card { margin-top: 0; }
+.astro-natal-deck .astro-deck-interpret-text { @apply text-[13px] leading-relaxed; font-family: inherit; }
+
+.astro-natal-deck .astro-egypt-original { @apply p-0; color: var(--xy-text); }
+.astro-natal-deck :is(.astro-egypt-original h3, .astro-egypt-original h4, .astro-egypt-original h5) { color: var(--xy-accent); }
+.astro-natal-deck .astro-egypt-original p { color: var(--xy-text-secondary); }
+.astro-natal-deck .astro-egypt-main-settings { @apply grid grid-cols-2 gap-2; }
+.astro-natal-deck .astro-egypt-main-settings label { @apply grid min-w-0 gap-1; }
+.astro-natal-deck .astro-egypt-main-settings select { @apply w-full min-w-0; }
+
+@container (max-width: 286px) {
+  .astro-natal-deck-tabs.xy-shared-tab-list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+.astro-extra-tools {
+  @apply shrink-0 border-t;
+  max-height: 48%;
+  border-color: var(--xy-border);
+}
+
+.astro-extra-tools[open] { height: min(16rem, 48%); }
+.astro-extra-tools::details-content { height: calc(100% - 2.25rem); }
+
+.astro-extra-tools > summary {
+  @apply flex cursor-pointer list-none items-center justify-between gap-2 px-3 text-[12px] font-semibold;
+  height: 2.25rem;
+  color: var(--xy-text-secondary);
+}
+
+.astro-extra-tools > summary:hover { color: var(--xy-accent); }
+.astro-extra-tools > summary:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: -2px; }
+
+.astro-extra-tools-content {
+  @apply min-h-0 overflow-y-auto overscroll-contain px-3 pb-2;
+  height: calc(100% - 2.25rem);
+  scrollbar-width: thin;
+}
+
+.astro-extra-tools:not([open]) .astro-extra-tools-content { display: none; }
+
+@supports selector(::details-content) {
+  .astro-extra-tools-content { height: 100%; }
+}
+
+@media (max-width: 1023px) {
+  .astro-mobile-overlay:not(.xy-workbench-settings-overlay) .xy-overlay-body {
+    padding-inline: var(--xy-space-3);
+  }
+
+  .astro-mobile-overlay .pc-astro-info-deck.astro-natal-deck {
+    @apply h-auto max-h-none overflow-visible rounded-none border-0 shadow-none;
+  }
+
+  .astro-mobile-overlay .astro-natal-deck-header { @apply mb-2 border-0 p-0; }
+  .astro-mobile-overlay .astro-natal-deck .astro-natal-deck-title { display: none; }
+  .astro-mobile-overlay .astro-natal-deck-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(max(var(--xy-touch), (100% - 10px) / 6), 1fr));
+  }
+  .astro-mobile-overlay .astro-natal-deck-tabs .xy-shared-tab { min-height: var(--xy-touch); }
+  .astro-mobile-overlay .astro-natal-planet-trigger { min-height: var(--xy-touch); }
+  .astro-mobile-overlay .astro-deck-section-index {
+    @apply z-10;
+    top: 5.4rem;
+    box-shadow: 0 -1.25rem var(--xy-surface);
+  }
+  .astro-mobile-overlay :is(.deck-asp-section, .classical-section-group) { scroll-margin-block-start: 10.5rem; }
+
+  .astro-reading-categories > :first-child {
+    @apply sticky top-0 z-20 py-1;
+    background: var(--xy-surface);
+    box-shadow: 0 -1rem var(--xy-surface);
+  }
+
+}

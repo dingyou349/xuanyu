@@ -1,0 +1,230 @@
+import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { Table as SharedTable } from "@/components/ui/table";
+import { KeyValueRow as SharedKeyValueRow } from "@/components/shared/KeyValueRow";
+import { Input as ShadcnInput } from "@/components/ui/input";
+import { NativeSelect as ShadcnNativeSelect } from "@/components/ui/native-select";
+import { Button as ShadcnButton } from "@/components/ui/button";
+import React, {useEffect, useState} from "react";
+import {invokeUniversalBackendRpc} from "../../platform/tauriBridge";
+import {normalizedQuestionTime,questionTimeInput} from './vedicQuestionTime';
+
+type Significance={A:number[];B:number[];C:number[];D:number[];ranked:number[]};
+type KpJudgement={available:boolean;matter?:string;label?:string;verdict?:string;
+  primaryHouse?:number;chain?:string[];hit?:number[];
+  cslSigTiers?:Pick<Significance,"A"|"B"|"C"|"D">};
+type DashaPeriod={lord:string;start:string;end:string;startIso:string;endIso:string;active?:boolean};
+type DashaLevel={level:number;levelName:string;periods:DashaPeriod[]};
+type HoraryDashaPath={available:boolean;seedLord:string;yearLengthDays:number;
+  moonNakshatra:Record<string,unknown>;levels:DashaLevel[]};
+type TimingWindow={level:number;levelName:string;lord:string;
+  start:string;end:string;active:boolean;score:number;reasons:string[]};
+type NativeCuspResult={
+  available:boolean;reason?:string;number?:number;targetLon?:number;
+  kpFrame?:{indiaAyanamsa:string;indiaHsys:number};
+  cuspMode?:string;cuspAscMismatchDeg?:number|null;cusps?:number[];
+  notes?:string[];ownHousesBasis?:string;
+  segment?:{subLord:string;starLord:string};
+  cuspalSubLords?:Array<{house:number;cuspLon:number;nakIndex:number;starLord:string;subLord:string}>;
+  invariantCslMatchesSegment?:boolean|null;
+  significators?:Record<string,Significance>;
+  nodeProxy?:Record<string,{basis:string|null;houses:number[]}>;
+  judgement?:KpJudgement;
+  vara?:{civil:string;sunrise:string;basisUsed:string;note:string}|null;
+  rulingPlanets?:{lagnaSignLord:string;lagnaNakLord:string;
+    moonSignLord:string;moonNakLord:string;weekdayLord:string;
+    lagnaSubLord:string;moonSubLord:string;set:string[];components7:string[]}|null;
+  dashaPath?:HoraryDashaPath;timingWindows?:TimingWindow[];
+};
+type Envelope={ResultCode:number;Result:NativeCuspResult;completePrashnaAvailable:false};
+
+export function VedicKpHoraryPanel({fields, chartParams}:{
+  fields:Record<string,unknown>;chartParams?:Record<string,unknown>
+}) {
+  const [questionTime,setQuestionTime]=useState(
+    questionTimeInput(chartParams?.prashnaTime));
+  const [questionNumber,setQuestionNumber]=useState(String(chartParams?.prashnaNumber??"127"));
+  const [cuspMode,setCuspMode]=useState(
+    String(chartParams?.prashnaCuspMode||"asc_driven_placidus"));
+  const [matter,setMatter]=useState(String(chartParams?.prashnaMatter||"general"));
+  const [primaryHouse,setPrimaryHouse]=useState(String(chartParams?.prashnaPrimaryHouse??""));
+  const [yearDays,setYearDays]=useState(String(chartParams?.dashaYearLength??"365.25"));
+  const [result,setResult]=useState<NativeCuspResult|null>(null);
+  const [error,setError]=useState("");
+  const [loading,setLoading]=useState(false);
+  useEffect(()=>{
+    setResult(null);
+    setError("");
+  },[fields.indiaAyanamsa,fields.longitude,fields.latitude,chartParams?.zone]);
+  const number=Number(questionNumber);
+  const ready=!!normalizedQuestionTime(questionTime) &&
+    Number.isInteger(number)&&number>=1&&number<=249;
+  async function calculate(){
+    setError("");setResult(null);
+    if(!ready){setError("请输入已冻结的有效问时和 1–249 问数。");return;}
+    setLoading(true);
+    try{
+      const prashnaTime=normalizedQuestionTime(questionTime);
+      const p={...chartParams,...fields,
+        lat:fields.latitude??chartParams?.lat??chartParams?.latitude,
+        lon:fields.longitude??chartParams?.lon??chartParams?.longitude,
+        zone:chartParams?.zone??fields.zone??"+08:00",
+        prashnaTime,prashnaNumber:number,prashnaCuspMode:cuspMode,
+        prashnaMatter:matter,dashaYearLength:Number(yearDays),
+        prashnaPrimaryHouse:primaryHouse===""?null:Number(primaryHouse)};
+      const response=await invokeUniversalBackendRpc<Envelope>("india/prashna/kp-cusps",p);
+      const data=response?.Result;
+      if(response?.ResultCode!==0||response.completePrashnaAvailable!==false||
+        !data||typeof data.available!=="boolean"){
+        throw new Error("Rust 问事宫始响应结构不完整。");
+      }
+      if(data.available&&(!Array.isArray(data.cusps)||data.cusps.length!==12||
+        data.cusps.some(x=>!Number.isFinite(x)||x<0||x>=360)||
+        typeof data.cuspMode!=="string"||!Number.isFinite(data.targetLon)||
+        !Array.isArray(data.cuspalSubLords)||data.cuspalSubLords.length!==12||
+        data.cuspalSubLords.some((row,i)=>row.house!==i+1||
+          !Number.isFinite(row.cuspLon)||!row.starLord||!row.subLord)||
+        !data.significators||Object.keys(data.significators).length!==9||
+        Object.values(data.significators).some(p=>!Array.isArray(p.ranked)||
+          !["A","B","C","D"].every(k=>Array.isArray(p[k as keyof Significance])))||
+        !data.nodeProxy||!data.judgement||!Array.isArray(data.judgement.chain)||
+        !data.vara||!data.rulingPlanets||!Array.isArray(data.rulingPlanets.set)||
+        data.rulingPlanets.components7?.length!==7||
+        !data.vara.civil||!data.vara.sunrise||data.vara.basisUsed!=="sunrise"||
+        !data.dashaPath||data.dashaPath.available!==true||
+        !Array.isArray(data.dashaPath.levels)||data.dashaPath.levels.length<1||
+        data.dashaPath.levels.length>5||data.dashaPath.levels.some((lv,i)=>
+          lv.level!==i+1||!Array.isArray(lv.periods)||lv.periods.length!==9||
+          lv.periods.some(p=>!p.lord||!p.startIso||!p.endIso))||
+        !Array.isArray(data.timingWindows)||data.timingWindows.length>8||
+        data.timingWindows.some(w=>!Number.isFinite(w.score)||!w.lord||
+          !w.start||!w.end||!Array.isArray(w.reasons)))){
+        throw new Error("Rust 返回的 Placidus 宫始无效，拒绝展示推测值。");
+      }
+      setResult(data);
+    }catch(e){setError(e instanceof Error?e.message:String(e));}
+    finally{setLoading(false);}
+  }
+  return <section className="horosa-india-data-list" aria-label="KP 问数宫始原生计算"
+    style={{padding:12,borderTop:"1px solid var(--border-gold)",display:"grid",gap:9}}>
+    <h3 style={{fontSize:13,margin:0}}>KP 问事 · 问数上升与分宫</h3>
+    <p style={{fontSize:11,margin:0}}>
+      输入冻结问时和 1–249 问数，由 Swiss 星历反解上升并计算十二 Placidus 宫始。
+      仅为问事盘几何层，不能代替完整问事判词。
+    </p>
+    <label>冻结问事时刻（当地）
+      <ShadcnInput unstyled aria-label="KP 冻结问事时刻" type="text" placeholder="YYYY-MM-DD HH:mm:ss"
+        value={questionTime} onChange={e=>{setQuestionTime(e.target.value);setResult(null);}}/>
+    </label>
+    <label>问数 1–249
+      <ShadcnInput unstyled aria-label="KP 问数" type="number" min={1} max={249}
+        value={questionNumber} onChange={e=>{setQuestionNumber(e.target.value);setResult(null);}}/>
+    </label>
+    <label>分宫方式
+      <ShadcnNativeSelect unstyled aria-label="KP 问事分宫方式" value={cuspMode}
+        onChange={e=>{setCuspMode(e.target.value);setResult(null);}}>
+        <option value="asc_driven_placidus">按问数反解上升 · Placidus</option>
+        <option value="time_placidus">按问时直接 Placidus</option>
+      </ShadcnNativeSelect>
+    </label>
+    <label>问事主题
+      <ShadcnNativeSelect unstyled aria-label="KP 问事主题" value={matter}
+        onChange={e=>{setMatter(e.target.value);setResult(null);}}>
+        <option value="general">通用（不裁决）</option>
+        <option value="marriage">婚姻</option><option value="wealth">财务</option>
+        <option value="children">子女</option><option value="career">事业</option>
+        <option value="illness">疾病</option><option value="travel">外出</option>
+      </ShadcnNativeSelect>
+    </label>
+    <label>主判宫（留空使用各事项默认宫）
+      <ShadcnInput unstyled aria-label="KP 主判宫" type="number" min={1} max={12}
+        value={primaryHouse} onChange={e=>{setPrimaryHouse(e.target.value);setResult(null);}}/>
+    </label>
+    <label>Vimshottari 运年长度（日）
+      <ShadcnNativeSelect unstyled aria-label="KP 运年长度" value={yearDays}
+        onChange={e=>{setYearDays(e.target.value);setResult(null);}}>
+        <option value="365.25">365.25（默认）</option>
+        <option value="365.2425">365.2425</option>
+        <option value="360">360</option>
+        <option value="365.2422">365.2422</option>
+        <option value="365.2563">365.2563</option>
+      </ShadcnNativeSelect>
+    </label>
+    <ShadcnButton unstyled type="button" disabled={loading||!ready} onClick={()=>{void calculate();}}>
+      {loading?"原生计算中…":"计算 KP 十二宫始"}
+    </ShadcnButton>
+    {error&&<ResultFeedback  error={<>{error}</>} />}
+    {result&&!result.available&&<ResultFeedback  status={<>问事宫始不可用：{result.reason||"不支持此问数"}</>} />}
+    {result?.available&&<div aria-label="原生 KP 十二宫始">
+      <p>问数 {result.number} · 目标上升 {Number(result.targetLon).toFixed(6)}° ·
+        {result.cuspMode} {result.cuspAscMismatchDeg!=null?
+         `· 上升误差 ${result.cuspAscMismatchDeg}°`:""}
+      </p>
+      <ol style={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:6}}>
+        {result.cusps?.map((lon,i)=><li key={i}>第 {i+1} 宫：{lon.toFixed(6)}°</li>)}
+      </ol>
+      <h4 style={{fontSize:12}}>十二宫宿主与子主星（CSL · 原始高精度宫始）</h4>
+      <SharedTable density="compact" aria-label="KP 问事十二宫 CSL"><thead><tr><th>宫位</th><th>精确宫始</th><th>宿主星</th><th>子主星</th></tr></thead>
+        <tbody>{result.cuspalSubLords?.map(row=><tr key={row.house}>
+          <td>{row.house}</td><td>{row.cuspLon.toFixed(8)}°</td>
+          <td>{row.starLord}</td><td>{row.subLord}</td>
+        </tr>)}</tbody>
+      </SharedTable>
+      {result.invariantCslMatchesSegment!==null&&result.invariantCslMatchesSegment!==undefined&&
+        <p>问数子主星与第一宫 CSL：{result.invariantCslMatchesSegment?"一致":"不一致"}</p>}
+      <h4 style={{fontSize:12}}>九曜 Significator · A/B/C/D 分层</h4>
+      <SharedTable density="compact" aria-label="KP 九曜 Significator">
+        <thead><tr><th>行星</th><th>A 宿主</th><th>B 落宫</th><th>C 宫主</th><th>D 间接</th></tr></thead>
+        <tbody>{Object.entries(result.significators||{}).map(([name,sig])=><tr key={name}>
+          <td>{name}</td><td>{sig.A.join(", ")||"—"}</td>
+          <td>{sig.B.join(", ")||"—"}</td><td>{sig.C.join(", ")||"—"}</td>
+          <td>{sig.D.join(", ")||"—"}</td>
+        </tr>)}</tbody>
+      </SharedTable>
+      <p>交点代理宫位：{Object.entries(result.nodeProxy||{}).map(([name,proxy])=>
+        `${name} (${proxy.basis||"无"})：${proxy.houses.join(", ")||"—"}`).join("；")}</p>
+      <article aria-label="KP CSL 问事裁决">
+        <h4 style={{fontSize:12}}>CSL 问事推演 · {result.judgement?.label||matter}</h4>
+        <p>结果：{result.judgement?.verdict||result.judgement?.matter||"未定"}；
+           主判宫：{result.judgement?.primaryHouse||"—"}</p>
+        <ol>{result.judgement?.chain?.map((step,i)=><li key={i}>{step}</li>)}</ol>
+      </article>
+      <section aria-label="KP 日出星期主星与七项 Ruling Planets">
+        <h4 style={{fontSize:12}}>问时 Ruling Planets · 日出日界</h4>
+        <p>民用日曜日：{result.vara?.civil}；最近日出曜日：{result.vara?.sunrise}
+          （采用：{result.vara?.basisUsed}）</p>
+        <p style={{fontSize:11}}>{result.vara?.note}</p>
+        <dl>{result.rulingPlanets?.components7.map(component=><SharedKeyValueRow as="div" key={component} label={<>{component}</>} value={<>{result.rulingPlanets?.[component as keyof NonNullable<NativeCuspResult["rulingPlanets"]>] as string}</>} />)}</dl>
+        <p>RP 去重组合：{result.rulingPlanets?.set.join("、")}</p>
+      </section>
+      <section aria-label="KP 问事五层 Vimshottari 运期">
+        <h4 style={{fontSize:12}}>Vimshottari · 当前问事时刻五层运期</h4>
+        <p>起运曜：{result.dashaPath?.seedLord} · 运年：
+          {result.dashaPath?.yearLengthDays} 天</p>
+        {result.dashaPath?.levels.map(lv=><details key={lv.level} open={lv.level<=2}>
+          <summary>{lv.levelName}（第 {lv.level} 层） ·
+            {lv.periods.find(p=>p.active)?.lord||"未落入任何窗口"} ·
+            {lv.periods.find(p=>p.active)?.start||"—"} –
+            {lv.periods.find(p=>p.active)?.end||"—"}</summary>
+          <ol>{lv.periods.map((period,i)=><li key={i}>
+            {period.active?"● ":""}{period.lord}：
+            {period.start} — {period.end}
+          </li>)}</ol>
+        </details>)}
+      </section>
+      <section aria-label="KP 问事应期候选窗口">
+        <h4 style={{fontSize:12}}>Timing Windows · 八个高分候选</h4>
+        <p style={{fontSize:11}}>RP 命中 +2，事项宫命中每宫 +1，深度每级 +0.1。
+          排名表示规则匹配程度，不代表事件必然发生。</p>
+        <ol>{result.timingWindows?.map((window,i)=><li key={i}>
+          <strong>{window.levelName} · {window.lord} · {window.score.toFixed(2)} 分
+            {window.active?"（问时正在运行）":""}</strong>
+          <div>{window.start} — {window.end}</div>
+          <div>{window.reasons.join("；")||"层级评分"}</div>
+        </li>)}</ol>
+        {result.timingWindows?.length===0&&<p>规则未返回应期候选。</p>}
+      </section>
+      <p style={{fontSize:11}}>参数优先级：显式 indiaAyanamsa 优先于 KP 默认
+        siderealMode；此处严格按实际计算结果展示。</p>
+    </div>}
+  </section>;
+}

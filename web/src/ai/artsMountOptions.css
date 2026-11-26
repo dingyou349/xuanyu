@@ -1,0 +1,2 @@
+.arts-content-dialog{max-width:460px;width:calc(100vw - 32px);padding:20px;border-radius:14px;background:var(--xy-surface);color:var(--xy-text)}
+.ai-arts-mount-options{display:grid;gap:16px}.ai-arts-mount-options section{min-width:0;border-top:1px solid var(--xy-border);padding-top:12px}.ai-arts-mount-options fieldset>div{margin:10px 0}

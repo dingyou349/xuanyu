@@ -1,0 +1,81 @@
+{
+  "contractVersion": 1,
+  "technique": "xiaoliuren",
+  "displayName": "小六壬",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-guice-xiaoliuren.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-guice-xiaoliuren-local-js"
+  },
+  "inputs": {
+    "m": {
+      "type": "integer",
+      "precision": "C0"
+    },
+    "d": {
+      "type": "integer",
+      "precision": "C0"
+    },
+    "h": {
+      "type": "integer",
+      "precision": "C0"
+    },
+    "school": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "main",
+        "dao"
+      ]
+    },
+    "chuan": {
+      "type": "array",
+      "precision": "C3"
+    }
+  },
+  "outputs": {
+    "sanChuan": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "analysis": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "teLi": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "qiKe": {
+      "type": "object",
+      "precision": "C3"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.XIAOLIUREN.SCHOOL",
+      "option": "school",
+      "values": [
+        "main",
+        "dao"
+      ],
+      "precision": "C0"
+    }
+  ],
+  "errors": [
+    {
+      "code": "INVALID_NUMS",
+      "when": "三数任一 < 1 → null",
+      "precision": "C6"
+    }
+  ],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

@@ -1,0 +1,736 @@
+{
+  "hashes": {
+    "engine/reading.js": "e2df0c8c5cb90f4140178e832950e873527b881ba54fd72d4e39d0d3407c78cb",
+    "engine/reportText.js": "dac199134a0ec7d5363aedf674c5046939faf3e3d20f327f824415c40ed8d7c8",
+    "engine/verdict.js": "bad794fa36e95d4ce2077ba580c3b1509808e600be2936a0106ecbc7d295900c",
+    "engine/timingMethods.js": "9867c976dfd5e1e4e8de0f3484cb16c77870dba916ce109a674e218240cf2d44",
+    "decks/comboThemes.js": "05313d0461fd42734fd7c29f22bc4f3ac98de5b52c1150ff2299e53f6060fe5b",
+    "decks/courtSystems.js": "17e39164397a63aca7d2ce8ee8cc1f49ae5e10ee358bd69bfae3b3046ef86642"
+  },
+  "rules": {
+    "comboRules": [
+      {
+        "key": "transform",
+        "theme": "重大转化/彻底了结",
+        "minHits": 4,
+        "guard": "transform",
+        "pool": [
+          {
+            "sid": "death"
+          },
+          {
+            "sid": "the_tower"
+          },
+          {
+            "sid": "judgement"
+          },
+          {
+            "sid": "swords_10"
+          },
+          {
+            "sid": "swords_06"
+          },
+          {
+            "sid": "swords_04"
+          },
+          {
+            "sid": "swords_03"
+          },
+          {
+            "sid": "cups_10"
+          }
+        ],
+        "hint": "多张终结/转化牌同现——一段结构性了断与更替之征(须四张以上同现方论;绝不作死亡预言)。"
+      },
+      {
+        "key": "marriage",
+        "theme": "缔结/婚约之征",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "justice"
+          },
+          {
+            "sid": "cups_02"
+          },
+          {
+            "sid": "cups_03"
+          },
+          {
+            "sid": "cups_10"
+          },
+          {
+            "sid": "the_hierophant"
+          }
+        ],
+        "hint": "结盟诸牌聚首——契约、婚约或正式结合的势头。"
+      },
+      {
+        "key": "pregnancy",
+        "theme": "孕育之征",
+        "minHits": 2,
+        "guard": "health",
+        "pool": [
+          {
+            "sid": "the_empress"
+          },
+          {
+            "sid": "pentacles_09"
+          },
+          {
+            "sid": "cups_03"
+          },
+          {
+            "sid": "wands_page"
+          },
+          {
+            "sid": "cups_page"
+          },
+          {
+            "sid": "swords_page"
+          },
+          {
+            "sid": "pentacles_page"
+          }
+        ],
+        "needAll": [
+          "the_empress"
+        ],
+        "hint": "皇后携丰成之牌——孕育/新生命或新作品的征象(侍从在侧更强)。"
+      },
+      {
+        "key": "lawsuit",
+        "theme": "讼务之征",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "swords_king"
+          },
+          {
+            "sid": "justice"
+          },
+          {
+            "sid": "swords_05"
+          }
+        ],
+        "hint": "裁断者与天平同现——文书、仲裁或诉讼之事将近。"
+      },
+      {
+        "key": "promotion",
+        "theme": "晋升/受认之征",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "justice"
+          },
+          {
+            "sid": "wands_06"
+          },
+          {
+            "sid": "the_sun"
+          }
+        ],
+        "hint": "公断与凯旋并见——名分获正、位阶得进。"
+      },
+      {
+        "key": "triangle",
+        "theme": "三角/抉择张力",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "the_lovers"
+          },
+          {
+            "sid": "the_chariot"
+          },
+          {
+            "sid": "swords_07"
+          },
+          {
+            "sid": "cups_03",
+            "rev": true
+          }
+        ],
+        "needAll": [
+          "the_lovers"
+        ],
+        "hint": "恋人牌携争驰/暗行之牌——关系里有抉择或第三方张力。"
+      },
+      {
+        "key": "air_travel",
+        "theme": "远行/航空之征",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "swords_page"
+          },
+          {
+            "sid": "wands_08"
+          },
+          {
+            "sid": "wands_03"
+          },
+          {
+            "sid": "swords_06"
+          },
+          {
+            "sid": "temperance"
+          },
+          {
+            "sid": "the_world"
+          }
+        ],
+        "hint": "信使与迅捷之牌同现——远行(尤指跨海/航空)在途。"
+      },
+      {
+        "key": "move_house",
+        "theme": "迁居之征",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "wands_knight"
+          },
+          {
+            "sid": "wands_04"
+          },
+          {
+            "sid": "wands_03"
+          },
+          {
+            "sid": "the_tower"
+          }
+        ],
+        "hint": "动身与家宅之牌并见——搬迁、易地或住所更替。"
+      },
+      {
+        "key": "study",
+        "theme": "进学之征",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "pentacles_03"
+          },
+          {
+            "sid": "pentacles_08"
+          },
+          {
+            "sid": "swords_01"
+          },
+          {
+            "sid": "high_priestess"
+          },
+          {
+            "sid": "the_hierophant"
+          },
+          {
+            "sid": "temperance"
+          }
+        ],
+        "hint": "技艺与教习之牌聚——学习、进修或考较之事。"
+      },
+      {
+        "key": "money_lack",
+        "theme": "资财吃紧之征",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "pentacles_01",
+            "rev": true
+          },
+          {
+            "sid": "pentacles_02",
+            "rev": true
+          },
+          {
+            "sid": "pentacles_09",
+            "rev": true
+          },
+          {
+            "sid": "pentacles_10",
+            "rev": true
+          },
+          {
+            "sid": "pentacles_05"
+          }
+        ],
+        "hint": "钱币诸牌失位——入不敷出或周转承压,宜先止漏。"
+      },
+      {
+        "key": "vivid_dreams",
+        "theme": "梦扰之征",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "the_moon"
+          },
+          {
+            "sid": "swords_09"
+          }
+        ],
+        "hint": "月与不寐同现——梦境纷纭、夜思过载;宜安神缓虑。"
+      },
+      {
+        "key": "wish",
+        "theme": "许愿牌",
+        "minHits": 1,
+        "pool": [
+          {
+            "sid": "cups_09"
+          }
+        ],
+        "hint": "心愿之牌在场(正位尤吉)——所求有成的传统吉征。"
+      },
+      {
+        "key": "bad_news",
+        "theme": "滞讯之征",
+        "minHits": 2,
+        "pool": [
+          {
+            "sid": "swords_08"
+          },
+          {
+            "sid": "swords_page"
+          },
+          {
+            "sid": "wands_08",
+            "rev": true
+          }
+        ],
+        "hint": "讯息受阻诸牌并见——消息延误或来讯不顺,勿急下断。"
+      }
+    ],
+    "guardNotes": {
+      "transform": "护栏:转化类征象只论「结构性了断与更替」,不作死亡/灾祸预言。",
+      "health": "护栏:健康/孕育类征象仅为传统占验视角,非医疗建议;相关事宜请以医检为准。"
+    },
+    "courtBase": {
+      "wands_page": {
+        "sid": "wands_page",
+        "name": "权杖侍从",
+        "baseSign": null,
+        "baseSignCn": null,
+        "hits": [],
+        "age": "少年/未熟之人(约22岁以下)",
+        "appearance": "发红/棕,眼蓝或灰",
+        "vehicle": ""
+      },
+      "wands_knight": {
+        "sid": "wands_knight",
+        "name": "权杖骑士",
+        "baseSign": "Sagittarius",
+        "baseSignCn": "射手",
+        "hits": [],
+        "age": "青年/进取之人(约21-30)",
+        "appearance": "发红/棕,眼蓝或灰",
+        "vehicle": "陆路疾行;天意炎燥"
+      },
+      "wands_queen": {
+        "sid": "wands_queen",
+        "name": "权杖王后",
+        "baseSign": "Aries",
+        "baseSignCn": "白羊",
+        "hits": [],
+        "age": "成年女性(约22以上)",
+        "appearance": "发红/棕,眼蓝或灰",
+        "vehicle": ""
+      },
+      "wands_king": {
+        "sid": "wands_king",
+        "name": "权杖国王",
+        "baseSign": "Leo",
+        "baseSignCn": "狮子",
+        "hits": [],
+        "age": "成年男性(约30以上)",
+        "appearance": "发红/棕,眼蓝或灰",
+        "vehicle": ""
+      },
+      "cups_page": {
+        "sid": "cups_page",
+        "name": "圣杯侍从",
+        "baseSign": null,
+        "baseSignCn": null,
+        "hits": [],
+        "age": "少年/未熟之人(约22岁以下)",
+        "appearance": "发棕,眼蓝或淡褐",
+        "vehicle": ""
+      },
+      "cups_knight": {
+        "sid": "cups_knight",
+        "name": "圣杯骑士",
+        "baseSign": "Pisces",
+        "baseSignCn": "双鱼",
+        "hits": [],
+        "age": "青年/进取之人(约21-30)",
+        "appearance": "发棕,眼蓝或淡褐",
+        "vehicle": "水路舟行;天意潮润"
+      },
+      "cups_queen": {
+        "sid": "cups_queen",
+        "name": "圣杯王后",
+        "baseSign": "Cancer",
+        "baseSignCn": "巨蟹",
+        "hits": [],
+        "age": "成年女性(约22以上)",
+        "appearance": "发棕,眼蓝或淡褐",
+        "vehicle": ""
+      },
+      "cups_king": {
+        "sid": "cups_king",
+        "name": "圣杯国王",
+        "baseSign": "Scorpio",
+        "baseSignCn": "天蝎",
+        "hits": [],
+        "age": "成年男性(约30以上)",
+        "appearance": "发棕,眼蓝或淡褐",
+        "vehicle": ""
+      },
+      "swords_page": {
+        "sid": "swords_page",
+        "name": "宝剑侍从",
+        "baseSign": null,
+        "baseSignCn": null,
+        "hits": [],
+        "age": "少年/未熟之人(约22岁以下)",
+        "appearance": "发深,眼深",
+        "vehicle": ""
+      },
+      "swords_knight": {
+        "sid": "swords_knight",
+        "name": "宝剑骑士",
+        "baseSign": "Gemini",
+        "baseSignCn": "双子",
+        "hits": [],
+        "age": "青年/进取之人(约21-30)",
+        "appearance": "发深,眼深",
+        "vehicle": "飞航疾驰;天意风暴"
+      },
+      "swords_queen": {
+        "sid": "swords_queen",
+        "name": "宝剑王后",
+        "baseSign": "Libra",
+        "baseSignCn": "天秤",
+        "hits": [],
+        "age": "成年女性(约22以上)",
+        "appearance": "发深,眼深",
+        "vehicle": ""
+      },
+      "swords_king": {
+        "sid": "swords_king",
+        "name": "宝剑国王",
+        "baseSign": "Aquarius",
+        "baseSignCn": "水瓶",
+        "hits": [],
+        "age": "成年男性(约30以上)",
+        "appearance": "发深,眼深",
+        "vehicle": ""
+      },
+      "pentacles_page": {
+        "sid": "pentacles_page",
+        "name": "星币侍从",
+        "baseSign": null,
+        "baseSignCn": null,
+        "hits": [],
+        "age": "少年/未熟之人(约22岁以下)",
+        "appearance": "发黑,眼黑",
+        "vehicle": ""
+      },
+      "pentacles_knight": {
+        "sid": "pentacles_knight",
+        "name": "星币骑士",
+        "baseSign": "Virgo",
+        "baseSignCn": "处女",
+        "hits": [],
+        "age": "青年/进取之人(约21-30)",
+        "appearance": "发黑,眼黑",
+        "vehicle": "班车慢行;天意阴稳"
+      },
+      "pentacles_queen": {
+        "sid": "pentacles_queen",
+        "name": "星币王后",
+        "baseSign": "Capricorn",
+        "baseSignCn": "摩羯",
+        "hits": [],
+        "age": "成年女性(约22以上)",
+        "appearance": "发黑,眼黑",
+        "vehicle": ""
+      },
+      "pentacles_king": {
+        "sid": "pentacles_king",
+        "name": "星币国王",
+        "baseSign": "Taurus",
+        "baseSignCn": "金牛",
+        "hits": [],
+        "age": "成年男性(约30以上)",
+        "appearance": "发黑,眼黑",
+        "vehicle": ""
+      }
+    },
+    "courtTriggers": {
+      "wands_page": {},
+      "wands_knight": {},
+      "wands_queen": {
+        "the_emperor": [
+          {
+            "sign": "Aries",
+            "signCn": "白羊",
+            "via": [
+              "the_emperor"
+            ]
+          }
+        ]
+      },
+      "wands_king": {},
+      "cups_page": {
+        "high_priestess": [
+          {
+            "sign": "Pisces",
+            "signCn": "双鱼",
+            "via": [
+              "high_priestess"
+            ]
+          }
+        ]
+      },
+      "cups_knight": {},
+      "cups_queen": {},
+      "cups_king": {
+        "death": [
+          {
+            "sign": "Scorpio",
+            "signCn": "天蝎",
+            "via": [
+              "death"
+            ]
+          }
+        ]
+      },
+      "swords_page": {},
+      "swords_knight": {
+        "the_emperor": [
+          {
+            "sign": "Aries",
+            "signCn": "白羊",
+            "via": [
+              "the_emperor"
+            ]
+          }
+        ],
+        "the_lovers": [
+          {
+            "sign": "Gemini",
+            "signCn": "双子",
+            "via": [
+              "the_lovers"
+            ]
+          }
+        ],
+        "wands_king": [
+          {
+            "sign": "Aries",
+            "signCn": "白羊",
+            "via": [
+              "wands_king"
+            ]
+          }
+        ],
+        "swords_page": [
+          {
+            "sign": "Gemini",
+            "signCn": "双子",
+            "via": [
+              "swords_page"
+            ]
+          }
+        ],
+        "swords_queen": [
+          {
+            "sign": "Gemini",
+            "signCn": "双子",
+            "via": [
+              "swords_queen"
+            ]
+          }
+        ]
+      },
+      "swords_queen": {
+        "the_hermit": [
+          {
+            "sign": "Virgo",
+            "signCn": "处女",
+            "via": [
+              "the_hermit"
+            ]
+          }
+        ]
+      },
+      "swords_king": {
+        "the_empress": [
+          {
+            "sign": "Libra",
+            "signCn": "天秤",
+            "via": [
+              "the_empress"
+            ]
+          }
+        ],
+        "the_lovers": [
+          {
+            "sign": "Gemini",
+            "signCn": "双子",
+            "via": [
+              "the_lovers"
+            ]
+          }
+        ],
+        "justice": [
+          {
+            "sign": "Libra",
+            "signCn": "天秤",
+            "via": [
+              "justice"
+            ]
+          }
+        ],
+        "the_star": [
+          {
+            "sign": "Aquarius",
+            "signCn": "水瓶",
+            "via": [
+              "the_star"
+            ]
+          }
+        ]
+      },
+      "pentacles_page": {},
+      "pentacles_knight": {},
+      "pentacles_queen": {},
+      "pentacles_king": {
+        "the_lovers": [
+          {
+            "sign": "Gemini",
+            "signCn": "双子",
+            "via": [
+              "the_lovers"
+            ]
+          }
+        ]
+      }
+    },
+    "courtRuleOrder": {
+      "wands_page": [],
+      "wands_knight": [],
+      "wands_queen": [
+        {
+          "sign": "Aries",
+          "signCn": "白羊",
+          "via": [
+            "the_emperor"
+          ]
+        }
+      ],
+      "wands_king": [],
+      "cups_page": [
+        {
+          "sign": "Pisces",
+          "signCn": "双鱼",
+          "via": [
+            "high_priestess"
+          ]
+        }
+      ],
+      "cups_knight": [],
+      "cups_queen": [],
+      "cups_king": [
+        {
+          "sign": "Scorpio",
+          "signCn": "天蝎",
+          "via": [
+            "death"
+          ]
+        }
+      ],
+      "swords_page": [],
+      "swords_knight": [
+        {
+          "sign": "Aries",
+          "signCn": "白羊",
+          "via": [
+            "the_emperor",
+            "wands_king"
+          ]
+        },
+        {
+          "sign": "Gemini",
+          "signCn": "双子",
+          "via": [
+            "the_lovers",
+            "swords_queen",
+            "swords_page"
+          ]
+        }
+      ],
+      "swords_queen": [
+        {
+          "sign": "Virgo",
+          "signCn": "处女",
+          "via": [
+            "the_hermit"
+          ]
+        }
+      ],
+      "swords_king": [
+        {
+          "sign": "Aquarius",
+          "signCn": "水瓶",
+          "via": [
+            "the_star"
+          ]
+        },
+        {
+          "sign": "Libra",
+          "signCn": "天秤",
+          "via": [
+            "justice",
+            "the_empress"
+          ]
+        },
+        {
+          "sign": "Gemini",
+          "signCn": "双子",
+          "via": [
+            "the_lovers"
+          ]
+        }
+      ],
+      "pentacles_page": [],
+      "pentacles_knight": [],
+      "pentacles_queen": [],
+      "pentacles_king": [
+        {
+          "sign": "Gemini",
+          "signCn": "双子",
+          "via": [
+            "the_lovers"
+          ]
+        }
+      ]
+    },
+    "yesNoLabels": {
+      "majority": "多数",
+      "orientation": "朝向",
+      "single": "首牌",
+      "numeric": "数字阈值",
+      "polarity": "极性",
+      "weighted_center": "中位加权",
+      "anchor": "答案锚位",
+      "single3": "单张三态"
+    },
+    "timingLabels": {
+      "suit_unit": "花色单位",
+      "major_number": "大牌数字",
+      "major_zodiac": "大牌星座",
+      "decan_full": "旬星全谱",
+      "ace_hunt": "翻至王牌"
+    }
+  }
+}

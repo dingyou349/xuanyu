@@ -1,0 +1,80 @@
+import {randomUUID,createHash} from 'node:crypto';
+import {mkdtemp} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import pg from 'pg';
+import Fastify from 'fastify';
+import {beforeAll,afterAll,describe,it,expect} from 'vitest';
+import {registerQualityRoutes} from '../src/quality/routes.js';
+import {createNodePgDriver} from '../src/repos/pg/nodeDriver.js';
+const address=process.env.HOROSA_TEST_PG_URL;
+(address?describe:describe.skip)('quality commands are atomic and attributable',()=>{
+  const url=new URL(address??'postgresql://127.0.0.1/test');
+  const pool=new pg.Pool({host:url.hostname,port:Number(url.port||5432),database:url.pathname.slice(1),user:process.env.HOROSA_TEST_PG_USER??url.username,password:process.env.HOROSA_TEST_PG_PASSWORD??''});
+  const actor=randomUUID(),worker='worker-'+randomUUID(),credential=randomUUID()+randomUUID();
+  const app=Fastify();let dir='';
+  beforeAll(async()=>{
+    dir=await mkdtemp(join(tmpdir(),'horosa-command-test-'));
+    await registerQualityRoutes(app,{driver:createNodePgDriver(pool),authorizeConsole:async()=>({userId:actor}),workerCredentialHash:createHash('sha256').update(credential).digest('hex'),evidenceDirectory:dir,artifactDirectory:dir});
+    await pool.query(`INSERT INTO quality.workers(id,environment_id,ready,reference_version,candidate_version,capabilities,blockers) VALUES($1,'local-india',true,'reference-test','candidate-test','["india-v1"]','[]')`,[worker]);
+    await app.ready();
+  });
+  afterAll(async()=>{
+    await app.close();
+    await pool.query('DELETE FROM quality.command_events WHERE actor_id=$1',[actor]);
+    await pool.query('DELETE FROM quality.stop_confirmations WHERE actor_id=$1',[actor]);
+    await pool.query('DELETE FROM quality.commands WHERE actor_id=$1',[actor]);
+    await pool.query('DELETE FROM quality.attempts WHERE run_id IN(SELECT id FROM quality.runs WHERE actor_id=$1)',[actor]);
+    await pool.query('UPDATE quality.runs SET retry_of=NULL WHERE actor_id=$1',[actor]);
+    await pool.query('DELETE FROM quality.runs WHERE actor_id=$1',[actor]);
+    await pool.query('DELETE FROM quality.workers WHERE id=$1',[worker]);await pool.end();
+  });
+  const create=async(key=randomUUID())=>app.inject({method:'POST',url:'/api/v1/admin/quality/runs',headers:{'idempotency-key':key},payload:{suiteId:'india-smoke-v1',environmentId:'local-india'}});
+  it('records one creation and one cancellation event across identical replays and rejects key reuse',async()=>{
+    const key=randomUUID(),first=await create(key),second=await create(key);
+    expect(first.statusCode).toBe(201);expect(second.json().id).toBe(first.json().id);
+    const id=first.json().id,cancelKey=randomUUID();
+    const cancel=()=>app.inject({method:'POST',url:`/api/v1/admin/quality/runs/${id}/cancel`,headers:{'idempotency-key':cancelKey}});
+    expect((await cancel()).statusCode).toBe(200);expect((await cancel()).json().state).toBe('CANCELLED');
+    const other=(await create()).json().id;
+    expect((await app.inject({method:'POST',url:`/api/v1/admin/quality/runs/${other}/cancel`,headers:{'idempotency-key':cancelKey}})).statusCode).toBe(409);
+    const events=await pool.query('SELECT action,actor_id,request_id,reason FROM quality.command_events WHERE target_id=$1 ORDER BY created_at,id',[id]);
+    expect(events.rows.map(row=>row.action).sort()).toEqual(['RUN_CANCELLED','RUN_CREATED']);
+    expect(events.rows.every(row=>row.actor_id===actor&&row.request_id&&row.reason)).toBe(true);
+  });
+  it('audits stop confirmation and retry without rewriting the frozen prior run',async()=>{
+    const original=(await create()).json();
+    const reason='执行器租约已过期；重试前必须确认旧执行进程已停止。';
+    await pool.query("UPDATE quality.runs SET state='BLOCKED',gate='INCOMPLETE',reason=$2,finished_at=now() WHERE id=$1",[original.id,reason]);
+    const retryKey=randomUUID(),payload={confirmedStopped:true};
+    const response=await app.inject({method:'POST',url:`/api/v1/admin/quality/runs/${original.id}/retry`,headers:{'idempotency-key':retryKey},payload});
+    expect(response.statusCode).toBe(201);
+    const same=await app.inject({method:'POST',url:`/api/v1/admin/quality/runs/${original.id}/retry`,headers:{'idempotency-key':retryKey},payload});
+    expect(same.json().id).toBe(response.json().id);
+    const prior=(await pool.query('SELECT state,gate,reason FROM quality.runs WHERE id=$1',[original.id])).rows[0];
+    expect(prior).toEqual({state:'BLOCKED',gate:'INCOMPLETE',reason});
+    expect((await pool.query('SELECT actor_id,request_id FROM quality.stop_confirmations WHERE run_id=$1',[original.id])).rows[0]).toMatchObject({actor_id:actor,request_id:expect.any(String)});
+    expect((await pool.query("SELECT count(*)::int AS n FROM quality.command_events WHERE target_id=$1 AND action='EXECUTION_STOP_CONFIRMED'",[original.id])).rows[0].n).toBe(1);
+  });
+  it('rolls back a queue mutation if its audit append fails',async()=>{
+    const id=(await create()).json().id;
+    const failing=createNodePgDriver(pool),driver={query:failing.query,withTransaction:<T>(work:(tx:import('../src/repos/pg/driver.js').PgDriver)=>Promise<T>)=>failing.withTransaction(tx=>work({query:statement=>statement.text.startsWith('INSERT INTO quality.command_events')?Promise.reject(new Error('synthetic audit failure')):tx.query(statement)}))};
+    const alternate=Fastify();await registerQualityRoutes(alternate,{driver,authorizeConsole:async()=>({userId:actor}),workerCredentialHash:createHash('sha256').update(credential).digest('hex'),evidenceDirectory:dir,artifactDirectory:dir});
+    const response=await alternate.inject({method:'POST',url:`/api/v1/admin/quality/runs/${id}/cancel`,headers:{'idempotency-key':randomUUID()}});
+    expect(response.statusCode).toBe(500);
+    expect((await pool.query('SELECT state FROM quality.runs WHERE id=$1',[id])).rows[0].state).toBe('QUEUED');
+    await alternate.close();
+  });
+  it('persists a stop confirmation while the worker is offline so a later heartbeat can recover',async()=>{
+    const original=(await create()).json();
+    await pool.query("UPDATE quality.runs SET state='BLOCKED',gate='INCOMPLETE',reason=$2,finished_at=now() WHERE id=$1",[original.id,'执行器租约已过期；重试前必须确认旧执行进程已停止。']);
+    await pool.query("UPDATE quality.workers SET last_seen_at=now()-interval '1 hour' WHERE id=$1",[worker]);
+    const result=await app.inject({method:'POST',url:`/api/v1/admin/quality/runs/${original.id}/retry`,headers:{'idempotency-key':randomUUID()},payload:{confirmedStopped:true}});
+    expect(result.statusCode).toBe(409);
+    expect(result.json().code).toBe('PREFLIGHT_BLOCKED');
+    expect((await pool.query('SELECT actor_id FROM quality.stop_confirmations WHERE run_id=$1',[original.id])).rows[0]?.actor_id).toBe(actor);
+    await pool.query('UPDATE quality.workers SET last_seen_at=now() WHERE id=$1',[worker]);
+    const retry=await app.inject({method:'POST',url:`/api/v1/admin/quality/runs/${original.id}/retry`,headers:{'idempotency-key':randomUUID()},payload:{}});
+    expect(retry.statusCode).toBe(201);
+  });
+});

@@ -1,0 +1,535 @@
+{
+  "source": "Windows 3.13 /modern/relative",
+  "results": [
+    {
+      "name": "tropical",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 0,
+        "zodiacal": 0
+      },
+      "expected": {
+        "inner": {
+          "Sun": {
+            "lon": 280.47443215639436,
+            "house": "House10",
+            "term": "Jupiter"
+          },
+          "Moon": {
+            "lon": 328.7886292810519,
+            "house": "House11",
+            "term": "Saturn"
+          },
+          "North Node": {
+            "lon": 318.45263614335977,
+            "house": "House11",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 61.89728513678472,
+            "house": "House3",
+            "term": null
+          }
+        },
+        "outer": {
+          "Sun": {
+            "lon": 354.03691553204993,
+            "house": "House9",
+            "term": "Mars"
+          },
+          "Moon": {
+            "lon": 169.4915237169005,
+            "house": "House3",
+            "term": "Jupiter"
+          },
+          "North Node": {
+            "lon": 12.620172207316566,
+            "house": "House10",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 268.91110571116366,
+            "house": "House6",
+            "term": null
+          }
+        },
+        "inToOutSun": {
+          "id": "Sun",
+          "objects": [
+            {
+              "id": "Pluto",
+              "aspect": 60,
+              "delta": 0.7816643280577011
+            },
+            {
+              "id": "Intp_Apog",
+              "aspect": 180,
+              "delta": 0.19206850956067
+            }
+          ]
+        },
+        "outToInMoon": {
+          "id": "Moon",
+          "objects": []
+        }
+      }
+    },
+    {
+      "name": "fagan_true_node",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 3,
+        "zodiacal": 1,
+        "siderealAyanamsa": "fagan_bradley",
+        "westNodeType": "true"
+      },
+      "expected": {
+        "inner": {
+          "Sun": {
+            "lon": 255.87052221425412,
+            "house": "House10",
+            "term": "Venus"
+          },
+          "Moon": {
+            "lon": 304.1847193389117,
+            "house": "House11",
+            "term": "Mercury"
+          },
+          "North Node": {
+            "lon": 292.25943328993947,
+            "house": "House11",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 37.29337519464457,
+            "house": "House2",
+            "term": null
+          }
+        },
+        "outer": {
+          "Sun": {
+            "lon": 329.47630897493815,
+            "house": "House10",
+            "term": "Saturn"
+          },
+          "Moon": {
+            "lon": 144.93091715978866,
+            "house": "House4",
+            "term": "Mars"
+          },
+          "North Node": {
+            "lon": 346.94860036111487,
+            "house": "House10",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 244.35049915405176,
+            "house": "House7",
+            "term": null
+          }
+        },
+        "inToOutSun": {
+          "id": "Sun",
+          "objects": [
+            {
+              "id": "Pluto",
+              "aspect": 60,
+              "delta": 0.7383609430293347
+            },
+            {
+              "id": "Intp_Apog",
+              "aspect": 180,
+              "delta": 0.23537189458906482
+            }
+          ]
+        },
+        "outToInMoon": {
+          "id": "Moon",
+          "objects": []
+        }
+      }
+    },
+    {
+      "name": "lahiri_true_node",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 3,
+        "zodiacal": 1,
+        "siderealAyanamsa": "lahiri",
+        "westNodeType": "true"
+      },
+      "expected": {
+        "inner": {
+          "Sun": {
+            "lon": 256.7537298535043,
+            "house": "House10",
+            "term": "Venus"
+          },
+          "Moon": {
+            "lon": 305.0679269781619,
+            "house": "House11",
+            "term": "Mercury"
+          },
+          "North Node": {
+            "lon": 293.14264092918967,
+            "house": "House11",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 38.17658283389471,
+            "house": "House2",
+            "term": null
+          }
+        },
+        "outer": {
+          "Sun": {
+            "lon": 330.3595166137616,
+            "house": "House10",
+            "term": "Venus"
+          },
+          "Moon": {
+            "lon": 145.8141247986122,
+            "house": "House4",
+            "term": "Mars"
+          },
+          "North Node": {
+            "lon": 347.8318079999384,
+            "house": "House10",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 245.23370679287535,
+            "house": "House7",
+            "term": null
+          }
+        },
+        "inToOutSun": {
+          "id": "Sun",
+          "objects": [
+            {
+              "id": "Pluto",
+              "aspect": 60,
+              "delta": 0.7383609434559162
+            },
+            {
+              "id": "Intp_Apog",
+              "aspect": 180,
+              "delta": 0.23537189416242654
+            }
+          ]
+        },
+        "outToInMoon": {
+          "id": "Moon",
+          "objects": []
+        }
+      }
+    },
+    {
+      "name": "custom_ayanamsa",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 1,
+        "zodiacal": 1,
+        "siderealAyanamsa": "user",
+        "userAyanT0": 2451545,
+        "userAyanDeg": 23.5
+      },
+      "expected": {
+        "inner": {
+          "Sun": {
+            "lon": 257.1108221677904,
+            "house": "House10",
+            "term": "Mercury"
+          },
+          "Moon": {
+            "lon": 305.4250192924479,
+            "house": "House11",
+            "term": "Mercury"
+          },
+          "North Node": {
+            "lon": 295.08902615475586,
+            "house": "House11",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 38.533675148180805,
+            "house": "House2",
+            "term": null
+          }
+        },
+        "outer": {
+          "Sun": {
+            "lon": 330.71660892482646,
+            "house": "House10",
+            "term": "Venus"
+          },
+          "Moon": {
+            "lon": 146.171217109677,
+            "house": "House4",
+            "term": "Mars"
+          },
+          "North Node": {
+            "lon": 349.2998656000931,
+            "house": "House10",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 245.59079910394013,
+            "house": "House7",
+            "term": null
+          }
+        },
+        "inToOutSun": {
+          "id": "Sun",
+          "objects": [
+            {
+              "id": "Pluto",
+              "aspect": 60,
+              "delta": 0.7383609466772612
+            },
+            {
+              "id": "Intp_Apog",
+              "aspect": 180,
+              "delta": 0.23537189094111
+            }
+          ]
+        },
+        "outToInMoon": {
+          "id": "Moon",
+          "objects": []
+        }
+      }
+    },
+    {
+      "name": "ptolemy_lots",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 9,
+        "zodiacal": 0,
+        "termsVariant": 1,
+        "triplicity": "Ptolemaic",
+        "lotReversal": 0,
+        "sectBuffer": "ptolemy5",
+        "lotsDocReverse": 1
+      },
+      "expected": {
+        "inner": {
+          "Sun": {
+            "lon": 280.47443215639436,
+            "house": "House10",
+            "term": "Mercury"
+          },
+          "Moon": {
+            "lon": 328.7886292810519,
+            "house": "House11",
+            "term": "Mars"
+          },
+          "North Node": {
+            "lon": 318.45263614335977,
+            "house": "House11",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 61.89728513678472,
+            "house": "House2",
+            "term": null
+          }
+        },
+        "outer": {
+          "Sun": {
+            "lon": 354.03691553204993,
+            "house": "House10",
+            "term": "Mars"
+          },
+          "Moon": {
+            "lon": 169.4915237169005,
+            "house": "House4",
+            "term": "Saturn"
+          },
+          "North Node": {
+            "lon": 12.620172207316566,
+            "house": "House10",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 268.91110571116366,
+            "house": "House7",
+            "term": null
+          }
+        },
+        "inToOutSun": {
+          "id": "Sun",
+          "objects": [
+            {
+              "id": "Pluto",
+              "aspect": 60,
+              "delta": 0.7816643280577011
+            },
+            {
+              "id": "Intp_Apog",
+              "aspect": 180,
+              "delta": 0.19206850956067
+            }
+          ]
+        },
+        "outToInMoon": {
+          "id": "Moon",
+          "objects": []
+        }
+      }
+    },
+    {
+      "name": "topocentric_moon",
+      "params": {
+        "inner": {
+          "date": "1990/01/01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "outer": {
+          "date": "1987/03/15",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "lat": "26n04",
+          "lon": "119e19"
+        },
+        "hsys": 3,
+        "zodiacal": 0,
+        "topocentricMoon": 1,
+        "westNodeType": "true"
+      },
+      "expected": {
+        "inner": {
+          "Sun": {
+            "lon": 280.47443215639436,
+            "house": "House10",
+            "term": "Jupiter"
+          },
+          "Moon": {
+            "lon": 329.2406053247845,
+            "house": "House11",
+            "term": "Saturn"
+          },
+          "North Node": {
+            "lon": 316.86334323207967,
+            "house": "House11",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 62.34926118051732,
+            "house": "House2",
+            "term": null
+          }
+        },
+        "outer": {
+          "Sun": {
+            "lon": 354.03691553204993,
+            "house": "House10",
+            "term": "Mars"
+          },
+          "Moon": {
+            "lon": 169.688953642297,
+            "house": "House4",
+            "term": "Jupiter"
+          },
+          "North Node": {
+            "lon": 11.509206918226694,
+            "house": "House10",
+            "term": null
+          },
+          "Pars Fortuna": {
+            "lon": 269.10853563656013,
+            "house": "House7",
+            "term": null
+          }
+        },
+        "inToOutSun": {
+          "id": "Sun",
+          "objects": [
+            {
+              "id": "Pluto",
+              "aspect": 60,
+              "delta": 0.7816643280577011
+            },
+            {
+              "id": "Intp_Apog",
+              "aspect": 180,
+              "delta": 0.19206850956067
+            }
+          ]
+        },
+        "outToInMoon": {
+          "id": "Moon",
+          "objects": []
+        }
+      }
+    }
+  ]
+}

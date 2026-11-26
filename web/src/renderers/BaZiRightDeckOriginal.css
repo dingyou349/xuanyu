@@ -1,0 +1,120 @@
+/* The original Windows BaZi auxiliary right-deck sections.
+ * Scoped to the mobile BaZi info deck; all values inherit current app theme. */
+.horosa-bazi-info-deck-container .horosa-bazi-mangpai-card h3,
+.horosa-bazi-info-deck-container .horosa-bazi-nayin-card h3,
+.horosa-bazi-info-deck-container .horosa-bazi-fenye-card h3,
+.horosa-bazi-info-deck-container .horosa-bazi-bian-zage-card h3,
+.horosa-bazi-info-deck-container [aria-label="八字三元宫位"] h3,
+.horosa-bazi-info-deck-container [aria-label="八字流运神煞"] h3 {
+ margin: 0 0 12px;
+ font-size: 14px;
+ font-weight: 700;
+ color: var(--gold-light,#f7dfa5);
+}
+.horosa-bazi-mp-tag,.horosa-bazi-flow-tag {
+ font-size:10px;font-style:normal;font-weight:500;
+ color:var(--text-secondary,#9299ac);
+}
+.horosa-bazi-mp-cells {
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;
+}
+.horosa-bazi-mp-cell {
+ min-width:0;display:flex;flex-direction:column;align-items:center;
+ gap:5px;padding:8px 3px;border-radius:8px;
+ background:var(--bg-surface,#181e29);
+ border:1px solid var(--border-subtle,#313745);
+}
+.horosa-bazi-mp-cell.is-zhu {
+ border-color:var(--gold-primary,#d4af37);
+ background:var(--xy-accent-soft);
+}
+.horosa-bazi-mp-role,.horosa-bazi-mp-cell em {
+ color:var(--text-secondary,#9299ac);font-size:10px;
+ white-space:normal;text-align:center;font-style:normal;
+}
+.horosa-bazi-mp-cell strong {font-size:16px;letter-spacing:1px;color:var(--text-primary,#ddd);}
+.horosa-bazi-mp-block {margin-top:12px;display:flex;flex-direction:column;gap:6px;}
+.horosa-bazi-mp-head,.horosa-bazi-bge-head {
+ font-size:12px;font-weight:700;color:var(--text-primary,#ddd);
+}
+.horosa-bazi-mp-gong {
+ display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+ font-size:12px;padding:6px 8px;border-radius:8px;
+ background:var(--bg-surface,#181e29);
+}
+.horosa-bazi-mp-gong i,.horosa-bazi-nayin-chain-seg i {
+ font-style:normal;color:var(--gold-primary,#d4af37);
+}
+.horosa-bazi-mp-empty,.horosa-bazi-mp-fei,.horosa-bazi-mp-note {
+ font-size:11px;line-height:1.6;margin-top:8px;color:var(--text-secondary,#9299ac);
+}
+.horosa-bazi-nayin-zhu {
+ display:grid;gap:5px;padding:9px;border-radius:8px;
+ background:rgba(212,175,55,.07);border:1px solid var(--border-subtle,#313745);
+}
+.horosa-bazi-nayin-zhu span,.horosa-bazi-nayin-zhu em {
+ font-size:11px;color:var(--text-secondary,#9299ac);font-style:normal;
+}
+.horosa-bazi-nayin-zhu strong {font-size:17px;}
+.horosa-bazi-nayin-rows {display:grid;gap:5px;margin-top:10px;}
+.horosa-bazi-nayin-row {
+ display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.5fr);
+ gap:5px;align-items:center;padding:5px 6px;
+ border-bottom:1px solid var(--border-subtle,#313745);
+}
+.horosa-bazi-nayin-label,.horosa-bazi-nayin-row em {
+ color:var(--text-secondary,#9299ac);font-size:11px;font-style:normal;
+}
+.horosa-bazi-nayin-row strong {font-size:12px;}
+.horosa-bazi-nayin-chain {display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px;}
+.horosa-bazi-nayin-chain-label {font-size:11px;color:var(--text-secondary,#9299ac);width:100%;}
+.horosa-bazi-nayin-chain-seg {display:flex;gap:5px;align-items:center;font-size:12px;}
+.horosa-bazi-fenye-ruler {
+ display:flex;gap:8px;align-items:center;flex-wrap:wrap;
+ padding:9px;border-radius:8px;background:var(--bg-surface,#181e29);
+}
+.horosa-bazi-fenye-ruler span,.horosa-bazi-fenye-ruler em {
+ font-size:11px;color:var(--text-secondary,#9299ac);font-style:normal;
+}
+.horosa-bazi-fenye-ruler strong {font-size:15px;color:var(--gold-primary,#d4af37);}
+.horosa-bazi-fenye-segs {display:flex;gap:5px;margin-top:9px;flex-wrap:wrap;}
+.horosa-bazi-fenye-seg {
+ display:flex;gap:5px;align-items:center;border-radius:7px;
+ padding:5px 8px;font-size:11px;
+ background:var(--bg-surface,#181e29);
+ border:1px solid var(--border-subtle,#313745);
+}
+.horosa-bazi-fenye-seg i {font-size:10px;font-style:normal;color:var(--text-secondary,#9299ac);}
+.horosa-bazi-fenye-seg.is-active {border-color:var(--gold-primary,#d4af37);}
+.horosa-bazi-fenye-seg.is-active b {color:var(--gold-primary,#d4af37);}
+.horosa-bazi-bge {margin-top:10px;display:grid;gap:7px;}
+.horosa-bazi-bge-item {
+ display:grid;gap:4px;border-radius:8px;padding:9px;
+ background:var(--bg-surface,#181e29);font-size:11px;
+}
+.horosa-bazi-bge-name {font-weight:700;color:var(--text-primary,#ddd);}
+.horosa-bazi-bge-item em,.horosa-bazi-bge-note,.horosa-bazi-bge-yong {
+ font-style:normal;color:var(--text-secondary,#9299ac);
+}
+.horosa-bazi-zage-q {margin-left:6px;}
+.horosa-bazi-zage-q.is-zhen {color:var(--gold-primary,#d4af37);}
+.horosa-bazi-zage-q.is-jia {color:#ef8787;}
+.horosa-bazi-info-mini-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.horosa-bazi-info-mini-grid>div {
+ display:flex;justify-content:space-between;gap:5px;align-items:center;
+ background:var(--bg-surface,#181e29);padding:8px;border-radius:7px;
+}
+.horosa-bazi-info-mini-grid span {font-size:11px;color:var(--text-secondary,#9299ac);}
+.horosa-bazi-info-mini-grid strong {font-size:13px;color:var(--text-primary,#ddd);}
+.horosa-bazi-flow-lines {display:grid;gap:7px;}
+.horosa-bazi-flow-lines p {margin:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;
+ padding:7px;background:var(--bg-surface,#181e29);border-radius:7px;}
+.horosa-bazi-flow-key {font-size:11px;color:var(--text-secondary,#9299ac);}
+.horosa-bazi-flow-key b {margin-left:6px;font-size:13px;color:var(--text-primary,#ddd);}
+.horosa-bazi-flow-gods {font-size:11px;color:var(--gold-primary,#d4af37);line-height:1.5;}
+.horosa-bazi-flow-empty {font-size:11px;color:var(--text-secondary,#9299ac);}
+@media(max-width:420px) {
+ .horosa-bazi-mp-cells {grid-template-columns:repeat(2,minmax(0,1fr));}
+ .horosa-bazi-nayin-row {grid-template-columns:minmax(0,.8fr) minmax(0,1fr);}
+ .horosa-bazi-nayin-row em {grid-column:2;}
+}

@@ -1,0 +1,63 @@
+/* Semantic colours come from the generated theme-colors.css; the website keeps
+   its editorial typography, layout and translucent decoration here. */
+:root {
+  --xy-font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+  --xy-font-ui: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --xy-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --site-max: 1200px;
+  --site-gutter: clamp(20px, 5vw, 56px);
+  --site-header-h: 76px;
+  --site-radius: 5px;
+  --site-radius-lg: 10px;
+  --site-font-display: var(--xy-font-display);
+  --site-font-ui: var(--xy-font-ui);
+  --site-font-mono: var(--xy-font-mono);
+  --site-line: var(--xy-border);
+  --site-line-strong: var(--xy-border-strong);
+  --site-card: var(--xy-surface);
+  --site-card-strong: var(--xy-surface-raised);
+  --site-subtle: var(--xy-surface-sunken);
+  --site-accent: var(--xy-accent);
+  --site-accent-soft: var(--xy-accent-soft);
+  --site-accent-contrast: var(--xy-accent-contrast);
+  --site-success-soft: rgba(56, 106, 79, 0.1);
+  --site-warning-soft: rgba(138, 100, 35, 0.1);
+  --site-danger-soft: rgba(154, 58, 44, 0.08);
+  --site-scrim: rgba(20, 16, 12, 0.56);
+  --site-background-pattern: radial-gradient(circle at 1px 1px, rgba(23, 27, 24, 0.055) 1px, transparent 1.5px);
+  --site-pattern-size: 22px 22px;
+}
+
+:root[data-theme="ink"] {
+  --site-accent-contrast: var(--xy-bg-deep);
+  --site-success-soft: rgba(127, 183, 154, 0.1);
+  --site-warning-soft: rgba(208, 168, 92, 0.1);
+  --site-danger-soft: rgba(217, 119, 87, 0.1);
+  --site-scrim: rgba(0, 0, 0, 0.66);
+  --site-background-pattern: radial-gradient(circle at 1px 1px, rgba(241, 237, 227, 0.045) 1px, transparent 1.5px);
+  --site-pattern-size: 24px 24px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --site-accent-contrast: var(--xy-bg-deep);
+    --site-success-soft: rgba(127, 183, 154, 0.1);
+    --site-warning-soft: rgba(208, 168, 92, 0.1);
+    --site-danger-soft: rgba(217, 119, 87, 0.1);
+    --site-scrim: rgba(0, 0, 0, 0.66);
+    --site-background-pattern: radial-gradient(circle at 1px 1px, rgba(241, 237, 227, 0.045) 1px, transparent 1.5px);
+    --site-pattern-size: 24px 24px;
+  }
+}
+
+.site--en {
+  --site-font-display: Georgia, "Iowan Old Style", "Palatino Linotype", "Songti SC", "Noto Serif SC", serif;
+  --site-font-ui: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --site-gutter: clamp(32px, 5vw, 56px);
+  }
+}

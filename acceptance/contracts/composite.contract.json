@@ -1,0 +1,179 @@
+{
+  "contractVersion": 1,
+  "technique": "composite",
+  "displayName": "西洋组合盘（中点盘）",
+  "status": "draft",
+  "generatedBy": "acceptance/contracts/tools/build-contracts.mjs",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "time": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "zone": {
+      "type": "string",
+      "precision": "C1",
+      "required": true
+    },
+    "latitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "longitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "gender": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "male",
+        "female"
+      ],
+      "required": true
+    },
+    "hsys": {
+      "type": "integer",
+      "precision": "C0",
+      "default": 0
+    },
+    "zodiacal": {
+      "type": "integer",
+      "precision": "C0",
+      "values": [
+        0,
+        1
+      ],
+      "default": 0
+    },
+    "secondDate": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "secondTime": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "secondZone": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "secondLatitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "secondLongitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "secondGender": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "male",
+        "female"
+      ],
+      "required": true
+    }
+  },
+  "outputs": {
+    "chart": {
+      "type": "object",
+      "precision": "C2",
+      "required": [
+        "planets",
+        "houses"
+      ],
+      "fields": {
+        "planets": {
+          "type": "object",
+          "precision": "C2"
+        },
+        "houses": {
+          "type": "object",
+          "precision": "C2"
+        },
+        "cusps": {
+          "type": "object",
+          "precision": "C2"
+        }
+      }
+    },
+    "params": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "aspects": {
+      "type": "object",
+      "precision": "C2"
+    },
+    "lots": {
+      "type": "object",
+      "precision": "C2"
+    },
+    "receptions": {
+      "type": "object",
+      "precision": "C3"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.COMPOSITE.HSYS",
+      "option": "hsys",
+      "values": [
+        "0",
+        "3"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.COMPOSITE.SECOND_LAT_HEMISPHERE",
+      "option": "secondLatHemisphere",
+      "values": [
+        "north",
+        "south"
+      ],
+      "precision": "C2",
+      "oracleCases": []
+    }
+  ],
+  "errors": [
+    {
+      "code": "MISS_OUTER",
+      "when": "缺 outer 人物",
+      "precision": "C6",
+      "oracleCases": []
+    },
+    {
+      "code": "MISS_INNER",
+      "when": "缺 inner 人物",
+      "precision": "C6",
+      "oracleCases": []
+    }
+  ],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

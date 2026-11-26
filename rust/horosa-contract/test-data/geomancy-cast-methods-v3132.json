@@ -1,0 +1,1633 @@
+{
+  "reference": "星阙 3.13.2 /geomancy/reading",
+  "cases": [
+    {
+      "id": "rng",
+      "options": {
+        "seed": 20261106,
+        "castMethod": "rng",
+        "ascSource": "fresh_points"
+      },
+      "expected": {
+        "seed": 20261106,
+        "castMethod": "rng",
+        "castNumbers": null,
+        "figures16": [
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "ascendantFigure": "Populus",
+        "ascendantSign": "Virgo"
+      }
+    },
+    {
+      "id": "dice",
+      "options": {
+        "seed": 20261106,
+        "castMethod": "dice",
+        "ascSource": "fresh_points"
+      },
+      "expected": {
+        "seed": 20261106,
+        "castMethod": "dice",
+        "castNumbers": null,
+        "figures16": [
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "ascendantFigure": "Populus",
+        "ascendantSign": "Virgo"
+      }
+    },
+    {
+      "id": "coins",
+      "options": {
+        "seed": 20261106,
+        "castMethod": "coins",
+        "ascSource": "fresh_points"
+      },
+      "expected": {
+        "seed": 20261106,
+        "castMethod": "coins",
+        "castNumbers": null,
+        "figures16": [
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "ascendantFigure": "Populus",
+        "ascendantSign": "Virgo"
+      }
+    },
+    {
+      "id": "sand",
+      "options": {
+        "seed": 20261106,
+        "castMethod": "sand",
+        "ascSource": "fresh_points"
+      },
+      "expected": {
+        "seed": 20261106,
+        "castMethod": "sand",
+        "castNumbers": null,
+        "figures16": [
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "ascendantFigure": "Populus",
+        "ascendantSign": "Virgo"
+      }
+    },
+    {
+      "id": "tablets",
+      "options": {
+        "seed": 20261106,
+        "castMethod": "tablets",
+        "ascSource": "fresh_points"
+      },
+      "expected": {
+        "seed": 20261106,
+        "castMethod": "tablets",
+        "castNumbers": null,
+        "figures16": [
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "ascendantFigure": "Populus",
+        "ascendantSign": "Virgo"
+      }
+    },
+    {
+      "id": "manual",
+      "options": {
+        "seed": 20261106,
+        "castMethod": "manual",
+        "ascSource": "fresh_points"
+      },
+      "expected": {
+        "seed": 20261106,
+        "castMethod": "manual",
+        "castNumbers": null,
+        "figures16": [
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "ascendantFigure": "Populus",
+        "ascendantSign": "Virgo"
+      }
+    },
+    {
+      "id": "time",
+      "options": {
+        "seed": 20261106,
+        "castMethod": "time",
+        "ascSource": "fresh_points"
+      },
+      "expected": {
+        "seed": 20261106,
+        "castMethod": "time",
+        "castNumbers": null,
+        "figures16": [
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Caput Draconis",
+            "dots": [
+              0,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Tristitia",
+            "dots": [
+              0,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Rubeus",
+            "dots": [
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "ascendantFigure": "Populus",
+        "ascendantSign": "Virgo"
+      }
+    },
+    {
+      "id": "manual_zero",
+      "options": {
+        "seed": 0,
+        "castMethod": "manual",
+        "ascSource": "fresh_points"
+      },
+      "expected": {
+        "seed": 0,
+        "castMethod": "manual",
+        "castNumbers": null,
+        "figures16": [
+          {
+            "nameEn": "Puer",
+            "dots": [
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Via",
+            "dots": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Albus",
+            "dots": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Fortuna Minor",
+            "dots": [
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Albus",
+            "dots": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Puella",
+            "dots": [
+              1,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Albus",
+            "dots": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Puella",
+            "dots": [
+              1,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Puer",
+            "dots": [
+              1,
+              1,
+              0,
+              1
+            ]
+          }
+        ],
+        "ascendantFigure": "Puer",
+        "ascendantSign": "Capricorn"
+      }
+    },
+    {
+      "id": "time_zero",
+      "options": {
+        "seed": 0,
+        "castMethod": "time",
+        "ascSource": "fresh_points"
+      },
+      "expected": {
+        "seed": 0,
+        "castMethod": "time",
+        "castNumbers": null,
+        "figures16": [
+          {
+            "nameEn": "Puer",
+            "dots": [
+              1,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Via",
+            "dots": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Albus",
+            "dots": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Fortuna Minor",
+            "dots": [
+              1,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Acquisitio",
+            "dots": [
+              0,
+              1,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Cauda Draconis",
+            "dots": [
+              1,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Albus",
+            "dots": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Puella",
+            "dots": [
+              1,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Albus",
+            "dots": [
+              0,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Puella",
+            "dots": [
+              1,
+              0,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Carcer",
+            "dots": [
+              1,
+              0,
+              0,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Puer",
+            "dots": [
+              1,
+              1,
+              0,
+              1
+            ]
+          }
+        ],
+        "ascendantFigure": "Puer",
+        "ascendantSign": "Capricorn"
+      }
+    },
+    {
+      "id": "numbers",
+      "options": {
+        "seed": 20261106,
+        "castMethod": "numbers",
+        "ascSource": "fresh_points",
+        "castNumbers": "1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16"
+      },
+      "expected": {
+        "seed": 20261106,
+        "castMethod": "numbers",
+        "castNumbers": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16
+        ],
+        "figures16": [
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          },
+          {
+            "nameEn": "Via",
+            "dots": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Via",
+            "dots": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Via",
+            "dots": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Via",
+            "dots": [
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Populus",
+            "dots": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "nameEn": "Amissio",
+            "dots": [
+              1,
+              0,
+              1,
+              0
+            ]
+          }
+        ],
+        "ascendantFigure": "Amissio",
+        "ascendantSign": "Sagittarius"
+      }
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+.xy-language-control {
+  display: flex;
+  flex-direction: column;
+  gap: var(--xy-space-2);
+  padding: var(--xy-space-3);
+  color: var(--xy-text-secondary);
+}
+.xy-language-label { font-size: var(--xy-text-xs); }
+.xy-language-control .xy-segmented { width: 100%; }
+.xy-language-control .xy-segmented button { flex: 1; justify-content: center; }
+.xy-language-control small { font-size: 11px; line-height: 1.5; }
+.xy-language-control.is-compact { align-items: center; padding-inline: 0; }
+.xy-sidebar-language { margin-top: var(--xy-space-4); }
+
+/* Pseudo-element labels do not create text nodes for the display observer. */
+[data-horosa-script="hant"] .xy-qimen-settings .xy-qimen-archive:not([open]) > summary::after {
+  content: "展開";
+}

@@ -1,0 +1,108 @@
+/* 触控档以 shellCompact（≤1023px，见 shared/design/breakpoints.json）为界：
+   768–1023px 的平板既不是桌面也不再走手机分支，两套顶栏会同时渲染。 */
+@media (max-width: 1023px) {
+  .xy-mobile-topbar {
+    position: sticky;
+    top: 0;
+    z-index: var(--xy-z-navigation);
+    display: flex;
+    align-items: center;
+    gap: var(--xy-space-1);
+    min-width: 0;
+    padding-block: calc(var(--xy-space-1) + var(--xy-safe-top)) var(--xy-space-1);
+    padding-inline: max(var(--xy-space-2), env(safe-area-inset-left, 0px)) max(var(--xy-space-2), env(safe-area-inset-right, 0px));
+    border-bottom: 1px solid var(--xy-border);
+    background: var(--xy-bg);
+  }
+
+  .xy-shell-main:has(> .xy-mobile-topbar) > .xy-mobile-bar { display: none; }
+
+  .xy-mobile-topbar-title {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: clamp(var(--xy-space-2), 3vw, var(--xy-space-3));
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+    font-family: var(--xy-font-display);
+    font-size: var(--xy-text-base);
+    font-weight: 600;
+    text-align: center;
+    touch-action: manipulation;
+  }
+  .xy-mobile-topbar-title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .xy-mobile-topbar-title svg { flex: 0 0 auto; }
+  .xy-mobile-topbar-back { display: inline-flex; flex: 0 0 var(--xy-touch); align-items: center; justify-content: center; width: var(--xy-touch); height: var(--xy-touch); padding: 0; border: 0; border-radius: var(--xy-radius-md); background: transparent; color: var(--xy-accent); }
+  .xy-mobile-topbar-profile {
+    display: inline-flex;
+    flex: 0 1 auto;
+    align-items: center;
+    justify-content: center;
+    gap: var(--xy-space-1);
+    min-width: var(--xy-touch);
+    min-height: var(--xy-touch);
+    max-width: min(42%, 16rem);
+    padding-inline: var(--xy-space-2);
+    border: 1px solid var(--xy-border-strong);
+    border-radius: var(--xy-radius-full);
+    background: var(--xy-accent-soft);
+    color: var(--xy-accent);
+    font-size: var(--xy-text-sm);
+    font-weight: 600;
+    touch-action: manipulation;
+  }
+  .xy-mobile-topbar-profile span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .xy-mobile-topbar-profile svg { flex: none; }
+  .xy-mobile-topbar > .xy-btn { flex: 0 0 auto; min-height: 44px; }
+  .xy-mobile-topbar-more {
+    display: inline-flex;
+    flex: 0 0 44px;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    color: var(--xy-text);
+    background: var(--xy-surface);
+    touch-action: manipulation;
+  }
+  .xy-mobile-topbar :focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
+  .xy-mobile-actions-popup {
+    display: flex;
+    flex-direction: column;
+    width: min(100%, 34rem);
+  }
+  .xy-mobile-actions-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--xy-space-3);
+    padding: var(--xy-space-2) var(--xy-space-4);
+    border-bottom: 1px solid var(--xy-border);
+  }
+  .xy-mobile-actions-header h2 {
+    margin: 0;
+    font: 600 var(--xy-text-md) / 1.4 var(--xy-font-display);
+  }
+  .xy-mobile-actions-header button { min-width: var(--xy-touch); min-height: var(--xy-touch); }
+  .xy-mobile-actions {
+    display: grid;
+    gap: var(--xy-space-4);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--xy-space-4);
+  }
+  .xy-mobile-actions section { display: grid; gap: 8px; }
+  .xy-mobile-actions h3 { margin: 0; font-size: 15px; }
+  .xy-mobile-actions-context, .xy-mobile-actions p { margin: 0; color: var(--xy-text-secondary); font-size: 13px; overflow-wrap: anywhere; }
+  .xy-mobile-actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .xy-mobile-actions-grid .xy-btn, .xy-mobile-actions-grid [data-slot="select-trigger"] { width: 100%; min-height: 44px; white-space: normal; }
+}

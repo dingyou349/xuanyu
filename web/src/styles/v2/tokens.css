@@ -1,0 +1,238 @@
+/* 墨夜以近黑、暖金与米白分层。宣纸以暖纸、玄青与朱砂分工，领域状态色独立。 */
+:root[data-theme="ink"] {
+  --xy-bg: #050607;
+  --xy-bg-deep: #030405;
+  --xy-surface: #090B0E;
+  --xy-surface-raised: #0D1014;
+  --xy-surface-sunken: #07090C;
+  --xy-border: rgba(215, 173, 105, 0.18);
+  --xy-border-strong: rgba(231, 190, 119, 0.42);
+  --xy-text: #EFE4D2;
+  --xy-text-secondary: #D6C7B0;
+  --xy-text-muted: #928B82;
+  --xy-accent: #E7BD75;
+  --xy-accent-fill: #D8AD63;
+  --xy-accent-contrast: #17130B;
+  --xy-accent-soft: rgba(231, 189, 117, 0.14);
+  --xy-gold: #E7BD75;
+  --xy-success: #7FB79A;
+  --xy-warning: #D0A85C;
+  --xy-danger: #D97757;
+  --xy-focus: #E7BD75;
+  --xy-accent-deep: #101319;
+  --xy-accent-ink: #F2CF91;
+  --xy-seal: #D8AD63;
+  --xy-shadow-sheet: 0 24px 64px rgba(0, 0, 0, 0.55);
+  /* 页签沿用紫微判读栏的墨夜配色。 */
+  --xy-tab-border: rgba(231, 189, 117, 0.42);
+  --xy-tab-selected-text: #F2CF91;
+  --xy-tab-hover: rgba(255, 255, 255, 0.04);
+}
+
+:root[data-theme="paper"] {
+  --xy-bg: #F1E8DA;
+  --xy-bg-deep: #E0D3BF;
+  --xy-surface: #FBF8F1;
+  --xy-surface-raised: #FFFCF6;
+  --xy-surface-sunken: #E9DECE;
+  --xy-border: #CDBB9D;
+  --xy-border-strong: #9A8157;
+  --xy-text: #172A26;
+  --xy-text-secondary: #3F5149;
+  --xy-text-muted: #4D5B53;
+  --xy-accent: #175B4D;
+  --xy-accent-fill: #12463D;
+  --xy-accent-contrast: #FFF8E8;
+  --xy-accent-soft: #D2E0D6;
+  --xy-gold: #74501E;
+  --xy-success: #2B5F43;
+  --xy-warning: #764A1C;
+  --xy-danger: #963A2F;
+  --xy-focus: #72502D;
+  --xy-accent-deep: #0D3029;
+  --xy-accent-ink: #DEC28A;
+  --xy-seal: #9A3A2F;
+  --xy-shadow-sheet: 0 24px 64px rgba(28, 22, 17, 0.16);
+  --xy-tab-border: var(--xy-control-border, var(--xy-border-strong));
+  --xy-tab-selected-text: var(--xy-accent);
+  --xy-tab-hover: var(--xy-control-hover, var(--xy-accent-soft));
+  --xy-tab-selected-fill: var(--xy-accent-soft);
+}
+
+/* 宣纸控件沿用纸色、石灰褐与玉青。素白使用原有中性角色。 */
+:root[data-theme="paper"]:not([data-horosa-tone="snow"]) {
+  --xy-control-surface: var(--xy-surface-raised);
+  --xy-control-border: #8E816D;
+  --xy-control-hover: #F3EEE4;
+  --xy-control-track: #F0E9DE;
+  --xy-control-primary: var(--xy-accent-fill);
+  --xy-control-primary-hover: var(--xy-accent);
+  --xy-control-on-primary: var(--xy-accent-contrast);
+  --xy-control-picked: var(--xy-accent-soft);
+  --xy-control-focus: var(--xy-accent);
+}
+
+/* 万象节气卷首的底色、正文、操作与宜忌条成组切换。 */
+:root {
+  --xy-hero-surface: var(--xy-accent-deep);
+  --xy-hero-surface-end: #282017;
+  --xy-hero-text: var(--xy-text);
+  --xy-hero-copy: var(--xy-text-secondary);
+  --xy-hero-accent: var(--xy-accent-ink);
+  --xy-hero-on-accent: var(--xy-accent-contrast);
+  --xy-hero-inset: var(--xy-surface-raised);
+  --xy-hero-favorable: var(--xy-success);
+}
+
+:root[data-theme="paper"] {
+  --xy-hero-surface-end: var(--xy-accent-fill);
+  --xy-hero-text: var(--xy-accent-contrast);
+  --xy-hero-copy: var(--xy-bg-deep);
+  --xy-hero-on-accent: var(--xy-accent-deep);
+  --xy-hero-inset: var(--xy-accent-deep);
+  --xy-hero-favorable: #D0E6C8;
+}
+
+:root[data-theme="paper"][data-horosa-tone="snow"] {
+  --xy-hero-surface: #F4F7F8;
+  --xy-hero-surface-end: #DEE9EF;
+  --xy-hero-text: var(--xy-text);
+  --xy-hero-copy: #465C66;
+  --xy-hero-accent: #345464;
+  --xy-hero-on-accent: var(--xy-surface-raised);
+  --xy-hero-inset: var(--xy-surface-raised);
+  --xy-hero-favorable: var(--xy-success);
+}
+
+:root {
+  --xy-font-display: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", "SimSun", Georgia, serif;
+  /* 与参考 app.less:471-473 .horosa-workspace-shell 的 UI 字族同源（中文 macOS 命中苹方/冬青黑，Win 落雅黑）。 */
+  --xy-font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  --xy-font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  --xy-text-xs: 12px;
+  --xy-text-sm: 13px;
+  --xy-text-base: 15px;
+  --xy-text-md: 16px;
+  --xy-text-lg: 20px;
+  --xy-text-xl: 26px;
+  --xy-text-2xl: 34px;
+  --xy-text-3xl: 44px;
+  --xy-space-1: 4px;
+  --xy-space-2: 8px;
+  --xy-space-3: 12px;
+  --xy-space-4: 16px;
+  --xy-space-5: 20px;
+  --xy-space-6: 24px;
+  --xy-space-8: 32px;
+  --xy-space-10: 40px;
+  --xy-space-14: 56px;
+  --xy-radius-sm: 6px;
+  /* 对齐参考 --horosa-radius: 8px（app.less:105），中号圆角是面板/按钮的默认档。 */
+  --xy-radius-md: 8px;
+  --xy-radius-lg: 14px;
+  --xy-radius-xl: 20px;
+  --xy-radius-full: 999px;
+  --xy-gutter: 20px;
+  --xy-page-max: 1120px;
+  --xy-page-max-wide: 1440px;
+  /* 对齐参考 --horosa-nav-width: 206px（app.less:106），全档固定不随宽度放大。 */
+  --xy-sidebar-w: 206px;
+  --xy-touch: 44px;
+  /* 对齐参考 --horosa-bottom-dock-height: 64px（app.less:108）。 */
+  --xy-tabbar-h: 64px;
+  --xy-header-h: 52px;
+  --xy-actionbar-h: 64px;
+  --xy-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --xy-safe-top: env(safe-area-inset-top, 0px);
+  --xy-tab-selected-fill: rgba(212, 175, 55, 0.16);
+}
+
+/* ==========================================================================
+   二十四节气：气的连续色序
+   --------------------------------------------------------------------------
+   不按四套主题换肤。四季各占一个色域，节气在所属季节内做明度与色相微偏移；
+   当前节气由 design/solarTerms.ts 实算交节时刻后写入根元素：
+     data-term="春分"  data-season="spring"
+   并覆盖 --xy-term-accent / --xy-term-soft / --xy-term-wash / --xy-term-line
+   / --xy-season-accent 五个变量。下面只给「实算失败时的兜底」与四季基色，
+   CSS 里一律取变量，不再出现任何节气名分支。
+
+   三色分工（不可交换）：
+     · 当令色 --xy-term-* 只管节气标签、进度轨、表盘当前弧、图表主线；
+     · 朱砂 --xy-seal 只表判定（印章、宜忌、章节短横、导航选中点、危险态）；
+     · 墨色 --xy-text* 承载全部可读正文；
+     · 金色 --xy-gold 只做业务强调（会员、命书、吉时）。
+   ========================================================================== */
+:root {
+  /* 四季基色：春木东 / 夏火南 / 秋金西 / 冬水北。 */
+  --xy-season-spring: #41684F;
+  --xy-season-summer: #A65330;
+  --xy-season-autumn: #8A6A22;
+  --xy-season-winter: #2C4A5C;
+  /* 当前节气（默认立春，实算后由 JS 覆盖）。 */
+  --xy-term-accent: #41684F;
+  --xy-term-soft: #C8D5C6;
+  --xy-term-wash: rgba(65, 104, 79, 0.1);
+  --xy-term-line: rgba(65, 104, 79, 0.28);
+  --xy-season-accent: #41684F;
+  /* 首页 hero 天光渐晕（JS 按实算节气覆盖；quiet 模式为 transparent）与宋刻子母细栏内线。 */
+  --xy-term-wash-hero: rgba(65, 104, 79, 0.18);
+  --xy-song-inner-line: color-mix(in srgb, var(--xy-gold) 15%, transparent);
+  --xy-ai-orb-gradient: linear-gradient(135deg, var(--xy-accent-deep) 0%, var(--xy-accent) 55%, var(--xy-seal) 100%);
+  /* 节气骨架尺寸：表盘与进度轨。 */
+  --xy-dial-size: 38px;
+  --xy-rail-w: 72px;
+  --xy-history-w: 252px;
+  --xy-context-w: 300px;
+  --xy-thread-max: 792px;
+  --xy-term-bar-h: 3px;
+}
+
+/* 墨夜档：季节色提明度后只做描边与点，不做大面填充。 */
+:root[data-theme="ink"] {
+  --xy-season-spring: #8FB49A;
+  --xy-season-summer: #C98F6E;
+  --xy-season-autumn: #C2A05A;
+  --xy-season-winter: #7FA3B8;
+  --xy-term-accent: #8FB49A;
+  --xy-term-soft: #B9CEC0;
+  --xy-term-wash: rgba(143, 180, 154, 0.16);
+  --xy-term-line: rgba(143, 180, 154, 0.38);
+  --xy-season-accent: #8FB49A;
+  /* 墨夜档：天光更克制，内栏线改用暖金微透。 */
+  --xy-term-wash-hero: rgba(143, 180, 154, 0.14);
+  --xy-song-inner-line: rgba(231, 189, 117, 0.12);
+  --xy-ai-orb-gradient: linear-gradient(135deg, var(--xy-accent-deep) 0%, var(--xy-gold) 100%);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --xy-gutter: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --xy-gutter: 48px;
+    /* 对齐参考 --horosa-toolbar-height: 72px（app.less:107）；移动档 52px 保留。 */
+    --xy-header-h: 72px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --xy-gutter: 56px;
+  }
+}
+
+@media (min-width: 1920px) {
+  :root {
+    --xy-gutter: 64px;
+  }
+}
+
+@media (min-width: 2000px) {
+  :root {
+    --xy-page-max-wide: 1680px;
+  }
+}

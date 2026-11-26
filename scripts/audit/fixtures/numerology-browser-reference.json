@@ -1,0 +1,61 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "数算中心盘，内置浏览器，同生辰和显式指定子派"
+  },
+  "profile": { "gender": "male", "date": "1990-01-01", "time": "12:00:00", "zone": "+08:00", "latitude": 30, "longitude": 120, "cityName": "杭州" },
+  "preferences": {
+    "horosa.shusuan.settings.v1": { "version": 1, "values": { "canpingMethod": "gu", "canpingDayun": "mingGongQiyun", "zhengchuanSchool": "tieban" } }
+  },
+  "cases": {
+    "shaozi": { "root": "[aria-label='邵子神数盘面']", "fields": [
+      { "label": "条文号", "expected": "2771" },
+      { "label": "卦名", "expected": "大畜" },
+      { "label": "钥匙", "expected": "震 泰爻" }
+    ] },
+    "tieban": { "root": "[aria-label='铁板神数盘面'] > .nanji-meta-grid", "fields": [
+      { "label": "算法", "expected": "扣入法" },
+      { "label": "铁板号码", "expected": "0865" },
+      { "label": "坤集条文号", "expected": "1865" }
+    ] },
+    "fendjing": { "root": "[aria-label='鬼谷分定经盘面']", "fields": [
+      { "label": "两头钳", "expected": "己甲" },
+      { "label": "命格", "expected": "池长双莲格" }
+    ] },
+    "beiji": { "root": "[aria-label='北极神数盘面']", "fields": [
+      { "label": "年干支", "expected": "己巳" },
+      { "label": "时辰", "expected": "午时" },
+      { "label": "刻", "expected": "5 · 正一刻" }
+    ] },
+    "nanji": { "root": "[aria-label='南极神数盘面']", "fields": [
+      { "label": "宫部", "expected": "巳部" },
+      { "label": "查询密码", "expected": "建角" },
+      { "label": "命中数", "expected": "0" }
+    ] },
+    "chunzi": { "root": "[aria-label='蠢子数盘面']", "fields": [
+      { "label": "刻数", "expected": "6刻" },
+      { "label": "农历月日", "expected": "12月5日" },
+      { "label": "候选代码", "expected": "7" }
+    ] },
+    "canping": { "root": "[aria-label='邵子参评数盘面']", "fields": [
+      { "label": "命宫", "expected": "亥" },
+      { "selector": ".canping-natal > :nth-child(1) strong", "expected": "顺 2513" },
+      { "selector": ".canping-natal > :nth-child(2) strong", "expected": "逆 2913" },
+      { "selector": "section:has([aria-label='参评大运表']) > .shusuan-result-subtitle", "expected": "命宫顺行 · 起运 1岁8个月（自 2 岁行运）" },
+      { "selector": "[aria-label='参评大运表'] tbody tr:first-child td:nth-child(2)", "expected": "亥" },
+      { "selector": "[aria-label='参评大运表'] tbody tr:first-child td:nth-child(3) b", "expected": "3018" },
+      { "selector": "[aria-label='参评大运表'] tbody tr:first-child td:nth-child(4) b", "expected": "2418" }
+    ] },
+    "heluo": { "root": "[aria-label='河洛理数原生选运']", "fields": [
+      { "selector": ".heluo-heading > strong", "expected": "水地比 → 雷水解" },
+      { "selector": ".heluo-heading > .shusuan-result-subtitle", "expected": "天数 27（坤）· 地数 40（坎）" }
+    ] },
+    "zhengchuan": { "root": "[aria-label='神数正传盘面']", "fields": [
+      { "label": "考刻", "expected": "初刻" },
+      { "label": "本命数", "expected": "905" },
+      { "label": "十二辟卦", "expected": "否" }
+    ] }
+  }
+}

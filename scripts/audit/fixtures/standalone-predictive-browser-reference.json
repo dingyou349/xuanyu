@@ -1,0 +1,58 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙 /chart、/astroextra 的派生盘和分析、/predict 的推运实时回包。目标 2026-06-15 12:30:25，东八区，热带黄道，Placidus。返照地点同出生地点，迁移盘使用悉尼 33s52 / 151e12。"
+  },
+  "profile": { "gender": "male", "date": "1990-01-01", "time": "12:00:00", "zone": "+08:00", "latitude": 30, "longitude": 120, "cityName": "杭州" },
+  "cases": {
+    "astrology": { "source": "星阙 Java /chart", "root": ".pc-astro-wheel-stage",
+      "setup": [{ "selector": "button:is([aria-label='放大星盘'],[aria-label='还原星盘'])", "mobileOnly": true }], "fields": [
+      { "selector": "svg[role='img'] [data-natal-point='Sun']", "read": "svg-longitude", "expected": "280.47" },
+      { "selector": "svg[role='img'] [data-natal-point='Moon']", "read": "svg-longitude", "expected": "328.79" },
+      { "selector": "svg[role='img'] [data-natal-point='Mercury']", "read": "svg-longitude", "expected": "295.76" }
+    ] },
+    "analysis": { "source": "星阙 Java /astroextra/analysis", "root": "[aria-label='分析盘结论']", "fields": [
+      { "label": "尊贵主星", "expected": "Saturn（Sun 19、Moon 15、Mercury 28、Venus 14、Mars 25、Jupiter 22、Saturn 37）" },
+      { "label": "阿拉伯点 Pars Spirit", "expected": "Aquarius · 326.922250744496" }
+    ] },
+    "harmonic": { "source": "星阙 Java /astroextra/harmonic，H9，容许度 2。", "root": "[aria-label='派生盘真实黄经']", "fields": [
+      { "selector": "tbody tr:nth-child(1) td:nth-child(3)", "expected": "4.269889°" },
+      { "selector": "tbody tr:nth-child(2) td:nth-child(3)", "expected": "79.097664°" },
+      { "selector": "tbody tr:nth-child(3) td:nth-child(3)", "expected": "141.840390°" }
+    ] },
+    "draconic-direct": { "source": "星阙 Java /astroextra/draconic，平交点，整宫制。", "root": "[aria-label='派生盘真实黄经']", "fields": [
+      { "selector": "tbody tr:nth-child(1) td:nth-child(3)", "expected": "322.021796°" },
+      { "selector": "tbody tr:nth-child(2) td:nth-child(3)", "expected": "10.335993°" },
+      { "selector": "tbody tr:nth-child(3) td:nth-child(3)", "expected": "337.307407°" }
+    ] },
+    "relocation": { "source": "星阙 Java /astroextra/relocation，迁移到悉尼后的星体。输入的杭州经纬度按十进制度数展示。", "root": "[aria-label='派生盘和关系评分']", "fields": [
+      { "selector": "[aria-label='重定位盘坐标']", "expected": "本命位置 30，120； 迁移位置 33s52，151e12。" },
+      { "selector": "svg[role='img'] [data-natal-point='Sun']", "read": "svg-longitude", "expected": "280.47" },
+      { "selector": "svg[role='img'] [data-natal-point='Moon']", "read": "svg-longitude", "expected": "328.79" }
+    ] },
+    "secondary": { "root": "[aria-label='瑞士星历三种次限推运']", "fields": [
+      { "selector": ".direction-progression-summary > strong:first-child", "expected": "1990-02-06 22:51:40" },
+      { "selector": ".direction-progression-summary > strong:nth-child(2)", "expected": "巨蟹 7°45′" }
+    ] },
+    "profection": { "source": "星阙 Java /predict/profection，同目标时刻，小限外圈。", "root": ".profection-wheel svg[role='img']", "fields": [
+      { "selector": "[data-chart='小限'][data-body='Sun']", "read": "svg-plotted-longitude", "expected": "294.050043" },
+      { "selector": "[data-chart='小限'][data-body='Moon']", "read": "svg-plotted-longitude", "expected": "342.364240" }
+    ] },
+    "solararc": { "source": "星阙 Java /predict/solararc，同目标时刻，太阳弧内圈。", "root": "[aria-label='太阳弧与本命双圈盘'] svg[role='img']", "fields": [
+      { "selector": "[data-chart='太阳弧'][data-body='Sun']", "read": "svg-plotted-longitude", "expected": "317.560374" },
+      { "selector": "[data-chart='太阳弧'][data-body='Moon']", "read": "svg-plotted-longitude", "expected": "5.874571" }
+    ] },
+    "planetaryarc": { "source": "星阙 Java /predict/planetaryarc，同目标时刻，以月亮为弧源。", "root": "[aria-label='行星弧向运星盘'] svg[role='img']", "fields": [
+      { "selector": "[data-chart='行星弧'][data-body='Sun']", "read": "svg-plotted-longitude", "expected": "49.446984" },
+      { "selector": "[data-chart='行星弧'][data-body='Moon']", "read": "svg-plotted-longitude", "expected": "97.761181" }
+    ] },
+    "solarreturn": { "root": "[aria-label='真实太阳返照盘']", "fields": [
+      { "selector": ".direction-return-moment", "expected": "精确返照：2027-01-01 11:37:42（返照地点时区 UTC+08:00） · 地点 30.0000°, 120.0000°· 返照盘 31 项星体" }
+    ] },
+    "lunarreturn": { "root": "[aria-label='真实月亮返照盘']", "fields": [
+      { "selector": ".direction-return-moment", "expected": "精确返照：2026-06-07 06:22:57（返照地点时区 UTC+08:00） · 地点 30.0000°, 120.0000°· 返照盘 31 项星体" }
+    ] }
+  }
+}

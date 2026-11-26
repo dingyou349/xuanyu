@@ -1,0 +1,104 @@
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { TaiYiNativeBoard } from "../src/renderers/taiyi/TaiYiNativeBoard";
+import fixture from "./fixtures/taiyi-historical-v312.json";
+
+const mocks = vi.hoisted(() => ({ api: vi.fn(), saveLocal: vi.fn(), snapshot: vi.fn(), invalidate: vi.fn() }));
+vi.mock("../src/api", () => ({ publicApi: mocks.api }));
+vi.mock("../src/archive/repository", () => ({ archiveRepository: { saveLocal: mocks.saveLocal } }));
+vi.mock("../src/ai/techniqueSnapshots", () => ({ saveTechniqueSnapshot: mocks.snapshot, invalidateTechniqueSnapshot: mocks.invalidate }));
+vi.mock("../src/renderers/TaiYiSourceDerivedPanel", () => ({ TaiYiSourceDerivedPanel: () => null }));
+
+const params = { ...fixture.cases[0].params, date: "1990-01-01", time: "12:00:00" };
+const base = { ...fixture.cases[0].result, dateStr: "1990-01-01", timeStr: "12:00:00" };
+const game = { ...base, sections: [...base.sections, { title: "博弈", rows: [{ label: "运筹博弈", value: "参考样本均衡值 -1.0809" }] }] };
+const chart = { kind: "taiyi", params };
+
+async function choose(label: string, option: string) {
+  fireEvent.click(screen.getByRole("combobox", { name: label }));
+  const item = await screen.findByRole("option", { name: option });
+  fireEvent.pointerDown(item, { pointerType: "mouse" });
+  fireEvent.click(item);
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  mocks.api.mockReset().mockResolvedValue({ result: base });
+  mocks.saveLocal.mockReset().mockResolvedValue({ id: "case-id" });
+  mocks.snapshot.mockClear();
+  mocks.invalidate.mockClear();
+});
+
+describe("太乙真实选项与事盘", () => {
+  it("八门分布与旺衰按原序逐项排版，宿曜与断事仍取后端原文", async () => {
+    render(<TaiYiNativeBoard chart={chart} />);
+    await waitFor(() => expect(within(screen.getByLabelText("太乙概览")).getByTestId("taiyi-backend-conclusion")).toBeTruthy());
+    fireEvent.click(screen.getByRole("tab", { name: "八门" }));
+    const panel = within(screen.getByLabelText("太乙八门"));
+    const doors = within(panel.getByRole("region", { name: "八门与八宫" }));
+    const stars = within(panel.getByRole("region", { name: "宿曜与金函玉镜" }));
+    const sourceRows = base.sections.find(section => section.title === "八门与宿曜")!.rows;
+    for (const { label, value } of sourceRows) {
+      const target = ["八门值事", "八门分布", "八宫旺衰"].includes(label) ? doors : stars;
+      const definition = target.getByText(label, { exact: true }).parentElement!.querySelector("dd")!;
+      if (label === "八门分布" || label === "八宫旺衰") {
+        expect(within(definition).getAllByRole("listitem").map(item => item.textContent)).toEqual(String(value).split("、"));
+      } else {
+        expect(definition).toHaveTextContent(String(value));
+      }
+    }
+  });
+
+  it("启用博弈后等待同一请求的结果，断法、快照和存案携带实际报告", async () => {
+    let finish: (value: unknown) => void = () => {};
+    mocks.api.mockResolvedValueOnce({ result: base }).mockImplementationOnce(() => new Promise(resolve => { finish = resolve; }));
+    render(<TaiYiNativeBoard chart={chart} />);
+    await screen.findByLabelText("太乙概览");
+    await choose("太乙博弈", "开启");
+    expect(screen.queryByLabelText("太乙概览")).toBeNull();
+    expect(mocks.api).toHaveBeenLastCalledWith("/charts/calculate", "POST", expect.objectContaining({
+      params: expect.objectContaining({ options: expect.objectContaining({ gameTheory: true }) }),
+    }));
+    await act(async () => finish({ result: game }));
+    fireEvent.click(await screen.findByRole("tab", { name: "断法" }));
+    expect(within(screen.getByLabelText("太乙断法页")).getByText("参考样本均衡值 -1.0809")).toBeTruthy();
+    await waitFor(() => expect(mocks.snapshot.mock.calls.at(-1)?.[1]).toContain("博弈分析：开启"));
+    fireEvent.click(screen.getByRole("button", { name: "保存事盘" }));
+    fireEvent.change(screen.getByLabelText("事盘名称"), { target: { value: "太乙测试事盘" } });
+    fireEvent.click(screen.getByRole("button", { name: /^保存$/ }));
+    await waitFor(() => expect(mocks.saveLocal).toHaveBeenCalledTimes(1));
+    const [saved, metadata] = mocks.saveLocal.mock.calls[0];
+    expect(saved.params.options.gameTheory).toBe(1);
+    expect(saved.result.sections.some((section: any) => section.title === "博弈")).toBe(true);
+    expect(metadata.settings.aiSnapshot).toContain("参考样本均衡值 -1.0809");
+  });
+
+  it("切换来源盘时忽略迟到结果，旧盘段落不混入新盘", async () => {
+    let first: (value: unknown) => void = () => {};
+    let second: (value: unknown) => void = () => {};
+    mocks.api.mockImplementationOnce(() => new Promise(resolve => { first = resolve; }))
+      .mockImplementationOnce(() => new Promise(resolve => { second = resolve; }));
+    const view = render(<TaiYiNativeBoard chart={{ kind: "taiyi", params: { ...params, date: "-0044-03-15" } }} />);
+    view.rerender(<TaiYiNativeBoard chart={{ kind: "taiyi", params: { ...params, date: "10001-03-15" } }} />);
+    const next = { ...fixture.cases[2].result, dateStr: "10001-03-15" };
+    await act(async () => second({ result: next }));
+    await screen.findByLabelText("太乙概览");
+    await act(async () => first({ result: fixture.cases[1].result }));
+    expect(document.body.textContent).toContain("10001-03-15");
+    expect(document.body.textContent).not.toContain("-0044-03-15");
+  });
+
+  it("旧事盘缺省选项不继承当前偏好，打开事盘不会改写偏好", async () => {
+    localStorage.setItem("horosa.taiyi.settings.v1", JSON.stringify({ v: 1, values: { style: 0, gameTheory: 1, timeBasis: "trueSolar" } }));
+    const oldCase = { kind: "taiyi", recordType: "case", params: { ...params, options: {} }, result: base, settings: { schema: "taiyi-case-v1", source: "backend" } };
+    render(<TaiYiNativeBoard chart={oldCase} />);
+    await screen.findByLabelText("太乙概览");
+    expect(screen.getByRole("combobox", { name: "太乙计类" })).toHaveTextContent("时计太乙");
+    expect(screen.getByRole("combobox", { name: "太乙博弈" })).toHaveTextContent("关闭");
+    expect(screen.getByRole("combobox", { name: "太乙时间基准" })).toHaveTextContent("直接时间");
+    expect(JSON.parse(localStorage.getItem("horosa.taiyi.settings.v1")!).values.gameTheory).toBe(1);
+    expect(mocks.api).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "确定" }));
+    await waitFor(() => expect(mocks.api).toHaveBeenCalledTimes(1));
+  });
+});

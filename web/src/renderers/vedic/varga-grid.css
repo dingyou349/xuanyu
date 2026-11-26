@@ -1,0 +1,37 @@
+.india-varga-comparison { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;min-width:0;align-items:start; }
+.india-varga-comparison.is-single { grid-template-columns:minmax(0,1fr); }
+.india-varga-comparison-cell { min-width:0;border:1px solid var(--xy-border);border-radius:8px;overflow:hidden;background:var(--xy-surface); }
+.india-varga-comparison-cell>header { display:flex;gap:8px;align-items:center;padding:6px 10px;color:var(--xy-text-secondary);border-bottom:1px solid var(--xy-border);font-size:12px; }
+.india-varga-comparison-cell>header strong { color:var(--xy-accent); }
+.india-varga-comparison-state { min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:8px; }
+.india-varga-comparison-state [role=alert] { color:var(--xy-danger); }
+@media(max-width:767px){
+ .india-varga-comparison { grid-template-columns:minmax(0,1fr); }
+}
+.vedic-column-center:has(.india-varga-comparison) { overflow-y:auto; }
+.horosa-vedic-chart-stage:has(.india-varga-comparison) { height:auto;overflow:visible;align-items:flex-start; }
+.india-varga-comparison .horosa-india-square-shell { height:auto; }
+.india-varga-comparison .horosa-india-square-board { width:calc(100% - 8px);max-width:calc(100% - 8px);max-height:none; }
+@media(min-width:768px){
+ .india-varga-comparison:not(.is-single) .horosa-india-square-board { width:min(calc(100% - 8px),max(220px,calc((100dvh - 280px)/2))); }
+ .india-varga-comparison:not(.is-single) .horosa-india-square-object { font-size:10px;line-height:1.15; }
+ .india-varga-comparison:not(.is-single) .horosa-india-square-house { top:3px;left:4px;font-size:9px; }
+ .india-varga-comparison:not(.is-single) .horosa-india-square-center-note { font-size:9px;line-height:1.3; }
+ .india-varga-comparison:not(.is-single) .horosa-india-house-planets { font-size:10px;line-height:1.15; }
+}
+
+/* Small diagrams already have their title in the cell header. Keep the central badge clear. */
+.india-varga-comparison .horosa-india-diagram-center-emblem > :not(:first-child) { display:none; }
+.india-varga-comparison .horosa-india-diagram-center-emblem > :first-child { margin:0 !important;padding:2px 4px !important;font-size:10px !important; }
+.india-varga-comparison .horosa-india-square-board { container-type:inline-size; }
+.india-varga-comparison .horosa-india-house-planets { gap:1px !important; }
+.india-varga-comparison .horosa-india-house-planets > :is(button,span) { font-size:clamp(8px,2.65cqi,12px) !important;line-height:1.15;letter-spacing:0 !important; }
+.india-varga-comparison .horosa-india-diagram-lines :is(rect,line) { stroke:var(--xy-border-strong);stroke-width:.35; }
+.india-varga-comparison .horosa-india-diagram-lines > polygon[fill=none] { stroke:var(--xy-border-strong);stroke-width:.35; }
+.india-varga-comparison .horosa-india-planet-action { min-height:0 !important; }
+.india-varga-comparison .horosa-india-square-objects { inset:20px 4px 16px;gap:1px 4px; }
+.india-varga-comparison .horosa-india-square-object-name { font-size:clamp(8px,2.9cqi,12px);line-height:1.1; }
+.india-varga-comparison .horosa-india-square-object-degree { font-size:clamp(7px,2.5cqi,10px);line-height:1.1; }
+.india-varga-comparison .horosa-india-square-retro { font-size:clamp(6px,2.2cqi,9px);line-height:1.1; }
+.india-varga-comparison .horosa-india-square-object { gap:1px; }
+.india-varga-comparison .horosa-india-square-roman { font-size:11px; }

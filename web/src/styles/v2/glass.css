@@ -1,0 +1,272 @@
+/*
+ * Shared glass material. Values refer to the live ink/paper semantic colors:
+ * applyAppTheme and applyPaperTone write those colors as inline root variables.
+ * Opaque values are the default so unsupported browsers retain usable surfaces.
+ */
+:root {
+  --xy-glass-surface: var(--xy-surface);
+  --xy-glass-raised: var(--xy-surface-raised);
+  --xy-glass-control: var(--xy-surface-sunken);
+  --xy-glass-edge: var(--xy-border);
+  --xy-glass-highlight: none;
+  --xy-glass-filter: none;
+  --xy-glass-scene: none;
+  --xy-glass-sheen: transparent;
+}
+
+/* The ink palette uses a warm-gold rim for shared framed controls. */
+@media (forced-colors: none) {
+  :root[data-theme="ink"] {
+    --xy-ink-control-edge: color-mix(in srgb, var(--xy-accent) 48%, var(--xy-surface-raised));
+    --xy-ink-control-edge-hover: color-mix(in srgb, var(--xy-accent) 65%, var(--xy-surface-raised));
+  }
+
+  :root[data-theme="ink"] :is(
+    button[data-solid-glass="button"]:is([data-variant="outline"], [data-variant="secondary"], [data-variant="solid-glass"]),
+    button.xy-btn-secondary:where(:not([data-solid-glass])),
+    .xy-select-trigger,
+    [data-native-dropdown],
+    textarea[data-solid-glass="field"],
+    input[data-solid-glass="field"]:where(:not([type="hidden" i], [type="checkbox" i], [type="radio" i], [type="range" i], [type="color" i], [type="file" i])),
+    div[data-solid-glass="field"]:has(> input:where(:not([type="hidden" i], [hidden], [aria-hidden="true"])))
+  ):where(:not([hidden], [aria-hidden="true"], :disabled, [data-disabled], [aria-disabled="true"], [aria-busy="true"],
+    [aria-invalid="true"], [data-invalid], :has(> input:is(:disabled, [aria-disabled="true"], [aria-invalid="true"], [data-invalid])))) {
+    border-color: var(--xy-ink-control-edge);
+
+    @media (hover: hover) {
+      &:hover { border-color: var(--xy-ink-control-edge-hover); }
+    }
+
+    &:is(:focus-visible, [data-popup-open], [aria-expanded="true"], [aria-pressed="true"], [aria-checked="true"], :open),
+    &[data-solid-glass="field"]:focus-within {
+      border-color: var(--xy-focus);
+    }
+  }
+}
+
+/* Keep the header opaque when glass is unavailable or disabled. */
+.xy-topbar-actions:where(div) { background-color: var(--xy-bg, transparent); }
+
+/* The legacy form stylesheet gives every focused field a dark background.
+   Restore the semantic field color while leaving focus rings and error borders
+   to the component rules. Exclude non-text and hidden controls. */
+input:focus:where(:not([type="hidden" i], [type="checkbox" i], [type="radio" i], [type="range" i], [type="color" i], [type="file" i], [hidden], [aria-hidden="true"])),
+select:focus:where(:not([hidden], [aria-hidden="true"])),
+textarea:focus:where(:not([hidden], [aria-hidden="true"])) {
+  background-color: var(--xy-surface-sunken);
+}
+
+/* Range inputs are native controls, not text fields. Keep their hit area and
+   keyboard behavior while removing the legacy input surface and using the
+   theme accent for the track and thumb. */
+input[type="range" i],
+input[type="range" i]:focus {
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  accent-color: var(--xy-accent);
+}
+input[type="range" i]:focus-visible {
+  outline: 2px solid var(--xy-focus, var(--xy-accent));
+  outline-offset: 2px;
+}
+@media (max-width: 767px) {
+  input[type="range" i] { min-height: var(--xy-touch, 44px); }
+}
+
+/* XQInput and XQInputNumber put the editable input inside the bordered
+   control. Keep that input clear so the focus ring and material belong to the
+   wrapper instead of stacking a second, opaque legacy input surface. */
+div:where(.flex, .inline-flex).items-center.border > input[data-slot="input"].bg-transparent:not(.border) {
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+div:where(.flex, .inline-flex).items-center.border:has(> input[data-slot="input"].bg-transparent:not(.border)[aria-invalid="true"]) {
+  border-color: var(--xy-danger);
+}
+
+/* The same legacy stylesheet also styles every button and label. Scope the
+   reset to the number-stepper and labelled Base UI controls that XQ renders. */
+div.inline-flex.items-center.border:has(> input[data-slot="input"].bg-transparent:not(.border)[type="number"]) > div.flex.flex-col.shrink-0 > button {
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 2px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+div.inline-flex.items-center.border:has(> input[data-slot="input"].bg-transparent:not(.border)[type="number"]) > div.flex.flex-col.shrink-0 > button:hover:not(:disabled) {
+  background: var(--xy-surface-raised);
+  color: var(--xy-text);
+  box-shadow: none;
+  transform: none;
+}
+label.flex.items-center:has(> [data-slot="checkbox"]),
+label.flex.items-center:has(> [data-slot="switch"]) {
+  display: flex;
+  margin-bottom: 0;
+}
+button[data-slot="select-trigger"],
+button[data-slot="combobox-trigger"] {
+  justify-content: space-between;
+}
+
+/* Unlayered legacy button/input rules override Tailwind's component layer.
+   Keep the shared selector error state visible in the actual workbench. */
+:is([data-slot="select-trigger"], [data-slot="combobox-trigger"], input[data-slot="combobox-input"]):is([aria-invalid="true"], [data-invalid]) {
+  border-color: var(--xy-danger);
+}
+
+:is([data-slot="select-trigger"], [data-slot="combobox-trigger"], input[data-slot="combobox-input"]):is([aria-invalid="true"], [data-invalid]):focus-visible {
+  outline-color: var(--xy-danger);
+}
+
+@media (max-width: 767px) {
+  /* Shared Base UI controls must remain tappable even where a legacy panel
+     provides compact desktop dimensions. The dense desktop layout is intact. */
+  button[data-slot="select-trigger"],
+  button[data-slot="combobox-trigger"],
+  [data-slot="select-item"],
+  [data-slot="combobox-item"] {
+    min-height: var(--xy-touch);
+  }
+  input[data-slot="combobox-input"] {
+    min-height: var(--xy-touch);
+    font-size: 16px;
+  }
+  div:where(.flex, .inline-flex).items-center.border:has(> input[data-slot="input"].bg-transparent:not(.border):where(:not([type="hidden" i], [hidden], [aria-hidden="true"]))) {
+    min-height: var(--xy-touch, 44px);
+  }
+  div:where(.flex, .inline-flex).items-center.border > input[data-slot="input"].bg-transparent:not(.border),
+  textarea.w-full.bg-xy-surface.resize-y {
+    font-size: 16px;
+  }
+}
+
+/* A legacy broad input rule adds blur even to invisible form controls. */
+input:where([type="hidden" i], [hidden], [aria-hidden="true"]),
+select:where([hidden], [aria-hidden="true"]),
+textarea:where([hidden], [aria-hidden="true"]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Color aliases come from theme-aliases.css. Suppress legacy page-wide blur.
+   Navigation and explicitly marked canvas overlays may use bounded blur. */
+:root {
+  --bg-glass-card: var(--xy-surface) !important;
+  --xy-liquid-glass-tint: 78%;
+  --xy-liquid-glass-tone: saturate(132%) brightness(1.04);
+  --xy-canvas-glass-dense-tint: 88%;
+}
+:root[data-horosa-appearance="dark"] {
+  --xy-liquid-glass-tint: 72%;
+  --xy-liquid-glass-tone: saturate(124%) brightness(0.86);
+  --xy-canvas-glass-dense-tint: 84%;
+}
+*:where(:not([data-canvas-glass])), *::before, *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Keep a readable floor even at the extremes of a live canvas. */
+[data-canvas-glass] {
+  --xy-text-muted: var(--xy-text-secondary);
+  background-color: var(--xy-surface-raised);
+  border-color: var(--xy-border-strong);
+  color: var(--xy-text);
+  box-shadow: var(--sg-shadow-card);
+}
+[data-canvas-glass="dense"] {
+  --xy-liquid-glass-tint: var(--xy-canvas-glass-dense-tint);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and
+  (background-color: color-mix(in srgb, black, transparent)) {
+  [data-canvas-glass]:where(:not([data-canvas-glass="solid"])) {
+    background-color: color-mix(in srgb, var(--xy-surface-raised) var(--xy-liquid-glass-tint), transparent);
+    -webkit-backdrop-filter: blur(3px) var(--xy-liquid-glass-tone);
+    backdrop-filter: blur(3px) var(--xy-liquid-glass-tone);
+  }
+}
+
+[data-canvas-glass] :where(button[data-variant="ghost"]) {
+  color: var(--xy-text);
+}
+
+@media (hover: hover) {
+  [data-canvas-glass] :where(button[data-variant="ghost"]:hover:not(:disabled, [aria-disabled="true"])) {
+    background-color: var(--xy-surface-raised);
+    border-color: var(--xy-border-strong);
+  }
+}
+
+[data-canvas-glass] :where(button[data-variant="ghost"][aria-pressed="true"]) {
+  background-color: var(--xy-accent-soft);
+  border-color: var(--xy-accent);
+}
+
+/* Respect system contrast/transparency choices, including the old global form
+   blur. Native forced-colors mapping remains enabled for system colors. */
+@media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  :root,
+  :root[data-horosa-appearance="light"] {
+    --xy-glass-surface: var(--xy-surface);
+    --xy-glass-raised: var(--xy-surface-raised);
+    --xy-glass-control: var(--xy-surface-sunken);
+    --xy-glass-highlight: none;
+    --xy-glass-filter: none;
+    --xy-glass-scene: none;
+    --xy-glass-sheen: transparent;
+    /* Keep the remaining legacy material opaque under accessibility preferences. */
+    --bg-glass-card: var(--xy-surface) !important;
+  }
+
+  div:where(.flex, .inline-flex).items-center.border.bg-xy-surface:has(> input[data-slot="input"].bg-transparent:not(.border)),
+  [data-slot="radio-group"].xy-segmented,
+  [data-slot="tabs-list"].bg-xy-surface-sunken,
+  .xq-panel,
+  .xq-side-section {
+    background-image: none;
+  }
+
+  [data-canvas-glass] {
+    background-color: var(--xy-surface-raised);
+    box-shadow: none;
+  }
+
+  /* Older page and modal styles contain their own blur values, including
+     higher-specificity rules. A system preference must turn those off too. */
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-canvas-glass] {
+    border-color: CanvasText;
+  }
+  [data-canvas-glass] :where(button[data-variant="ghost"][aria-pressed="true"]) {
+    background-color: Highlight;
+    color: HighlightText;
+    border-color: Highlight;
+  }
+}

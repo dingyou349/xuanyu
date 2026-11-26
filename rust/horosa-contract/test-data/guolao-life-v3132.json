@@ -1,0 +1,6005 @@
+{
+  "source": "BaZi.java v3.13.2 af88b0de95796e3b3024ca9f7709bd5312a96f7e; Swiss cotrans at 23.44 degrees",
+  "cases": [
+    {
+      "id": "custom-equatorial-子",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "子"
+      },
+      "expected": {
+        "su": "危",
+        "decl": 10.0,
+        "signlon": 12.141633858057844,
+        "sign": "Aquarius",
+        "lon": 312.14163385805784,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House11",
+        "su28": "S10",
+        "ra": 309.7
+      }
+    },
+    {
+      "id": "custom-equatorial-丑",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "丑"
+      },
+      "expected": {
+        "su": "斗",
+        "decl": 10.0,
+        "signlon": 10.553651878011806,
+        "sign": "Capricorn",
+        "lon": 280.5536518780118,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House10",
+        "su28": "S9",
+        "ra": 279.7
+      }
+    },
+    {
+      "id": "custom-equatorial-寅",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "寅"
+      },
+      "expected": {
+        "su": "尾",
+        "decl": 10.0,
+        "signlon": 8.041543143863379,
+        "sign": "Sagittarius",
+        "lon": 248.04154314386338,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House9",
+        "su28": "S8",
+        "ra": 249.7
+      }
+    },
+    {
+      "id": "custom-equatorial-卯",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "卯"
+      },
+      "expected": {
+        "su": "房",
+        "decl": 10.0,
+        "signlon": 7.296676775041391,
+        "sign": "Scorpio",
+        "lon": 217.2966767750414,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House8",
+        "su28": "S7",
+        "ra": 219.7
+      }
+    },
+    {
+      "id": "custom-equatorial-辰",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "辰"
+      },
+      "expected": {
+        "su": "亢",
+        "decl": 10.0,
+        "signlon": 8.912941488128268,
+        "sign": "Libra",
+        "lon": 188.91294148812827,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House7",
+        "su28": "S6",
+        "ra": 189.7
+      }
+    },
+    {
+      "id": "custom-equatorial-巳",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "巳"
+      },
+      "expected": {
+        "su": "翼",
+        "decl": 10.0,
+        "signlon": 11.253553183000633,
+        "sign": "Virgo",
+        "lon": 161.25355318300063,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House6",
+        "su28": "S5",
+        "ra": 159.7
+      }
+    },
+    {
+      "id": "custom-equatorial-午",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "午"
+      },
+      "expected": {
+        "su": "星",
+        "decl": 10.0,
+        "signlon": 12.141633858057872,
+        "sign": "Leo",
+        "lon": 132.14163385805787,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House5",
+        "su28": "S4",
+        "ra": 129.7
+      }
+    },
+    {
+      "id": "custom-equatorial-未",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "未"
+      },
+      "expected": {
+        "su": "鬼",
+        "decl": 10.0,
+        "signlon": 10.553651878011834,
+        "sign": "Cancer",
+        "lon": 100.55365187801183,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House4",
+        "su28": "S3",
+        "ra": 99.7
+      }
+    },
+    {
+      "id": "custom-equatorial-申",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "申"
+      },
+      "expected": {
+        "su": "参",
+        "decl": 10.0,
+        "signlon": 8.041543143863379,
+        "sign": "Gemini",
+        "lon": 68.04154314386338,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House3",
+        "su28": "S2",
+        "ra": 69.7
+      }
+    },
+    {
+      "id": "custom-equatorial-酉",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "酉"
+      },
+      "expected": {
+        "su": "昴",
+        "decl": 10.0,
+        "signlon": 7.296676775041405,
+        "sign": "Taurus",
+        "lon": 37.296676775041405,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House2",
+        "su28": "S1",
+        "ra": 39.7
+      }
+    },
+    {
+      "id": "custom-equatorial-戌",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "戌"
+      },
+      "expected": {
+        "su": "娄",
+        "decl": 10.0,
+        "signlon": 8.912941488128297,
+        "sign": "Aries",
+        "lon": 8.912941488128297,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House1",
+        "su28": "S0",
+        "ra": 9.700000000000003
+      }
+    },
+    {
+      "id": "custom-equatorial-亥",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "亥"
+      },
+      "expected": {
+        "su": "壁",
+        "decl": 10.0,
+        "signlon": 11.253553183000633,
+        "sign": "Pisces",
+        "lon": 341.25355318300063,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House12",
+        "su28": "S11",
+        "ra": 339.7
+      }
+    },
+    {
+      "id": "yumao-equatorial-day",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "yumao"
+      },
+      "expected": {
+        "su": "星",
+        "decl": 10.0,
+        "signlon": 12.141633858057872,
+        "sign": "Leo",
+        "lon": 132.14163385805787,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House5",
+        "su28": "S4",
+        "ra": 129.7
+      }
+    },
+    {
+      "id": "yumao-equatorial-raw",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 1,
+        "guolaoLifeMode": "yumao"
+      },
+      "expected": {
+        "su": "鬼",
+        "decl": 10.0,
+        "signlon": 10.553651878011834,
+        "sign": "Cancer",
+        "lon": 100.55365187801183,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House4",
+        "su28": "S3",
+        "ra": 99.7
+      }
+    },
+    {
+      "id": "yumao-equatorial-wrap",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 359.8,
+            "ra": 0.1,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "06:00:00"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 23:59:59",
+          "basisTime": "2000-01-01 00:00:00"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "yumao"
+      },
+      "expected": {
+        "su": "斗",
+        "decl": 10.0,
+        "signlon": 0.10899452040365532,
+        "sign": "Capricorn",
+        "lon": 270.10899452040366,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House10",
+        "su28": "S9",
+        "ra": 270.1
+      }
+    },
+    {
+      "id": "yumao-equatorial-boundary",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 30.0,
+            "ra": 29.999,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "06:00:00"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 06:00:00",
+          "basisTime": "2000-01-01 05:59:59"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "yumao"
+      },
+      "expected": {
+        "su": "昴",
+        "decl": 10.0,
+        "signlon": 27.90946738917608,
+        "sign": "Aries",
+        "lon": 27.90946738917608,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House1",
+        "su28": "S0",
+        "ra": 29.999
+      }
+    },
+    {
+      "id": "gumao-equatorial-day",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "gumao"
+      },
+      "expected": {
+        "su": "星",
+        "decl": 10.0,
+        "signlon": 12.141633858057872,
+        "sign": "Leo",
+        "lon": 132.14163385805787,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House5",
+        "su28": "S4",
+        "ra": 129.7
+      }
+    },
+    {
+      "id": "gumao-equatorial-raw",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 1,
+        "guolaoLifeMode": "gumao"
+      },
+      "expected": {
+        "su": "参",
+        "decl": 10.0,
+        "signlon": 8.041543143863379,
+        "sign": "Gemini",
+        "lon": 68.04154314386338,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House3",
+        "su28": "S2",
+        "ra": 69.7
+      }
+    },
+    {
+      "id": "gumao-equatorial-wrap",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 359.8,
+            "ra": 0.1,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "06:00:00"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 23:59:59",
+          "basisTime": "2000-01-01 00:00:00"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "gumao"
+      },
+      "expected": {
+        "su": "斗",
+        "decl": 10.0,
+        "signlon": 0.10899452040365532,
+        "sign": "Capricorn",
+        "lon": 270.10899452040366,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House10",
+        "su28": "S9",
+        "ra": 270.1
+      }
+    },
+    {
+      "id": "gumao-equatorial-boundary",
+      "chart": {
+        "displayCoord": "equatorial",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 30.0,
+            "ra": 29.999,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "06:00:00"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 06:00:00",
+          "basisTime": "2000-01-01 05:59:59"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "gumao"
+      },
+      "expected": {
+        "su": "昴",
+        "decl": 10.0,
+        "signlon": 27.90946738917608,
+        "sign": "Aries",
+        "lon": 27.90946738917608,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House1",
+        "su28": "S0",
+        "ra": 29.999
+      }
+    },
+    {
+      "id": "custom-ecliptic-子",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "子"
+      },
+      "expected": {
+        "su": "危",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Aquarius",
+        "lon": 312.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House11",
+        "su28": "S10",
+        "ra": 314.7633710017878
+      }
+    },
+    {
+      "id": "custom-ecliptic-丑",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "丑"
+      },
+      "expected": {
+        "su": "女",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Capricorn",
+        "lon": 282.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House10",
+        "su28": "S9",
+        "ra": 283.36816555396643
+      }
+    },
+    {
+      "id": "custom-ecliptic-寅",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "寅"
+      },
+      "expected": {
+        "su": "尾",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Sagittarius",
+        "lon": 252.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House9",
+        "su28": "S8",
+        "ra": 250.81997663686184
+      }
+    },
+    {
+      "id": "custom-ecliptic-卯",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "卯"
+      },
+      "expected": {
+        "su": "房",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Scorpio",
+        "lon": 222.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House8",
+        "su28": "S7",
+        "ra": 219.85647840846292
+      }
+    },
+    {
+      "id": "custom-ecliptic-辰",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "辰"
+      },
+      "expected": {
+        "su": "亢",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Libra",
+        "lon": 192.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House7",
+        "su28": "S6",
+        "ra": 191.3122665568836
+      }
+    },
+    {
+      "id": "custom-ecliptic-巳",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "巳"
+      },
+      "expected": {
+        "su": "轸",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Virgo",
+        "lon": 162.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House6",
+        "su28": "S5",
+        "ra": 163.6797420371169
+      }
+    },
+    {
+      "id": "custom-ecliptic-午",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "午"
+      },
+      "expected": {
+        "su": "星",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Leo",
+        "lon": 132.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House5",
+        "su28": "S4",
+        "ra": 134.76337100178776
+      }
+    },
+    {
+      "id": "custom-ecliptic-未",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "未"
+      },
+      "expected": {
+        "su": "鬼",
+        "decl": 10.0,
+        "signlon": 12.299999999999997,
+        "sign": "Cancer",
+        "lon": 102.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House4",
+        "su28": "S3",
+        "ra": 103.36816555396646
+      }
+    },
+    {
+      "id": "custom-ecliptic-申",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "申"
+      },
+      "expected": {
+        "su": "参",
+        "decl": 10.0,
+        "signlon": 12.299999999999997,
+        "sign": "Gemini",
+        "lon": 72.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House3",
+        "su28": "S2",
+        "ra": 70.8199766368618
+      }
+    },
+    {
+      "id": "custom-ecliptic-酉",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "酉"
+      },
+      "expected": {
+        "su": "毕",
+        "decl": 10.0,
+        "signlon": 12.299999999999997,
+        "sign": "Taurus",
+        "lon": 42.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House2",
+        "su28": "S1",
+        "ra": 39.85647840846291
+      }
+    },
+    {
+      "id": "custom-ecliptic-戌",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "戌"
+      },
+      "expected": {
+        "su": "娄",
+        "decl": 10.0,
+        "signlon": 12.299999999999997,
+        "sign": "Aries",
+        "lon": 12.299999999999997,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House1",
+        "su28": "S0",
+        "ra": 11.312266556883596
+      }
+    },
+    {
+      "id": "custom-ecliptic-亥",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "亥"
+      },
+      "expected": {
+        "su": "壁",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Pisces",
+        "lon": 342.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House12",
+        "su28": "S11",
+        "ra": 343.6797420371169
+      }
+    },
+    {
+      "id": "yumao-ecliptic-day",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "yumao"
+      },
+      "expected": {
+        "su": "星",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Leo",
+        "lon": 132.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House5",
+        "su28": "S4",
+        "ra": 134.76337100178776
+      }
+    },
+    {
+      "id": "yumao-ecliptic-raw",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 1,
+        "guolaoLifeMode": "yumao"
+      },
+      "expected": {
+        "su": "鬼",
+        "decl": 10.0,
+        "signlon": 12.299999999999997,
+        "sign": "Cancer",
+        "lon": 102.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House4",
+        "su28": "S3",
+        "ra": 103.36816555396646
+      }
+    },
+    {
+      "id": "yumao-ecliptic-wrap",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 359.8,
+            "ra": 0.1,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "06:00:00"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 23:59:59",
+          "basisTime": "2000-01-01 00:00:00"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "yumao"
+      },
+      "expected": {
+        "su": "斗",
+        "decl": 10.0,
+        "signlon": 29.80000000000001,
+        "sign": "Sagittarius",
+        "lon": 269.8,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House9",
+        "su28": "S8",
+        "ra": 269.7820110840177
+      }
+    },
+    {
+      "id": "yumao-ecliptic-boundary",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 30.0,
+            "ra": 29.999,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "06:00:00"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 06:00:00",
+          "basisTime": "2000-01-01 05:59:59"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "yumao"
+      },
+      "expected": {
+        "su": "娄",
+        "decl": 10.0,
+        "signlon": 0.0,
+        "sign": "Aries",
+        "lon": 0.0,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House1",
+        "su28": "S0",
+        "ra": 0.0
+      }
+    },
+    {
+      "id": "gumao-ecliptic-day",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "gumao"
+      },
+      "expected": {
+        "su": "星",
+        "decl": 10.0,
+        "signlon": 12.300000000000011,
+        "sign": "Leo",
+        "lon": 132.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House5",
+        "su28": "S4",
+        "ra": 134.76337100178776
+      }
+    },
+    {
+      "id": "gumao-ecliptic-raw",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 42.3,
+            "ra": 39.7,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "05:47:22"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 09:14:30",
+          "basisTime": "2000-01-01 11:23:45"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 1,
+        "guolaoLifeMode": "gumao"
+      },
+      "expected": {
+        "su": "鬼",
+        "decl": 10.0,
+        "signlon": 12.299999999999997,
+        "sign": "Cancer",
+        "lon": 102.3,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House4",
+        "su28": "S3",
+        "ra": 103.36816555396646
+      }
+    },
+    {
+      "id": "gumao-ecliptic-wrap",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 359.8,
+            "ra": 0.1,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "06:00:00"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 23:59:59",
+          "basisTime": "2000-01-01 00:00:00"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "gumao"
+      },
+      "expected": {
+        "su": "斗",
+        "decl": 10.0,
+        "signlon": 29.80000000000001,
+        "sign": "Sagittarius",
+        "lon": 269.8,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House9",
+        "su28": "S8",
+        "ra": 269.7820110840177
+      }
+    },
+    {
+      "id": "gumao-ecliptic-boundary",
+      "chart": {
+        "displayCoord": "ecliptic",
+        "objects": [
+          {
+            "id": "Sun",
+            "lon": 30.0,
+            "ra": 29.999,
+            "decl": 10.0,
+            "house": "House2"
+          }
+        ],
+        "houses": [
+          {
+            "id": "House1",
+            "size": 30.0,
+            "lon": 0.0
+          },
+          {
+            "id": "House2",
+            "size": 30.0,
+            "lon": 30.0
+          },
+          {
+            "id": "House3",
+            "size": 30.0,
+            "lon": 60.0
+          },
+          {
+            "id": "House4",
+            "size": 30.0,
+            "lon": 90.0
+          },
+          {
+            "id": "House5",
+            "size": 30.0,
+            "lon": 120.0
+          },
+          {
+            "id": "House6",
+            "size": 30.0,
+            "lon": 150.0
+          },
+          {
+            "id": "House7",
+            "size": 30.0,
+            "lon": 180.0
+          },
+          {
+            "id": "House8",
+            "size": 30.0,
+            "lon": 210.0
+          },
+          {
+            "id": "House9",
+            "size": 30.0,
+            "lon": 240.0
+          },
+          {
+            "id": "House10",
+            "size": 30.0,
+            "lon": 270.0
+          },
+          {
+            "id": "House11",
+            "size": 30.0,
+            "lon": 300.0
+          },
+          {
+            "id": "House12",
+            "size": 30.0,
+            "lon": 330.0
+          }
+        ],
+        "fixedStarSu28": [
+          {
+            "ra": 0.0,
+            "name": "S0"
+          },
+          {
+            "ra": 30.0,
+            "name": "S1"
+          },
+          {
+            "ra": 60.0,
+            "name": "S2"
+          },
+          {
+            "ra": 90.0,
+            "name": "S3"
+          },
+          {
+            "ra": 120.0,
+            "name": "S4"
+          },
+          {
+            "ra": 150.0,
+            "name": "S5"
+          },
+          {
+            "ra": 180.0,
+            "name": "S6"
+          },
+          {
+            "ra": 210.0,
+            "name": "S7"
+          },
+          {
+            "ra": 240.0,
+            "name": "S8"
+          },
+          {
+            "ra": 270.0,
+            "name": "S9"
+          },
+          {
+            "ra": 300.0,
+            "name": "S10"
+          },
+          {
+            "ra": 330.0,
+            "name": "S11"
+          }
+        ],
+        "sunRiseTime": "06:00:00"
+      },
+      "core": {
+        "calendar": {
+          "clockTime": "2000-01-01 06:00:00",
+          "basisTime": "2000-01-01 05:59:59"
+        }
+      },
+      "args": {
+        "guolaoZhengSidereal": 0,
+        "guolaoLifeMode": "gumao"
+      },
+      "expected": {
+        "su": "娄",
+        "decl": 10.0,
+        "signlon": 0.0,
+        "sign": "Aries",
+        "lon": 0.0,
+        "id": "LifeMasterDeg74",
+        "type": "GenericCN",
+        "house": "House1",
+        "su28": "S0",
+        "ra": 0.0
+      }
+    }
+  ]
+}

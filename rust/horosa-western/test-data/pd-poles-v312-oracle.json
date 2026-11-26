@@ -1,0 +1,660 @@
+[
+  {
+    "name": "ptolemy-0",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "ptolemy",
+      "pdFrame": "alcabitius",
+      "pdtype": 0
+    },
+    "result": {
+      "projection": "ptolemy",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.3713,
+        "Moon": 19.3377,
+        "Mercury": 7.3841,
+        "Venus": 11.7059,
+        "Mars": -13.8448,
+        "Jupiter": 2.1634,
+        "Saturn": 2.8028
+      }
+    }
+  },
+  {
+    "name": "ptolemy-1",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "ptolemy",
+      "pdFrame": "alcabitius",
+      "pdtype": 1
+    },
+    "result": {
+      "projection": "ptolemy",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.3713,
+        "Moon": 19.0679,
+        "Mercury": 7.3041,
+        "Venus": 11.3423,
+        "Mars": -13.8505,
+        "Jupiter": 2.1629,
+        "Saturn": 2.7785
+      }
+    }
+  },
+  {
+    "name": "placidus-0",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "placidus",
+      "pdFrame": "alcabitius",
+      "pdtype": 0
+    },
+    "result": {
+      "projection": "placidus",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.3713,
+        "Moon": 19.3377,
+        "Mercury": 7.3841,
+        "Venus": 11.7059,
+        "Mars": -13.8448,
+        "Jupiter": 2.1634,
+        "Saturn": 2.8028
+      }
+    }
+  },
+  {
+    "name": "placidus-1",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "placidus",
+      "pdFrame": "alcabitius",
+      "pdtype": 1
+    },
+    "result": {
+      "projection": "placidus",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.3713,
+        "Moon": 19.0679,
+        "Mercury": 7.3041,
+        "Venus": 11.3423,
+        "Mars": -13.8505,
+        "Jupiter": 2.1629,
+        "Saturn": 2.7785
+      }
+    }
+  },
+  {
+    "name": "regiomontanus-0",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "regiomontanus",
+      "pdFrame": "alcabitius",
+      "pdtype": 0
+    },
+    "result": {
+      "projection": "regiomontanus",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.6442,
+        "Moon": 25.6248,
+        "Mercury": 12.1734,
+        "Venus": 18.0837,
+        "Mars": -20.8402,
+        "Jupiter": 3.7462,
+        "Saturn": 4.8204
+      }
+    }
+  },
+  {
+    "name": "regiomontanus-1",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "regiomontanus",
+      "pdFrame": "alcabitius",
+      "pdtype": 1
+    },
+    "result": {
+      "projection": "regiomontanus",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.6442,
+        "Moon": 25.374,
+        "Mercury": 12.0245,
+        "Venus": 17.5172,
+        "Mars": -20.8483,
+        "Jupiter": 3.7431,
+        "Saturn": 4.7719
+      }
+    }
+  },
+  {
+    "name": "campanus-0",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "campanus",
+      "pdFrame": "alcabitius",
+      "pdtype": 0
+    },
+    "result": {
+      "projection": "campanus",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.6442,
+        "Moon": 25.6248,
+        "Mercury": 12.1734,
+        "Venus": 18.0837,
+        "Mars": -20.8402,
+        "Jupiter": 3.7462,
+        "Saturn": 4.8204
+      }
+    }
+  },
+  {
+    "name": "campanus-1",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "campanus",
+      "pdFrame": "alcabitius",
+      "pdtype": 1
+    },
+    "result": {
+      "projection": "campanus",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.6442,
+        "Moon": 25.374,
+        "Mercury": 12.0245,
+        "Venus": 17.5172,
+        "Mars": -20.8483,
+        "Jupiter": 3.7431,
+        "Saturn": 4.7719
+      }
+    }
+  },
+  {
+    "name": "topocentric-0",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "topocentric",
+      "pdFrame": "alcabitius",
+      "pdtype": 0
+    },
+    "result": {
+      "projection": "topocentric",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.3675,
+        "Moon": 19.3096,
+        "Mercury": 7.3264,
+        "Venus": 11.6419,
+        "Mars": 13.7449,
+        "Jupiter": 2.1407,
+        "Saturn": 2.7758
+      }
+    }
+  },
+  {
+    "name": "topocentric-1",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "topocentric",
+      "pdFrame": "alcabitius",
+      "pdtype": 1
+    },
+    "result": {
+      "projection": "topocentric",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.3675,
+        "Moon": 19.0445,
+        "Mercury": 7.2501,
+        "Venus": 11.2917,
+        "Mars": 13.7503,
+        "Jupiter": 2.1405,
+        "Saturn": 2.7525
+      }
+    }
+  },
+  {
+    "name": "south-true-latitude",
+    "params": {
+      "date": "1984/06/21",
+      "time": "23:19:00",
+      "ad": 1,
+      "zone": "-03:00",
+      "lat": "33s52",
+      "lon": "70w40",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "topocentric",
+      "pdFrame": "regiomontanus",
+      "pdtype": 1
+    },
+    "result": {
+      "projection": "topocentric",
+      "poles": {
+        "Asc": -33.8667,
+        "MC": 0,
+        "Desc": -33.8667,
+        "IC": 0,
+        "Sun": -12.8657,
+        "Moon": -18.9328,
+        "Mercury": -12.3075,
+        "Venus": -13.4534,
+        "Mars": -5.9456,
+        "Jupiter": -15.9173,
+        "Saturn": -6.2513
+      }
+    }
+  },
+  {
+    "name": "extra-points",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "regiomontanus",
+      "pdFrame": "campanus",
+      "pdtype": 1,
+      "pdSignificators": [
+        "Desc",
+        "IC",
+        "Cusps",
+        "Stars",
+        "Lots",
+        "Syzygy",
+        "Spirit"
+      ]
+    },
+    "result": {
+      "projection": "regiomontanus",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.6442,
+        "Moon": 25.374,
+        "Mercury": 12.0245,
+        "Venus": 17.5172,
+        "Mars": -20.8483,
+        "Jupiter": 3.7431,
+        "Saturn": 4.7719,
+        "Syzygy": -2.7853,
+        "Spirit": 25.201,
+        "Cusp2": 25.6586,
+        "Cusp3": 14.4771,
+        "Cusp5": -14.477,
+        "Cusp6": -25.6587,
+        "Cusp8": -25.6586,
+        "Cusp9": -14.4771,
+        "Cusp11": 14.477,
+        "Cusp12": 25.6587,
+        "Algol": 29.8394,
+        "Alcyone": 25.6301,
+        "Aldebaran": 19.4489,
+        "Capella": 23.1748,
+        "Sirius": -0.3124,
+        "Procyon": -8.4639,
+        "Regulus": -25.9263,
+        "Algorab": -29.3809,
+        "Spica": -29.9357,
+        "Arcturus": -25.8423,
+        "Alphecca": -19.1278,
+        "Antares": -22.2305,
+        "Vega": -0.5546,
+        "Deneb Algedi": 24.9921,
+        "Fomalhaut": 29.8026,
+        "Pars Spirit": 25.201,
+        "Pars Faith": 27.9476,
+        "Pars Substance": -11.2154,
+        "Pars Wedding [Male]": 29.1071,
+        "Pars Wedding [Female]": 29.224,
+        "Pars Sons": -29.7878,
+        "Pars Father": 29.9497,
+        "Pars Mother": 28.9204,
+        "Pars Brothers": -29.8023,
+        "Pars Diseases": 27.5515,
+        "Pars Death": -29.6899,
+        "Pars Travel": -29.112,
+        "Pars Friends": 27.9476,
+        "Pars Enemies": -14.2332,
+        "Pars Saturn": -26.5137,
+        "Pars Jupiter": -24.3482,
+        "Pars Mars": -29.9293,
+        "Pars Venus": 29.2229,
+        "Pars Mercury": -24.2196,
+        "Pars Horsemanship": 25.0593,
+        "Pars Life": 21.7734,
+        "Pars Radix": 24.1623,
+        "Pars Eros": 29.1058,
+        "Pars Necessity": -24.2196,
+        "Pars Courage": -29.9293,
+        "Pars Victory": -24.3482,
+        "Pars Nemesis": -26.5137,
+        "Pars Basis": -9.5245,
+        "Pars Exaltation": -10.8446,
+        "Pars Sons Valens": -29.1145,
+        "Pars Daughters": -27.7741,
+        "Pars Praxis": 25.7235,
+        "Pars Wedding Dorothean": 28.5436
+      }
+    }
+  },
+  {
+    "name": "recent",
+    "params": {
+      "date": "2020/03/02",
+      "time": "03:43:11",
+      "ad": 1,
+      "zone": "+05:30",
+      "lat": "28n36",
+      "lon": "77e12",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "ptolemy",
+      "pdtype": 0
+    },
+    "result": {
+      "projection": "ptolemy",
+      "poles": {
+        "Asc": 28.6,
+        "MC": 0,
+        "Desc": 28.6,
+        "IC": 0,
+        "Sun": 15.4115,
+        "Moon": -11.3673,
+        "Mercury": 17.8834,
+        "Venus": 2.2679,
+        "Mars": 26.5798,
+        "Jupiter": 27.8125,
+        "Saturn": 25.8519
+      }
+    }
+  },
+  {
+    "name": "sidereal",
+    "params": {
+      "date": "1979/10/14",
+      "time": "18:35:00",
+      "ad": 1,
+      "zone": "+05:30",
+      "lat": "19n04",
+      "lon": "72e52",
+      "hsys": 1,
+      "zodiacal": 1,
+      "siderealAyanamsa": "lahiri",
+      "pdProjection": "campanus",
+      "pdtype": 1,
+      "pdSignificators": [
+        "Stars",
+        "Cusps",
+        "Spirit"
+      ]
+    },
+    "result": {
+      "projection": "campanus",
+      "poles": {
+        "Asc": 19.0667,
+        "MC": 0,
+        "Desc": 19.0667,
+        "IC": 0,
+        "Sun": -17.528,
+        "Moon": 2.066,
+        "Mercury": -18.8328,
+        "Venus": -18.6081,
+        "Mars": 0.8505,
+        "Jupiter": -7.6765,
+        "Saturn": -13.1179,
+        "Spirit": 13.3147,
+        "Cusp2": 17.2303,
+        "Cusp3": 10.7956,
+        "Cusp5": -10.9764,
+        "Cusp6": -17.151,
+        "Cusp8": -17.2303,
+        "Cusp9": -10.7956,
+        "Cusp11": 10.9764,
+        "Cusp12": 17.151,
+        "Algol": 18.5996,
+        "Alcyone": 19.0089,
+        "Aldebaran": 18.0221,
+        "Capella": 18.8154,
+        "Sirius": 8.8582,
+        "Procyon": 6.9449,
+        "Regulus": -6.4626,
+        "Algorab": -15.2549,
+        "Spica": -17.6447,
+        "Arcturus": -19.0493,
+        "Alphecca": -17.2804,
+        "Antares": -18.6115,
+        "Vega": -7.0883,
+        "Deneb Algedi": 4.3355,
+        "Fomalhaut": 11.8315
+      }
+    }
+  },
+  {
+    "name": "extreme-latitude",
+    "params": {
+      "date": "2001/02/03",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+01:00",
+      "lat": "70n00",
+      "lon": "18e57",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "topocentric",
+      "pdtype": 1,
+      "pdSignificators": [
+        "Cusps"
+      ]
+    },
+    "result": {
+      "projection": "topocentric",
+      "poles": {
+        "Asc": 70,
+        "MC": 0,
+        "Desc": 70,
+        "IC": 0,
+        "Sun": 2.1468,
+        "Moon": 62.3723,
+        "Mercury": 32.512,
+        "Venus": 50.6177,
+        "Mars": 59.7127,
+        "Jupiter": 58.5445,
+        "Saturn": 60.6586,
+        "Cusp2": 45.6453,
+        "Cusp3": 21.0358,
+        "Cusp5": 55.319,
+        "Cusp6": 59.5787,
+        "Cusp8": 45.6453,
+        "Cusp9": 21.0358,
+        "Cusp11": 55.319,
+        "Cusp12": 59.5787
+      }
+    }
+  },
+  {
+    "name": "terms-direction",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdProjection": "placidus_under_pole",
+      "pdtype": 2
+    },
+    "result": {
+      "projection": "placidus_under_pole",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.3713,
+        "Moon": 19.0679,
+        "Mercury": 7.3041,
+        "Venus": 11.3423,
+        "Mars": -13.8505,
+        "Jupiter": 2.1629,
+        "Saturn": 2.7785
+      }
+    }
+  },
+  {
+    "name": "legacy-method-fallback",
+    "params": {
+      "date": "1990/01/01",
+      "time": "12:00:00",
+      "ad": 1,
+      "zone": "+08:00",
+      "lat": "30n00",
+      "lon": "120e00",
+      "hsys": 1,
+      "zodiacal": 0,
+      "pdMethod": "regiomontanus",
+      "pdtype": 0,
+      "pdSignificators": [
+        "Cusps"
+      ]
+    },
+    "result": {
+      "projection": "regiomontanus",
+      "poles": {
+        "Asc": 30,
+        "MC": 0,
+        "Desc": 30,
+        "IC": 0,
+        "Sun": 0.6442,
+        "Moon": 25.6248,
+        "Mercury": 12.1734,
+        "Venus": 18.0837,
+        "Mars": -20.8402,
+        "Jupiter": 3.7462,
+        "Saturn": 4.8204,
+        "Cusp2": 26.5648,
+        "Cusp3": 16.1017,
+        "Cusp5": -16.1016,
+        "Cusp6": -26.5649,
+        "Cusp8": -26.5648,
+        "Cusp9": -16.1017,
+        "Cusp11": 16.1016,
+        "Cusp12": 26.5649
+      }
+    }
+  }
+]

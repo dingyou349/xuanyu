@@ -1,0 +1,827 @@
+@reference "tailwindcss";
+
+/* 风水 P4 · 触屏与移动端布局（scoped；仅作用于 .horosa-fengshui-super-container 内）
+ *
+ * 目标：
+ * 1. 320/375 不再出现横向滚动：所有网格/弹性子项 min-width:0，长文本可换行；
+ * 2. 修复旧画布 .floorplan-board-grid 固定 340px + .stage-canvas-body overflow:hidden 的裁剪；
+ * 3. 标记覆盖层随底图等比缩放（组件用百分比定位）；
+ * 4. 原版引擎画布高度自适应，canvas touch-action:none；
+ * 5. 判定报告头允许换行。
+ *
+ * 说明：本文件不修改 metaphysics.css/pages.css/components.css/legacy-panel.css，
+ * 只做本页作用域内的追加与覆盖。
+ */
+
+.horosa-fengshui-super-container {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  gap: 0;
+}
+
+.horosa-fengshui-super-container .fengshui-engine-workspace {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.horosa-fengshui-super-container .fengshui-engine-toolbar,
+.horosa-fengshui-super-container .fengshui-secondary-toolbar {
+  @apply flex flex-wrap items-center;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--xy-border);
+}
+.horosa-fengshui-super-container .fengshui-toolbar-caption {
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+}
+.horosa-fengshui-super-container .fengshui-school-selector { width: min(230px, 100%); }
+.horosa-fengshui-super-container .fengshui-workspace-selector { width: min(165px, 100%); margin-left: auto; }
+.horosa-fengshui-super-container .fengshui-canvas-quick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.horosa-fengshui-super-container .fengshui-canvas-status { display: block; margin-top: 6px; }
+.horosa-fengshui-super-container .horosa-fengshui-liqi {
+  display: grid;
+  grid-template-columns: minmax(210px, 300px) minmax(250px, 1fr) minmax(260px, 350px);
+  gap: 16px;
+  align-items: start;
+}
+.horosa-fengshui-super-container .horosa-fengshui-liqi > .horosa-fengshui-liqi-params { grid-column: 1; grid-row: 1; }
+.horosa-fengshui-super-container .horosa-fengshui-liqi > .fengshui-liqi-stage { grid-column: 2; grid-row: 1; min-width: 0; }
+.horosa-fengshui-super-container .horosa-fengshui-liqi > .horosa-fengshui-liqi-panel { grid-column: 3; grid-row: 1; }
+.horosa-fengshui-super-container .horosa-fengshui-liqi-params,
+.horosa-fengshui-super-container .horosa-fengshui-liqi-panel {
+  max-height: calc(100dvh - 155px);
+  overflow-y: auto;
+  padding: 10px;
+  border: 1px solid var(--xy-border);
+  border-radius: 8px;
+  background: var(--xy-surface);
+}
+.horosa-fengshui-super-container .horosa-fengshui-liqi-field { margin: 0 0 12px; }
+.horosa-fengshui-super-container .horosa-fengshui-liqi-field > span { margin-bottom: 4px; color: var(--xy-text-secondary); }
+.horosa-fengshui-super-container .horosa-fengshui-liqi-field .xy-segmented { width: 100%; }
+.horosa-fengshui-super-container .horosa-fengshui-liqi-field .xy-segmented > * { flex: 1 1 0; justify-content: center; min-width: 0; }
+@media (max-width: 900px) {
+  .horosa-fengshui-super-container .horosa-fengshui-liqi { display: flex; flex-direction: column; }
+  .horosa-fengshui-super-container .horosa-fengshui-liqi > .horosa-fengshui-liqi-params { order: 1; }
+  .horosa-fengshui-super-container .horosa-fengshui-liqi > .fengshui-liqi-stage { order: 2; }
+  .horosa-fengshui-super-container .horosa-fengshui-liqi > .horosa-fengshui-liqi-panel { order: 3; }
+  .horosa-fengshui-super-container .horosa-fengshui-liqi-params,
+  .horosa-fengshui-super-container .horosa-fengshui-liqi-panel { max-height: none; overflow: visible; margin-bottom: 12px; }
+}
+
+.fengshui-liqi-mobile-overlay .horosa-fengshui-liqi-field { margin-bottom: 12px; }
+.fengshui-liqi-mobile-overlay .horosa-fengshui-liqi-field > span { margin-bottom: 4px; color: var(--xy-text-secondary); }
+.fengshui-liqi-mobile-overlay .horosa-fengshui-liqi-field .xy-segmented { width: 100%; }
+.fengshui-liqi-mobile-overlay .horosa-fengshui-liqi-card { color: var(--xy-text); background: var(--xy-surface); }
+
+@media (max-width: 767px) {
+  .fengshui-liqi-zoom { min-height: 40px; margin-bottom: 6px; }
+  .fengshui-liqi-pan-hint { margin: 0 0 4px; color: var(--xy-text-secondary); font-size: 12px; }
+  .fengshui-liqi-chart-scroll { max-width: 100%; overflow-x: auto; }
+  .fengshui-liqi-chart-scroll[data-zoom="true"] > .horosa-fengshui-liqi-chart { min-width: 520px; }
+  .fengshui-liqi-chart-scroll .horosa-fs-luoshu text[font-size="10.5"] {
+    font-size: 22px; dominant-baseline: hanging; fill: var(--xy-text-secondary);
+  }
+}
+
+.horosa-fengshui-super-container *,
+.horosa-fengshui-super-container *::before,
+.horosa-fengshui-super-container *::after {
+  box-sizing: border-box;
+}
+
+/* ── 分区导航 ─────────────────────────────────────────────── */
+.horosa-fengshui-super-container .fengshui-workspace-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.28));
+  border-radius: var(--radius-md, 10px);
+  background: var(--bg-surface, rgba(15, 23, 42, 0.5));
+}
+
+.horosa-fengshui-super-container .fengshui-workspace-tab {
+  flex: 1 1 210px;
+  min-width: 0;
+  min-height: 44px;
+  @apply flex flex-col items-start;
+  gap: 3px;
+  padding: 8px 12px;
+  text-align: left;
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.28));
+  border-radius: var(--radius-sm, 8px);
+  background: var(--bg-surface-elevated, rgba(30, 41, 59, 0.55));
+  color: var(--text-secondary, #cbd5e1);
+  cursor: pointer;
+}
+
+.horosa-fengshui-super-container .fengshui-workspace-tab:hover {
+  border-color: var(--gold-primary, #d4af37);
+}
+
+.horosa-fengshui-super-container .fengshui-workspace-tab.is-active,
+.horosa-fengshui-super-container .fengshui-workspace-tab[aria-selected="true"] {
+  border-color: var(--gold-primary, #d4af37);
+  background: var(--xy-accent-soft);
+  color: var(--gold-light, #e7c66b);
+  font-weight: 650;
+}
+
+.horosa-fengshui-super-container .fengshui-workspace-tab-label,
+.horosa-fengshui-super-container .fengshui-workspace-tab-hint {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.horosa-fengshui-super-container .fengshui-workspace-tab-hint {
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--text-muted, #94a3b8);
+}
+
+.horosa-fengshui-super-container .fengshui-workspace-tab.is-active .fengshui-workspace-tab-hint {
+  color: var(--text-secondary, #cbd5e1);
+}
+
+.horosa-fengshui-super-container .fengshui-workspace-pane {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.horosa-fengshui-super-container .fengshui-workspace-pane[hidden] {
+  display: none !important;
+}
+
+/* ── 简化几何画布 ─────────────────────────────────────────── */
+.horosa-fengshui-super-container .horosa-fengshui-legacy {
+  @apply min-w-0 max-w-full flex flex-col;
+  gap: 12px;
+}
+
+.horosa-fengshui-super-container .fengshui-legacy-banner {
+  @apply flex flex-wrap items-center justify-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border-gold, rgba(212, 175, 55, 0.5));
+  border-radius: var(--radius-md, 10px);
+  background: var(--xy-accent-soft);
+}
+
+.horosa-fengshui-super-container .fengshui-legacy-banner > div {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.horosa-fengshui-super-container .fengshui-legacy-banner p {
+  margin: 4px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--text-secondary, #cbd5e1);
+  overflow-wrap: anywhere;
+}
+
+.horosa-fengshui-super-container .fengshui-legacy-methods {
+  @apply flex flex-wrap items-center;
+  gap: 6px;
+}
+
+.horosa-fengshui-super-container .fengshui-legacy-methods > span,
+.horosa-fengshui-super-container .fengshui-legacy-methods > button {
+  min-height: 34px;
+  padding: 5px 10px;
+  font-size: 11.5px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.28));
+  background: var(--bg-surface, rgba(15, 23, 42, 0.5));
+  color: var(--text-muted, #94a3b8);
+  overflow-wrap: anywhere;
+}
+
+.horosa-fengshui-super-container .fengshui-legacy-methods > span.is-active {
+  border-color: var(--gold-primary, #d4af37);
+  color: var(--gold-light, #e7c66b);
+  font-weight: 650;
+}
+
+.horosa-fengshui-super-container .fengshui-legacy-methods > button[disabled] {
+  opacity: 0.62;
+  cursor: not-allowed;
+}
+
+.horosa-fengshui-super-container .fengshui-legacy-mode {
+  font-size: 12px;
+  color: var(--gold-light, #e7c66b);
+}
+
+.horosa-fengshui-super-container .fengshui-workspace-grid {
+  grid-template-columns: var(--xy-workbench-settings-width) minmax(0, 1fr);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.horosa-fengshui-super-container .fengshui-sidebar-panel,
+.horosa-fengshui-super-container .fengshui-stage-area,
+.horosa-fengshui-super-container .sidebar-tab-content,
+.horosa-fengshui-super-container .fengshui-card-group {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.horosa-fengshui-super-container .fengshui-stage-area {
+  overflow-x: clip;
+}
+
+.horosa-fengshui-super-container .stage-canvas-body {
+  min-width: 0;
+  min-height: 0;
+  /* 原样式 overflow:hidden + 固定 340px 在 320/375 会裁掉底图；改为双向可滚动（缩放后不被裁）。 */
+  overflow: auto;
+  padding: 4px;
+  justify-content: flex-start;
+}
+
+.horosa-fengshui-super-container .fengshui-interactive-viewport {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.horosa-fengshui-super-container .floorplan-board-grid {
+  /* 340 逻辑坐标不变；显示宽度随容器收缩，SVG 等比缩放，标记用百分比对齐。 */
+  width: min(340px, 100%);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  max-width: 100%;
+}
+
+.horosa-fengshui-super-container .blueprint-svg-layer {
+  @apply block w-full h-full;
+}
+
+.horosa-fengshui-super-container .markers-layer-overlay {
+  max-width: 100%;
+}
+
+.horosa-fengshui-super-container .floorplan-marker-badge {
+  max-width: 46%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* 本简化画布没有拖动 handler：不能保留 grab 光标暗示可拖。 */
+  cursor: default;
+  pointer-events: none;
+}
+
+.horosa-fengshui-super-container .stage-top-strip,
+.horosa-fengshui-super-container .stage-tools-right,
+.horosa-fengshui-super-container .stage-legend-mid,
+.horosa-fengshui-super-container .toolbar-actions-left {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.horosa-fengshui-super-container .legend-note {
+  font-size: 10.5px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.horosa-fengshui-super-container .toolbar-selector-mid {
+  @apply flex flex-wrap items-center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.horosa-fengshui-super-container .fengshui-top-toolbar {
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.horosa-fengshui-super-container .fengshui-tip-text {
+  overflow-wrap: anywhere;
+}
+
+/* 判定报告头：允许换行，长标题不撑破 320 宽 */
+.horosa-fengshui-super-container .report-header {
+  @apply flex-wrap items-start justify-start;
+  gap: 6px 10px;
+}
+
+.horosa-fengshui-super-container .report-header h4 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.horosa-fengshui-super-container .report-section-card,
+.horosa-fengshui-super-container .report-section-card p,
+.horosa-fengshui-super-container .report-section-card h6 {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* ── 原版引擎画布 / 理气工作台 ─────────────────────────────── */
+.horosa-fengshui-super-container .horosa-fengshui-canvas-body-grid {
+  display: flex;
+  gap: 12px;
+  @apply flex-wrap items-start min-w-0 max-w-full;
+}
+
+.horosa-fengshui-super-container .horosa-fengshui-canvas-left {
+  order: 1;
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.horosa-fengshui-super-container .horosa-fengshui-canvas-right {
+  order: 2;
+  flex: 2 1 360px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 767px) {
+  .horosa-fengshui-super-container .fengshui-engine-workspace > .sub-panel-banner {
+    padding: 6px 0;
+    border: 0;
+    background: transparent;
+  }
+  .horosa-fengshui-super-container .fengshui-engine-workspace > .sub-panel-banner h3 { margin: 0; font-size: 14px; }
+  .horosa-fengshui-super-container .fengshui-engine-workspace > .sub-panel-banner p { display: none; }
+  .horosa-fengshui-super-container .fengshui-toolbar-caption { display: none; }
+  .horosa-fengshui-super-container .fengshui-engine-toolbar { gap: 6px; }
+  .horosa-fengshui-super-container .fengshui-school-selector,
+  .horosa-fengshui-super-container .fengshui-workspace-selector { width: auto; min-width: 0; flex: 1 1 120px; margin: 0; }
+  .horosa-fengshui-super-container .fengshui-canvas-quick-actions {
+    flex: 1 1 100%; flex-wrap: nowrap; overflow-x: auto; padding-bottom: 3px;
+  }
+  .horosa-fengshui-super-container .fengshui-canvas-quick-actions button { flex: 0 0 auto; min-height: 40px; }
+  .horosa-fengshui-super-container .horosa-fengshui-canvas-body-grid { display: block; }
+}
+
+.fengshui-liqi-mobile-overlay .horosa-fengshui-canvas-left .pd-btn { min-height: 44px; }
+
+.horosa-fengshui-super-container .horosa-fengshui-canvas-host {
+  position: relative;
+  height: clamp(260px, 56vh, 420px);
+  min-height: 260px;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 6px;
+  background: var(--bg-canvas, #080e18);
+}
+
+.horosa-fengshui-super-container .horosa-fengshui-canvas-host canvas {
+  @apply block w-full h-full;
+  /* 触屏拖拽/框选：禁止浏览器把 pointer 手势解释为滚动/缩放 */
+  touch-action: none;
+  -ms-touch-action: none;
+}
+
+.horosa-fengshui-super-container .horosa-fengshui-canvas-hint {
+  @apply absolute inset-0 flex items-center justify-center;
+  padding: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-muted, #94a3b8);
+  pointer-events: none;
+}
+
+/* 真实判定前置 / 实时评分条 */
+.horosa-fengshui-super-container .horosa-fs-naqi-summary {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.5));
+  border-radius: 8px;
+  background: var(--xy-accent-soft);
+  min-width: 0;
+}
+
+.horosa-fengshui-super-container .horosa-fs-naqi-summary.is-missing {
+  border-style: dashed;
+  border-color: rgba(148, 163, 184, 0.5);
+  background: rgba(148, 163, 184, 0.08);
+}
+
+.horosa-fengshui-super-container .horosa-fs-naqi-summary-text {
+  flex: 1 1 220px;
+  @apply min-w-0 flex flex-col;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.horosa-fengshui-super-container .horosa-fs-naqi-source {
+  font-size: 10.5px;
+  color: var(--text-muted, #94a3b8);
+}
+
+.horosa-fengshui-super-container .horosa-fs-naqi-harm {
+  color: #f0b46b;
+}
+
+.horosa-fengshui-super-container .horosa-fs-naqi-missing {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--xy-border-strong);
+  border-radius: 8px;
+  background: var(--xy-accent-soft);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.horosa-fengshui-super-container .horosa-fs-naqi-missing-note {
+  color: var(--text-muted, #94a3b8);
+}
+
+.horosa-fengshui-super-container .horosa-fengshui-liqi {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.horosa-fengshui-super-container .horosa-fengshui-liqi-params,
+.horosa-fengshui-super-container .horosa-fengshui-liqi-chart,
+.horosa-fengshui-super-container .horosa-fengshui-liqi-panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.horosa-fengshui-super-container .horosa-fengshui-liqi svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.horosa-fengshui-super-container .desktop-table-container,
+.horosa-fengshui-super-container .desktop-table-container pre {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* 诸派未录入/未判提示 */
+.horosa-fengshui-super-container .fs-input-status {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px dashed var(--xy-border-strong);
+  border-radius: 8px;
+  background: var(--xy-accent-soft);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.horosa-fengshui-super-container .fs-unentered-badge,
+.horosa-fengshui-super-container .fs-entered-badge {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  line-height: 1.5;
+}
+
+.horosa-fengshui-super-container .fs-unentered-badge {
+  border: 1px solid var(--xy-border-strong);
+  color: #f0b46b;
+  background: var(--xy-accent-soft);
+}
+
+.horosa-fengshui-super-container .fs-entered-badge {
+  border: 1px solid rgba(74, 222, 128, 0.45);
+  color: #86efac;
+  background: rgba(74, 222, 128, 0.08);
+}
+
+.horosa-fengshui-super-container .fs-entered-badge.is-bad {
+  border-color: rgba(248, 113, 113, 0.6);
+  color: #fca5a5;
+  background: rgba(248, 113, 113, 0.08);
+}
+
+/* ── 窄屏：单列、可换行、无横向滚动 ───────────────────────── */
+@media (max-width: 900px) {
+  .horosa-fengshui-super-container .fengshui-workspace-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .horosa-fengshui-super-container .fengshui-sidebar-panel {
+    order: 2;
+  }
+
+  .horosa-fengshui-super-container .fengshui-stage-area {
+    order: 1;
+  }
+}
+
+.fengshui-three-workspace {
+  margin-top: 12px;
+  padding: 12px;
+  border-top: 1px solid var(--xy-border);
+}
+
+.fengshui-three-result {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 12px;
+}
+
+.fengshui-three-result[data-school="shuifa"] { display: block; }
+.fengshui-three-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.horosa-fengshui-super-container .fengshui-three-palace,
+.fengshui-three-palace {
+  @apply flex flex-col items-start justify-start min-w-0;
+  min-height: 68px;
+  height: auto;
+  padding: 7px;
+  text-align: left;
+  white-space: normal;
+  border: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+}
+.fengshui-three-palace[aria-pressed="true"] {
+  border: 2px solid var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+.fengshui-three-center {
+  padding: 10px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+}
+.fengshui-three-empty {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 20px 16px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+}
+.fengshui-three-empty p { margin: 0; color: var(--xy-text-secondary); }
+.fengshui-three-details { min-width: 0; overflow-wrap: anywhere; }
+
+.fengshui-three-tabs {
+  display: flex;
+  gap: 4px;
+  max-width: 100%;
+  overflow-x: auto;
+  padding: 2px;
+}
+
+.fengshui-three-tabs [role="tab"] {
+  flex: 0 0 auto;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--xy-text-secondary);
+}
+
+.fengshui-three-tabs [aria-selected="true"] {
+  border-color: var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+}
+
+.fengshui-three-tabs [role="tab"]:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 1px;
+}
+
+.fengshui-remainder-workspace { margin-top: 12px; }
+.fengshui-remainder-fields {
+  @apply flex flex-wrap items-center;
+  gap: 10px;
+  margin-block: 10px;
+}
+.fengshui-remainder-selector .pd-tool-group,
+.fengshui-remainder-fields .pd-tool-group {
+  @apply flex flex-col items-stretch;
+  gap: 4px;
+  min-width: 0;
+}
+.fengshui-remainder-fields .pd-tool-group { width: min(100%, 360px); }
+.fengshui-remainder-json { min-height: 68px; font-family: monospace; }
+.fengshui-remainder-input { min-height: 36px; }
+.fengshui-remainder-hint { color: var(--xy-text-secondary); line-height: 1.5; }
+.fengshui-remainder-fields .fs-unentered-badge,
+.fengshui-remainder-fields .fs-entered-badge {
+  align-self: flex-start;
+  padding: 1px 6px;
+  border: 1px solid var(--xy-border);
+  border-radius: 999px;
+  background: var(--xy-surface-raised);
+  color: var(--xy-text-secondary);
+  font-size: 12px;
+}
+.fengshui-remainder-fields .fs-entered-badge.is-bad { color: var(--xy-danger); }
+.horosa-fengshui-super-container .fengshui-remainder-workspace .desktop-table-container {
+  padding: 12px;
+  border-color: var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  box-shadow: none;
+}
+.horosa-fengshui-super-container .fengshui-remainder-workspace .desktop-table-container pre {
+  color: var(--xy-text);
+  background: transparent;
+}
+
+.fengshui-school-result {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  overflow-wrap: anywhere;
+}
+.fengshui-school-result h4 { margin: 0 0 12px; font-size: 16px; }
+.fengshui-result-fields { margin: 0; }
+.fengshui-result-fields dd { margin: 0; min-width: 0; }
+.fengshui-result-field {
+  display: grid;
+  grid-template-columns: minmax(88px, 38%) minmax(0, 1fr);
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--xy-border);
+}
+.fengshui-result-field dt { color: var(--xy-text-secondary); }
+.fengshui-result-group { padding: 8px 0; border-bottom: 1px solid var(--xy-border); }
+.fengshui-result-group > dt { margin-bottom: 6px; font-weight: 600; }
+.fengshui-result-list { display: grid; gap: 6px; padding: 0; list-style: none; }
+.fengshui-result-list li { padding: 8px; border: 1px solid var(--xy-border); border-radius: var(--xy-radius-sm); }
+.fengshui-school-result summary { cursor: pointer; line-height: 1.5; }
+.fengshui-result-empty { color: var(--xy-text-secondary); }
+
+@media (max-width: 767px) {
+  .horosa-fengshui-super-container .fengshui-remainder-workspace {
+    margin-top: 0;
+    padding: 4px 0 0;
+    border: 0;
+    background: transparent;
+  }
+  .fengshui-remainder-workspace .sub-panel-banner { padding: 4px 0; border: 0; background: transparent; }
+  .fengshui-remainder-workspace .sub-panel-banner h3 { margin: 4px 0 8px; color: var(--xy-text); font-size: 15px; }
+  .fengshui-remainder-workspace .sub-panel-banner p { display: none; }
+  .fengshui-remainder-selector { margin-bottom: 10px; }
+  .fengshui-remainder-fields { display: grid; gap: 14px; margin: 0; }
+  .fengshui-remainder-fields .pd-tool-group { width: 100%; }
+  .fengshui-remainder-fields textarea,
+  .fengshui-remainder-fields input { font-size: 16px; }
+  .fengshui-remainder-fields .fengshui-remainder-input { min-height: 44px; }
+}
+
+@media (max-width: 640px) {
+  .fengshui-three-workspace { margin-top: 0; padding: 4px 0 0; border-top: 0; }
+  .fengshui-three-workspace > h3 { margin: 4px 0 6px; font-size: 15px; }
+  .fengshui-three-workspace > p { display: none; }
+  .fengshui-three-tabs { margin-bottom: 8px; }
+
+  .horosa-fengshui-super-container {
+    gap: 10px;
+    margin: 8px 0;
+  }
+
+  .horosa-fengshui-super-container .fengshui-workspace-nav {
+    gap: 5px;
+    padding: 5px;
+  }
+
+  .horosa-fengshui-super-container .fengshui-workspace-tab {
+    flex: 1 1 100%;
+    min-height: 42px;
+    padding: 7px 9px;
+  }
+
+  .horosa-fengshui-super-container .fengshui-top-toolbar {
+    padding: 8px;
+    align-items: stretch;
+  }
+
+  .horosa-fengshui-super-container .fengshui-btn-action,
+  .horosa-fengshui-super-container .fengshui-pill-btn,
+  .horosa-fengshui-super-container .tool-btn {
+    min-height: 34px;
+  }
+
+  .horosa-fengshui-super-container .stage-canvas-body {
+    padding: 2px;
+  }
+
+  .horosa-fengshui-super-container .floorplan-board-grid {
+    width: 100%;
+  }
+
+  .horosa-fengshui-super-container .horosa-fengshui-canvas-left,
+  .horosa-fengshui-super-container .horosa-fengshui-canvas-right {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .horosa-fengshui-super-container .horosa-fengshui-canvas-host {
+    height: clamp(240px, 50vh, 360px);
+    min-height: 240px;
+  }
+
+  .horosa-fengshui-super-container .horosa-fengshui-liqi {
+    display: block;
+  }
+
+  .horosa-fengshui-super-container .horosa-fengshui-liqi-params,
+  .horosa-fengshui-super-container .horosa-fengshui-liqi-chart,
+  .horosa-fengshui-super-container .horosa-fengshui-liqi-panel {
+    width: 100%;
+    min-width: 0;
+    max-height: none;
+    margin-bottom: 10px;
+  }
+
+  .horosa-fengshui-super-container .report-header {
+    padding-bottom: 6px;
+  }
+
+  .horosa-fengshui-super-container .fengshui-bottom-dock {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+}
+
+@media (max-width: 380px) {
+  .horosa-fengshui-super-container .horosa-fengshui-super-container {
+    padding-inline: 0;
+  }
+
+  .horosa-fengshui-super-container .fengshui-workspace-tab-hint {
+    display: block;
+  }
+
+  .horosa-fengshui-super-container .floorplan-marker-badge {
+    max-width: 62%;
+    font-size: 9px;
+  }
+
+  .horosa-fengshui-super-container .horosa-fengshui-canvas-host {
+    /* 320/375 窄屏保留足够拖拽/框选高度；仍低于常见手机可视高，不产生页面横向滚动。 */
+    height: 280px;
+    min-height: 280px;
+  }
+}
+
+/* 简化标注的手机工作台：保持桌面原有布局，将可操作的画布放在首屏。 */
+.fengshui-geometry-workbench { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 767px) {
+  .horosa-fengshui-super-container .fengshui-geometry-workbench .fengshui-stage-area {
+    gap: 10px; padding: 12px; border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md); background: var(--xy-surface);
+  }
+  .fengshui-geometry-note, .fengshui-geometry-mode { margin: 0; color: var(--xy-text-secondary); font-size: 13px; line-height: 1.5; }
+  .fengshui-geometry-mode { color: var(--xy-accent); }
+  .fengshui-geometry-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fengshui-geometry-actions button {
+    min-height: 44px; padding: 8px 10px; border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-sm); background: var(--xy-surface-raised); color: var(--xy-text); font-size: 13px;
+  }
+  .fengshui-geometry-actions button[aria-pressed="true"] { border-color: var(--xy-accent); background: var(--xy-accent-soft); color: var(--xy-accent); }
+  .fengshui-geometry-actions button:disabled { opacity: .5; }
+  .horosa-fengshui-super-container .fengshui-geometry-workbench .stage-top-strip { justify-content: flex-end; }
+  .horosa-fengshui-super-container .fengshui-geometry-workbench .stage-canvas-body { min-height: 280px; }
+  .fengshui-geometry-settings { gap: 12px; margin: 0; }
+  .fengshui-geometry-settings .fengshui-pill-btn, .fengshui-geometry-settings .sub-tab-btn { min-height: 44px; font-size: 14px; }
+  .fengshui-geometry-settings .field-group label, .fengshui-geometry-settings .card-group-title { font-size: 13px; }
+  .fengshui-geometry-settings input { min-height: 44px; font-size: 16px; }
+  .fengshui-geometry-settings .angle-status-chip { background: var(--xy-surface); color: var(--xy-text-secondary); }
+  .fengshui-geometry-details { margin: 0; }
+  .fengshui-geometry-details .report-section-card { background: var(--xy-surface-raised); color: var(--xy-text); }
+}
+
+.fengshui-report-warning { color: var(--xy-warning); margin-top: 6px; }
+.fengshui-report-note { color: var(--xy-text-secondary); }
+
+@media (max-width: 767px) { .horosa-fengshui-super-container.fengshui-geometry-settings .fengshui-sidebar-panel { order: 0 !important; } }
+.fengshui-marker-select:focus-visible {
+  outline: 2px solid var(--xy-focus, var(--xy-accent));
+  outline-offset: 2px;
+}

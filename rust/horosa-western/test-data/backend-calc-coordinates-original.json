@@ -1,0 +1,671 @@
+{
+  "source": "Original WebCalcSrv methods executed in process; CherryPy/jsonpickle transport shim only; CalcController input normalization",
+  "referenceCommit": "55c75c5b088252fbd718afeffa6d5bcb59254a0c",
+  "sourceSha256": {
+    "astropy/websrv/webcalc.py": "ba3e6ffa3f730f386f381648613708840853f04295e13a54e7e1b25bc6d417c1",
+    "flatlib-ctrad2/flatlib/const.py": "c0caa5d10a9089f81a94da284d1bf3ff81874935bef1bdf18c86c12682bb3875",
+    "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java": "38d079ead197df4f2f59c49b701c8a70fd93b3a0c4f19796cee3bbc2e8257671",
+    "astrostudysrv/boundless/src/main/java/boundless/utility/ConvertUtility.java": "7f61d5ee0a14b31e57fbfbc4ded44013d568de8247ac53098d8c8264b629a7ae"
+  },
+  "swissVersion": "2.10.03",
+  "swissModuleSha256": "b2b3277b7fb4b96b2ada7207b1362becbc9a4653903ba92878999558cce23b9e",
+  "cases": [
+    {
+      "kind": "azimuth",
+      "name": "ecliptic-default",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0.0,
+        "temp": 20.0,
+        "press": 1000.0,
+        "coordLat": 12.0,
+        "coordLon": 120.0,
+        "coordType": 0
+      },
+      "expected": {
+        "azimuth": 245.40580052570638,
+        "altitudeTrue": 20.969173550323195,
+        "altitudeAppa": 21.00947681596213
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "equatorial",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": 12,
+        "coordLon": 120,
+        "coordType": 1
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0.0,
+        "temp": 20.0,
+        "press": 1000.0,
+        "coordLat": 12.0,
+        "coordLon": 120.0,
+        "coordType": 1
+      },
+      "expected": {
+        "azimuth": 265.02184789105956,
+        "altitudeTrue": 12.882799519111542,
+        "altitudeAppa": 12.948806442023189
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "nonzero-flag-equatorial",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": 12,
+        "coordLon": 120,
+        "coordType": 2
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0.0,
+        "temp": 20.0,
+        "press": 1000.0,
+        "coordLat": 12.0,
+        "coordLon": 120.0,
+        "coordType": 2
+      },
+      "expected": {
+        "azimuth": 265.02184789105956,
+        "altitudeTrue": 12.882799519111542,
+        "altitudeAppa": 12.948806442023189
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "strings-and-fractional-flag",
+      "request": {
+        "jdn": "2451545.0",
+        "lat": "39.9",
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": 12,
+        "coordLon": 120,
+        "coordType": "1.9"
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0.0,
+        "temp": 20.0,
+        "press": 1000.0,
+        "coordLat": 12.0,
+        "coordLon": 120.0,
+        "coordType": 1
+      },
+      "expected": {
+        "azimuth": 265.02184789105956,
+        "altitudeTrue": 12.882799519111542,
+        "altitudeAppa": 12.948806442023189
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "default-invalid-flag",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": 12,
+        "coordLon": 120,
+        "coordType": "unknown"
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0.0,
+        "temp": 20.0,
+        "press": 1000.0,
+        "coordLat": 12.0,
+        "coordLon": 120.0,
+        "coordType": 0
+      },
+      "expected": {
+        "azimuth": 245.40580052570638,
+        "altitudeTrue": 20.969173550323195,
+        "altitudeAppa": 21.00947681596213
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "wrapped-flag",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": 12,
+        "coordLon": 120,
+        "coordType": "4294967296"
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0.0,
+        "temp": 20.0,
+        "press": 1000.0,
+        "coordLat": 12.0,
+        "coordLon": 120.0,
+        "coordType": 0
+      },
+      "expected": {
+        "azimuth": 245.40580052570638,
+        "altitudeTrue": 20.969173550323195,
+        "altitudeAppa": 21.00947681596213
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "scientific-wrapped-flag",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": 12,
+        "coordLon": 120,
+        "coordType": "4.294967296e9"
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0.0,
+        "temp": 20.0,
+        "press": 1000.0,
+        "coordLat": 12.0,
+        "coordLon": 120.0,
+        "coordType": 0
+      },
+      "expected": {
+        "azimuth": 245.40580052570638,
+        "altitudeTrue": 20.969173550323195,
+        "altitudeAppa": 21.00947681596213
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "zero-pressure-sea-level",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0,
+        "temp": 0,
+        "press": 0,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 0.0,
+        "temp": 0.0,
+        "press": 0.0,
+        "coordLat": 12.0,
+        "coordLon": 120.0,
+        "coordType": 0
+      },
+      "expected": {
+        "azimuth": 245.40580052570638,
+        "altitudeTrue": 20.969173550323195,
+        "altitudeAppa": 21.01285924785285
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "zero-pressure-high-altitude",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 2500,
+        "temp": -10,
+        "press": 0,
+        "coordLat": 12,
+        "coordLon": 120
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 39.9,
+        "lon": 116.4,
+        "height": 2500.0,
+        "temp": -10.0,
+        "press": 0.0,
+        "coordLat": 12.0,
+        "coordLon": 120.0,
+        "coordType": 0
+      },
+      "expected": {
+        "azimuth": 245.40580052570638,
+        "altitudeTrue": 20.969173550323195,
+        "altitudeAppa": 21.00151370854591
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "at-horizon",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 0,
+        "lon": 0,
+        "height": 0,
+        "temp": 10,
+        "press": 1013.25,
+        "coordLat": 0,
+        "coordLon": 190.457072438026,
+        "coordType": 1
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 0.0,
+        "lon": 0.0,
+        "height": 0.0,
+        "temp": 10.0,
+        "press": 1013.25,
+        "coordLat": 0.0,
+        "coordLon": 190.457072438026,
+        "coordType": 1
+      },
+      "expected": {
+        "azimuth": 90.0,
+        "altitudeTrue": -7.016709298534876e-15,
+        "altitudeAppa": 0.48313158873894757
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "below-horizon",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 0,
+        "lon": 0,
+        "height": 0,
+        "temp": 10,
+        "press": 1013.25,
+        "coordLat": 0,
+        "coordLon": 189.457072438026,
+        "coordType": 1
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 0.0,
+        "lon": 0.0,
+        "height": 0.0,
+        "temp": 10.0,
+        "press": 1013.25,
+        "coordLat": 0.0,
+        "coordLon": 189.457072438026,
+        "coordType": 1
+      },
+      "expected": {
+        "azimuth": 90.0,
+        "altitudeTrue": -0.9999999999999959,
+        "altitudeAppa": -0.9999999999999959
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "at-horizon-mountain",
+      "request": {
+        "jdn": 2451545.0,
+        "lat": 0,
+        "lon": 0,
+        "height": 2500,
+        "temp": -10,
+        "press": 0,
+        "coordLat": 0,
+        "coordLon": 190.457072438026,
+        "coordType": 1
+      },
+      "forwardedToPython": {
+        "jdn": 2451545.0,
+        "lat": 0.0,
+        "lon": 0.0,
+        "height": 2500.0,
+        "temp": -10.0,
+        "press": 0.0,
+        "coordLat": 0.0,
+        "coordLon": 190.457072438026,
+        "coordType": 1
+      },
+      "expected": {
+        "azimuth": 90.0,
+        "altitudeTrue": -7.016709298534876e-15,
+        "altitudeAppa": 0.39939540400848106
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "explicit-atmosphere",
+      "request": {
+        "jdn": 2460310.75,
+        "lat": 40.7128,
+        "lon": -74.006,
+        "height": 30,
+        "temp": -5,
+        "press": 800,
+        "coordLat": -20,
+        "coordLon": 15,
+        "coordType": 1
+      },
+      "forwardedToPython": {
+        "jdn": 2460310.75,
+        "lat": 40.7128,
+        "lon": -74.006,
+        "height": 30.0,
+        "temp": -5.0,
+        "press": 800.0,
+        "coordLat": -20.0,
+        "coordLon": 15.0,
+        "coordType": 1
+      },
+      "expected": {
+        "azimuth": 81.46878446309483,
+        "altitudeTrue": -21.332135081393027,
+        "altitudeAppa": -21.332135081393027
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "southern-high-latitude",
+      "request": {
+        "jdn": 2415020.5,
+        "lat": -70,
+        "lon": 151.2,
+        "height": 15,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": -38.4,
+        "coordLon": 325.2
+      },
+      "forwardedToPython": {
+        "jdn": 2415020.5,
+        "lat": -70.0,
+        "lon": 151.2,
+        "height": 15.0,
+        "temp": 20.0,
+        "press": 1000.0,
+        "coordLat": -38.4,
+        "coordLon": 325.2,
+        "coordType": 0
+      },
+      "expected": {
+        "azimuth": 294.63238386801345,
+        "altitudeTrue": 43.26430724626707,
+        "altitudeAppa": 43.28076287183179
+      }
+    },
+    {
+      "kind": "azimuth",
+      "name": "historical-unwrapped-coordinates",
+      "request": {
+        "jdn": 1612033.5833333335,
+        "lat": 91,
+        "lon": 200,
+        "height": 0,
+        "temp": 20,
+        "press": 1000,
+        "coordLat": 20,
+        "coordLon": -15
+      },
+      "forwardedToPython": {
+        "jdn": 1612033.5833333335,
+        "lat": 91.0,
+        "lon": 200.0,
+        "height": 0.0,
+        "temp": 20.0,
+        "press": 1000.0,
+        "coordLat": 20.0,
+        "coordLon": -15.0,
+        "coordType": 0
+      },
+      "expected": {
+        "azimuth": 170.18231115842121,
+        "altitudeTrue": 13.413336360994892,
+        "altitudeAppa": 13.476805549450196
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "ecliptic-default",
+      "request": {
+        "lon": 120,
+        "lat": 12
+      },
+      "forwardedToPython": {
+        "lat": 12.0,
+        "lon": 120.0,
+        "type": -1
+      },
+      "expected": {
+        "lon": 125.15395145602747,
+        "lat": 31.851610023100402
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "equatorial-to-ecliptic",
+      "request": {
+        "lon": 120,
+        "lat": 12,
+        "type": 1
+      },
+      "forwardedToPython": {
+        "lat": 12.0,
+        "lon": 120.0,
+        "type": 1
+      },
+      "expected": {
+        "lon": 119.62932918385744,
+        "lat": -8.407509565704515
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "other-type-equatorial-to-ecliptic",
+      "request": {
+        "lon": 120,
+        "lat": 12,
+        "type": 0
+      },
+      "forwardedToPython": {
+        "lat": 12.0,
+        "lon": 120.0,
+        "type": 0
+      },
+      "expected": {
+        "lon": 119.62932918385744,
+        "lat": -8.407509565704515
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "fractional-string-ecliptic",
+      "request": {
+        "lon": "330.25",
+        "lat": "-32.75",
+        "type": "-1.9"
+      },
+      "forwardedToPython": {
+        "lat": -32.75,
+        "lon": 330.25,
+        "type": -1
+      },
+      "expected": {
+        "lon": 347.06507460907784,
+        "lat": -41.47886622125695
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "invalid-type-default",
+      "request": {
+        "lon": 42.5,
+        "lat": -27,
+        "type": "unknown"
+      },
+      "forwardedToPython": {
+        "lat": -27.0,
+        "lon": 42.5,
+        "type": -1
+      },
+      "expected": {
+        "lon": 48.12816026685944,
+        "lat": -10.19943366482789
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "wrapped-negative-flag",
+      "request": {
+        "lon": 42.5,
+        "lat": -27,
+        "type": "4294967295"
+      },
+      "forwardedToPython": {
+        "lat": -27.0,
+        "lon": 42.5,
+        "type": -1
+      },
+      "expected": {
+        "lon": 48.12816026685944,
+        "lat": -10.19943366482789
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "large-decimal-negative-flag",
+      "request": {
+        "lon": 42.5,
+        "lat": -27,
+        "type": "999999999999999999999999999999999999999999999999"
+      },
+      "forwardedToPython": {
+        "lat": -27.0,
+        "lon": 42.5,
+        "type": -1
+      },
+      "expected": {
+        "lon": 48.12816026685944,
+        "lat": -10.19943366482789
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "hex-negative-flag",
+      "request": {
+        "lon": 42.5,
+        "lat": -27,
+        "type": "0xffffffff"
+      },
+      "forwardedToPython": {
+        "lat": -27.0,
+        "lon": 42.5,
+        "type": -1
+      },
+      "expected": {
+        "lon": 48.12816026685944,
+        "lat": -10.19943366482789
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "boolean-flag",
+      "request": {
+        "lon": 42.5,
+        "lat": -27,
+        "type": true
+      },
+      "forwardedToPython": {
+        "lat": -27.0,
+        "lon": 42.5,
+        "type": 1
+      },
+      "expected": {
+        "lon": 29.501398507770038,
+        "lat": -40.993757582950245
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "unwrapped-negative-longitude",
+      "request": {
+        "lon": -15,
+        "lat": 90,
+        "type": 1
+      },
+      "forwardedToPython": {
+        "lat": 90.0,
+        "lon": -15.0,
+        "type": 1
+      },
+      "expected": {
+        "lon": 90.0,
+        "lat": 66.56
+      }
+    },
+    {
+      "kind": "cotrans",
+      "name": "pole-and-wrap",
+      "request": {
+        "lon": 720,
+        "lat": -90,
+        "type": -1
+      },
+      "forwardedToPython": {
+        "lat": -90.0,
+        "lon": 720.0,
+        "type": -1
+      },
+      "expected": {
+        "lon": 90.0,
+        "lat": -66.56
+      }
+    }
+  ]
+}

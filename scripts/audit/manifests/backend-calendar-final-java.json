@@ -1,0 +1,757 @@
+{
+  "version": 1,
+  "scope": "All 24 original calendar inputs mapped through the existing common module argument schema to the actual Java /calendar/month. Direct Java final response, not retired BFF; original raw bytes retained. No service/cache changes.",
+  "inputs": {
+    "rust/server-rs/tests/goldens/calendar.json.gz": "f94dd23e08d5b0196803012f3243f637890a03c5ab24a547ea023b02b1ff39c6"
+  },
+  "mapperSources": {
+    "backend/cloud-node/src/catalog/arguments.ts": "ec2b7723186e6ccdfcb366fcc594c6198f9349bbdaae153dee23f68b13e1a6b3",
+    "scripts/audit/record-contract-base-current-source.py": "375d1886e1aa6be19b7e9decb92c1994fc6754067bce577296e7275ebd17a612"
+  },
+  "cases": [
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b01",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "1990-01-01",
+        "time": "12:00:00",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b01",
+        "params": {
+          "date": "1990-01-01",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b02",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "1990-05-18",
+        "time": "16:30:25",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": false,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b02",
+        "params": {
+          "date": "1990-05-18",
+          "time": "16:30:25",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "female",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b03",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "1984-02-04",
+        "time": "23:30:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b03",
+        "params": {
+          "date": "1984-02-04",
+          "time": "23:30:00",
+          "zone": "+08:00",
+          "latitude": 31.2,
+          "longitude": 121.5,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b04",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "1949-10-01",
+        "time": "15:00:00",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": false,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b04",
+        "params": {
+          "date": "1949-10-01",
+          "time": "15:00:00",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "female",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b05",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2000-02-29",
+        "time": "00:15:00",
+        "zone": "+08:00",
+        "lat": "22n18",
+        "lon": "114e12",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b05",
+        "params": {
+          "date": "2000-02-29",
+          "time": "00:15:00",
+          "zone": "+08:00",
+          "latitude": 22.3,
+          "longitude": 114.2,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b06",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "1976-07-28",
+        "time": "03:42:00",
+        "zone": "+08:00",
+        "lat": "39n36",
+        "lon": "118e12",
+        "gender": false,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b06",
+        "params": {
+          "date": "1976-07-28",
+          "time": "03:42:00",
+          "zone": "+08:00",
+          "latitude": 39.6,
+          "longitude": 118.2,
+          "gender": "female",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b07",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2008-08-08",
+        "time": "20:08:00",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b07",
+        "params": {
+          "date": "2008-08-08",
+          "time": "20:08:00",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b08",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-06-21",
+        "time": "05:51:00",
+        "zone": "+10:00",
+        "lat": "33s52",
+        "lon": "151e13",
+        "gender": false,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b08",
+        "params": {
+          "date": "2024-06-21",
+          "time": "05:51:00",
+          "zone": "+10:00",
+          "latitude": -33.87,
+          "longitude": 151.21,
+          "gender": "female",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b09",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "1969-07-20",
+        "time": "20:17:00",
+        "zone": "-05:00",
+        "lat": "40n43",
+        "lon": "74w00",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b09",
+        "params": {
+          "date": "1969-07-20",
+          "time": "20:17:00",
+          "zone": "-05:00",
+          "latitude": 40.71,
+          "longitude": -74.0,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b10",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "1912-02-12",
+        "time": "11:00:00",
+        "zone": "+00:00",
+        "lat": "51n30",
+        "lon": "0w08",
+        "gender": false,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b10",
+        "params": {
+          "date": "1912-02-12",
+          "time": "11:00:00",
+          "zone": "+00:00",
+          "latitude": 51.5,
+          "longitude": -0.13,
+          "gender": "female",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b11",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2026-10-19",
+        "time": "09:45:30",
+        "zone": "+08:00",
+        "lat": "30n36",
+        "lon": "104e06",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b11",
+        "params": {
+          "date": "2026-10-19",
+          "time": "09:45:30",
+          "zone": "+08:00",
+          "latitude": 30.6,
+          "longitude": 104.1,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b12",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "1955-12-22",
+        "time": "23:59:59",
+        "zone": "+08:00",
+        "lat": "45n48",
+        "lon": "126e36",
+        "gender": false,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b12",
+        "params": {
+          "date": "1955-12-22",
+          "time": "23:59:59",
+          "zone": "+08:00",
+          "latitude": 45.8,
+          "longitude": 126.6,
+          "gender": "female",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b13",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-02-04",
+        "time": "16:26:00",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b13",
+        "params": {
+          "date": "2024-02-04",
+          "time": "16:26:00",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b14",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-02-04",
+        "time": "16:28:00",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b14",
+        "params": {
+          "date": "2024-02-04",
+          "time": "16:28:00",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b15",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-12-21",
+        "time": "17:19:00",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b15",
+        "params": {
+          "date": "2024-12-21",
+          "time": "17:19:00",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b16",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-12-21",
+        "time": "17:21:00",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b16",
+        "params": {
+          "date": "2024-12-21",
+          "time": "17:21:00",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b17",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2023-03-22",
+        "time": "12:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": false,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b17",
+        "params": {
+          "date": "2023-03-22",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "latitude": 31.2,
+          "longitude": 121.5,
+          "gender": "female",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b18",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2020-05-23",
+        "time": "12:00:00",
+        "zone": "+08:00",
+        "lat": "22n18",
+        "lon": "114e12",
+        "gender": false,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b18",
+        "params": {
+          "date": "2020-05-23",
+          "time": "12:00:00",
+          "zone": "+08:00",
+          "latitude": 22.3,
+          "longitude": 114.2,
+          "gender": "female",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b19",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-12-31",
+        "time": "23:59:59",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b19",
+        "params": {
+          "date": "2024-12-31",
+          "time": "23:59:59",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b20",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2025-01-01",
+        "time": "00:00:00",
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b20",
+        "params": {
+          "date": "2025-01-01",
+          "time": "00:00:00",
+          "zone": "+08:00",
+          "latitude": 39.9,
+          "longitude": 116.4,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b21",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-06-21",
+        "time": "12:00:00",
+        "zone": "-03:00",
+        "lat": "54s48",
+        "lon": "68w18",
+        "gender": false,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b21",
+        "params": {
+          "date": "2024-06-21",
+          "time": "12:00:00",
+          "zone": "-03:00",
+          "latitude": -54.8,
+          "longitude": -68.3,
+          "gender": "female",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b22",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-06-21",
+        "time": "12:00:00",
+        "zone": "+01:00",
+        "lat": "69n39",
+        "lon": "25e00",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b22",
+        "params": {
+          "date": "2024-06-21",
+          "time": "12:00:00",
+          "zone": "+01:00",
+          "latitude": 69.65,
+          "longitude": 25.0,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b23",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-12-21",
+        "time": "12:00:00",
+        "zone": "+01:00",
+        "lat": "69n39",
+        "lon": "25e00",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b23",
+        "params": {
+          "date": "2024-12-21",
+          "time": "12:00:00",
+          "zone": "+01:00",
+          "latitude": 69.65,
+          "longitude": 25.0,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    },
+    {
+      "suite": "calendar-original-input-to-java",
+      "kind": "calendar",
+      "id": "b24",
+      "endpoint": "/calendar/month",
+      "request": {
+        "date": "2024-06-21",
+        "time": "12:00:00",
+        "zone": "-07:00",
+        "lat": "37n46",
+        "lon": "122w25",
+        "gender": true,
+        "hsys": 0,
+        "zodiacal": 0,
+        "ad": 1
+      },
+      "original": {
+        "kind": "calendar",
+        "name": "golden-calendar-b24",
+        "params": {
+          "date": "2024-06-21",
+          "time": "12:00:00",
+          "zone": "-07:00",
+          "latitude": 37.77,
+          "longitude": -122.42,
+          "gender": "male",
+          "hsys": 0,
+          "zodiacal": 0
+        }
+      }
+    }
+  ]
+}

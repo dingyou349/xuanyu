@@ -1,0 +1,55 @@
+@reference "../../styles/tailwind.css";
+
+.aux-lab-option-grid {
+  @apply grid gap-2 empty:hidden;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+.aux-lab-switch { @apply items-center justify-between self-end; }
+
+.aux-lab-pair.xy-workbench {
+  --xy-workbench-chart-columns: minmax(0, 2fr) minmax(260px, 1fr);
+}
+
+.aux-zodiac-figure { width: 100%; max-width: 740px; margin: 0 auto; }
+.aux-zodiac-ring { display: block; width: 100%; height: auto; color: var(--xy-text); }
+.aux-zodiac-ring text { fill: var(--xy-text); pointer-events: none; }
+.aux-zodiac-band { fill: var(--xy-accent-soft); stroke: var(--xy-border-strong); stroke-width: 0.8; }
+.aux-zodiac-tropical-band { fill: var(--xy-surface-sunken); stroke: var(--xy-border-strong); stroke-width: 0.6; }
+.aux-zodiac-rule { fill: none; stroke: var(--xy-border-strong); stroke-width: 1; }
+.aux-zodiac-body line { stroke: var(--xy-text); stroke-width: 1.6; }
+.aux-zodiac-body .aux-zodiac-leader { stroke: var(--xy-text-muted); stroke-width: 0.7; }
+.aux-zodiac-body { cursor: pointer; outline: none; }
+.aux-zodiac-hit { fill: var(--xy-surface); fill-opacity: 0.01; stroke: var(--xy-accent); stroke-opacity: 0; stroke-width: 2; }
+.aux-zodiac-body:is(:focus,:hover) .aux-zodiac-hit { fill-opacity: 1; stroke-opacity: 1; }
+.aux-zodiac-segment { outline: none; }
+.aux-zodiac-segment:is(:focus,:hover) path { stroke: var(--xy-accent); stroke-width: 2; }
+.aux-zodiac-gc { stroke: var(--xy-accent); stroke-width: 2.2; }
+.aux-zodiac-ring .aux-zodiac-center-note { fill: var(--xy-text-secondary); }
+.aux-zodiac-figure figcaption { min-height: 42px; margin: 8px 0; padding: 8px; color: var(--xy-text-secondary); font-size: 12px; text-align: center; }
+@media (forced-colors: active) {
+  .aux-zodiac-ring { forced-color-adjust: auto; }
+  .aux-zodiac-band, .aux-zodiac-tropical-band { fill: Canvas; stroke: CanvasText; }
+  .aux-zodiac-ring text { fill: CanvasText; }
+  .aux-zodiac-rule, .aux-zodiac-body line, .aux-zodiac-gc { stroke: CanvasText; }
+}
+.aux-lab-stack,
+.aux-lab-pane {
+  @apply grid min-w-0 content-start gap-2;
+  grid-auto-rows: max-content;
+}
+
+.aux-lab-pane {
+  @apply rounded-(--xy-radius-md) border border-xy-border bg-xy-surface p-2;
+}
+
+@media (min-width: 1024px) {
+  [data-workbench-height="fill"] .aux-zodiac-figure {
+    @apply grid h-full min-h-0;
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  [data-workbench-height="fill"] .aux-zodiac-ring {
+    @apply h-full min-h-0;
+  }
+}

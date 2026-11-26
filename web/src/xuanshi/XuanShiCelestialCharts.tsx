@@ -1,0 +1,178 @@
+import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ResultFeedback } from "@/components/shared/ResultFeedback";
+import { fetchDecadeOmens, formatCount, type DecadeOmensData } from "./dataService";
+import { gregYearShort } from "./xuanshiDate";
+import echarts, { type EChartsType } from "./echartsCore";
+
+export interface CelestialSummary {
+  total?: number;
+  with_year?: number;
+  has_crosswalk?: number;
+  in_chapter?: number;
+  by_dynasty?: [string, number][];
+  by_omen?: [string, number][];
+  by_history?: [string, number][];
+  by_source?: [string, number][];
+  by_decade?: [number, number][];
+  matrix_omens?: string[];
+  matrix_rows?: { macro: string; total: number; cells: { omen: string; n: number }[] }[];
+  max_cell?: number;
+  max_decade_n?: number;
+}
+
+export function CelestialHeatmap({ summary, dynasty, omen, onFilter }: {
+  summary: CelestialSummary;
+  dynasty: string;
+  omen: string;
+  onFilter: (filter: { dynasty: string; omen: string }) => void;
+}) {
+  const { matrix_rows: rows, matrix_omens: columns, max_cell: max = 1 } = summary;
+  const hintId = useId();
+  if (!rows?.length || !columns?.length) return null;
+  const title = "朝代 × 天象类 热图矩阵";
+  return (
+    <Card as="section" className="xuanshi-cel-panel" aria-label="朝代与天象热图">
+      <header className="xuanshi-cel-panel-head">
+        <h2 className="xuanshi-cel-heading">{title}</h2>
+        <span className="xuanshi-cel-heat-legend">
+          数量少 <span aria-hidden="true" /> 多
+        </span>
+      </header>
+      <p id={hintId} className="xuanshi-cel-note">
+        合计包含全部天象类。点选表格可筛选记录。<span className="xuanshi-cel-heat-scroll-hint">横向滑动查看更多。</span>
+      </p>
+      <Table aria-label={title} aria-describedby={hintId} density="compact" stickyHeader stickyFirstColumn
+        className="xuanshi-cel-heat-table" containerProps={{ className: "xuanshi-cel-heat-scroll" }}>
+        <TableHeader>
+          <TableRow>
+            <TableHead scope="col">朝代</TableHead>
+            {columns.map(name => (
+              <TableHead key={name} scope="col">
+                <Button type="button" variant="ghost" size="field" aria-pressed={omen === name}
+                  onClick={() => onFilter({ dynasty: "", omen: name })}>{name}</Button>
+              </TableHead>
+            ))}
+            <TableHead scope="col">合计</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map(row => (
+            <TableRow key={row.macro}>
+              <TableHead scope="row">
+                <Button type="button" variant="ghost" size="field" aria-pressed={dynasty === row.macro}
+                  onClick={() => onFilter({ dynasty: row.macro, omen: "" })}>{row.macro}</Button>
+              </TableHead>
+              {row.cells.map(cell => {
+                const label = [row.macro, cell.omen, formatCount(cell.n) + " 条"].join(" · ");
+                const strength = Math.sqrt(cell.n / Math.max(max, 1)) * 33 + (cell.n > 0 ? 5 : 0);
+                return (
+                  <TableCell key={cell.omen} data-heat-count={cell.n} style={{ "--xs-heat": strength + "%" } as CSSProperties}>
+                    {cell.n > 0 ? (
+                      <Button type="button" variant="ghost" size="field" title={label} aria-label={label}
+                        aria-pressed={dynasty === row.macro && omen === cell.omen}
+                        onClick={() => onFilter({ dynasty: row.macro, omen: cell.omen })}>{formatCount(cell.n)}</Button>
+                    ) : <span aria-label={label}>—</span>}
+                  </TableCell>
+                );
+              })}
+              <TableCell className="xuanshi-cel-heat-total">{formatCount(row.total)}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </Card>
+  );
+}
+
+// Ordinal chart colors remain distinct from the theme's text and interactive states.
+const SERIES_COLORS = ["#4d7560", "#b48a3c", "#8a7e6b", "#d99a6c", "#6c8a99", "#9a6c8a", "#6c9a73", "#a89060", "#7a8a6c"];
+
+export function CelestialDecadeChart() {
+  const [data, setData] = useState<DecadeOmensData | null>(null);
+  const [request, setRequest] = useState(0);
+  const [error, setError] = useState(false);
+  const elementRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetchDecadeOmens()
+      .then(result => { if (active) setData(result); })
+      .catch(() => { if (active) setError(true); });
+    return () => { active = false; };
+  }, [request]);
+
+  useEffect(() => {
+    const element = elementRef.current;
+    if (!element || !data?.decades?.length) return;
+    let chart: EChartsType | undefined;
+    const applyTheme = () => {
+      if (!chart) return;
+      const style = getComputedStyle(element);
+      const color = (token: string) => style.getPropertyValue(token).trim();
+      const text = color("--xy-text-secondary");
+      const border = color("--xy-border");
+      chart.setOption({
+        animation: false,
+        color: [color("--xy-danger"), ...SERIES_COLORS],
+        tooltip: {
+          trigger: "axis", axisPointer: { type: "shadow" },
+          backgroundColor: color("--xy-surface-raised"), borderColor: border,
+          textStyle: { color: color("--xy-text") }, confine: true,
+        },
+        legend: {
+          type: "scroll", bottom: 0, textStyle: { color: text, fontSize: 12 },
+          pageTextStyle: { color: text }, pageIconColor: color("--xy-accent"),
+        },
+        grid: { left: 49, right: 12, top: 14, bottom: 42 },
+        xAxis: {
+          type: "category", data: data.decades.map(year => gregYearShort(year)),
+          axisLabel: { color: text, fontSize: 12, hideOverlap: true },
+          axisLine: { lineStyle: { color: border } },
+        },
+        yAxis: {
+          type: "value", axisLabel: { color: text, fontSize: 12 },
+          splitLine: { lineStyle: { color: border } },
+        },
+        series: (data.series ?? []).map(series => ({
+          name: series.omen || series.name, type: "line", stack: "all", data: series.data,
+          areaStyle: { opacity: 0.5 }, smooth: 0.2, symbol: "none", emphasis: { focus: "series" },
+        })),
+      });
+    };
+    const resize = () => {
+      if (element.clientWidth === 0 || element.clientHeight === 0) return;
+      if (chart) chart.resize();
+      else {
+        chart = echarts.init(element, null, { renderer: "canvas" });
+        applyTheme();
+      }
+    };
+    resize();
+    const size = typeof ResizeObserver === "function" ? new ResizeObserver(resize) : null;
+    size?.observe(element);
+    const theme = new MutationObserver(applyTheme);
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ["data-horosa-appearance", "data-theme", "style"] });
+    return () => {
+      size?.disconnect();
+      theme.disconnect();
+      chart?.dispose();
+    };
+  }, [data]);
+
+  return (
+    <Card as="section" className="xuanshi-cel-panel">
+      <header className="xuanshi-cel-panel-head">
+        <h2 className="xuanshi-cel-heading">公历十年期 × 天象类 时序</h2>
+        <span className="xuanshi-cel-note">面积表示各十年期事件数</span>
+      </header>
+      {error ? <ResultFeedback error="时序图载入失败" action={<Button type="button" size="sm" variant="outline"
+          onClick={() => { setError(false); setRequest(value => value + 1); }}>重试</Button>} />
+        : !data ? <ResultFeedback compact loading loadingText="载入天象时序…" />
+        : data.decades?.length ? <div ref={elementRef} className="xuanshi-cel-area-chart" role="img" aria-label="各十年期天象记录数量堆叠图" />
+        : <ResultFeedback compact empty="暂无时序数据。" />}
+    </Card>
+  );
+}

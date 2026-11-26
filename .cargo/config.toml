@@ -1,0 +1,41 @@
+# 星历测试默认线程数。
+#
+# 瑞士星历不是线程安全的，EphemerisSession 持有一把进程级全局锁串行化所有星历调用。
+# 但在高并发（16 线程）或负载波动时，印度占星 oracle 测试（tests::
+# root_next_stage_india_coordinator_* / india_commands_route_*）仍会偶发
+# `houses/*/planets count` 断言不符（单跑必过）。根因疑与某条绕过会话锁的
+# 全局状态路径有关，尚未定位（见 docs/parity 台账"事故记录"）。
+#
+# 策略：
+# - 日常用 8 线程（约 5–6 分钟），偶发 1 个印度 oracle 失败时可重跑；
+# - 权威验证请用串行：cargo test --lib -- --test-threads=1
+#   （580 passed / 0 failed，约 24 分钟，已实测）。
+#
+# 临时覆盖：RUST_TEST_THREADS=16 cargo test --lib
+[env]
+RUST_TEST_THREADS = "8"
+# sccache 本地缓存上限（默认目录 %LOCALAPPDATA%\Mozilla\sccache）。
+SCCACHE_CACHE_SIZE = "5G"
+
+# Rust 服务和桌面客户端共用工作区的构建目录。
+[build]
+target-dir = "target"
+
+# 编译缓存（可选）：sccache 只缓存 Rust 编译，C 星历仍由 cc 单独构建。
+#
+# 2026-10-22 修正：原先无条件写死 rustc-wrapper = "sccache"，但 sccache 不是本仓库依赖，
+# 也不保证在 PATH（本机 ~/.cargo/bin 无 sccache.exe），会让**每一条** cargo 命令直接失败：
+#   error: could not execute process `sccache ...` (never executed)
+# 干净检出因此无法编译。需要缓存时请在用户级 ~/.cargo/config.toml 自开，或临时用
+# RUSTC_WRAPPER=sccache cargo ...。
+# rustc-wrapper = "sccache"
+
+[alias]
+xtask = "run --package xtask --"
+# 后端日常循环：固定只构建 service，避免 workspace/单包切换导致依赖 feature 集变化而反复重编。
+dev-build = "build"
+dev-check = "check"
+dev-run = "run -p horosa-service"
+# 全量验证（金标/所有 crate）：
+#   cargo check --workspace
+#   cargo test --workspace

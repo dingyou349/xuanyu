@@ -1,0 +1,328 @@
+{
+  "version": 1,
+  "generatedBy": "scripts/audit/cloud-spring-shape.mjs --write-baseline",
+  "counts": {
+    "total": 38,
+    "OK": 34,
+    "DIFF": 0,
+    "UNPARSED": 4,
+    "NOT_IMPLEMENTED": 0
+  },
+  "parse": {
+    "springParsed": 34,
+    "nodeParsed": 38,
+    "total": 38,
+    "unknownPaths": 9,
+    "rowsWithUnknown": 5,
+    "nestedGaps": 1,
+    "rowsWithNestedGaps": 1
+  },
+  "operations": {
+    "getAdminOrders": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postAdminOrdersByIdRefund": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postAdminProducts": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getAdminUsers": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "patchAdminUsersById": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getAiAnalyses": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postAiAnalyses": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "deleteAiAnalysesById": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getAiAnalysesById": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postAiPreview": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getAiStatus": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postAuthLogin": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postAuthLogout": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postAuthRefresh": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postAuthRegister": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getCharts": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postCharts": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "deleteChartsById": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getChartsById": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "patchChartsById": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postChartsCalculate": {
+      "status": "UNPARSED",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getChartsSummaries": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getHealth": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getMe": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getMeEntitlements": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getModules": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getOrders": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postOrders": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getOrdersById": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postOrdersByIdPay": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": [
+        "payload:node"
+      ]
+    },
+    "postOrdersByIdSync": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postPaymentsAlipayNotify": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postPaymentsWechatNotify": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getPcSourceRelease": {
+      "status": "UNPARSED",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postPcOperations": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postPredictNative": {
+      "status": "UNPARSED",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "postPredictPd": {
+      "status": "UNPARSED",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    },
+    "getProducts": {
+      "status": "OK",
+      "missingInNode": [],
+      "missingInSpring": [],
+      "nestedDiffs": [],
+      "kindDiffs": [],
+      "gaps": []
+    }
+  }
+}

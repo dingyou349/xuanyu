@@ -1,0 +1,13 @@
+[Unit]
+Description=Back up the Horosa Cloud PostgreSQL database
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=root
+WorkingDirectory=/opt/horosa
+EnvironmentFile=-/opt/horosa/backup-encrypted.env
+ExecStart=/usr/bin/python3 /opt/horosa/backup.py create
+TimeoutStartSec=2h
+UMask=0077

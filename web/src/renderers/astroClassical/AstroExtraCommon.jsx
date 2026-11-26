@@ -1,0 +1,269 @@
+/* [vendored-astro-classical] 星阙原版逐字移植（Windows Horosa-Web）
+ * 原版路径: components/astro/AstroExtraCommon.js
+ * 原版 sha256: 31b864975d8bff4b4ad671bd430da9cb81e0cdb48e956db355c4853ca9508c2b
+ * 归一化 7 处声明变更（import 路径 / require→import / JSX 扩展名），逐条见
+ *   web/tests/fixtures/astro-classical-original-source-oracle.json（meta.files["AstroExtraCommon.jsx"].normalizations）
+ * 正文与原版逐字一致；还原校验: web/tests/astro-classical-vendored-sha256.test.tsx
+ */// ── vendored-body-begin ──
+import { Table as SharedTable } from "@/components/ui/table";
+import React from 'react';
+import * as AstroText from './astroText';
+import { classicalBackendOverridesFromPlain } from './classicalChartGlobals';
+import * as AstroConst from './astroConst';
+import { buildMeaningTipByCategory } from './astroMeaningData';
+import { isMeaningEnabled, wrapWithMeaning } from './astroMeaningPopover';
+
+import { userAyanParamsFrom } from '../astroSettings/astroCustomAyanamsa';
+
+export function unwrapResult(data){
+	return data && data.Result ? data.Result : data;
+}
+
+// 字形 + 富「悬浮释义」弹窗（gated showAstroMeaning），供新推运技法与既有技法同步 hover 释义。
+export function symbolWithMeaning(id, showAstroMeaning, category = 'planet'){
+	return wrapWithMeaning(astroSymbol(id), isMeaningEnabled(showAstroMeaning), buildMeaningTipByCategory(category, id));
+}
+
+export function planetName(id){
+	return (AstroText.AstroMsg && AstroText.AstroMsg[id]) || (AstroText.AstroTxtMsg && AstroText.AstroTxtMsg[id]) || id || '-';
+}
+
+export const astroSymbolStyle = {
+	fontFamily: AstroConst.AstroFont,
+	fontSize: '1.1em',
+	lineHeight: 1,
+	display: 'inline-block',
+};
+
+function isGlyphCode(value){
+	if(value === undefined || value === null){
+		return false;
+	}
+	const text = `${value}`;
+	if(text.length !== 1){
+		return false;
+	}
+	return /^[A-Za-z0-9{}$]$/.test(text);
+}
+
+export function astroSymbol(id){
+	const glyph = (AstroText.AstroMsg && AstroText.AstroMsg[id]) || (isGlyphCode(id) ? `${id}` : '');
+	const title = (AstroText.AstroTxtMsg && AstroText.AstroTxtMsg[id]) || (AstroText.AstroMsgCN && AstroText.AstroMsgCN[id]) || `${id || ''}`;
+	if(!glyph){
+		return title || '-';
+	}
+	return <span style={astroSymbolStyle} title={title}>{glyph}</span>;
+}
+
+export function astroSymbolList(ids, separator = ' / '){
+	const items = ids || [];
+	if(!items.length){
+		return '-';
+	}
+	const parts = [];
+	items.forEach((id, idx)=>{
+		if(idx > 0){
+			parts.push(<span key={`sep-${idx}`}>{separator}</span>);
+		}
+		parts.push(<span key={`${id}-${idx}`}>{astroSymbol(id)}</span>);
+	});
+	return parts;
+}
+
+export function signName(id){
+	return (AstroText.AstroTxtMsg && AstroText.AstroTxtMsg[id]) || (AstroText.AstroMsg && AstroText.AstroMsg[id]) || id || '-';
+}
+
+export function fmtNum(value, digits = 2){
+	const num = Number(value);
+	if(!Number.isFinite(num)){
+		return '-';
+	}
+	return num.toFixed(digits);
+}
+
+export function fmtDegree(item){
+	if(!item){
+		return '-';
+	}
+	const sign = signName(item.sign);
+	const signlon = item.signlon !== undefined ? item.signlon : (Number(item.lon) % 30);
+	return `${sign} ${fmtNum(signlon, 2)}°`;
+}
+
+// [0d] 本命参数古典段(单源):7 个希腊化头键条件透传 + 二/四批 helper 段。
+// 推运/返照族 9 组件(SolarReturn/LunarReturn/Profection/GivenYear/Decennials/SolarArc/ZR/
+// PersianDirected/PlanetaryArc)的 genNatalParams 此前手写 4-6 基础键,古典键全丢——改界系/
+// 三分/宫头5°律/三态阈后这些盘与主盘口径静默分叉(三层断链之前端层)。统一 spread 本段;
+// 条件形与主盘 fieldsToParams 同口径(默认不下发=请求体/缓存键零回归)。
+// 判非默认写成「≠默认值」形(而非「==已知非默认值」枚举):后续档位扩容(如 sect 第三档)自动透传。
+// [WP-5a] 行运相位容许度全局默认源:推运族 asporb 初值改读全局仓 transitOrb(默认 1=历史现状
+// 零回归;用户在「星盘设置」改 2°/3°/5° 后,新开推运页初值随全局——请求仍发 asporb 键)。
+export function transitOrbDefault(){
+	try{
+		const { classicalGlobalValue } = require('./classicalChartGlobals');
+		const v = Number(classicalGlobalValue('transitOrb'));
+		return Number.isFinite(v) && v > 0 ? v : 1;
+	}catch(e){ return 1; }
+}
+
+export function natalClassicalParams(params){
+	const p = params || {};
+	return {
+		// [SURF-R4u] user 自定义岁差随行历元(照 chartParams 同款三元):此前推运族构参缺此段,
+		// 请求只带 siderealAyanamsa='user' 无 T0/Deg → 后端 user 档建立失败静默回落 Lahiri
+		// (perpredict._fill_user_ayan 内层回填也因外层未建档而空转=上一轮只修了半边)。
+		...((`${p.siderealAyanamsa}` === 'user')
+			? userAyanParamsFrom((k) => p[k])
+			: {}),
+		...(p.termsVariant ? { termsVariant: p.termsVariant } : {}),
+		...(p.geminiBoundEmended ? { geminiBoundEmended: 1 } : {}),
+		...((p.westNodeType && p.westNodeType !== 'mean') ? { westNodeType: p.westNodeType } : {}),
+		...((p.sectBuffer && p.sectBuffer !== 'geo') ? { sectBuffer: p.sectBuffer } : {}),
+		...((p.leoBoundFirst === 1 || p.leoBoundFirst === '1') ? { leoBoundFirst: 1 } : {}),
+		...((p.triplicity && p.triplicity !== 'Dorothean') ? { triplicity: p.triplicity } : {}),
+		...((p.lotReversal === 0 || p.lotReversal === '0') ? { lotReversal: 0 } : {}),
+		// [Q-175/T-115] 原 [挂载自检 F-17] 在这里补发 doubingSu28 / guolaoLifeMode,想让推运九页的
+		// 「七政命度点」与主页/挂载同源 —— 但 Java 两端的参数白名单(PredictiveController /
+		// AstroExtraController)都不收这两键,请求到了后端即被剥掉:发了四个月,结果一字未变,
+		// 只是把两个键掺进了请求体与缓存键。按「不发无效键」删除(产物零变化)。
+		// ⚠ F-17 记的那条分叉因此**并未**被修好:真要对齐得让 Java 白名单收这两键(那会改推运页产物),
+		// 属另案,勿把本处删除误读成「分叉已解决」。
+		...classicalBackendOverridesFromPlain(p),
+	};
+}
+
+export function chartParams(chartObj){
+	const params = chartObj && chartObj.params ? chartObj.params : {};
+	const birth = params.birth || '';
+	const parts = birth.split(' ');
+	return {
+		date: params.date || parts[0],
+		time: params.time || parts[1] || '12:00:00',
+		ad: params.ad || 1,
+		zone: params.zone || '+00:00',
+		lat: params.lat || '0n00',
+		lon: params.lon || '0e00',
+		hsys: params.hsys !== undefined ? params.hsys : 0,
+		zodiacal: params.zodiacal !== undefined ? params.zodiacal : 0,
+		siderealAyanamsa: params.siderealAyanamsa !== undefined ? params.siderealAyanamsa : '',
+		...((`${params.siderealAyanamsa}` === 'user')
+			? userAyanParamsFrom((k) => params[k])
+			: {}),
+		tradition: false,
+		predictive: false,
+		orbs: params.orbs,
+		orbScale: params.orbScale,
+		// 古典占星参数随本命盘透传:单源 natalClassicalParams(含二/四批九键),默认不下发=零回归。
+		...natalClassicalParams(params),
+	};
+}
+
+// 失败泊车(2026-07-12 实案 第二路径):load 失败时绝不把 key 记成「已完成」——那会让表(props 已新)
+// 与盘(state 旧)永久分叉且永不重试;但失败后立即无限重试又会死循环(didUpdate→load→catch→setState→didUpdate)。
+// 语义:失败记 (key, 时刻),同 key 在窗口期内不自动重试;新 key(改日期/换盘)立即放行;窗口期过后
+// 下一次更新自然重试;成功后 clear。宿主组件在 componentDidUpdate/ensureLoaded 的重载条件里并入 !loadParked。
+export const LOAD_RETRY_PARK_MS = 15000;
+export function parkLoadFailure(inst, key){ inst._loadFailKey = key; inst._loadFailAt = Date.now(); }
+export function clearLoadFailure(inst){ inst._loadFailKey = null; inst._loadFailAt = 0; }
+export function loadParked(inst, key){
+	return !!(key && inst._loadFailKey === key && inst._loadFailAt && (Date.now() - inst._loadFailAt) < LOAD_RETRY_PARK_MS);
+}
+
+export function chartRequestKey(chartObj, extra = ''){
+	if(!chartObj){
+		return '';
+	}
+	const params = chartObj.params || {};
+	const parts = [
+		params.birth || '',
+		params.date || '',
+		params.time || '',
+		params.zone || '',
+		params.lat || '',
+		params.lon || '',
+		params.hsys !== undefined ? params.hsys : '',
+		params.zodiacal !== undefined ? params.zodiacal : '',
+		params.siderealAyanamsa !== undefined ? params.siderealAyanamsa : '',
+		params.orbScale !== undefined ? params.orbScale : '',
+		params.orbs ? JSON.stringify(params.orbs) : '',
+		// 古典占星参数纳入缓存键:改三分/界/福点反转等后派生盘(调波/龙盘)须重取,不能命中旧缓存。
+		params.termsVariant || '',
+		params.triplicity || '',
+		(params.lotReversal === 0 || params.lotReversal === '0') ? '0' : '',
+		params.westNodeType === 'true' ? 'true' : '',
+		params.sectBuffer === 'ptolemy5' ? 'ptolemy5' : '',
+		(params.leoBoundFirst === 1 || params.leoBoundFirst === '1') ? '1' : '',
+		// [对标战役 0a] 缓存键此前只纳上面 6 键——连 geminiBoundEmended 都缺,二/四批 10 键+三开关全缺,
+		// 改燃烧上界/空亡口径等后辅盘(调波/龙盘/世俗)可能命中旧缓存返旧盘。修法=追加共享 helper 的
+		// JSON 段(默认态恒 '{}',老键序不变;未来新键进 helper 即自动进缓存键,不再逐键手补)。
+		(params.geminiBoundEmended === 1 || params.geminiBoundEmended === '1') ? 'g1' : '',
+		JSON.stringify(classicalBackendOverridesFromPlain(params)),
+		extra,
+	];
+	return parts.join('|');
+}
+
+export function paramsRequestKey(params){
+	if(!params){
+		return '';
+	}
+	try{
+		return JSON.stringify(params);
+	}catch(e){
+		return `${params}`;
+	}
+}
+
+// [观象统一] 星历附卡对齐七政金标(原中性灰蓝 rgba(148,163,184,.28)/8radius →
+//   主题金丝边 var(--horosa-border)/6radius/中性面 var(--horosa-surface-solid));
+//   为 21 处星历附加面板(辅盘谐波/龙盘/换置等)共享,一处齐平全族与全 App 卡一致。
+export const cardStyle = {
+	border: '1px solid var(--horosa-border, rgba(215, 173, 105, .16))',
+	borderRadius: 6,
+	padding: 12,
+	marginBottom: 12,
+	background: 'var(--horosa-surface-solid, rgba(255,255,255,.72))',
+};
+
+export const gridStyle = {
+	display: 'grid',
+	gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
+	gap: 8,
+};
+
+// rowStyle(row, idx)→style 与 rowRef(node, row, idx) 均为可选；不传时行为与旧版逐字一致。
+// 供「当前时刻高亮 + 锚点行定位」等场景按行注入样式/捕获 DOM 节点（如波斯向运应期长表）。
+// scrollX（可选）：宽表专用——外包横滚容器且表**不写 width:100%**。
+// 🔴 为什么必须两件一起做:原生 table 的 width:100% 在 auto layout 下压不到 min-content 以下,
+// 列一多就撑破容器,再撞上右栏的 overflow-x:hidden 就被直接裁字(埃及旬名录实测「Chenlacho…」
+// 被切、「旬位」列被压成逐字竖排)。缺省不传=旧行为逐字节不变(全站 41+ 处窄表靠 100% 撑满)。
+export function SmallTable({columns, rows, rowKey, rowStyle, rowRef, scrollX}){
+	const table = (
+		<SharedTable density="compact" containerProps={{role:"region",tabIndex:0,"aria-label":"数据表，可横向滚动"}} style={{width: scrollX ? "max-content" : "100%", minWidth: "100%", whiteSpace: scrollX ? "nowrap" : undefined}}>
+			<thead>
+				<tr>
+					{columns.map((col)=>(
+						<th key={col.key} style={{textAlign: 'left'}}>
+							{col.title}
+						</th>
+					))}
+				</tr>
+			</thead>
+			<tbody>
+				{(rows || []).map((row, idx)=>(
+					<tr key={rowKey ? rowKey(row, idx) : idx}
+						ref={rowRef ? (node)=>rowRef(node, row, idx) : undefined}
+						style={rowStyle ? rowStyle(row, idx) : undefined}>
+						{columns.map((col)=>(
+							<td key={col.key} >
+								{col.render ? col.render(row[col.key], row, idx) : row[col.key]}
+							</td>
+						))}
+					</tr>
+				))}
+			</tbody>
+		</SharedTable>
+	);
+	return table;
+}

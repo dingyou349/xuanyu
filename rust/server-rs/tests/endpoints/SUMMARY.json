@@ -1,0 +1,41 @@
+{
+ "coreFingerprint": "90269b7e14cece298898d9c408e8f687feba5ae0a9a0bc04cb055cc1936dbc30",
+ "generatedAt": "2026-10-22T19:31:13.696931+00:00",
+ "recordedInSeconds": 129.1,
+ "volatileKeys": [
+  "receivedAt",
+  "coreVersion",
+  "timingMs"
+ ],
+ "totalCases": 115,
+ "totalGzBytes": 2870249,
+ "endpoints": [
+  {
+   "endpoint": "pc-operations",
+   "cases": 39,
+   "status": {
+    "200": 39
+   },
+   "deterministic": true,
+   "gzBytes": 1335572
+  },
+  {
+   "endpoint": "predict-native",
+   "cases": 62,
+   "status": {
+    "200": 62
+   },
+   "deterministic": true,
+   "gzBytes": 1295450
+  },
+  {
+   "endpoint": "predict-pd",
+   "cases": 14,
+   "status": {
+    "200": 14
+   },
+   "deterministic": true,
+   "gzBytes": 239227
+  }
+ ]
+}

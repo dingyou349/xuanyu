@@ -1,0 +1,25 @@
+{
+  "techniques": [],
+  "celestial_terms": [],
+  "dynasty_terms": [],
+  "stories": [],
+  "daily_picks": [],
+  "top_figures": [],
+  "featured_events": [],
+  "featured_celestial": [],
+  "summary": {
+    "counts": {
+      "xuanxue_events": 0,
+      "celestial_events": 0,
+      "map_points": 0,
+      "figures_total": 0,
+      "stories_count": 0,
+      "techniques_count": 0,
+      "dynasties_count": 0,
+      "celestial_terms_count": 0,
+      "histories_count": 0
+    },
+    "events_by_tradition": {},
+    "histories": []
+  }
+}

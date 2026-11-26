@@ -1,0 +1,57 @@
+{
+  "sourcePath": "astrostudyui/src/components/astro/IndiaChart.js",
+  "sourceSha256": "8b39a005a2825394ab2a11bdc6fd242ba7746a60f070bb246e0907367af2fa85",
+  "targetPath": "web/src/ai/original/eastern/indiaSnapshot.ts",
+  "declarations": "\tconst SIGN_CN_S = { Aries: '白羊', Taurus: '金牛', Gemini: '双子', Cancer: '巨蟹', Leo: '狮子', Virgo: '处女', Libra: '天秤', Scorpio: '天蝎', Sagittarius: '射手', Capricorn: '摩羯', Aquarius: '水瓶', Pisces: '双鱼' };\r\n\tconst scS = (s)=>SIGN_CN_S[s] || s || '—';\r\n",
+  "earlyAnchor": "\tconst out = {};\r\n",
+  "lateAnchor": "\tconst arg = j.arudha && j.arudha.argala;\r\n",
+  "beforeSha256": "b2621bbf9a65035e5082806c942aff38cfe00cbd89210f7eb51e6a4e650ba78d",
+  "afterSha256": "b0e0512c2fa9942d07c7fece28adff938211cefae20d9c5e501828d30197aee4",
+  "layoutEdits": [
+    {
+      "from": "\tconst clean = (body || []).map((line)=>`${line || ''}`.trimEnd()).filter((line)=>line.trim());\r\n",
+      "to": "\t// Keep the 3.14 reference's single blank line between tables and prose.\n\tconst clean = (body || []).map((line)=>`${line || ''}`.trimEnd())\n\t\t.filter((line, i, arr)=>line.trim() || (i > 0 && arr[i - 1].trim()));\n\twhile(clean.length && !clean[0].trim()){ clean.shift(); }\n\twhile(clean.length && !clean[clean.length - 1].trim()){ clean.pop(); }\n"
+    },
+    {
+      "from": "\tconst starInfo = [\r\n\t\t...houseCusps,\r\n\t\t...starsAndPoints,\r\n\t\t...info,\r\n\t];\r\n",
+      "to": "\tconst starInfo = [houseCusps, starsAndPoints, info].filter((part)=>part.length)\n\t\t.reduce((acc, part)=>(acc.length ? [...acc, '', ...part] : [...part]), []);\n"
+    },
+    {
+      "from": "function buildIndiaSnapshotText(chartObj, fields, chartnum, hook){\r\n",
+      "to": "function buildIndiaSnapshotText(chartObj, fields, chartnum, hook, referenceInfo = false){\n"
+    },
+    {
+      "from": "\tconst info = (sections['信息'] || []).map((line)=>\r\n",
+      "to": "\tconst info = referenceInfo ? (sections['信息'] || []) : (sections['信息'] || []).map((line)=>\n"
+    }
+  ],
+  "gocharaEdits": {
+    "commit": "70938ac5",
+    "operations": [
+      {
+        "from": "",
+        "to": "import { gocharaAvText, gocharaGood, gocharaVedhaBlocker } from '../../../platform/india/indiaGochara';\n"
+      },
+      {
+        "from": "",
+        "to": "\tconst gocharaVerdict = (row, suffix = '位')=>`${gocharaGood(row) ? '吉' : '凶'}${suffix}`;\n\tconst vedhaLabel = (row, before = '(', after = ')')=>{\n\t\tconst blocker = gocharaVedhaBlocker(row);\n\t\treturn blocker ? `${before}被${blocker}Vedha遮${after}` : '';\n\t};\n"
+      },
+      {
+        "from": "\t\t\tconst av = it.av && it.av.savBindu !== undefined ? `SAV${it.av.savBindu}/BAV${it.av.bavBindu}` : '';\r\n\t\t\treturn [`${it.planetLabel || it.planet}`, `${it.signLabel || ''} 从月第${it.house}宫`, `${(it.good || it.auspicious) ? '吉' : '凶'}${it.effective === false ? '(Vedha遮)' : ''}`, av];\r\n",
+        "to": "\t\t\treturn [`${it.planetLabel || it.planet}`, `${it.signLabel || ''} 从月第${it.house}宫`, `${gocharaVerdict(it, '')}${vedhaLabel(it)}`, gocharaAvText(it.av)];\n"
+      },
+      {
+        "from": "\t\tout['行运 Gochara（从命）'] = gfmTable(['星曜', '从命宫', '吉凶'], gocL.map((it)=>[`${it.planetLabel || it.label || it.planet}`, `从命第${it.house}宫`, `${(it.good || it.auspicious) ? '吉位' : '凶位'}${it.effective === false ? '(Vedha遮)' : ''}`]));\r\n",
+        "to": "\t\tout['行运 Gochara（从命）'] = gfmTable(['星曜', '从命宫', '吉凶'], gocL.map((it)=>[`${it.planetLabel || it.label || it.planet}`, `从命第${it.house}宫`, `${gocharaVerdict(it)}${vedhaLabel(it)}`]));\n"
+      },
+      {
+        "from": "\t\tout['行运 Gochara（从日）'] = gfmTable(['星曜', '从日宫', '吉凶'], gocS.map((it)=>[`${it.planetLabel || it.label || it.planet}`, `从日第${it.house}宫`, `${(it.good || it.auspicious) ? '吉位' : '凶位'}${it.effective === false ? '(Vedha遮)' : ''}`]));\r\n",
+        "to": "\t\tout['行运 Gochara（从日）'] = gfmTable(['星曜', '从日宫', '吉凶'], gocS.map((it)=>[`${it.planetLabel || it.label || it.planet}`, `从日第${it.house}宫`, `${gocharaVerdict(it)}${vedhaLabel(it)}`]));\n"
+      },
+      {
+        "from": "\t\tconst tfm = (t)=>(t ? `（从月第${t.house}宫·${(t.good || t.auspicious) ? '吉位' : '凶位'}${t.effective === false ? '·Vedha遮' : ''}）` : '');\r\n",
+        "to": "\t\tconst tfm = (t)=>(t ? `（从月第${t.house}宫·${gocharaVerdict(t)}${vedhaLabel(t, '·', '')}）` : '');\n"
+      }
+    ]
+  }
+}

@@ -1,0 +1,149 @@
+.tools/
+.runtime/
+.data/
+artifacts/
+.superpowers/
+node_modules/
+dist/
+target/
+# The offline catalogue build replaces these two local assets in place.
+/web/public/astrodata/controls.js
+/web/public/astrodata/controls.css
+# Isolated Cargo target directories are local build caches as well.
+/target-*/
+.gradle/
+.hvigor/
+oh_modules/
+build/
+# PC build tooling is source; keep the new in-memory transform visible to Git.
+!/pc-ui/build/
+/pc-ui/build/*
+!/pc-ui/build/accessibilityLabels.mjs
+!/pc-ui/build/compileChunk.mjs
+!/pc-ui/build/directWebIntegration.mjs
+!/pc-ui/build/mainDocumentStyles.mjs
+!/pc-ui/build/react19Lifecycle.mjs
+!/pc-ui/build/sourceCorrections.mjs
+local.properties
+.env
+.env.local
+.env.*.local
+*.log
+__pycache__/
+.pytest_cache/
+*.pyc
+*.keystore
+*.jks
+*.p12
+*.p7b
+*.cer
+.idea/
+.claude/
+.vscode/
+.horosa-cache/
+.vite/
+/data/
+!web/src/data/
+web/scratch/
+# Generated verification reports are local-only (they land in .artifacts/).
+/.artifacts/
+# 2026-10-22 修正：/docs/ 曾被整体忽略，导致 11 篇 M0–M3 架构说明与设计稿未入库；
+# 文档目录一律入库，仅机器生成的对拍产物留在 .artifacts/。
+# 本地临时探针输出与 vitest 报告同样不入库。
+/.tmp_*
+/.vitest-report.json
+# 工作区成员的独立 Cargo.lock 是本地误跑产物，以根 Cargo.lock 为准。
+/rust/horosa-core/Cargo.lock
+# Test run JSON output belongs in local-only generated directories.
+**/test-results/**/*.json
+**/test-output/**/*.json
+**/__test_generated__/**/*.json
+**/*.test-generated.json
+**/*-test-results.json
+web/tests/generated/**/*.json
+web/src-tauri/test-data/generated/**/*.json
+# Newly generated Golden JSON stays local. Frozen already-tracked source
+# fixture inputs are not silently deleted (they are used by Rust include_str!).
+/web/src-tauri/test-data/*.json
+/web/tests/fixtures/*.json
+# Source normalization metadata is required by the shadcn compatibility tests.
+!/web/tests/fixtures/shadcn-source-overrides.json
+# Reversible UI-only source adaptations are required by source parity tests.
+!/web/tests/fixtures/ui-sharing-source-adaptations.json
+# Exact source adaptation metadata is an input to provenance tests.
+!/web/tests/fixtures/calendar-civil-source-adaptations.json
+!/web/tests/fixtures/liqi-display-source-adaptations.json
+!/web/tests/fixtures/project-display-source-adaptations.json
+!/web/tests/fixtures/relative-dial-v315-source.json
+!/web/tests/fixtures/ai-india-germany-v315-snapshot-delta.json
+!/web/tests/fixtures/zeri-owned-source-adaptations.json
+# Frozen inputs imported directly by v3.12 parity tests.
+!/web/tests/fixtures/ai-india-natal-synthetic.json
+!/web/tests/fixtures/ai-india-mount-v3132-oracle.json
+!/web/tests/fixtures/ai-ziwei-mount-v313-oracle.json
+!/web/tests/fixtures/ai-ziwei-java-compat-v313.json
+!/web/tests/fixtures/ai-ziwei-java-raw-v313.json
+!/web/tests/fixtures/ai-bazi-mount-v313-oracle.json
+!/web/tests/fixtures/ai-bazi-samechart-reference.json
+!/web/tests/fixtures/ai-ziwei-samechart-reference.json
+!/web/tests/fixtures/ai-canping-samechart-reference.json
+!/web/tests/fixtures/ai-heluo-samechart-reference.json
+!/web/tests/fixtures/ai-zhengchuan-samechart-reference.json
+!/web/tests/fixtures/ai-yizhangjing-samechart-reference.json
+!/web/tests/fixtures/ai-xianqin-samechart-reference.json
+!/web/tests/fixtures/ai-cetian-samechart-reference.json
+!/web/tests/fixtures/ai-guolao-full-chart-synthetic.json
+!/web/tests/fixtures/ai-guolao-sidereal-chart-synthetic.json
+!/web/tests/fixtures/ai-guolao-mount-v313-oracle.json
+!/web/tests/fixtures/ai-guolao-weak-solid-v3132-oracle.json
+!/web/tests/fixtures/ai-guolao-masters-v3132-oracle.json
+!/web/tests/fixtures/ai-guolao-limit-v3132-oracle.json
+!/web/tests/fixtures/ai-guolao-yearstars-v3132-oracle.json
+!/web/tests/fixtures/ai-guolao-patterns-v3132-oracle.json
+!/web/tests/fixtures/civil-calendar-v312.json
+!/web/tests/fixtures/ai-balbillus-v312-oracle.json
+!/web/tests/fixtures/ai-balbillus-v313-oracle.json
+!/web/tests/fixtures/ai-suzhan-mount-v313-oracle.json
+!/web/tests/fixtures/ai-canping-mount-v313-oracle.json
+!/web/tests/fixtures/ai-heluo-mount-v313-oracle.json
+!/web/tests/fixtures/ai-shusuan-mount-reference-expanded.json
+!/web/tests/fixtures/ai-zhengchuan-mount-v313-oracle.json
+!/web/tests/fixtures/ai-kinastro-mount-v313-oracle.json
+!/web/tests/fixtures/ai-shaozi-tieban-mount-v313-oracle.json
+!/web/tests/fixtures/ai-timed-predictive-automatic-v313-oracle.json
+!/web/tests/fixtures/ai-firdaria-mount-v3132-oracle.json
+!/web/tests/fixtures/ai-planetary-ages-automatic-v3132-oracle.json
+!/web/tests/fixtures/ai-pure-predictive-automatic-v3132-oracle.json
+!/web/tests/fixtures/ai-ephemeris-automatic-v313-oracle.json
+!/web/tests/fixtures/ai-prenatal-automatic-v313-oracle.json
+!/web/tests/fixtures/ai-returntimeline-automatic-v313-oracle.json
+!/web/tests/fixtures/ai-primary-mount-v313-oracle.json
+!/web/tests/fixtures/ai-primary-chart-mount-v313-oracle.json
+!/web/tests/fixtures/ai-persian-v313-oracle.json
+!/web/tests/fixtures/balbillus-v313-oracle.json
+!/web/tests/fixtures/ai-yearsystem129-v313-oracle.json
+!/web/tests/fixtures/yearsystem129-v313-oracle.json
+!/web/tests/fixtures/ai-agepoint-v313-oracle.json
+!/web/tests/fixtures/ai-decennials-v312-oracle.json
+!/web/tests/fixtures/ai-lunation-v312-oracle.json
+!/web/tests/fixtures/ai-lunation-v313-oracle.json
+!/web/tests/fixtures/lunation-v313-oracle.json
+!/web/tests/fixtures/ai-triplicity-v312-oracle.json
+!/web/tests/fixtures/relative-middle-v312.json
+!/web/tests/fixtures/taiyi-historical-v312.json
+!/web/tests/fixtures/qimen-options-sweep-golden.json
+web/src-tauri/gen/android/app/src/main/assets/
+# 2026-10-23 仓库卫生：本地大数据产物与静态对等索引不入库。
+# 151MB astrodata 审查库已被上面 /.artifacts/ 覆盖，这里显式声明意图，防止规则回退后误入库。
+/.artifacts/*.sqlite
+# 50MB PC 对等索引是静态待办台账（非完成度证据），由 scripts/pc-parity-inventory.py --generate
+# 按本机只读 PC 源树生成；入库会让每次 clone 多付 50MB，故只保留本地文件。
+/docs/parity/pc-parity-matrix.json
+# 2026-10-26 仓库卫生：工具链的本地状态目录一律不入库。
+# `.mimosa/` 会在 web/src/** 下到处生成 hook-state 基线快照，是本地扫描产物；
+# 其余为各 CLI 的会话/截图缓存。写在无前导斜杠的形式，可覆盖任意深度。
+.mimosa/
+.v2c/
+.zcode/
+.dsh-ops/
+.playwright-mcp/

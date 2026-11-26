@@ -1,0 +1,5073 @@
+{
+  "source": "live v3.12.0 core response 2026-10-29",
+  "params": {
+    "date": "1990-01-01",
+    "time": "12:00:00",
+    "zone": "+08:00",
+    "lat": "39n54",
+    "lon": "116e24",
+    "gender": true,
+    "hsys": 0,
+    "zodiacal": 0,
+    "ad": 1
+  },
+  "display": {
+    "params": {
+      "birth": "1990-01-01 12:00:00",
+      "ad": 1,
+      "lat": "39n54",
+      "lon": "116e24",
+      "chartnum": 1,
+      "varga": {
+        "chartnum": 1,
+        "key": "d1",
+        "name": "Rashi",
+        "label": "D1 Rashi"
+      },
+      "hsys": 0,
+      "hsysLabel": "Whole Sign / Rashi",
+      "ayanamsa": "lahiri",
+      "ayanamsaLabel": "Lahiri / Chitrapaksha",
+      "ayanamsaValue": 23.717413001681848,
+      "zone": "+08:00",
+      "tradition": false,
+      "zodiacal": "Sidereal",
+      "doubingSu28": 0,
+      "showPdBounds": 1,
+      "pdtype": 0,
+      "pdMethod": "india_kernel",
+      "pdTimeKey": "Birth",
+      "pdSyncRev": "india_kernel_varga_v2",
+      "engine": "IndiaChartKernel",
+      "nodeType": "mean",
+      "gpsLat": null,
+      "gpsLon": null
+    },
+    "chart": {
+      "zodiacal": "Sidereal",
+      "date": {
+        "date": {
+          "jdn": 2447893
+        },
+        "time": {
+          "value": 12
+        },
+        "utcoffset": {
+          "value": 8
+        },
+        "jd": 2447892.6666666665
+      },
+      "geo": {
+        "lat": 39.9,
+        "lon": 116.4
+      },
+      "hsys": "Whole Sign / Rashi",
+      "houses": [
+        {
+          "id": "House2",
+          "type": "House",
+          "lon": 0,
+          "lat": 0,
+          "ra": 0,
+          "decl": 0,
+          "sign": "Aries",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [],
+          "exalt": "Sun",
+          "ruler": "Mars"
+        },
+        {
+          "id": "House3",
+          "type": "House",
+          "lon": 30,
+          "lat": 0,
+          "ra": 27.910422654440378,
+          "decl": 11.472305451119263,
+          "sign": "Taurus",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [
+            "Pars Fortuna"
+          ],
+          "exalt": "Moon",
+          "ruler": "Venus"
+        },
+        {
+          "id": "House4",
+          "type": "House",
+          "lon": 60,
+          "lat": 0,
+          "ra": 57.81860228746989,
+          "decl": 20.150968860825326,
+          "sign": "Gemini",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [
+            "Jupiter",
+            "Chiron"
+          ],
+          "exalt": null,
+          "ruler": "Mercury"
+        },
+        {
+          "id": "House5",
+          "type": "House",
+          "lon": 90,
+          "lat": 0,
+          "ra": 90,
+          "decl": 23.44,
+          "sign": "Cancer",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [
+            "South Node"
+          ],
+          "exalt": "Jupiter",
+          "ruler": "Moon"
+        },
+        {
+          "id": "House6",
+          "type": "House",
+          "lon": 120,
+          "lat": 0,
+          "ra": 122.18139771253009,
+          "decl": 20.15096886082533,
+          "sign": "Leo",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [],
+          "exalt": null,
+          "ruler": "Sun"
+        },
+        {
+          "id": "House7",
+          "type": "House",
+          "lon": 150,
+          "lat": 0,
+          "ra": 152.08957734555963,
+          "decl": 11.472305451119263,
+          "sign": "Virgo",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [],
+          "exalt": "Mercury",
+          "ruler": "Mercury"
+        },
+        {
+          "id": "House8",
+          "type": "House",
+          "lon": 180,
+          "lat": 0,
+          "ra": 180,
+          "decl": 2.7911663187095035e-15,
+          "sign": "Libra",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [
+            "Pluto",
+            "Dark Moon"
+          ],
+          "exalt": "Saturn",
+          "ruler": "Venus"
+        },
+        {
+          "id": "House9",
+          "type": "House",
+          "lon": 210,
+          "lat": 0,
+          "ra": 207.91042265444037,
+          "decl": -11.472305451119269,
+          "sign": "Scorpio",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [
+            "Mars"
+          ],
+          "exalt": null,
+          "ruler": "Mars"
+        },
+        {
+          "id": "House10",
+          "type": "House",
+          "lon": 240,
+          "lat": 0,
+          "ra": 237.81860228746987,
+          "decl": -20.15096886082532,
+          "sign": "Sagittarius",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [
+            "Sun",
+            "Saturn",
+            "Uranus",
+            "Neptune",
+            "Syzygy",
+            "SaturnMars"
+          ],
+          "exalt": null,
+          "ruler": "Jupiter"
+        },
+        {
+          "id": "House11",
+          "type": "House",
+          "lon": 270,
+          "lat": 0,
+          "ra": 270,
+          "decl": -23.44,
+          "sign": "Capricorn",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [
+            "Mercury",
+            "Venus",
+            "North Node",
+            "MoonSun"
+          ],
+          "exalt": "Mars",
+          "ruler": "Saturn"
+        },
+        {
+          "id": "House12",
+          "type": "House",
+          "lon": 300,
+          "lat": 0,
+          "ra": 302.1813977125301,
+          "decl": -20.150968860825326,
+          "sign": "Aquarius",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [
+            "Moon"
+          ],
+          "exalt": null,
+          "ruler": "Saturn"
+        },
+        {
+          "id": "House1",
+          "type": "House",
+          "lon": 330,
+          "lat": 0,
+          "ra": 332.0895773455596,
+          "decl": -11.472305451119274,
+          "sign": "Pisces",
+          "signlon": 0,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "size": 30,
+          "hsys": "Whole Sign",
+          "planets": [
+            "JupiterVenus"
+          ],
+          "exalt": "Venus",
+          "ruler": "Jupiter"
+        }
+      ],
+      "objects": [
+        {
+          "id": "Pars Fortuna",
+          "type": "Planet",
+          "lon": 36.417351342335564,
+          "lat": 0,
+          "ra": 34.0921637088382,
+          "decl": 13.659548640142667,
+          "sign": "Taurus",
+          "signlon": 6.417351342335564,
+          "azimuth": 241.70401566488215,
+          "altitudeTrue": -10.869321810977437,
+          "altitudeAppa": -10.869321810977437,
+          "lonspeed": 0,
+          "latspeed": 0,
+          "raspeed": 0,
+          "declspeed": 0,
+          "house": "House3",
+          "movedir": "Stationary",
+          "dignities": {
+            "ruler": "Venus",
+            "exalt": "Moon",
+            "dayTrip": "Venus",
+            "nightTrip": "Moon",
+            "partTrip": "Mars",
+            "term": "Venus",
+            "face": "Mercury",
+            "exile": "Mars",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Jupiter",
+          "type": "Planet",
+          "lon": 71.4729480347691,
+          "lat": -0.11779759643045083,
+          "ra": 95.64930941315494,
+          "decl": 23.22104987078154,
+          "sign": "Gemini",
+          "signlon": 11.472948034769104,
+          "azimuth": 207.23076682612395,
+          "altitudeTrue": -23.130853269334104,
+          "altitudeAppa": -23.130853269334104,
+          "lonspeed": -0.13469272936483942,
+          "latspeed": 0.0024286377126518668,
+          "raspeed": -0.14630816170354446,
+          "declspeed": 0.007699705117662619,
+          "house": "House4",
+          "movedir": "Retrograde",
+          "dignities": {
+            "ruler": "Mercury",
+            "exalt": null,
+            "dayTrip": "Saturn",
+            "nightTrip": "Mercury",
+            "partTrip": "Jupiter",
+            "term": "Jupiter",
+            "face": "Mars",
+            "exile": "Jupiter",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "IC",
+          "type": "Generic",
+          "lon": 72.66143807766389,
+          "lat": 42.330514993859154,
+          "ra": 59.86772827048344,
+          "decl": 63.96765697365852,
+          "sign": "Gemini",
+          "signlon": 12.661438077663888,
+          "azimuth": 196.1487335142209,
+          "altitudeTrue": 17.927339171799815,
+          "altitudeAppa": 17.97503107176631,
+          "house": "House4",
+          "movedir": null,
+          "dignities": {
+            "ruler": "Mercury",
+            "exalt": null,
+            "dayTrip": "Saturn",
+            "nightTrip": "Mercury",
+            "partTrip": "Jupiter",
+            "term": "Venus",
+            "face": "Mars",
+            "exile": "Jupiter",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Chiron",
+          "type": "Planet",
+          "lon": 80.11537075669942,
+          "lat": -7.305018349458912,
+          "ra": 104.2435677707593,
+          "decl": 15.454169991933547,
+          "sign": "Gemini",
+          "signlon": 20.11537075669942,
+          "azimuth": 199.55423408510222,
+          "altitudeTrue": -32.06614141292927,
+          "altitudeAppa": -32.06614141292927,
+          "lonspeed": -0.06846295243705793,
+          "latspeed": -0.0017581485463766626,
+          "raspeed": -0.07025160516821062,
+          "declspeed": 0.00494756576672593,
+          "house": "House4",
+          "movedir": "Retrograde",
+          "dignities": {
+            "ruler": "Mercury",
+            "exalt": null,
+            "dayTrip": "Saturn",
+            "nightTrip": "Mercury",
+            "partTrip": "Jupiter",
+            "term": "Mars",
+            "face": "Sun",
+            "exile": "Jupiter",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "South Node",
+          "type": "Planet",
+          "lon": 114.73193384046976,
+          "lat": 0,
+          "ra": 140.88341306723368,
+          "decl": -15.298754792330923,
+          "sign": "Cancer",
+          "signlon": 24.731933840469765,
+          "azimuth": 159.48291634745453,
+          "altitudeTrue": -26.209145690642924,
+          "altitudeAppa": -26.209145690642924,
+          "lonspeed": -0.05299204728291224,
+          "latspeed": 0,
+          "raspeed": -0.05221907514813667,
+          "declspeed": -0.01634349864557071,
+          "house": "House5",
+          "movedir": "Retrograde",
+          "dignities": {
+            "ruler": "Moon",
+            "exalt": "Jupiter",
+            "dayTrip": "Venus",
+            "nightTrip": "Mars",
+            "partTrip": "Moon",
+            "term": "Jupiter",
+            "face": "Moon",
+            "exile": "Saturn",
+            "fall": "Mars"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Desc",
+          "type": "Generic",
+          "lon": 168.10315421767802,
+          "lat": 42.330514993859154,
+          "ra": 190.03800987343715,
+          "decl": 42.723293621239186,
+          "sign": "Virgo",
+          "signlon": 18.103154217678025,
+          "azimuth": 124.01538743892496,
+          "altitudeTrue": 27.746873767265054,
+          "altitudeAppa": 27.776276649263067,
+          "house": "House7",
+          "movedir": null,
+          "dignities": {
+            "ruler": "Mercury",
+            "exalt": "Mercury",
+            "dayTrip": "Venus",
+            "nightTrip": "Moon",
+            "partTrip": "Mars",
+            "term": "Jupiter",
+            "face": "Venus",
+            "exile": "Jupiter",
+            "fall": "Venus"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Dark Moon",
+          "type": "Planet",
+          "lon": 192.7059512442637,
+          "lat": -5.033057974702625,
+          "ra": 212.35253069167257,
+          "decl": -18.40736202838596,
+          "sign": "Libra",
+          "signlon": 12.705951244263701,
+          "azimuth": 80.83035243829113,
+          "altitudeTrue": -4.086346648360835,
+          "altitudeAppa": -4.086346648360835,
+          "lonspeed": 0.11197270282396374,
+          "latspeed": -0.003071205583070809,
+          "raspeed": 0.10961035251394491,
+          "declspeed": -0.040532255185149565,
+          "house": "House8",
+          "movedir": "Direct",
+          "dignities": {
+            "ruler": "Venus",
+            "exalt": "Saturn",
+            "dayTrip": "Saturn",
+            "nightTrip": "Mercury",
+            "partTrip": "Jupiter",
+            "term": "Mercury",
+            "face": "Saturn",
+            "exile": "Mars",
+            "fall": "Sun"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Pluto",
+          "type": "Planet",
+          "lon": 203.3632821226623,
+          "lat": 15.28237918705561,
+          "ra": 228.89868202247757,
+          "decl": -2.24583603891923,
+          "sign": "Libra",
+          "signlon": 23.363282122662298,
+          "azimuth": 80.71520697817095,
+          "altitudeTrue": 18.808229136198577,
+          "altitudeAppa": 18.853547332772987,
+          "lonspeed": 0.027441984928812207,
+          "latspeed": 0.006116544937692462,
+          "raspeed": 0.027194865123207547,
+          "declspeed": -0.0012988407355070668,
+          "house": "House8",
+          "movedir": "Direct",
+          "dignities": {
+            "ruler": "Venus",
+            "exalt": "Saturn",
+            "dayTrip": "Saturn",
+            "nightTrip": "Mercury",
+            "partTrip": "Jupiter",
+            "term": "Venus",
+            "face": "Jupiter",
+            "exile": "Mars",
+            "fall": "Sun"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Mars",
+          "type": "Planet",
+          "lon": 226.04482727167763,
+          "lat": -0.029278846156727528,
+          "ra": 248.10311595391374,
+          "decl": -21.94452183329378,
+          "sign": "Scorpio",
+          "signlon": 16.044827271677633,
+          "azimuth": 52.65975356041673,
+          "altitudeTrue": 14.735723968630628,
+          "altitudeAppa": 14.793619789339248,
+          "lonspeed": 0.7035398316626662,
+          "latspeed": -0.010965874525236678,
+          "raspeed": 0.7483893146121373,
+          "declspeed": -0.11522290362528234,
+          "house": "House9",
+          "movedir": "Direct",
+          "dignities": {
+            "ruler": "Mars",
+            "exalt": null,
+            "dayTrip": "Venus",
+            "nightTrip": "Mars",
+            "partTrip": "Moon",
+            "term": "Mercury",
+            "face": "Sun",
+            "exile": "Venus",
+            "fall": "Moon"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "SaturnMars",
+          "type": "Middle",
+          "lon": 243.97110226197202,
+          "lat": 0.13221834511077246,
+          "ra": 242.00084358125346,
+          "decl": -20.81328971198419,
+          "sign": "Sagittarius",
+          "signlon": 3.971102261972021,
+          "azimuth": 35.023845144407005,
+          "altitudeTrue": 21.089070080374025,
+          "altitudeAppa": 21.12912372597576,
+          "lonspeed": 0,
+          "latspeed": 0,
+          "house": "House10",
+          "movedir": "Stationary",
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": null,
+            "dayTrip": "Sun",
+            "nightTrip": "Jupiter",
+            "partTrip": "Saturn",
+            "term": "Jupiter",
+            "face": "Mercury",
+            "exile": "Mercury",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Uranus",
+          "type": "Planet",
+          "lon": 252.04473070001134,
+          "lat": -0.27004982406245837,
+          "ra": 276.28929660320756,
+          "decl": -23.58491205205378,
+          "sign": "Sagittarius",
+          "signlon": 12.044730700011343,
+          "azimuth": 26.524808799549646,
+          "altitudeTrue": 22.896000510421764,
+          "altitudeAppa": 22.93259207397139,
+          "lonspeed": 0.059998655171184016,
+          "latspeed": -0.00015301395963253852,
+          "raspeed": 0.06545330206050036,
+          "declspeed": 0.0024634315574758084,
+          "house": "House10",
+          "movedir": "Direct",
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": null,
+            "dayTrip": "Sun",
+            "nightTrip": "Jupiter",
+            "partTrip": "Saturn",
+            "term": "Venus",
+            "face": "Moon",
+            "exile": "Mercury",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Syzygy",
+          "type": "Planet",
+          "lon": 252.64735761981999,
+          "lat": -3.35977260288362,
+          "ra": 277.1121308161824,
+          "decl": -26.64334998534336,
+          "sign": "Sagittarius",
+          "signlon": 12.647357619819985,
+          "azimuth": 25.100685532198327,
+          "altitudeTrue": 20.040624738823574,
+          "altitudeAppa": 20.082956905578435,
+          "lonspeed": 12.622695623034296,
+          "latspeed": 0.8602601130515113,
+          "raspeed": 14.033381934755834,
+          "declspeed": 1.4809070537996487,
+          "house": "House10",
+          "movedir": "Direct",
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": null,
+            "dayTrip": "Sun",
+            "nightTrip": "Jupiter",
+            "partTrip": "Saturn",
+            "term": "Venus",
+            "face": "Moon",
+            "exile": "Mercury",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "MC",
+          "type": "Generic",
+          "lon": 252.66143807766392,
+          "lat": 42.330514993859154,
+          "ra": 256.46641960104745,
+          "decl": 19.70171222903501,
+          "sign": "Sagittarius",
+          "signlon": 12.661438077663917,
+          "azimuth": 47.010586645045805,
+          "altitudeTrue": 63.22967846181697,
+          "altitudeAppa": 63.23749689477925,
+          "house": "House10",
+          "movedir": null,
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": null,
+            "dayTrip": "Sun",
+            "nightTrip": "Jupiter",
+            "partTrip": "Saturn",
+            "term": "Venus",
+            "face": "Moon",
+            "exile": "Mercury",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Sun",
+          "type": "Planet",
+          "lon": 256.7537298535043,
+          "lat": -1.445637324652444e-7,
+          "ra": 281.38938455191044,
+          "decl": -23.027513090850952,
+          "sign": "Sagittarius",
+          "signlon": 16.753729853504296,
+          "azimuth": 21.588940775054994,
+          "altitudeTrue": 24.230749003400962,
+          "altitudeAppa": 24.265096053905125,
+          "lonspeed": 1.0194576922700305,
+          "latspeed": 0.00003924883780464734,
+          "raspeed": 1.1043392883286656,
+          "declspeed": 0.08012604500333331,
+          "house": "House10",
+          "movedir": "Direct",
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": null,
+            "dayTrip": "Sun",
+            "nightTrip": "Jupiter",
+            "partTrip": "Saturn",
+            "term": "Venus",
+            "face": "Moon",
+            "exile": "Mercury",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Neptune",
+          "type": "Planet",
+          "lon": 258.3047665934112,
+          "lat": 0.8473821364872208,
+          "ra": 282.98568648063116,
+          "decl": -22.052857490776262,
+          "sign": "Sagittarius",
+          "signlon": 18.304766593411216,
+          "azimuth": 20.108393012011447,
+          "altitudeTrue": 25.378569360616904,
+          "altitudeAppa": 25.411163092778544,
+          "lonspeed": 0.03787600645150803,
+          "latspeed": -0.00013278918665894814,
+          "raspeed": 0.04075165959286467,
+          "declspeed": 0.003256829092453683,
+          "house": "House10",
+          "movedir": "Direct",
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": null,
+            "dayTrip": "Sun",
+            "nightTrip": "Jupiter",
+            "partTrip": "Saturn",
+            "term": "Mercury",
+            "face": "Moon",
+            "exile": "Mercury",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Saturn",
+          "type": "Planet",
+          "lon": 261.89737725226644,
+          "lat": 0.29371553637827247,
+          "ra": 286.90515292374727,
+          "decl": -22.235109376548,
+          "sign": "Sagittarius",
+          "signlon": 21.897377252266438,
+          "azimuth": 16.08541516604123,
+          "altitudeTrue": 25.50161760950545,
+          "altitudeAppa": 25.53403210109082,
+          "lonspeed": 0.1182035409742671,
+          "latspeed": -0.0012210281270361163,
+          "raspeed": 0.12703412121781613,
+          "declspeed": 0.012464778085955334,
+          "house": "House10",
+          "movedir": "Direct",
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": null,
+            "dayTrip": "Sun",
+            "nightTrip": "Jupiter",
+            "partTrip": "Saturn",
+            "term": "Saturn",
+            "face": "Saturn",
+            "exile": "Mercury",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Mercury",
+          "type": "Planet",
+          "lon": 272.0393410114352,
+          "lat": 0.5264157494465386,
+          "ra": 297.6353000642759,
+          "decl": -20.47697530640936,
+          "sign": "Capricorn",
+          "signlon": 2.0393410114352264,
+          "azimuth": 4.89986493482013,
+          "altitudeTrue": 27.044325485509525,
+          "altitudeAppa": 27.074621167192884,
+          "lonspeed": -0.2288404466881283,
+          "latspeed": 0.3097967446886864,
+          "raspeed": -0.30105096880992016,
+          "declspeed": 0.2622594622290825,
+          "house": "House11",
+          "movedir": "Retrograde",
+          "dignities": {
+            "ruler": "Saturn",
+            "exalt": "Mars",
+            "dayTrip": "Venus",
+            "nightTrip": "Moon",
+            "partTrip": "Mars",
+            "term": "Mercury",
+            "face": "Jupiter",
+            "exile": "Moon",
+            "fall": "Jupiter"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "MoonSun",
+          "type": "Middle",
+          "lon": 280.91082841583307,
+          "lat": 0.5380477824607318,
+          "ra": 281.81787088034264,
+          "decl": -22.455441005115947,
+          "sign": "Capricorn",
+          "signlon": 10.910828415833066,
+          "azimuth": 354.9295367618519,
+          "altitudeTrue": 27.477020600539195,
+          "altitudeAppa": 27.50676145813844,
+          "lonspeed": 0,
+          "latspeed": 0,
+          "house": "House11",
+          "movedir": "Stationary",
+          "dignities": {
+            "ruler": "Saturn",
+            "exalt": "Mars",
+            "dayTrip": "Venus",
+            "nightTrip": "Moon",
+            "partTrip": "Mars",
+            "term": "Jupiter",
+            "face": "Mars",
+            "exile": "Moon",
+            "fall": "Jupiter"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Venus",
+          "type": "Planet",
+          "lon": 282.542350101534,
+          "lat": 1.8194109827037561,
+          "ra": 308.1689073867479,
+          "decl": -16.946037055672882,
+          "sign": "Capricorn",
+          "signlon": 12.542350101533998,
+          "azimuth": 353.0812655349187,
+          "altitudeTrue": 28.759771632378786,
+          "altitudeAppa": 28.787957760710817,
+          "lonspeed": -0.11630540974967418,
+          "latspeed": 0.24452756900586642,
+          "raspeed": -0.18062449413148374,
+          "declspeed": 0.2084337676264548,
+          "house": "House11",
+          "movedir": "Retrograde",
+          "dignities": {
+            "ruler": "Saturn",
+            "exalt": "Mars",
+            "dayTrip": "Venus",
+            "nightTrip": "Moon",
+            "partTrip": "Mars",
+            "term": "Jupiter",
+            "face": "Mars",
+            "exile": "Moon",
+            "fall": "Jupiter"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "North Node",
+          "type": "Planet",
+          "lon": 294.73193384046976,
+          "lat": 0,
+          "ra": 320.8834130672337,
+          "decl": -15.298754792330923,
+          "sign": "Capricorn",
+          "signlon": 24.731933840469765,
+          "azimuth": 339.48291634745453,
+          "altitudeTrue": 26.20914569064293,
+          "altitudeAppa": 26.240559844866223,
+          "lonspeed": -0.05299204728291224,
+          "latspeed": 0,
+          "raspeed": -0.05221907514813667,
+          "declspeed": -0.01634349864557071,
+          "house": "House11",
+          "movedir": "Retrograde",
+          "dignities": {
+            "ruler": "Saturn",
+            "exalt": "Mars",
+            "dayTrip": "Venus",
+            "nightTrip": "Moon",
+            "partTrip": "Mars",
+            "term": "Saturn",
+            "face": "Sun",
+            "exile": "Moon",
+            "fall": "Jupiter"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Moon",
+          "type": "Planet",
+          "lon": 305.0679269781619,
+          "lat": 1.0760957094851962,
+          "ra": 330.54661417014967,
+          "decl": -10.888028854158916,
+          "sign": "Aquarius",
+          "signlon": 5.067926978161893,
+          "azimuth": 327.9406124847809,
+          "altitudeTrue": 25.657486836553332,
+          "altitudeAppa": 25.689676567662392,
+          "lonspeed": 13.404144233954534,
+          "latspeed": 1.1917423679151102,
+          "raspeed": 12.381864582511703,
+          "declspeed": 5.760943214749339,
+          "house": "House12",
+          "movedir": "Direct",
+          "dignities": {
+            "ruler": "Saturn",
+            "exalt": null,
+            "dayTrip": "Saturn",
+            "nightTrip": "Mercury",
+            "partTrip": "Jupiter",
+            "term": "Mercury",
+            "face": "Venus",
+            "exile": "Sun",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Asc",
+          "type": "Generic",
+          "lon": 348.103154217678,
+          "lat": 42.330514993859154,
+          "ra": 343.8486004482301,
+          "decl": 39.9,
+          "sign": "Pisces",
+          "signlon": 18.103154217678025,
+          "azimuth": 260.5177535854546,
+          "altitudeTrue": 47.312595527381816,
+          "altitudeAppa": 47.32688339699069,
+          "house": "House1",
+          "movedir": null,
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": "Venus",
+            "dayTrip": "Venus",
+            "nightTrip": "Mars",
+            "partTrip": "Moon",
+            "term": "Mercury",
+            "face": "Jupiter",
+            "exile": "Mercury",
+            "fall": "Mercury"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "JupiterVenus",
+          "type": "Middle",
+          "lon": 357.0076490681515,
+          "lat": 0.8508066931366527,
+          "ra": 356.9161408482558,
+          "decl": -0.4090870624271651,
+          "sign": "Pisces",
+          "signlon": 27.007649068151522,
+          "azimuth": 276.79027374891393,
+          "altitudeTrue": 7.417039092922307,
+          "altitudeAppa": 7.527370137168429,
+          "lonspeed": 0,
+          "latspeed": 0,
+          "house": "House1",
+          "movedir": "Stationary",
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": "Venus",
+            "dayTrip": "Venus",
+            "nightTrip": "Mars",
+            "partTrip": "Moon",
+            "term": "Mars",
+            "face": "Mars",
+            "exile": "Mercury",
+            "fall": "Mercury"
+          },
+          "selfDignity": []
+        }
+      ],
+      "isDiurnal": true,
+      "antiscias": {},
+      "stars": [],
+      "orientOccident": {},
+      "fixedStarSu28": [],
+      "fixedStars": [],
+      "signsRA": [],
+      "signsRaDoubingSu28": [],
+      "su28Adjust": {},
+      "su28Virtual": [],
+      "beidou": [],
+      "beiji": [],
+      "timerStar": "",
+      "dayerStar": "",
+      "dayofweek": "",
+      "sunRiseTime": "07:35:41",
+      "sunSetTime": "16:59:58",
+      "moonRiseTime": "",
+      "moonSetTime": "",
+      "riseSet": {
+        "sunrise": "07:35:41",
+        "sunset": "16:59:58",
+        "moonrise": "",
+        "moonset": "",
+        "source": "swisseph.rise_trans"
+      },
+      "sunrise": "07:35:41",
+      "sunset": "16:59:58",
+      "moonrise": "",
+      "moonset": ""
+    }
+  },
+  "expected": {
+    "kp": {
+      "ayanamsa": "Lahiri / Chitrapaksha",
+      "ayanamsaKey": "lahiri",
+      "basis": "d1",
+      "sublords": {
+        "Sun": {
+          "nakshatra": {
+            "index": 20,
+            "name": "Purva Ashadha",
+            "label": "箕",
+            "lord": "Venus",
+            "pada": 2,
+            "progress": 0.2565297390128215,
+            "remainingRatio": 0.7434702609871785,
+            "isAbhijit": false,
+            "nak28Index": 20,
+            "nak28Name": "Purva Ashadha",
+            "nak28Label": "箕"
+          },
+          "starLord": {
+            "key": "Venus",
+            "id": "Venus",
+            "label": "金星",
+            "years": 20
+          },
+          "subLord": {
+            "key": "Moon",
+            "id": "Moon",
+            "label": "月亮",
+            "years": 10
+          }
+        },
+        "Moon": {
+          "nakshatra": {
+            "index": 23,
+            "name": "Dhanishta",
+            "label": "虚",
+            "lord": "Mars",
+            "pada": 4,
+            "progress": 0.8800945233621391,
+            "remainingRatio": 0.11990547663786089,
+            "isAbhijit": false,
+            "nak28Index": 24,
+            "nak28Name": "Dhanishta",
+            "nak28Label": "虚"
+          },
+          "starLord": {
+            "key": "Mars",
+            "id": "Mars",
+            "label": "火星",
+            "years": 7
+          },
+          "subLord": {
+            "key": "Sun",
+            "id": "Sun",
+            "label": "太阳",
+            "years": 6
+          }
+        },
+        "Mars": {
+          "nakshatra": {
+            "index": 17,
+            "name": "Anuradha",
+            "label": "房",
+            "lord": "Saturn",
+            "pada": 4,
+            "progress": 0.9533620453758217,
+            "remainingRatio": 0.0466379546241783,
+            "isAbhijit": false,
+            "nak28Index": 17,
+            "nak28Name": "Anuradha",
+            "nak28Label": "房"
+          },
+          "starLord": {
+            "key": "Saturn",
+            "id": "Saturn",
+            "label": "土星",
+            "years": 19
+          },
+          "subLord": {
+            "key": "Jupiter",
+            "id": "Jupiter",
+            "label": "木星",
+            "years": 16
+          }
+        },
+        "Mercury": {
+          "nakshatra": {
+            "index": 21,
+            "name": "Uttara Ashadha",
+            "label": "斗",
+            "lord": "Sun",
+            "pada": 2,
+            "progress": 0.40295057585764055,
+            "remainingRatio": 0.5970494241423594,
+            "isAbhijit": false,
+            "nak28Index": 21,
+            "nak28Name": "Uttara Ashadha",
+            "nak28Label": "斗"
+          },
+          "starLord": {
+            "key": "Sun",
+            "id": "Sun",
+            "label": "太阳",
+            "years": 6
+          },
+          "subLord": {
+            "key": "Jupiter",
+            "id": "Jupiter",
+            "label": "木星",
+            "years": 16
+          }
+        },
+        "Jupiter": {
+          "nakshatra": {
+            "index": 6,
+            "name": "Ardra",
+            "label": "参",
+            "lord": "Rahu",
+            "pada": 2,
+            "progress": 0.3604711026076824,
+            "remainingRatio": 0.6395288973923177,
+            "isAbhijit": false,
+            "nak28Index": 6,
+            "nak28Name": "Ardra",
+            "nak28Label": "参"
+          },
+          "starLord": {
+            "key": "Rahu",
+            "id": "North Node",
+            "label": "罗睺",
+            "years": 18
+          },
+          "subLord": {
+            "key": "Saturn",
+            "id": "Saturn",
+            "label": "土星",
+            "years": 19
+          }
+        },
+        "Venus": {
+          "nakshatra": {
+            "index": 22,
+            "name": "Shravana",
+            "label": "女",
+            "lord": "Moon",
+            "pada": 1,
+            "progress": 0.19067625761504983,
+            "remainingRatio": 0.8093237423849502,
+            "isAbhijit": false,
+            "nak28Index": 23,
+            "nak28Name": "Shravana",
+            "nak28Label": "女"
+          },
+          "starLord": {
+            "key": "Moon",
+            "id": "Moon",
+            "label": "月亮",
+            "years": 10
+          },
+          "subLord": {
+            "key": "Rahu",
+            "id": "North Node",
+            "label": "罗睺",
+            "years": 18
+          }
+        },
+        "Saturn": {
+          "nakshatra": {
+            "index": 20,
+            "name": "Purva Ashadha",
+            "label": "箕",
+            "lord": "Venus",
+            "pada": 3,
+            "progress": 0.6423032939199821,
+            "remainingRatio": 0.3576967060800179,
+            "isAbhijit": false,
+            "nak28Index": 20,
+            "nak28Name": "Purva Ashadha",
+            "nak28Label": "箕"
+          },
+          "starLord": {
+            "key": "Venus",
+            "id": "Venus",
+            "label": "金星",
+            "years": 20
+          },
+          "subLord": {
+            "key": "Saturn",
+            "id": "Saturn",
+            "label": "土星",
+            "years": 19
+          }
+        },
+        "North Node": {
+          "nakshatra": {
+            "index": 23,
+            "name": "Dhanishta",
+            "label": "虚",
+            "lord": "Mars",
+            "pada": 1,
+            "progress": 0.1048950380352295,
+            "remainingRatio": 0.8951049619647705,
+            "isAbhijit": false,
+            "nak28Index": 24,
+            "nak28Name": "Dhanishta",
+            "nak28Label": "虚"
+          },
+          "starLord": {
+            "key": "Mars",
+            "id": "Mars",
+            "label": "火星",
+            "years": 7
+          },
+          "subLord": {
+            "key": "Rahu",
+            "id": "North Node",
+            "label": "罗睺",
+            "years": 18
+          }
+        },
+        "South Node": {
+          "nakshatra": {
+            "index": 9,
+            "name": "Ashlesha",
+            "label": "柳",
+            "lord": "Mercury",
+            "pada": 3,
+            "progress": 0.6048950380352319,
+            "remainingRatio": 0.3951049619647681,
+            "isAbhijit": false,
+            "nak28Index": 9,
+            "nak28Name": "Ashlesha",
+            "nak28Label": "柳"
+          },
+          "starLord": {
+            "key": "Mercury",
+            "id": "Mercury",
+            "label": "水星",
+            "years": 17
+          },
+          "subLord": {
+            "key": "Rahu",
+            "id": "North Node",
+            "label": "罗睺",
+            "years": 18
+          }
+        },
+        "Asc": {
+          "nakshatra": {
+            "index": 27,
+            "name": "Revati",
+            "label": "奎",
+            "lord": "Mercury",
+            "pada": 1,
+            "progress": 0.10773656632585044,
+            "remainingRatio": 0.8922634336741495,
+            "isAbhijit": false,
+            "nak28Index": 28,
+            "nak28Name": "Revati",
+            "nak28Label": "奎"
+          },
+          "starLord": {
+            "key": "Mercury",
+            "id": "Mercury",
+            "label": "水星",
+            "years": 17
+          },
+          "subLord": {
+            "key": "Mercury",
+            "id": "Mercury",
+            "label": "水星",
+            "years": 17
+          }
+        }
+      },
+      "kpLevels": {
+        "Sun": {
+          "Nak": "Venus",
+          "Sub": "Moon",
+          "Prati": "Saturn",
+          "Sook": "Ketu",
+          "Praana": "Jupiter",
+          "Deha": "Venus"
+        },
+        "Moon": {
+          "Nak": "Mars",
+          "Sub": "Sun",
+          "Prati": "Rahu",
+          "Sook": "Mercury",
+          "Praana": "Mars",
+          "Deha": "Mars"
+        },
+        "Mars": {
+          "Nak": "Saturn",
+          "Sub": "Jupiter",
+          "Prati": "Venus",
+          "Sook": "Ketu",
+          "Praana": "Venus",
+          "Deha": "Jupiter"
+        },
+        "Mercury": {
+          "Nak": "Sun",
+          "Sub": "Jupiter",
+          "Prati": "Ketu",
+          "Sook": "Rahu",
+          "Praana": "Jupiter",
+          "Deha": "Venus"
+        },
+        "Jupiter": {
+          "Nak": "Rahu",
+          "Sub": "Saturn",
+          "Prati": "Venus",
+          "Sook": "Saturn",
+          "Praana": "Rahu",
+          "Deha": "Venus"
+        },
+        "Venus": {
+          "Nak": "Moon",
+          "Sub": "Rahu",
+          "Prati": "Saturn",
+          "Sook": "Mercury",
+          "Praana": "Jupiter",
+          "Deha": "Mars"
+        },
+        "Saturn": {
+          "Nak": "Venus",
+          "Sub": "Saturn",
+          "Prati": "Saturn",
+          "Sook": "Saturn",
+          "Praana": "Mercury",
+          "Deha": "Mercury"
+        },
+        "North Node": {
+          "Nak": "Mars",
+          "Sub": "Rahu",
+          "Prati": "Saturn",
+          "Sook": "Mercury",
+          "Praana": "Mercury",
+          "Deha": "Rahu"
+        },
+        "South Node": {
+          "Nak": "Mercury",
+          "Sub": "Rahu",
+          "Prati": "Saturn",
+          "Sook": "Mercury",
+          "Praana": "Mercury",
+          "Deha": "Rahu"
+        },
+        "Asc": {
+          "Nak": "Mercury",
+          "Sub": "Mercury",
+          "Prati": "Jupiter",
+          "Sook": "Mercury",
+          "Praana": "Rahu",
+          "Deha": "Mars"
+        }
+      },
+      "cuspalSubLords": [
+        {
+          "house": 1,
+          "cuspLon": 348.103154217678,
+          "nakIndex": 27,
+          "starLord": "Mercury",
+          "subLord": "Mercury",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Mercury"
+            },
+            {
+              "level": "Sub",
+              "lord": "Mercury"
+            }
+          ]
+        },
+        {
+          "house": 2,
+          "cuspLon": 25.971753362113112,
+          "nakIndex": 2,
+          "starLord": "Venus",
+          "subLord": "Ketu",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Venus"
+            },
+            {
+              "level": "Sub",
+              "lord": "Ketu"
+            }
+          ]
+        },
+        {
+          "house": 3,
+          "cuspLon": 51.29897349825741,
+          "nakIndex": 4,
+          "starLord": "Moon",
+          "subLord": "Venus",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Moon"
+            },
+            {
+              "level": "Sub",
+              "lord": "Venus"
+            }
+          ]
+        },
+        {
+          "house": 4,
+          "cuspLon": 72.66143807766392,
+          "nakIndex": 6,
+          "starLord": "Rahu",
+          "subLord": "Mercury",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Rahu"
+            },
+            {
+              "level": "Sub",
+              "lord": "Mercury"
+            }
+          ]
+        },
+        {
+          "house": 5,
+          "cuspLon": 95.05929735352575,
+          "nakIndex": 8,
+          "starLord": "Saturn",
+          "subLord": "Saturn",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Saturn"
+            },
+            {
+              "level": "Sub",
+              "lord": "Saturn"
+            }
+          ]
+        },
+        {
+          "house": 6,
+          "cuspLon": 124.08162090401723,
+          "nakIndex": 10,
+          "starLord": "Ketu",
+          "subLord": "Moon",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Ketu"
+            },
+            {
+              "level": "Sub",
+              "lord": "Moon"
+            }
+          ]
+        },
+        {
+          "house": 7,
+          "cuspLon": 168.103154217678,
+          "nakIndex": 13,
+          "starLord": "Moon",
+          "subLord": "Mercury",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Moon"
+            },
+            {
+              "level": "Sub",
+              "lord": "Mercury"
+            }
+          ]
+        },
+        {
+          "house": 8,
+          "cuspLon": 205.9717533621131,
+          "nakIndex": 16,
+          "starLord": "Jupiter",
+          "subLord": "Ketu",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Jupiter"
+            },
+            {
+              "level": "Sub",
+              "lord": "Ketu"
+            }
+          ]
+        },
+        {
+          "house": 9,
+          "cuspLon": 231.29897349825742,
+          "nakIndex": 18,
+          "starLord": "Mercury",
+          "subLord": "Venus",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Mercury"
+            },
+            {
+              "level": "Sub",
+              "lord": "Venus"
+            }
+          ]
+        },
+        {
+          "house": 10,
+          "cuspLon": 252.66143807766392,
+          "nakIndex": 19,
+          "starLord": "Ketu",
+          "subLord": "Mercury",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Ketu"
+            },
+            {
+              "level": "Sub",
+              "lord": "Mercury"
+            }
+          ]
+        },
+        {
+          "house": 11,
+          "cuspLon": 275.0592973535257,
+          "nakIndex": 21,
+          "starLord": "Sun",
+          "subLord": "Saturn",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Sun"
+            },
+            {
+              "level": "Sub",
+              "lord": "Saturn"
+            }
+          ]
+        },
+        {
+          "house": 12,
+          "cuspLon": 304.0816209040172,
+          "nakIndex": 23,
+          "starLord": "Mars",
+          "subLord": "Venus",
+          "chain": [
+            {
+              "level": "Nak",
+              "lord": "Mars"
+            },
+            {
+              "level": "Sub",
+              "lord": "Venus"
+            }
+          ]
+        }
+      ],
+      "cuspMode": "placidus_sidereal",
+      "rulingPlanets": {
+        "lagnaSignLord": "Jupiter",
+        "lagnaNakLord": "Mercury",
+        "moonSignLord": "Saturn",
+        "moonNakLord": "Mars",
+        "weekdayLord": "Moon",
+        "set": [
+          "Jupiter",
+          "Mercury",
+          "Saturn",
+          "Mars",
+          "Moon"
+        ]
+      },
+      "significators": {
+        "Sun": {
+          "A": [
+            11
+          ],
+          "B": [
+            10
+          ],
+          "C": [
+            3,
+            8
+          ],
+          "D": [
+            6
+          ],
+          "influenced": [
+            "Mercury"
+          ],
+          "ranked": [
+            11,
+            10,
+            3,
+            8,
+            6
+          ]
+        },
+        "Moon": {
+          "A": [
+            8
+          ],
+          "B": [
+            12
+          ],
+          "C": [
+            2,
+            9
+          ],
+          "D": [
+            5
+          ],
+          "influenced": [
+            "Venus"
+          ],
+          "ranked": [
+            8,
+            12,
+            2,
+            9,
+            5
+          ]
+        },
+        "Mars": {
+          "A": [
+            10
+          ],
+          "B": [
+            8
+          ],
+          "C": [
+            11,
+            12
+          ],
+          "D": [
+            2,
+            9
+          ],
+          "influenced": [
+            "Moon",
+            "Rahu"
+          ],
+          "ranked": [
+            10,
+            8,
+            11,
+            12,
+            2,
+            9
+          ]
+        },
+        "Mercury": {
+          "A": [
+            10
+          ],
+          "B": [
+            10
+          ],
+          "C": [
+            6
+          ],
+          "D": [
+            4,
+            7
+          ],
+          "influenced": [
+            "Ketu"
+          ],
+          "ranked": [
+            10,
+            6,
+            4,
+            7
+          ]
+        },
+        "Jupiter": {
+          "A": [
+            11
+          ],
+          "B": [
+            3
+          ],
+          "C": [
+            3,
+            4,
+            7,
+            8,
+            10,
+            11
+          ],
+          "D": [
+            1,
+            10
+          ],
+          "influenced": [],
+          "ranked": [
+            11,
+            3,
+            4,
+            7,
+            8,
+            10,
+            1
+          ]
+        },
+        "Venus": {
+          "A": [
+            12
+          ],
+          "B": [
+            11
+          ],
+          "C": [
+            5
+          ],
+          "D": [
+            3,
+            8
+          ],
+          "influenced": [
+            "Saturn",
+            "Sun"
+          ],
+          "ranked": [
+            12,
+            11,
+            5,
+            3,
+            8
+          ]
+        },
+        "Saturn": {
+          "A": [
+            11
+          ],
+          "B": [
+            10
+          ],
+          "C": [
+            3,
+            8
+          ],
+          "D": [
+            11,
+            12
+          ],
+          "influenced": [
+            "Mars"
+          ],
+          "ranked": [
+            11,
+            10,
+            3,
+            8,
+            12
+          ]
+        },
+        "North Node": {
+          "A": [
+            8
+          ],
+          "B": [
+            11
+          ],
+          "C": [
+            2,
+            9
+          ],
+          "D": [
+            3,
+            4,
+            7,
+            8,
+            10,
+            11
+          ],
+          "influenced": [
+            "Jupiter"
+          ],
+          "ranked": [
+            8,
+            11,
+            2,
+            9,
+            3,
+            4,
+            7,
+            10
+          ]
+        },
+        "South Node": {
+          "A": [
+            10
+          ],
+          "B": [
+            5
+          ],
+          "C": [
+            4,
+            7
+          ],
+          "D": [
+            5,
+            12
+          ],
+          "influenced": [],
+          "ranked": [
+            10,
+            5,
+            4,
+            7,
+            12
+          ]
+        }
+      },
+      "nodeProxy": {
+        "Rahu": {
+          "basis": "conjunct",
+          "houses": [
+            3,
+            4,
+            7,
+            8,
+            10,
+            11
+          ]
+        },
+        "Ketu": {
+          "basis": "signLord",
+          "houses": [
+            5,
+            12
+          ]
+        }
+      },
+      "houseBasis": "cusp"
+    },
+    "muhurta": {
+      "vedicDate": "1990-01-01",
+      "vedicWeekday": 1,
+      "dayBasis": "birth_vedic_day",
+      "sunrise": "1990-01-01 07:35:41",
+      "sunset": "1990-01-01 16:59:58",
+      "rahuKalam": {
+        "start": "1990-01-01 08:46:13",
+        "end": "1990-01-01 09:56:45"
+      },
+      "yamaganda": {
+        "start": "1990-01-01 11:07:17",
+        "end": "1990-01-01 12:17:50"
+      },
+      "gulika": {
+        "start": "1990-01-01 13:28:22",
+        "end": "1990-01-01 14:38:54"
+      },
+      "birthMuhurta": {
+        "period": "day",
+        "index": 8,
+        "name": "阿毗耆(必胜·至吉)",
+        "nameEn": "Abhijit",
+        "lord": "Brahma",
+        "nature": "auspicious",
+        "isAbhijit": true,
+        "abhijitAuspicious": true,
+        "startJd": 2447892.6659933887,
+        "endJd": 2447892.692117318
+      },
+      "muhurtaTable": {
+        "day": [
+          {
+            "index": 1,
+            "name": "楼陀罗(暴烈神)",
+            "nameEn": "Rudra",
+            "lord": "Rudra",
+            "nature": "inauspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 2,
+            "name": "阿希(蛇)",
+            "nameEn": "Ahi",
+            "lord": "Ahi",
+            "nature": "inauspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 3,
+            "name": "密多罗(友神)",
+            "nameEn": "Mitra",
+            "lord": "Mitra",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 4,
+            "name": "毕利(祖先)",
+            "nameEn": "Pitri",
+            "lord": "Pitri",
+            "nature": "inauspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 5,
+            "name": "婆薮(八方善神)",
+            "nameEn": "Vasu",
+            "lord": "Vasu",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 6,
+            "name": "婆罗/众善神",
+            "nameEn": "Vara",
+            "lord": "Vishvedeva",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 7,
+            "name": "众生善神",
+            "nameEn": "Vishwavasu",
+            "lord": "Vishwavasu",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 8,
+            "name": "阿毗耆(必胜·至吉)",
+            "nameEn": "Abhijit",
+            "lord": "Brahma",
+            "nature": "auspicious",
+            "isAbhijit": true
+          },
+          {
+            "index": 9,
+            "name": "罗刹(凶神)",
+            "nameEn": "Rakshasa",
+            "lord": "Rakshasa",
+            "nature": "inauspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 10,
+            "name": "阿阇梨(师尊)",
+            "nameEn": "Acharya",
+            "lord": "Acharya",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 11,
+            "name": "毗阇耶(胜利)",
+            "nameEn": "Vijaya",
+            "lord": "Vijaya",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 12,
+            "name": "夜行(罗刹)",
+            "nameEn": "Naktanchara",
+            "lord": "Naktanchara",
+            "nature": "inauspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 13,
+            "name": "伐楼那(水神)",
+            "nameEn": "Varuna",
+            "lord": "Varuna",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 14,
+            "name": "阿利耶门(太阳神)",
+            "nameEn": "Aryaman",
+            "lord": "Aryaman",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 15,
+            "name": "婆伽(分配神)",
+            "nameEn": "Bhaga",
+            "lord": "Bhaga",
+            "nature": "mixed",
+            "isAbhijit": false
+          }
+        ],
+        "night": [
+          {
+            "index": 1,
+            "name": "吉利舍(山主·湿婆)",
+            "nameEn": "Girisha",
+            "lord": "Girisha",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 2,
+            "name": "阿阇波陀(独足天)",
+            "nameEn": "Ajapada",
+            "lord": "Ajapada",
+            "nature": "inauspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 3,
+            "name": "深渊之蛇",
+            "nameEn": "Ahirbudhnya",
+            "lord": "Ahirbudhnya",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 4,
+            "name": "富沙(养育)",
+            "nameEn": "Pushya",
+            "lord": "Pushan",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 5,
+            "name": "阿湿毗你(双马童)",
+            "nameEn": "Ashwini",
+            "lord": "Ashwins",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 6,
+            "name": "阎摩(死主)",
+            "nameEn": "Yama",
+            "lord": "Yama",
+            "nature": "inauspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 7,
+            "name": "阿耆尼(火神)",
+            "nameEn": "Agni",
+            "lord": "Agni",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 8,
+            "name": "毗陀多(造化主)",
+            "nameEn": "Vidhatri",
+            "lord": "Vidhatri",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 9,
+            "name": "健陀(战神部)",
+            "nameEn": "Kanda",
+            "lord": "Kanda",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 10,
+            "name": "阿提缔(无缚母)",
+            "nameEn": "Aditi",
+            "lord": "Aditi",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 11,
+            "name": "耆婆(命/木曜)",
+            "nameEn": "Jiva",
+            "lord": "Jiva",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 12,
+            "name": "毗湿奴(护持神)",
+            "nameEn": "Vishnu",
+            "lord": "Vishnu",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 13,
+            "name": "阳光余照",
+            "nameEn": "Yumigadyuti",
+            "lord": "Yumigadyuti",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 14,
+            "name": "梵天(造物主)",
+            "nameEn": "Brahma",
+            "lord": "Brahma",
+            "nature": "auspicious",
+            "isAbhijit": false
+          },
+          {
+            "index": 15,
+            "name": "娑牟陀罗(海)",
+            "nameEn": "Samudram",
+            "lord": "Samudra",
+            "nature": "auspicious",
+            "isAbhijit": false
+          }
+        ]
+      },
+      "horaTable": {
+        "weekday": 1,
+        "vedicDate": "1990-01-01",
+        "rows": [
+          {
+            "index": 1,
+            "period": "day",
+            "lord": "Moon",
+            "lordCN": "月亮",
+            "start": "1990-01-01 07:35:41",
+            "end": "1990-01-01 08:22:43"
+          },
+          {
+            "index": 2,
+            "period": "day",
+            "lord": "Saturn",
+            "lordCN": "土星",
+            "start": "1990-01-01 08:22:43",
+            "end": "1990-01-01 09:09:44"
+          },
+          {
+            "index": 3,
+            "period": "day",
+            "lord": "Jupiter",
+            "lordCN": "木星",
+            "start": "1990-01-01 09:09:44",
+            "end": "1990-01-01 09:56:45"
+          },
+          {
+            "index": 4,
+            "period": "day",
+            "lord": "Mars",
+            "lordCN": "火星",
+            "start": "1990-01-01 09:56:45",
+            "end": "1990-01-01 10:43:47"
+          },
+          {
+            "index": 5,
+            "period": "day",
+            "lord": "Sun",
+            "lordCN": "太阳",
+            "start": "1990-01-01 10:43:47",
+            "end": "1990-01-01 11:30:48"
+          },
+          {
+            "index": 6,
+            "period": "day",
+            "lord": "Venus",
+            "lordCN": "金星",
+            "start": "1990-01-01 11:30:48",
+            "end": "1990-01-01 12:17:50"
+          },
+          {
+            "index": 7,
+            "period": "day",
+            "lord": "Mercury",
+            "lordCN": "水星",
+            "start": "1990-01-01 12:17:50",
+            "end": "1990-01-01 13:04:51"
+          },
+          {
+            "index": 8,
+            "period": "day",
+            "lord": "Moon",
+            "lordCN": "月亮",
+            "start": "1990-01-01 13:04:51",
+            "end": "1990-01-01 13:51:52"
+          },
+          {
+            "index": 9,
+            "period": "day",
+            "lord": "Saturn",
+            "lordCN": "土星",
+            "start": "1990-01-01 13:51:52",
+            "end": "1990-01-01 14:38:54"
+          },
+          {
+            "index": 10,
+            "period": "day",
+            "lord": "Jupiter",
+            "lordCN": "木星",
+            "start": "1990-01-01 14:38:54",
+            "end": "1990-01-01 15:25:55"
+          },
+          {
+            "index": 11,
+            "period": "day",
+            "lord": "Mars",
+            "lordCN": "火星",
+            "start": "1990-01-01 15:25:55",
+            "end": "1990-01-01 16:12:56"
+          },
+          {
+            "index": 12,
+            "period": "day",
+            "lord": "Sun",
+            "lordCN": "太阳",
+            "start": "1990-01-01 16:12:56",
+            "end": "1990-01-01 16:59:58"
+          },
+          {
+            "index": 13,
+            "period": "night",
+            "lord": "Venus",
+            "lordCN": "金星",
+            "start": "1990-01-01 16:59:58",
+            "end": "1990-01-01 18:12:57"
+          },
+          {
+            "index": 14,
+            "period": "night",
+            "lord": "Mercury",
+            "lordCN": "水星",
+            "start": "1990-01-01 18:12:57",
+            "end": "1990-01-01 19:25:56"
+          },
+          {
+            "index": 15,
+            "period": "night",
+            "lord": "Moon",
+            "lordCN": "月亮",
+            "start": "1990-01-01 19:25:56",
+            "end": "1990-01-01 20:38:56"
+          },
+          {
+            "index": 16,
+            "period": "night",
+            "lord": "Saturn",
+            "lordCN": "土星",
+            "start": "1990-01-01 20:38:56",
+            "end": "1990-01-01 21:51:55"
+          },
+          {
+            "index": 17,
+            "period": "night",
+            "lord": "Jupiter",
+            "lordCN": "木星",
+            "start": "1990-01-01 21:51:55",
+            "end": "1990-01-01 23:04:54"
+          },
+          {
+            "index": 18,
+            "period": "night",
+            "lord": "Mars",
+            "lordCN": "火星",
+            "start": "1990-01-01 23:04:54",
+            "end": "1990-01-02 00:17:53"
+          },
+          {
+            "index": 19,
+            "period": "night",
+            "lord": "Sun",
+            "lordCN": "太阳",
+            "start": "1990-01-02 00:17:53",
+            "end": "1990-01-02 01:30:53"
+          },
+          {
+            "index": 20,
+            "period": "night",
+            "lord": "Venus",
+            "lordCN": "金星",
+            "start": "1990-01-02 01:30:53",
+            "end": "1990-01-02 02:43:52"
+          },
+          {
+            "index": 21,
+            "period": "night",
+            "lord": "Mercury",
+            "lordCN": "水星",
+            "start": "1990-01-02 02:43:52",
+            "end": "1990-01-02 03:56:51"
+          },
+          {
+            "index": 22,
+            "period": "night",
+            "lord": "Moon",
+            "lordCN": "月亮",
+            "start": "1990-01-02 03:56:51",
+            "end": "1990-01-02 05:09:51"
+          },
+          {
+            "index": 23,
+            "period": "night",
+            "lord": "Saturn",
+            "lordCN": "土星",
+            "start": "1990-01-02 05:09:51",
+            "end": "1990-01-02 06:22:50"
+          },
+          {
+            "index": 24,
+            "period": "night",
+            "lord": "Jupiter",
+            "lordCN": "木星",
+            "start": "1990-01-02 06:22:50",
+            "end": "1990-01-02 07:35:49"
+          }
+        ]
+      },
+      "choghadia": {
+        "weekday": 1,
+        "vedicDate": "1990-01-01",
+        "rows": [
+          {
+            "index": 1,
+            "period": "day",
+            "key": "Amrit",
+            "cn": "甘露",
+            "nature": "good",
+            "planet": "Moon",
+            "start": "1990-01-01 07:35:41",
+            "end": "1990-01-01 08:46:13"
+          },
+          {
+            "index": 2,
+            "period": "day",
+            "key": "Kaal",
+            "cn": "时",
+            "nature": "bad",
+            "planet": "Saturn",
+            "start": "1990-01-01 08:46:13",
+            "end": "1990-01-01 09:56:45"
+          },
+          {
+            "index": 3,
+            "period": "day",
+            "key": "Shubh",
+            "cn": "吉",
+            "nature": "good",
+            "planet": "Jupiter",
+            "start": "1990-01-01 09:56:45",
+            "end": "1990-01-01 11:07:17"
+          },
+          {
+            "index": 4,
+            "period": "day",
+            "key": "Rog",
+            "cn": "病",
+            "nature": "bad",
+            "planet": "Mars",
+            "start": "1990-01-01 11:07:17",
+            "end": "1990-01-01 12:17:50"
+          },
+          {
+            "index": 5,
+            "period": "day",
+            "key": "Udveg",
+            "cn": "扰",
+            "nature": "bad",
+            "planet": "Sun",
+            "start": "1990-01-01 12:17:50",
+            "end": "1990-01-01 13:28:22"
+          },
+          {
+            "index": 6,
+            "period": "day",
+            "key": "Char",
+            "cn": "动",
+            "nature": "good",
+            "planet": "Venus",
+            "start": "1990-01-01 13:28:22",
+            "end": "1990-01-01 14:38:54"
+          },
+          {
+            "index": 7,
+            "period": "day",
+            "key": "Labh",
+            "cn": "利",
+            "nature": "good",
+            "planet": "Mercury",
+            "start": "1990-01-01 14:38:54",
+            "end": "1990-01-01 15:49:26"
+          },
+          {
+            "index": 8,
+            "period": "day",
+            "key": "Amrit",
+            "cn": "甘露",
+            "nature": "good",
+            "planet": "Moon",
+            "start": "1990-01-01 15:49:26",
+            "end": "1990-01-01 16:59:58"
+          },
+          {
+            "index": 1,
+            "period": "night",
+            "key": "Char",
+            "cn": "动",
+            "nature": "good",
+            "planet": "Venus",
+            "start": "1990-01-01 16:59:58",
+            "end": "1990-01-01 18:49:27"
+          },
+          {
+            "index": 2,
+            "period": "night",
+            "key": "Rog",
+            "cn": "病",
+            "nature": "bad",
+            "planet": "Mars",
+            "start": "1990-01-01 18:49:27",
+            "end": "1990-01-01 20:38:56"
+          },
+          {
+            "index": 3,
+            "period": "night",
+            "key": "Kaal",
+            "cn": "时",
+            "nature": "bad",
+            "planet": "Saturn",
+            "start": "1990-01-01 20:38:56",
+            "end": "1990-01-01 22:28:25"
+          },
+          {
+            "index": 4,
+            "period": "night",
+            "key": "Labh",
+            "cn": "利",
+            "nature": "good",
+            "planet": "Mercury",
+            "start": "1990-01-01 22:28:25",
+            "end": "1990-01-02 00:17:53"
+          },
+          {
+            "index": 5,
+            "period": "night",
+            "key": "Udveg",
+            "cn": "扰",
+            "nature": "bad",
+            "planet": "Sun",
+            "start": "1990-01-02 00:17:53",
+            "end": "1990-01-02 02:07:22"
+          },
+          {
+            "index": 6,
+            "period": "night",
+            "key": "Shubh",
+            "cn": "吉",
+            "nature": "good",
+            "planet": "Jupiter",
+            "start": "1990-01-02 02:07:22",
+            "end": "1990-01-02 03:56:51"
+          },
+          {
+            "index": 7,
+            "period": "night",
+            "key": "Amrit",
+            "cn": "甘露",
+            "nature": "good",
+            "planet": "Moon",
+            "start": "1990-01-02 03:56:51",
+            "end": "1990-01-02 05:46:20"
+          },
+          {
+            "index": 8,
+            "period": "night",
+            "key": "Char",
+            "cn": "动",
+            "nature": "good",
+            "planet": "Venus",
+            "start": "1990-01-02 05:46:20",
+            "end": "1990-01-02 07:35:49"
+          }
+        ]
+      },
+      "panchaka": {
+        "remainder": 6,
+        "isPanchaka": true,
+        "type": "Chora",
+        "typeLabel": "盗忌",
+        "note": "(Tithi+Vara+Nakshatra+Lagna)%9(Vara 周日=1,吠陀日);余1死/2火/4王/6盗/8病为忌,余0/3/5/7吉。"
+      },
+      "abhijit": {
+        "muhurtaIndex": 8,
+        "auspicious": true,
+        "note": "第 8 昼须臾(正午前后)通用大吉、破诸障;周三除外。"
+      }
+    },
+    "vargaVariants": {
+      "available": true,
+      "charts": [
+        {
+          "chartnum": 2,
+          "key": "d2",
+          "label": "D2 Horā 二分盘",
+          "variants": [
+            {
+              "key": "standard",
+              "label": "标准 Parāśara"
+            },
+            {
+              "key": "parivritti",
+              "label": "Parivṛtti 循环"
+            },
+            {
+              "key": "kashinatha",
+              "label": "Kāśīnātha 财富·依主星"
+            }
+          ],
+          "planets": [
+            {
+              "planet": "Sun",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                },
+                {
+                  "variant": "kashinatha",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Moon",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                },
+                {
+                  "variant": "kashinatha",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Mars",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                },
+                {
+                  "variant": "kashinatha",
+                  "sign": "Scorpio",
+                  "signLabel": "天蝎"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Mercury",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Libra",
+                  "signLabel": "天秤"
+                },
+                {
+                  "variant": "kashinatha",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Jupiter",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "kashinatha",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Venus",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Libra",
+                  "signLabel": "天秤"
+                },
+                {
+                  "variant": "kashinatha",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Saturn",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                },
+                {
+                  "variant": "kashinatha",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "North Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Scorpio",
+                  "signLabel": "天蝎"
+                },
+                {
+                  "variant": "kashinatha",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "South Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Scorpio",
+                  "signLabel": "天蝎"
+                },
+                {
+                  "variant": "kashinatha",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                }
+              ],
+              "differs": true
+            }
+          ],
+          "hasDifference": true,
+          "selected": "standard"
+        },
+        {
+          "chartnum": 3,
+          "key": "d3",
+          "label": "D3 Drekkāṇa 三分盘",
+          "variants": [
+            {
+              "key": "standard",
+              "label": "标准 Parāśara"
+            },
+            {
+              "key": "parivritti",
+              "label": "Parivṛtti 循环"
+            },
+            {
+              "key": "jagannatha",
+              "label": "Jagannātha"
+            },
+            {
+              "key": "somanatha",
+              "label": "Somanātha 奇顺偶逆"
+            }
+          ],
+          "planets": [
+            {
+              "planet": "Sun",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aries",
+                  "signLabel": "白羊"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                },
+                {
+                  "variant": "jagannatha",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "somanatha",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Moon",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Libra",
+                  "signLabel": "天秤"
+                },
+                {
+                  "variant": "jagannatha",
+                  "sign": "Libra",
+                  "signLabel": "天秤"
+                },
+                {
+                  "variant": "somanatha",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Mars",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                },
+                {
+                  "variant": "jagannatha",
+                  "sign": "Scorpio",
+                  "signLabel": "天蝎"
+                },
+                {
+                  "variant": "somanatha",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Mercury",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                },
+                {
+                  "variant": "jagannatha",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                },
+                {
+                  "variant": "somanatha",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Jupiter",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Libra",
+                  "signLabel": "天秤"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Scorpio",
+                  "signLabel": "天蝎"
+                },
+                {
+                  "variant": "jagannatha",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                },
+                {
+                  "variant": "somanatha",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Venus",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "jagannatha",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                },
+                {
+                  "variant": "somanatha",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Saturn",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Gemini",
+                  "signLabel": "双子"
+                },
+                {
+                  "variant": "jagannatha",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                },
+                {
+                  "variant": "somanatha",
+                  "sign": "Gemini",
+                  "signLabel": "双子"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "North Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                },
+                {
+                  "variant": "jagannatha",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                },
+                {
+                  "variant": "somanatha",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "South Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                },
+                {
+                  "variant": "parivritti",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                },
+                {
+                  "variant": "jagannatha",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                },
+                {
+                  "variant": "somanatha",
+                  "sign": "Libra",
+                  "signLabel": "天秤"
+                }
+              ],
+              "differs": true
+            }
+          ],
+          "hasDifference": true,
+          "selected": "standard"
+        },
+        {
+          "chartnum": 5,
+          "key": "d5",
+          "label": "D5 Pañcāṃśa 五分盘",
+          "variants": [
+            {
+              "key": "standard",
+              "label": "标准 奇白羊偶天秤"
+            },
+            {
+              "key": "parashara",
+              "label": "Parāśara 主星序"
+            }
+          ],
+          "planets": [
+            {
+              "planet": "Sun",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Gemini",
+                  "signLabel": "双子"
+                },
+                {
+                  "variant": "parashara",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Moon",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aries",
+                  "signLabel": "白羊"
+                },
+                {
+                  "variant": "parashara",
+                  "sign": "Aries",
+                  "signLabel": "白羊"
+                }
+              ],
+              "differs": false
+            },
+            {
+              "planet": "Mars",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                },
+                {
+                  "variant": "parashara",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Mercury",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Libra",
+                  "signLabel": "天秤"
+                },
+                {
+                  "variant": "parashara",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Jupiter",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                },
+                {
+                  "variant": "parashara",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Venus",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                },
+                {
+                  "variant": "parashara",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Saturn",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                },
+                {
+                  "variant": "parashara",
+                  "sign": "Gemini",
+                  "signLabel": "双子"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "North Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                },
+                {
+                  "variant": "parashara",
+                  "sign": "Scorpio",
+                  "signLabel": "天蝎"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "South Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                },
+                {
+                  "variant": "parashara",
+                  "sign": "Scorpio",
+                  "signLabel": "天蝎"
+                }
+              ],
+              "differs": true
+            }
+          ],
+          "hasDifference": true,
+          "selected": "standard"
+        },
+        {
+          "chartnum": 11,
+          "key": "d11",
+          "label": "D11 Rudrāṃśa 十一分盘",
+          "variants": [
+            {
+              "key": "standard",
+              "label": "标准 动定双起"
+            },
+            {
+              "key": "cyclic",
+              "label": "连续循环"
+            }
+          ],
+          "planets": [
+            {
+              "planet": "Sun",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Gemini",
+                  "signLabel": "双子"
+                },
+                {
+                  "variant": "cyclic",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Moon",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                },
+                {
+                  "variant": "cyclic",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Mars",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                },
+                {
+                  "variant": "cyclic",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Mercury",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aries",
+                  "signLabel": "白羊"
+                },
+                {
+                  "variant": "cyclic",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Jupiter",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aries",
+                  "signLabel": "白羊"
+                },
+                {
+                  "variant": "cyclic",
+                  "sign": "Gemini",
+                  "signLabel": "双子"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Venus",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "cyclic",
+                  "sign": "Scorpio",
+                  "signLabel": "天蝎"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Saturn",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "cyclic",
+                  "sign": "Aries",
+                  "signLabel": "白羊"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "North Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                },
+                {
+                  "variant": "cyclic",
+                  "sign": "Aries",
+                  "signLabel": "白羊"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "South Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                },
+                {
+                  "variant": "cyclic",
+                  "sign": "Libra",
+                  "signLabel": "天秤"
+                }
+              ],
+              "differs": true
+            }
+          ],
+          "hasDifference": true,
+          "selected": "standard"
+        },
+        {
+          "chartnum": 24,
+          "key": "d24",
+          "label": "D24 Siddhāṃśa 廿四分盘",
+          "variants": [
+            {
+              "key": "standard",
+              "label": "标准"
+            },
+            {
+              "key": "correct",
+              "label": "Narasiṃha 偶座逆"
+            }
+          ],
+          "planets": [
+            {
+              "planet": "Sun",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                },
+                {
+                  "variant": "correct",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                }
+              ],
+              "differs": false
+            },
+            {
+              "planet": "Moon",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                },
+                {
+                  "variant": "correct",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                }
+              ],
+              "differs": false
+            },
+            {
+              "planet": "Mars",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                },
+                {
+                  "variant": "correct",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                }
+              ],
+              "differs": false
+            },
+            {
+              "planet": "Mercury",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Leo",
+                  "signLabel": "狮子"
+                },
+                {
+                  "variant": "correct",
+                  "sign": "Gemini",
+                  "signLabel": "双子"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Jupiter",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                },
+                {
+                  "variant": "correct",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                }
+              ],
+              "differs": false
+            },
+            {
+              "planet": "Venus",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                },
+                {
+                  "variant": "correct",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Saturn",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                },
+                {
+                  "variant": "correct",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                }
+              ],
+              "differs": false
+            },
+            {
+              "planet": "North Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                },
+                {
+                  "variant": "correct",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "South Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                },
+                {
+                  "variant": "correct",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                }
+              ],
+              "differs": true
+            }
+          ],
+          "hasDifference": true,
+          "selected": "standard"
+        },
+        {
+          "chartnum": 30,
+          "key": "d30",
+          "label": "D30 Triṃśāṃśa 卅分盘",
+          "variants": [
+            {
+              "key": "standard",
+              "label": "标准 不等分"
+            },
+            {
+              "key": "equal",
+              "label": "等分 1°"
+            }
+          ],
+          "planets": [
+            {
+              "planet": "Sun",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                },
+                {
+                  "variant": "equal",
+                  "sign": "Aries",
+                  "signLabel": "白羊"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Moon",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Aquarius",
+                  "signLabel": "水瓶"
+                },
+                {
+                  "variant": "equal",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Mars",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                },
+                {
+                  "variant": "equal",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                }
+              ],
+              "differs": false
+            },
+            {
+              "planet": "Mercury",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                },
+                {
+                  "variant": "equal",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Jupiter",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Sagittarius",
+                  "signLabel": "射手"
+                },
+                {
+                  "variant": "equal",
+                  "sign": "Taurus",
+                  "signLabel": "金牛"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Venus",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Pisces",
+                  "signLabel": "双鱼"
+                },
+                {
+                  "variant": "equal",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "Saturn",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Gemini",
+                  "signLabel": "双子"
+                },
+                {
+                  "variant": "equal",
+                  "sign": "Virgo",
+                  "signLabel": "处女"
+                }
+              ],
+              "differs": true
+            },
+            {
+              "planet": "North Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                },
+                {
+                  "variant": "equal",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                }
+              ],
+              "differs": false
+            },
+            {
+              "planet": "South Node",
+              "cells": [
+                {
+                  "variant": "standard",
+                  "sign": "Capricorn",
+                  "signLabel": "摩羯"
+                },
+                {
+                  "variant": "equal",
+                  "sign": "Cancer",
+                  "signLabel": "巨蟹"
+                }
+              ],
+              "differs": true
+            }
+          ],
+          "hasDifference": true,
+          "selected": "standard"
+        }
+      ],
+      "note": "分盘变体对照:同曜在各流派分盘落座可异;标准 Parāśara 为默认。含 Kashinatha/Somanatha 等变体。"
+    },
+    "tajaka": {
+      "available": true,
+      "ageCompleted": 36,
+      "dayBirth": false,
+      "annualLagnaSign": "Gemini",
+      "muntha": {
+        "sign": "Pisces",
+        "lord": "Jupiter",
+        "houseFromNatalLagna": 1,
+        "houseInAnnual": 10
+      },
+      "yearLordCandidates": [
+        {
+          "rule": 1,
+          "planet": "Venus"
+        },
+        {
+          "rule": 2,
+          "planet": "Jupiter"
+        },
+        {
+          "rule": 3,
+          "planet": "Jupiter"
+        },
+        {
+          "rule": 4,
+          "planet": "Mercury"
+        },
+        {
+          "rule": 5,
+          "planet": "Mercury"
+        }
+      ],
+      "yearLord": {
+        "planet": "Venus",
+        "via": "malefic_aspect",
+        "candidacyCount": 1,
+        "panchaBala": 8.7427
+      },
+      "harshaBala": {
+        "Sun": {
+          "total": 0,
+          "sources": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "Moon": {
+          "total": 10,
+          "sources": [
+            0,
+            5,
+            0,
+            5
+          ]
+        },
+        "Mars": {
+          "total": 0,
+          "sources": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "Mercury": {
+          "total": 10,
+          "sources": [
+            0,
+            0,
+            5,
+            5
+          ]
+        },
+        "Jupiter": {
+          "total": 0,
+          "sources": [
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        "Venus": {
+          "total": 10,
+          "sources": [
+            0,
+            0,
+            5,
+            5
+          ]
+        },
+        "Saturn": {
+          "total": 5,
+          "sources": [
+            0,
+            0,
+            0,
+            5
+          ]
+        }
+      },
+      "panchaVargeeyaBala": {
+        "Sun": {
+          "kshetra": 15,
+          "uchcha": 7.4171,
+          "hadda": 3.75,
+          "drekkana": 0,
+          "navamsa": 0,
+          "total": 6.5418
+        },
+        "Moon": {
+          "kshetra": 11.25,
+          "uchcha": 18.2788,
+          "hadda": 5.625,
+          "drekkana": 0,
+          "navamsa": 0,
+          "total": 8.7884
+        },
+        "Mars": {
+          "kshetra": 15,
+          "uchcha": 15.6414,
+          "hadda": 3.75,
+          "drekkana": 0,
+          "navamsa": 0,
+          "total": 8.5978
+        },
+        "Mercury": {
+          "kshetra": 11.25,
+          "uchcha": 11.1067,
+          "hadda": 5.625,
+          "drekkana": 0,
+          "navamsa": 0,
+          "total": 6.9954
+        },
+        "Jupiter": {
+          "kshetra": 7.5,
+          "uchcha": 19.1204,
+          "hadda": 5.625,
+          "drekkana": 0,
+          "navamsa": 0,
+          "total": 8.0613
+        },
+        "Venus": {
+          "kshetra": 11.25,
+          "uchcha": 8.7208,
+          "hadda": 15,
+          "drekkana": 0,
+          "navamsa": 0,
+          "total": 8.7427
+        },
+        "Saturn": {
+          "kshetra": 11.25,
+          "uchcha": 5.3368,
+          "hadda": 7.5,
+          "drekkana": 0,
+          "navamsa": 0,
+          "total": 6.0217
+        }
+      },
+      "aspects": [
+        {
+          "distance": 1,
+          "aspect": "conjunction",
+          "nature": "malefic_strong",
+          "a": "Sun",
+          "b": "Mars",
+          "withinOrb": true
+        },
+        {
+          "distance": 1,
+          "aspect": "conjunction",
+          "nature": "malefic_strong",
+          "a": "Sun",
+          "b": "Mercury",
+          "withinOrb": false
+        },
+        {
+          "distance": 7,
+          "aspect": "opposition",
+          "nature": "malefic_strong",
+          "a": "Sun",
+          "b": "Jupiter",
+          "withinOrb": false
+        },
+        {
+          "distance": 1,
+          "aspect": "conjunction",
+          "nature": "malefic_strong",
+          "a": "Sun",
+          "b": "Venus",
+          "withinOrb": true
+        },
+        {
+          "distance": 4,
+          "aspect": "square",
+          "nature": "malefic_weak",
+          "a": "Sun",
+          "b": "Saturn",
+          "withinOrb": false
+        },
+        {
+          "distance": 2,
+          "aspect": "semisextile",
+          "nature": "neutral",
+          "a": "Moon",
+          "b": "Jupiter",
+          "withinOrb": true
+        },
+        {
+          "distance": 11,
+          "aspect": "sextile",
+          "nature": "benefic_weak",
+          "a": "Moon",
+          "b": "Saturn",
+          "withinOrb": false
+        },
+        {
+          "distance": 1,
+          "aspect": "conjunction",
+          "nature": "malefic_strong",
+          "a": "Mars",
+          "b": "Mercury",
+          "withinOrb": false
+        },
+        {
+          "distance": 7,
+          "aspect": "opposition",
+          "nature": "malefic_strong",
+          "a": "Mars",
+          "b": "Jupiter",
+          "withinOrb": false
+        },
+        {
+          "distance": 1,
+          "aspect": "conjunction",
+          "nature": "malefic_strong",
+          "a": "Mars",
+          "b": "Venus",
+          "withinOrb": true
+        },
+        {
+          "distance": 4,
+          "aspect": "square",
+          "nature": "malefic_weak",
+          "a": "Mars",
+          "b": "Saturn",
+          "withinOrb": false
+        },
+        {
+          "distance": 7,
+          "aspect": "opposition",
+          "nature": "malefic_strong",
+          "a": "Mercury",
+          "b": "Jupiter",
+          "withinOrb": false
+        },
+        {
+          "distance": 1,
+          "aspect": "conjunction",
+          "nature": "malefic_strong",
+          "a": "Mercury",
+          "b": "Venus",
+          "withinOrb": false
+        },
+        {
+          "distance": 4,
+          "aspect": "square",
+          "nature": "malefic_weak",
+          "a": "Mercury",
+          "b": "Saturn",
+          "withinOrb": true
+        },
+        {
+          "distance": 7,
+          "aspect": "opposition",
+          "nature": "malefic_strong",
+          "a": "Jupiter",
+          "b": "Venus",
+          "withinOrb": false
+        },
+        {
+          "distance": 10,
+          "aspect": "square",
+          "nature": "malefic_weak",
+          "a": "Jupiter",
+          "b": "Saturn",
+          "withinOrb": false
+        },
+        {
+          "distance": 4,
+          "aspect": "square",
+          "nature": "malefic_weak",
+          "a": "Venus",
+          "b": "Saturn",
+          "withinOrb": false
+        }
+      ],
+      "yogas": {
+        "position": {
+          "ishkavala": false,
+          "induvara": false
+        },
+        "pairwise": [
+          {
+            "aspect": "conjunction",
+            "nature": "malefic_strong",
+            "withinOrb": true,
+            "applying": true,
+            "type": "vartamana",
+            "advDiff": 2.0188,
+            "faster": "Sun",
+            "slower": "Mars",
+            "a": "Sun",
+            "b": "Mars"
+          },
+          {
+            "aspect": "conjunction",
+            "nature": "malefic_strong",
+            "withinOrb": false,
+            "applying": true,
+            "type": null,
+            "advDiff": 11.7141,
+            "faster": "Mercury",
+            "slower": "Sun",
+            "a": "Sun",
+            "b": "Mercury"
+          },
+          {
+            "aspect": "opposition",
+            "nature": "malefic_strong",
+            "withinOrb": false,
+            "applying": true,
+            "type": null,
+            "advDiff": 10.3298,
+            "faster": "Sun",
+            "slower": "Jupiter",
+            "a": "Sun",
+            "b": "Jupiter"
+          },
+          {
+            "aspect": "conjunction",
+            "nature": "malefic_strong",
+            "withinOrb": true,
+            "applying": true,
+            "type": "vartamana",
+            "advDiff": 1.2665,
+            "faster": "Venus",
+            "slower": "Sun",
+            "a": "Sun",
+            "b": "Venus"
+          },
+          {
+            "aspect": "square",
+            "nature": "malefic_weak",
+            "withinOrb": false,
+            "applying": false,
+            "type": null,
+            "advDiff": 14.7849,
+            "faster": "Sun",
+            "slower": "Saturn",
+            "a": "Sun",
+            "b": "Saturn"
+          },
+          {
+            "aspect": "semisextile",
+            "nature": "neutral",
+            "withinOrb": true,
+            "applying": true,
+            "type": "vartamana",
+            "advDiff": 8.5923,
+            "faster": "Moon",
+            "slower": "Jupiter",
+            "a": "Moon",
+            "b": "Jupiter"
+          },
+          {
+            "aspect": "sextile",
+            "nature": "benefic_weak",
+            "withinOrb": false,
+            "applying": false,
+            "type": null,
+            "advDiff": 16.5224,
+            "faster": "Moon",
+            "slower": "Saturn",
+            "a": "Moon",
+            "b": "Saturn"
+          },
+          {
+            "aspect": "conjunction",
+            "nature": "malefic_strong",
+            "withinOrb": false,
+            "applying": true,
+            "type": null,
+            "advDiff": 13.7329,
+            "faster": "Mercury",
+            "slower": "Mars",
+            "a": "Mars",
+            "b": "Mercury"
+          },
+          {
+            "aspect": "opposition",
+            "nature": "malefic_strong",
+            "withinOrb": false,
+            "applying": true,
+            "type": null,
+            "advDiff": 8.311,
+            "faster": "Mars",
+            "slower": "Jupiter",
+            "a": "Mars",
+            "b": "Jupiter"
+          },
+          {
+            "aspect": "conjunction",
+            "nature": "malefic_strong",
+            "withinOrb": true,
+            "applying": true,
+            "type": "vartamana",
+            "advDiff": 3.2852,
+            "faster": "Venus",
+            "slower": "Mars",
+            "a": "Mars",
+            "b": "Venus"
+          },
+          {
+            "aspect": "square",
+            "nature": "malefic_weak",
+            "withinOrb": false,
+            "applying": false,
+            "type": null,
+            "advDiff": 16.8037,
+            "faster": "Mars",
+            "slower": "Saturn",
+            "a": "Mars",
+            "b": "Saturn"
+          },
+          {
+            "aspect": "opposition",
+            "nature": "malefic_strong",
+            "withinOrb": false,
+            "applying": true,
+            "type": null,
+            "advDiff": 22.0439,
+            "faster": "Mercury",
+            "slower": "Jupiter",
+            "a": "Mercury",
+            "b": "Jupiter"
+          },
+          {
+            "aspect": "conjunction",
+            "nature": "malefic_strong",
+            "withinOrb": false,
+            "applying": true,
+            "type": null,
+            "advDiff": 10.4477,
+            "faster": "Mercury",
+            "slower": "Venus",
+            "a": "Mercury",
+            "b": "Venus"
+          },
+          {
+            "aspect": "square",
+            "nature": "malefic_weak",
+            "withinOrb": true,
+            "applying": false,
+            "type": "eesarpha",
+            "advDiff": 3.0708,
+            "faster": "Mercury",
+            "slower": "Saturn",
+            "a": "Mercury",
+            "b": "Saturn"
+          },
+          {
+            "aspect": "opposition",
+            "nature": "malefic_strong",
+            "withinOrb": false,
+            "applying": true,
+            "type": null,
+            "advDiff": 11.5963,
+            "faster": "Venus",
+            "slower": "Jupiter",
+            "a": "Jupiter",
+            "b": "Venus"
+          },
+          {
+            "aspect": "square",
+            "nature": "malefic_weak",
+            "withinOrb": false,
+            "applying": true,
+            "type": null,
+            "advDiff": 25.1147,
+            "faster": "Jupiter",
+            "slower": "Saturn",
+            "a": "Jupiter",
+            "b": "Saturn"
+          },
+          {
+            "aspect": "square",
+            "nature": "malefic_weak",
+            "withinOrb": false,
+            "applying": false,
+            "type": null,
+            "advDiff": 13.5185,
+            "faster": "Venus",
+            "slower": "Saturn",
+            "a": "Venus",
+            "b": "Saturn"
+          }
+        ],
+        "higher": {
+          "nakta": [],
+          "yamaya": [],
+          "kamboola": []
+        },
+        "catalog": [
+          {
+            "key": "Ishkavala",
+            "label": "财福",
+            "note": "行星仅居 kendra(1/4/7/10)+panaphara(2/5/8/11)，apoklima(3/6/9/12)空"
+          },
+          {
+            "key": "Induvara",
+            "label": "失意",
+            "note": "行星仅居 apoklima，kendra+panaphara 空"
+          },
+          {
+            "key": "Ithasala",
+            "label": "趋近相位",
+            "note": "两曜有相位且较快曜落后(applying)"
+          },
+          {
+            "key": "Eesarpha",
+            "label": "背离相位",
+            "note": "两曜有相位且较快曜超前(separating)"
+          },
+          {
+            "key": "Nakta",
+            "label": "速曜居间助",
+            "note": "两曜无相位，更快第三曜与二者皆成 Ithasala"
+          },
+          {
+            "key": "Yamaya",
+            "label": "慢曜居间助",
+            "note": "两曜无相位，更慢第三曜与二者皆成 Ithasala"
+          },
+          {
+            "key": "Manahoo",
+            "label": "破 Ithasala(土火)",
+            "note": "Ithasala 中较快曜被土或火合且在其 orb 内，吉转凶"
+          },
+          {
+            "key": "Kamboola",
+            "label": "月助 Ithasala",
+            "note": "月与 Ithasala 一方成 Ithasala，增力"
+          },
+          {
+            "key": "Gairi-Kamboola",
+            "label": "月候助",
+            "note": "月在 rasi 末度、入次 rasi 即与一方成 Ithasala"
+          },
+          {
+            "key": "Khallasara",
+            "label": "居间破义",
+            "note": "lagna 主居月与某曜 X 之间且与二者皆无 Ithasala，毁 X 义"
+          },
+          {
+            "key": "Radda",
+            "label": "Ithasala 落陷化凶",
+            "note": "Ithasala 一方落/逆/燃/弱，转凶"
+          },
+          {
+            "key": "Duhphali-Kutta",
+            "label": "强凌弱遂愿",
+            "note": "较快曜旺/庙/强 bala 而较慢曜弱"
+          },
+          {
+            "key": "Duttota",
+            "label": "弱遇强转吉",
+            "note": "两弱曜 Ithasala 而其一与强曜成 Ithasala"
+          },
+          {
+            "key": "Thambira",
+            "label": "迟成",
+            "note": "某曜在 rasi 末度、入次 rasi 即与较慢曜成 Ithasala"
+          },
+          {
+            "key": "Kutta",
+            "label": "居命受照成愿",
+            "note": "居 lagna 之曜被 kendra/panaphara 中旺/庙曜所照"
+          },
+          {
+            "key": "Durupha",
+            "label": "凶位无力",
+            "note": "居 dusthana(6/8/12)且燃/逆/落的两曜之 Ithasala，无力"
+          }
+        ]
+      },
+      "sahams": {
+        "punya": {
+          "label": "福德",
+          "lon": 293.47560258108695,
+          "sign": "Capricorn",
+          "signLon": 23.4756
+        },
+        "vidya": {
+          "label": "学识",
+          "lon": 266.95049601363615,
+          "sign": "Sagittarius",
+          "signLon": 26.9505
+        },
+        "yasas": {
+          "label": "名声",
+          "lon": 321.60512857946605,
+          "sign": "Aquarius",
+          "signLon": 21.6051
+        },
+        "mitra": {
+          "label": "友",
+          "lon": 101.8793517730187,
+          "sign": "Cancer",
+          "signLon": 11.8794
+        },
+        "mahatmya": {
+          "label": "伟大",
+          "lon": 50.50993882403415,
+          "sign": "Taurus",
+          "signLon": 20.5099
+        },
+        "asha": {
+          "label": "欲望",
+          "lon": 12.016723434261195,
+          "sign": "Aries",
+          "signLon": 12.0167
+        },
+        "samartha": {
+          "label": "能为",
+          "lon": 71.48013919076854,
+          "sign": "Gemini",
+          "signLon": 11.4801
+        },
+        "bhratri": {
+          "label": "兄弟",
+          "lon": 200.32775462548406,
+          "sign": "Libra",
+          "signLon": 20.3278
+        },
+        "gaurava": {
+          "label": "尊荣",
+          "lon": 218.1613873906174,
+          "sign": "Scorpio",
+          "signLon": 8.1614
+        },
+        "pitri": {
+          "label": "父",
+          "lon": 9.997963313164263,
+          "sign": "Aries",
+          "signLon": 9.998
+        },
+        "rajya": {
+          "label": "权位",
+          "lon": 9.997963313164263,
+          "sign": "Aries",
+          "signLon": 9.998
+        },
+        "matri": {
+          "label": "母",
+          "lon": 292.2091430853385,
+          "sign": "Capricorn",
+          "signLon": 22.2091
+        },
+        "putra": {
+          "label": "子女",
+          "lon": 76.62070470131633,
+          "sign": "Gemini",
+          "signLon": 16.6207
+        },
+        "jeeva": {
+          "label": "寿命",
+          "lon": 200.32775462548406,
+          "sign": "Libra",
+          "signLon": 20.3278
+        },
+        "karma": {
+          "label": "事业",
+          "lon": 71.48013919076854,
+          "sign": "Gemini",
+          "signLon": 11.4801
+        },
+        "roga": {
+          "label": "疾病",
+          "lon": 48.49117870293721,
+          "sign": "Taurus",
+          "signLon": 18.4912
+        },
+        "kali": {
+          "label": "大不幸",
+          "lon": 286.9020181061387,
+          "sign": "Capricorn",
+          "signLon": 16.902
+        },
+        "sastra": {
+          "label": "学术",
+          "lon": 129.92487667304403,
+          "sign": "Leo",
+          "signLon": 9.9249
+        },
+        "bandhu": {
+          "label": "亲属",
+          "lon": 278.66464599913223,
+          "sign": "Capricorn",
+          "signLon": 8.6646
+        },
+        "mrityu": {
+          "label": "死亡",
+          "lon": 331.93491989178585,
+          "sign": "Pisces",
+          "signLon": 1.9349
+        },
+        "paradesa": {
+          "label": "远方/出国",
+          "lon": 78.45728062386317,
+          "sign": "Gemini",
+          "signLon": 18.4573
+        },
+        "artha": {
+          "label": "财",
+          "lon": 151.93491989178588,
+          "sign": "Virgo",
+          "signLon": 1.9349
+        },
+        "paradara": {
+          "label": "私情",
+          "lon": 116.47950879311003,
+          "sign": "Cancer",
+          "signLon": 26.4795
+        },
+        "vanik": {
+          "label": "商贸",
+          "lon": 281.76145259559087,
+          "sign": "Capricorn",
+          "signLon": 11.7615
+        },
+        "karyasiddhi": {
+          "label": "成事",
+          "lon": 2.009633222991397,
+          "sign": "Aries",
+          "signLon": 2.0096
+        },
+        "vivaha": {
+          "label": "婚姻",
+          "lon": 191.69459477730732,
+          "sign": "Libra",
+          "signLon": 11.6946
+        },
+        "santapa": {
+          "label": "忧苦",
+          "lon": 341.73541002943887,
+          "sign": "Pisces",
+          "signLon": 11.7354
+        },
+        "sraddha": {
+          "label": "虔信",
+          "lon": 118.49826891420696,
+          "sign": "Cancer",
+          "signLon": 28.4983
+        },
+        "preeti": {
+          "label": "爱慕",
+          "lon": 278.7637752054045,
+          "sign": "Capricorn",
+          "signLon": 8.7638
+        },
+        "jadya": {
+          "label": "痼疾",
+          "lon": 348.2359078642669,
+          "sign": "Pisces",
+          "signLon": 18.2359
+        },
+        "vyapara": {
+          "label": "事务",
+          "lon": 12.016723434261195,
+          "sign": "Aries",
+          "signLon": 12.0167
+        },
+        "satru": {
+          "label": "仇敌",
+          "lon": 188.4093751604619,
+          "sign": "Libra",
+          "signLon": 8.4094
+        },
+        "jalapatana": {
+          "label": "渡海",
+          "lon": 342.1818672682215,
+          "sign": "Pisces",
+          "signLon": 12.1819
+        },
+        "bandhana": {
+          "label": "囚禁",
+          "lon": 153.7062646871345,
+          "sign": "Virgo",
+          "signLon": 3.7063
+        },
+        "apamrityu": {
+          "label": "横死",
+          "lon": 48.772492107759575,
+          "sign": "Taurus",
+          "signLon": 18.7725
+        },
+        "labha": {
+          "label": "所得",
+          "lon": 241.65360648696353,
+          "sign": "Sagittarius",
+          "signLon": 1.6536
+        }
+      },
+      "tripatakiNak": {
+        "available": true,
+        "baseNak": "Rohini",
+        "baseNakIndex": 4,
+        "rows": [
+          {
+            "planet": "Sun",
+            "transitNak": "Purva Ashadha",
+            "transitNakIndex": 20,
+            "distance": 17,
+            "flag": 2,
+            "tara": "Mitra",
+            "taraLabel": "友",
+            "good": true,
+            "verdict": "吉"
+          },
+          {
+            "planet": "Moon",
+            "transitNak": "Rohini",
+            "transitNakIndex": 4,
+            "distance": 1,
+            "flag": 1,
+            "tara": "Janma",
+            "taraLabel": "本命",
+            "good": false,
+            "verdict": "平"
+          },
+          {
+            "planet": "Mars",
+            "transitNak": "Purva Ashadha",
+            "transitNakIndex": 20,
+            "distance": 17,
+            "flag": 2,
+            "tara": "Mitra",
+            "taraLabel": "友",
+            "good": true,
+            "verdict": "吉"
+          },
+          {
+            "planet": "Mercury",
+            "transitNak": "Mula",
+            "transitNakIndex": 19,
+            "distance": 16,
+            "flag": 2,
+            "tara": "Vadha",
+            "taraLabel": "害",
+            "good": false,
+            "verdict": "凶"
+          },
+          {
+            "planet": "Jupiter",
+            "transitNak": "Punarvasu",
+            "transitNakIndex": 7,
+            "distance": 4,
+            "flag": 1,
+            "tara": "Kshema",
+            "taraLabel": "安",
+            "good": true,
+            "verdict": "吉"
+          },
+          {
+            "planet": "Venus",
+            "transitNak": "Purva Ashadha",
+            "transitNakIndex": 20,
+            "distance": 17,
+            "flag": 2,
+            "tara": "Mitra",
+            "taraLabel": "友",
+            "good": true,
+            "verdict": "吉"
+          },
+          {
+            "planet": "Saturn",
+            "transitNak": "Purva Bhadrapada",
+            "transitNakIndex": 25,
+            "distance": 22,
+            "flag": 3,
+            "tara": "Kshema",
+            "taraLabel": "安",
+            "good": true,
+            "verdict": "吉"
+          },
+          {
+            "planet": "North Node",
+            "transitNak": "Shatabhisha",
+            "transitNakIndex": 24,
+            "distance": 21,
+            "flag": 3,
+            "tara": "Vipat",
+            "taraLabel": "危",
+            "good": false,
+            "verdict": "凶"
+          },
+          {
+            "planet": "South Node",
+            "transitNak": "Purva Phalguni",
+            "transitNakIndex": 11,
+            "distance": 8,
+            "flag": 1,
+            "tara": "Mitra",
+            "taraLabel": "友",
+            "good": true,
+            "verdict": "吉"
+          }
+        ],
+        "note": "宿距三旗:1-9 内旗/10-18 中旗/19-27 外旗;吉凶按 27 宿通用 Tārā 九循环。原典规则随书 → 本卡为可计算版并标注。"
+      },
+      "dasas": {
+        "patyayini": {
+          "order": [
+            {
+              "ref": "Saturn",
+              "krisamsa": 1.9688,
+              "patyamsa": 1.9688,
+              "days": 26.5511
+            },
+            {
+              "ref": "Mercury",
+              "krisamsa": 5.0396,
+              "patyamsa": 3.0708,
+              "days": 41.4117
+            },
+            {
+              "ref": "Venus",
+              "krisamsa": 15.4873,
+              "patyamsa": 10.4477,
+              "days": 140.8953
+            },
+            {
+              "ref": "Sun",
+              "krisamsa": 16.7537,
+              "patyamsa": 1.2665,
+              "days": 17.0792
+            },
+            {
+              "ref": "Moon",
+              "krisamsa": 18.4912,
+              "patyamsa": 1.7374,
+              "days": 23.4308
+            },
+            {
+              "ref": "Mars",
+              "krisamsa": 18.7725,
+              "patyamsa": 0.2813,
+              "days": 3.7937
+            },
+            {
+              "ref": "lagna",
+              "krisamsa": 25.213,
+              "patyamsa": 6.4406,
+              "days": 86.856
+            },
+            {
+              "ref": "Jupiter",
+              "krisamsa": 27.0835,
+              "patyamsa": 1.8705,
+              "days": 25.2248
+            }
+          ],
+          "totalDays": 365.2426,
+          "sumPatyamsa": 27.0835
+        },
+        "annualYogini": {
+          "available": true,
+          "startYogini": "Siddha",
+          "moonNakIndex": 4,
+          "sequence": [
+            {
+              "yogini": "Siddha",
+              "lordKey": "Venus",
+              "lordCN": "金星",
+              "units": 7,
+              "days": 70,
+              "balance": 25.4213
+            },
+            {
+              "yogini": "Sankata",
+              "lordKey": "Rahu",
+              "lordCN": "罗睺",
+              "units": 8,
+              "days": 80
+            },
+            {
+              "yogini": "Mangala",
+              "lordKey": "Moon",
+              "lordCN": "月亮",
+              "units": 1,
+              "days": 10
+            },
+            {
+              "yogini": "Pingala",
+              "lordKey": "Sun",
+              "lordCN": "太阳",
+              "units": 2,
+              "days": 20
+            },
+            {
+              "yogini": "Dhanya",
+              "lordKey": "Jupiter",
+              "lordCN": "木星",
+              "units": 3,
+              "days": 30
+            },
+            {
+              "yogini": "Bhramari",
+              "lordKey": "Mars",
+              "lordCN": "火星",
+              "units": 4,
+              "days": 40
+            },
+            {
+              "yogini": "Bhadrika",
+              "lordKey": "Mercury",
+              "lordCN": "水星",
+              "units": 5,
+              "days": 50
+            },
+            {
+              "yogini": "Ulka",
+              "lordKey": "Saturn",
+              "lordCN": "土星",
+              "units": 6,
+              "days": 60
+            }
+          ],
+          "totalDays": 360,
+          "yearBasisDays": 360
+        },
+        "varshaNarayanaLagna": "Pisces",
+        "mudda": {
+          "available": true,
+          "firstLord": "Mars",
+          "totalDays": 360,
+          "sequence": [
+            {
+              "key": "Mars",
+              "days": 21,
+              "balance": 2.518
+            },
+            {
+              "key": "Rahu",
+              "days": 54
+            },
+            {
+              "key": "Jupiter",
+              "days": 48
+            },
+            {
+              "key": "Saturn",
+              "days": 57
+            },
+            {
+              "key": "Mercury",
+              "days": 51
+            },
+            {
+              "key": "Ketu",
+              "days": 21
+            },
+            {
+              "key": "Venus",
+              "days": 60
+            },
+            {
+              "key": "Sun",
+              "days": 18
+            },
+            {
+              "key": "Moon",
+              "days": 30
+            }
+          ]
+        }
+      },
+      "tajakaYear": 2026,
+      "annualType": "varsha"
+    },
+    "sarvatobhadra": {
+      "available": true,
+      "grid": {
+        "n": 9,
+        "derivation": "arithmetic_4x7",
+        "cornersEmpty": true
+      },
+      "layout": {
+        "source": "placeholder_sequential",
+        "rows": [
+          {
+            "ringIndex": 0,
+            "row": 0,
+            "col": 1,
+            "nak28": 1,
+            "sanskrit": "Ashwini",
+            "labelCn": "娄",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 1,
+            "row": 0,
+            "col": 2,
+            "nak28": 2,
+            "sanskrit": "Bharani",
+            "labelCn": "胃",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 2,
+            "row": 0,
+            "col": 3,
+            "nak28": 3,
+            "sanskrit": "Krittika",
+            "labelCn": "昴",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 3,
+            "row": 0,
+            "col": 4,
+            "nak28": 4,
+            "sanskrit": "Rohini",
+            "labelCn": "毕",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 4,
+            "row": 0,
+            "col": 5,
+            "nak28": 5,
+            "sanskrit": "Mrigashira",
+            "labelCn": "觜",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 5,
+            "row": 0,
+            "col": 6,
+            "nak28": 6,
+            "sanskrit": "Ardra",
+            "labelCn": "参",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 6,
+            "row": 0,
+            "col": 7,
+            "nak28": 7,
+            "sanskrit": "Punarvasu",
+            "labelCn": "井",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 7,
+            "row": 1,
+            "col": 8,
+            "nak28": 8,
+            "sanskrit": "Pushya",
+            "labelCn": "鬼",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 8,
+            "row": 2,
+            "col": 8,
+            "nak28": 9,
+            "sanskrit": "Ashlesha",
+            "labelCn": "柳",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 9,
+            "row": 3,
+            "col": 8,
+            "nak28": 10,
+            "sanskrit": "Magha",
+            "labelCn": "星",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 10,
+            "row": 4,
+            "col": 8,
+            "nak28": 11,
+            "sanskrit": "PurvaPhalguni",
+            "labelCn": "张",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 11,
+            "row": 5,
+            "col": 8,
+            "nak28": 12,
+            "sanskrit": "UttaraPhalguni",
+            "labelCn": "翼",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 12,
+            "row": 6,
+            "col": 8,
+            "nak28": 13,
+            "sanskrit": "Hasta",
+            "labelCn": "轸",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 13,
+            "row": 7,
+            "col": 8,
+            "nak28": 14,
+            "sanskrit": "Chitra",
+            "labelCn": "角",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 14,
+            "row": 8,
+            "col": 7,
+            "nak28": 15,
+            "sanskrit": "Swati",
+            "labelCn": "亢",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 15,
+            "row": 8,
+            "col": 6,
+            "nak28": 16,
+            "sanskrit": "Vishakha",
+            "labelCn": "氐",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 16,
+            "row": 8,
+            "col": 5,
+            "nak28": 17,
+            "sanskrit": "Anuradha",
+            "labelCn": "房",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 17,
+            "row": 8,
+            "col": 4,
+            "nak28": 18,
+            "sanskrit": "Jyeshtha",
+            "labelCn": "心",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 18,
+            "row": 8,
+            "col": 3,
+            "nak28": 19,
+            "sanskrit": "Mula",
+            "labelCn": "尾",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 19,
+            "row": 8,
+            "col": 2,
+            "nak28": 20,
+            "sanskrit": "PurvaAshadha",
+            "labelCn": "箕",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 20,
+            "row": 8,
+            "col": 1,
+            "nak28": 21,
+            "sanskrit": "UttaraAshadha",
+            "labelCn": "斗",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 21,
+            "row": 7,
+            "col": 0,
+            "nak28": 22,
+            "sanskrit": "Abhijit",
+            "labelCn": "牛",
+            "isAbhijit": true
+          },
+          {
+            "ringIndex": 22,
+            "row": 6,
+            "col": 0,
+            "nak28": 23,
+            "sanskrit": "Shravana",
+            "labelCn": "女",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 23,
+            "row": 5,
+            "col": 0,
+            "nak28": 24,
+            "sanskrit": "Dhanishtha",
+            "labelCn": "虚",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 24,
+            "row": 4,
+            "col": 0,
+            "nak28": 25,
+            "sanskrit": "Shatabhisha",
+            "labelCn": "危",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 25,
+            "row": 3,
+            "col": 0,
+            "nak28": 26,
+            "sanskrit": "PurvaBhadra",
+            "labelCn": "室",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 26,
+            "row": 2,
+            "col": 0,
+            "nak28": 27,
+            "sanskrit": "UttaraBhadra",
+            "labelCn": "壁",
+            "isAbhijit": false
+          },
+          {
+            "ringIndex": 27,
+            "row": 1,
+            "col": 0,
+            "nak28": 28,
+            "sanskrit": "Revati",
+            "labelCn": "奎",
+            "isAbhijit": false
+          }
+        ],
+        "note": "环序占位(1..28 顺排)·非经典格位;经典锚待录入,Vedha 判定按纪律禁用"
+      },
+      "innerGrid": null,
+      "vedhaEnabled": false,
+      "vedhaGraph": [],
+      "natalRefs": {
+        "moon": 24,
+        "lagna": 28
+      },
+      "transits": [
+        {
+          "planet": "Sun",
+          "nak28": 15
+        },
+        {
+          "planet": "Moon",
+          "nak28": 4
+        },
+        {
+          "planet": "Mars",
+          "nak28": 9
+        },
+        {
+          "planet": "Mercury",
+          "nak28": 16
+        },
+        {
+          "planet": "Jupiter",
+          "nak28": 9
+        },
+        {
+          "planet": "Venus",
+          "nak28": 14
+        },
+        {
+          "planet": "Saturn",
+          "nak28": 27
+        },
+        {
+          "planet": "North Node",
+          "nak28": 24
+        },
+        {
+          "planet": "South Node",
+          "nak28": 10
+        }
+      ],
+      "hits": [],
+      "transitDate": "2026/10/29"
+    }
+  }
+}

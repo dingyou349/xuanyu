@@ -1,0 +1,19 @@
+/* Required dialog geometry lives with HelpSheet, independently of optional materials. */
+.help-sheet-backdrop{position:fixed;inset:0;z-index:var(--xy-z-modal);display:flex;align-items:center;justify-content:center;padding:24px}
+.help-sheet-backdrop-layer{position:absolute;inset:0;background:color-mix(in srgb,var(--xy-accent-deep) 64%,transparent)}
+.help-sheet-backdrop .help-sheet{position:relative;z-index:1;display:flex;flex-direction:column;width:min(1100px,100%);height:min(780px,86dvh);max-height:86dvh;overflow:hidden;color:var(--xy-text);background:var(--xy-surface-raised);border:1px solid var(--xy-border-strong);border-radius:18px;box-shadow:var(--xy-shadow-sheet)}
+.help-sheet-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.help-sheet-close{display:grid;place-items:center;padding:0;box-shadow:none}
+.help-sheet-body{height:0}
+.help-sheet-body>.help-book{height:100%;min-height:0;grid-template-rows:minmax(0,1fr)}
+.help-sheet .help-book-nav{max-height:100%;position:static;min-height:0}
+.help-sheet .help-book-main{overflow-y:auto;min-height:0;padding:0 6px 12px 0;overscroll-behavior:contain}
+.help-sheet :is(button,[role=region]):focus-visible{outline:2px solid var(--xy-focus);outline-offset:-2px}
+@media(max-width:767px){
+  .help-sheet-backdrop{align-items:flex-end;padding:0}
+  .help-sheet-backdrop .help-sheet{width:100%;height:88dvh;max-height:88dvh;border-bottom:0;border-radius:18px 18px 0 0}
+  .help-sheet-body>.help-book{display:flex;flex-direction:column}
+  .help-sheet .help-book-select{flex:0 0 auto}
+  .help-sheet .help-book-main{flex:1 1 auto}
+  .help-sheet-close{min-width:44px;min-height:44px}
+}

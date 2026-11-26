@@ -1,0 +1,51 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "福州 119e19 / 26n04、东八区、男。六壬正时正将、中气过宫、星占法贵人；遁甲时家转盘置闰、真太阳时；六爻时间起卦；太乙时计统宗、直接时间。均读取星阙工作台的实际盘面。"
+  },
+  "clock": "2026-11-20T03:58:35.000Z",
+  "profile": {
+    "name": "术数合成样例",
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:58:35",
+    "zone": "+08:00",
+    "latitude": 26.066666666666666,
+    "longitude": 119.31666666666666,
+    "cityName": "福州"
+  },
+  "cases": {
+    "liureng-gods": {
+      "root": "[aria-label='六壬方盘']",
+      "fields": [
+        { "selector": ".lr-lesson-grid > div", "read": "text-sequence", "expected": "雀辰未\n后未戌\n虎亥寅\n勾寅戊" },
+        { "selector": ".lr-transmissions > div > span:nth-child(2)", "read": "text-sequence", "expected": "壬\n己\n丙" },
+        { "selector": ".lr-transmissions > div > strong", "read": "text-sequence", "expected": "寅\n亥\n申" }
+      ]
+    },
+    "qimen": {
+      "root": "[aria-label='奇门核心指标与表头']",
+      "fields": [
+        { "selector": ".dunjia-clock-time", "expected": "直接时间: 11:58 真太阳时: 12:10" },
+        { "selector": ".dunjia-ju-text", "expected": "阴遁五局上元" },
+        { "selector": ".dunjia-duty-text", "expected": "值符:天英 值使:景门" }
+      ]
+    },
+    "guazhan": {
+      "root": "[data-testid='liuyao-hexagram-board']",
+      "fields": [
+        { "selector": "[data-testid='liuyao-hex-ben'] .xy-ly-hex-head strong", "expected": "风雷益" },
+        { "selector": "[data-testid='liuyao-hex-bian'] .xy-ly-hex-head strong", "expected": "水雷屯" },
+        { "selector": "[data-testid='liuyao-hex-hu'] .xy-ly-hex-head strong", "expected": "山地剥" }
+      ]
+    },
+    "taiyi": {
+      "root": ".horosa-taiyi-board-svg",
+      "fields": [
+        { "selector": ":scope > text[dominant-baseline='hanging'][text-anchor='end'] > tspan:nth-child(n+3):nth-child(-n+6)", "read": "text-sequence", "expected": "局:陰遁五十五局\n定算:18\n主算:16\n客算:18" }
+      ]
+    }
+  }
+}

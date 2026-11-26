@@ -1,0 +1,1025 @@
+{
+ "坤": {
+  "name": "坤",
+  "desc": "坤为地，坤上坤下",
+  "url": "https://www.guoyi360.com/64gua02/",
+  "yao": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "guaCi": "元亨。利牝马之贞。君子有攸往，先迷，後得主，利。西南得朋，东北丧朋。安贞吉。",
+  "guaname": "坤坤",
+  "abrname": "地地"
+ },
+ "剥": {
+  "name": "剥",
+  "desc": "山地剥 艮上坤下",
+  "url": "https://www.guoyi360.com/64gua23/",
+  "yao": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "guaCi": "不利有攸往。",
+  "guaname": "艮坤",
+  "abrname": "山地"
+ },
+ "比": {
+  "name": "比",
+  "desc": "水地比 坎上坤下",
+  "url": "https://www.guoyi360.com/64gua08/",
+  "yao": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "guaCi": "吉。原筮，元，永贞，无咎。不宁方来，后夫凶。",
+  "guaname": "坎坤",
+  "abrname": "水地"
+ },
+ "观": {
+  "name": "观",
+  "desc": "风地观卦 巽上坤下",
+  "url": "https://www.guoyi360.com/64gua20/",
+  "yao": [
+   0,
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "guaCi": "盥而不荐。有孚颙若。",
+  "guaname": "巽坤",
+  "abrname": "风地"
+ },
+ "豫": {
+  "name": "豫",
+  "desc": "雷地豫 震上坤下",
+  "url": "https://www.guoyi360.com/64gua16/",
+  "yao": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "guaCi": "利建侯行师。",
+  "guaname": "震坤",
+  "abrname": "雷地"
+ },
+ "晋": {
+  "name": "晋",
+  "desc": "火地晋 离上坤下",
+  "url": "https://www.guoyi360.com/64gua35/",
+  "yao": [
+   0,
+   0,
+   0,
+   1,
+   0,
+   1
+  ],
+  "guaCi": "康侯用锡马蕃庶，昼日三接。",
+  "guaname": "离坤",
+  "abrname": "火地"
+ },
+ "萃": {
+  "name": "萃",
+  "desc": "泽地萃 兑上坤下",
+  "url": "https://www.guoyi360.com/64gua45/",
+  "yao": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   0
+  ],
+  "guaCi": "亨，王假有庙。利见大人。亨，利贞，用大牲吉。利有攸往。",
+  "guaname": "兑坤",
+  "abrname": "泽地"
+ },
+ "否": {
+  "name": "否",
+  "desc": "天地否 乾上坤下",
+  "url": "https://www.guoyi360.com/64gua12/",
+  "yao": [
+   0,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  "guaCi": "否之匪人，不利君子贞，大往小来。",
+  "guaname": "乾坤",
+  "abrname": "天地"
+ },
+ "谦": {
+  "name": "谦",
+  "desc": "地山谦 坤上艮下",
+  "url": "https://www.guoyi360.com/64gua15/",
+  "yao": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "guaCi": "亨。君子有终。",
+  "guaname": "坤艮",
+  "abrname": "地山"
+ },
+ "艮": {
+  "name": "艮",
+  "desc": "艮为山 艮上艮下",
+  "url": "https://www.guoyi360.com/64gua52/",
+  "yao": [
+   0,
+   0,
+   1,
+   0,
+   0,
+   1
+  ],
+  "guaCi": "艮其背，不获其身，行其庭，不见其人，无咎。",
+  "guaname": "艮艮",
+  "abrname": "山山"
+ },
+ "蹇": {
+  "name": "蹇",
+  "desc": "水山蹇卦 坎上艮下",
+  "url": "https://www.guoyi360.com/64gua39/",
+  "yao": [
+   0,
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "guaCi": "利西南，不利东北。利见大人。贞吉。",
+  "guaname": "坎艮",
+  "abrname": "水山"
+ },
+ "渐": {
+  "name": "渐",
+  "desc": "风山渐卦 巽上艮下",
+  "url": "https://www.guoyi360.com/64gua53/",
+  "yao": [
+   0,
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "guaCi": "女归吉，利贞。",
+  "guaname": "巽艮",
+  "abrname": "风山"
+ },
+ "小过": {
+  "name": "小过",
+  "desc": "雷山小过 震上艮下",
+  "url": "https://www.guoyi360.com/64gua62/",
+  "yao": [
+   0,
+   0,
+   1,
+   1,
+   0,
+   0
+  ],
+  "guaCi": "亨。利贞。可小事，不可大事。飞鸟遗之音，不宜上，宜下，大吉。",
+  "guaname": "震艮",
+  "abrname": "雷山"
+ },
+ "旅": {
+  "name": "旅",
+  "desc": "火山旅卦 离上艮下",
+  "url": "https://www.guoyi360.com/64gua56/",
+  "yao": [
+   0,
+   0,
+   1,
+   1,
+   0,
+   1
+  ],
+  "guaCi": "小亨。旅贞吉。",
+  "guaname": "离艮",
+  "abrname": "火山"
+ },
+ "咸": {
+  "name": "咸",
+  "desc": "泽山咸 兑上艮下",
+  "url": "https://www.guoyi360.com/64gua31/",
+  "yao": [
+   0,
+   0,
+   1,
+   1,
+   1,
+   0
+  ],
+  "guaCi": "亨。利贞。取女吉。",
+  "guaname": "兑艮",
+  "abrname": "泽山"
+ },
+ "遁": {
+  "name": "遁",
+  "desc": "天山遁 乾上艮下",
+  "url": "https://www.guoyi360.com/64gua33/",
+  "yao": [
+   0,
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "guaCi": "亨。小利贞。",
+  "guaname": "乾艮",
+  "abrname": "天山"
+ },
+ "师": {
+  "name": "师",
+  "desc": "地水师 坤上坎下",
+  "url": "https://www.guoyi360.com/64gua07/",
+  "yao": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "guaCi": "贞丈人吉，无咎。",
+  "guaname": "坤坎",
+  "abrname": "地水"
+ },
+ "蒙": {
+  "name": "蒙",
+  "desc": "山水蒙，艮上坎下",
+  "url": "https://www.guoyi360.com/64gua04/",
+  "yao": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   1
+  ],
+  "guaCi": "亨。匪我求童蒙，童蒙求我。初筮告，再三渎，渎则不告。利贞。",
+  "guaname": "艮坎",
+  "abrname": "山水"
+ },
+ "坎": {
+  "name": "坎",
+  "desc": "坎为水 坎上坎下",
+  "url": "https://www.guoyi360.com/64gua29/",
+  "yao": [
+   0,
+   1,
+   0,
+   0,
+   1,
+   0
+  ],
+  "guaCi": "有孚维心，亨。行有尚。",
+  "guaname": "坎坎",
+  "abrname": "水水"
+ },
+ "涣": {
+  "name": "涣",
+  "desc": "风水涣卦 巽上坎下",
+  "url": "https://www.guoyi360.com/64gua59/",
+  "yao": [
+   0,
+   1,
+   0,
+   0,
+   1,
+   1
+  ],
+  "guaCi": "亨。王假有庙。利涉大川，利贞。",
+  "guaname": "巽坎",
+  "abrname": "风水"
+ },
+ "解": {
+  "name": "解",
+  "desc": "雷水解 震上坎下",
+  "url": "https://www.guoyi360.com/64gua40/",
+  "yao": [
+   0,
+   1,
+   0,
+   1,
+   0,
+   0
+  ],
+  "guaCi": "利西南。无所往，其来复吉。有攸往，夙吉。",
+  "guaname": "震坎",
+  "abrname": "雷水"
+ },
+ "未济": {
+  "name": "未济",
+  "desc": "火水未济 离上坎下",
+  "url": "https://www.guoyi360.com/64gua64/",
+  "yao": [
+   0,
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "guaCi": "亨。小狐汔济，濡其尾，无攸利。",
+  "guaname": "离坎",
+  "abrname": "火水"
+ },
+ "困": {
+  "name": "困",
+  "desc": "泽水困卦 兑上坎下",
+  "url": "https://www.guoyi360.com/64gua47/",
+  "yao": [
+   0,
+   1,
+   0,
+   1,
+   1,
+   0
+  ],
+  "guaCi": "亨。贞大人吉，无咎。有言不信。",
+  "guaname": "兑坎",
+  "abrname": "泽水"
+ },
+ "讼": {
+  "name": "讼",
+  "desc": "天水讼 乾上坎下",
+  "url": "https://www.guoyi360.com/64gua06/",
+  "yao": [
+   0,
+   1,
+   0,
+   1,
+   1,
+   1
+  ],
+  "guaCi": "有孚窒惕，中吉，终凶。利见大人。不利涉大川。",
+  "guaname": "乾坎",
+  "abrname": "天水"
+ },
+ "升": {
+  "name": "升",
+  "desc": "地风升卦 坤上巽下",
+  "url": "https://www.guoyi360.com/64gua46/",
+  "yao": [
+   0,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "guaCi": "元亨。用见大人，勿恤。南征吉。",
+  "guaname": "坤巽",
+  "abrname": "地风"
+ },
+ "蛊": {
+  "name": "蛊",
+  "desc": "山风蛊 艮上巽下",
+  "url": "https://www.guoyi360.com/64gua18/",
+  "yao": [
+   0,
+   1,
+   1,
+   0,
+   0,
+   1
+  ],
+  "guaCi": "元亨。利涉大川，先甲三日，后甲三日。",
+  "guaname": "艮巽",
+  "abrname": "山风"
+ },
+ "井": {
+  "name": "井",
+  "desc": "水风井 坎上巽下",
+  "url": "https://www.guoyi360.com/64gua48/",
+  "yao": [
+   0,
+   1,
+   1,
+   0,
+   1,
+   0
+  ],
+  "guaCi": "改邑不改井，无丧无得。往来井井。汔至，亦未繘井，羸其瓶，凶。",
+  "guaname": "坎巽",
+  "abrname": "水风"
+ },
+ "巽": {
+  "name": "巽",
+  "desc": "巽为风卦 巽上巽下",
+  "url": "https://www.guoyi360.com/64gua57/",
+  "yao": [
+   0,
+   1,
+   1,
+   0,
+   1,
+   1
+  ],
+  "guaCi": "小亨。利有攸往。利见大人。",
+  "guaname": "巽巽",
+  "abrname": "风风"
+ },
+ "恒": {
+  "name": "恒",
+  "desc": "雷风恒 震上巽下",
+  "url": "https://www.guoyi360.com/64gua32/",
+  "yao": [
+   0,
+   1,
+   1,
+   1,
+   0,
+   0
+  ],
+  "guaCi": "亨。无咎。利贞。利有攸往。",
+  "guaname": "震巽",
+  "abrname": "雷风"
+ },
+ "鼎": {
+  "name": "鼎",
+  "desc": "火风鼎卦 离上巽下",
+  "url": "https://www.guoyi360.com/64gua50/",
+  "yao": [
+   0,
+   1,
+   1,
+   1,
+   0,
+   1
+  ],
+  "guaCi": "元吉，亨。",
+  "guaname": "离巽",
+  "abrname": "火风"
+ },
+ "大过": {
+  "name": "大过",
+  "desc": "泽风大过 兑上巽下",
+  "url": "https://www.guoyi360.com/64gua28/",
+  "yao": [
+   0,
+   1,
+   1,
+   1,
+   1,
+   0
+  ],
+  "guaCi": "栋挠，利有攸往，亨。",
+  "guaname": "兑巽",
+  "abrname": "泽风"
+ },
+ "姤": {
+  "name": "姤",
+  "desc": "天风姤 乾上巽下",
+  "url": "https://www.guoyi360.com/64gua44/",
+  "yao": [
+   0,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "guaCi": "女壮，勿用取女。",
+  "guaname": "乾巽",
+  "abrname": "天风"
+ },
+ "复": {
+  "name": "复",
+  "desc": "地雷复 坤上震下",
+  "url": "https://www.guoyi360.com/64gua24/",
+  "yao": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "guaCi": "亨。出入无疾。朋来无咎。反复其道，七日来复，利有攸往。",
+  "guaname": "坤震",
+  "abrname": "地雷"
+ },
+ "颐": {
+  "name": "颐",
+  "desc": "山雷颐 艮上震下",
+  "url": "https://www.guoyi360.com/64gua27/",
+  "yao": [
+   1,
+   0,
+   0,
+   0,
+   0,
+   1
+  ],
+  "guaCi": "贞吉。观颐，自求口实。",
+  "guaname": "艮震",
+  "abrname": "山雷"
+ },
+ "屯": {
+  "name": "屯",
+  "desc": "水雷屯，坎上震下",
+  "url": "https://www.guoyi360.com/64gua03/",
+  "yao": [
+   1,
+   0,
+   0,
+   0,
+   1,
+   0
+  ],
+  "guaCi": "元亨，利贞。勿用有攸往。利建侯。",
+  "guaname": "坎震",
+  "abrname": "水雷"
+ },
+ "益": {
+  "name": "益",
+  "desc": "风雷益 巽上震下",
+  "url": "https://www.guoyi360.com/64gua42/",
+  "yao": [
+   1,
+   0,
+   0,
+   0,
+   1,
+   1
+  ],
+  "guaCi": "利有攸往。利涉大川。",
+  "guaname": "巽震",
+  "abrname": "风雷"
+ },
+ "震": {
+  "name": "震",
+  "desc": "震为雷卦 震上震下",
+  "url": "https://www.guoyi360.com/64gua51/",
+  "yao": [
+   1,
+   0,
+   0,
+   1,
+   0,
+   0
+  ],
+  "guaCi": "亨。震来虩虩，笑言哑哑，震惊百里，不丧匕鬯。",
+  "guaname": "震震",
+  "abrname": "雷雷"
+ },
+ "噬嗑": {
+  "name": "噬嗑",
+  "desc": "火雷噬嗑 离上震下",
+  "url": "https://www.guoyi360.com/64gua21/",
+  "yao": [
+   1,
+   0,
+   0,
+   1,
+   0,
+   1
+  ],
+  "guaCi": "亨。利用狱。",
+  "guaname": "离震",
+  "abrname": "火雷"
+ },
+ "随": {
+  "name": "随",
+  "desc": "泽雷随 兑上震下",
+  "url": "https://www.guoyi360.com/64gua17/",
+  "yao": [
+   1,
+   0,
+   0,
+   1,
+   1,
+   0
+  ],
+  "guaCi": "元亨，利贞，无咎。",
+  "guaname": "兑震",
+  "abrname": "泽雷"
+ },
+ "无妄": {
+  "name": "无妄",
+  "desc": "天雷无妄 乾上震下",
+  "url": "https://www.guoyi360.com/64gua25/",
+  "yao": [
+   1,
+   0,
+   0,
+   1,
+   1,
+   1
+  ],
+  "guaCi": "元亨，利贞。其匪正有眚，不利有攸往。",
+  "guaname": "乾震",
+  "abrname": "天雷"
+ },
+ "明夷": {
+  "name": "明夷",
+  "desc": "地火明夷 坤上离下",
+  "url": "https://www.guoyi360.com/64gua36/",
+  "yao": [
+   1,
+   0,
+   1,
+   0,
+   0,
+   0
+  ],
+  "guaCi": "利艰贞。",
+  "guaname": "坤离",
+  "abrname": "地火"
+ },
+ "贲": {
+  "name": "贲",
+  "desc": "山火贲 艮上离下",
+  "url": "https://www.guoyi360.com/64gua22/",
+  "yao": [
+   1,
+   0,
+   1,
+   0,
+   0,
+   1
+  ],
+  "guaCi": "亨。小利有攸往。",
+  "guaname": "艮离",
+  "abrname": "山火"
+ },
+ "既济": {
+  "name": "既济",
+  "desc": "水火既济 坎上离下",
+  "url": "https://www.guoyi360.com/64gua63/",
+  "yao": [
+   1,
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "guaCi": "亨小，利贞。初吉终乱。",
+  "guaname": "坎离",
+  "abrname": "水火"
+ },
+ "家人": {
+  "name": "家人",
+  "desc": "风火家人 巽上离下",
+  "url": "https://www.guoyi360.com/64gua37/",
+  "yao": [
+   1,
+   0,
+   1,
+   0,
+   1,
+   1
+  ],
+  "guaCi": "利女贞。",
+  "guaname": "巽离",
+  "abrname": "风火"
+ },
+ "丰": {
+  "name": "丰",
+  "desc": "雷火丰卦 震上离下",
+  "url": "https://www.guoyi360.com/64gua55/",
+  "yao": [
+   1,
+   0,
+   1,
+   1,
+   0,
+   0
+  ],
+  "guaCi": "亨，王假之。勿忧，宜日中。",
+  "guaname": "震离",
+  "abrname": "雷火"
+ },
+ "离离": {
+  "name": "离离",
+  "desc": "离为火 离上离下",
+  "url": "https://www.guoyi360.com/64gua30/",
+  "yao": [
+   1,
+   0,
+   1,
+   1,
+   0,
+   1
+  ],
+  "guaCi": "利贞。亨。畜牝牛吉。",
+  "abrname": "火火"
+ },
+ "革": {
+  "name": "革",
+  "desc": "泽火革 兑上离下",
+  "url": "https://www.guoyi360.com/64gua49/",
+  "yao": [
+   1,
+   0,
+   1,
+   1,
+   1,
+   0
+  ],
+  "guaCi": "已日乃孚。元亨。利贞，悔亡。",
+  "guaname": "兑离",
+  "abrname": "泽火"
+ },
+ "同人": {
+  "name": "同人",
+  "desc": "天火同人 乾上离下",
+  "url": "https://www.guoyi360.com/64gua13/",
+  "yao": [
+   1,
+   0,
+   1,
+   1,
+   1,
+   1
+  ],
+  "guaCi": "同人于野，亨。利涉大川。利君子贞。",
+  "guaname": "乾离",
+  "abrname": "天火"
+ },
+ "临": {
+  "name": "临",
+  "desc": "地泽临 坤上兑下",
+  "url": "https://www.guoyi360.com/64gua19/",
+  "yao": [
+   1,
+   1,
+   0,
+   0,
+   0,
+   0
+  ],
+  "guaCi": "元亨，利贞。至于八月有凶。",
+  "guaname": "坤兑",
+  "abrname": "地泽"
+ },
+ "损": {
+  "name": "损",
+  "desc": "山泽损 艮上兑下",
+  "url": "https://www.guoyi360.com/64gua41/",
+  "yao": [
+   1,
+   1,
+   0,
+   0,
+   0,
+   1
+  ],
+  "guaCi": "有孚，元吉，无咎。可贞，利有攸往。曷之用？二簋可用享。",
+  "guaname": "艮兑",
+  "abrname": "山泽"
+ },
+ "节": {
+  "name": "节",
+  "desc": "水泽节卦 坎上兑下",
+  "url": "https://www.guoyi360.com/64gua60/",
+  "yao": [
+   1,
+   1,
+   0,
+   0,
+   1,
+   0
+  ],
+  "guaCi": "亨。苦节，不可贞。",
+  "guaname": "坎兑",
+  "abrname": "水泽"
+ },
+ "中孚": {
+  "name": "中孚",
+  "desc": "风泽中孚 巽上兑下",
+  "url": "https://www.guoyi360.com/64gua61/",
+  "yao": [
+   1,
+   1,
+   0,
+   0,
+   1,
+   1
+  ],
+  "guaCi": "豚鱼，吉。利涉大川，利贞。",
+  "guaname": "巽兑",
+  "abrname": "风泽"
+ },
+ "归妹": {
+  "name": "归妹",
+  "desc": "雷泽归妹 震上兑下",
+  "url": "https://www.guoyi360.com/64gua54/",
+  "yao": [
+   1,
+   1,
+   0,
+   1,
+   0,
+   0
+  ],
+  "guaCi": "征凶，无攸利。",
+  "guaname": "震兑",
+  "abrname": "雷泽"
+ },
+ "睽": {
+  "name": "睽",
+  "desc": "火泽睽 离上兑下",
+  "url": "https://www.guoyi360.com/64gua38/",
+  "yao": [
+   1,
+   1,
+   0,
+   1,
+   0,
+   1
+  ],
+  "guaCi": "小事吉。",
+  "guaname": "离兑",
+  "abrname": "火泽"
+ },
+ "兑": {
+  "name": "兑",
+  "desc": "兑为泽卦 兑上兑下",
+  "url": "https://www.guoyi360.com/64gua58/",
+  "yao": [
+   1,
+   1,
+   0,
+   1,
+   1,
+   0
+  ],
+  "guaCi": "亨。利贞。",
+  "guaname": "兑兑",
+  "abrname": "泽泽"
+ },
+ "履": {
+  "name": "履",
+  "desc": "天泽履 乾上兑下",
+  "url": "https://www.guoyi360.com/64gua10/",
+  "yao": [
+   1,
+   1,
+   0,
+   1,
+   1,
+   1
+  ],
+  "guaCi": "履虎尾，不咥人。亨。",
+  "guaname": "乾兑",
+  "abrname": "天泽"
+ },
+ "泰": {
+  "name": "泰",
+  "desc": "地天泰 坤上乾下",
+  "url": "https://www.guoyi360.com/64gua11/",
+  "yao": [
+   1,
+   1,
+   1,
+   0,
+   0,
+   0
+  ],
+  "guaCi": "小往大来，吉，亨。",
+  "guaname": "坤乾",
+  "abrname": "地天"
+ },
+ "大畜": {
+  "name": "大畜",
+  "desc": "山天大畜 艮上乾下",
+  "url": "https://www.guoyi360.com/64gua26/",
+  "yao": [
+   1,
+   1,
+   1,
+   0,
+   0,
+   1
+  ],
+  "guaCi": "利贞。不家食吉。利涉大川。",
+  "guaname": "艮乾",
+  "abrname": "山天"
+ },
+ "需": {
+  "name": "需",
+  "desc": "水天需 坎上乾下",
+  "url": "https://www.guoyi360.com/64gua05/",
+  "yao": [
+   1,
+   1,
+   1,
+   0,
+   1,
+   0
+  ],
+  "guaCi": "有孚，光亨。贞吉，利涉大川。",
+  "guaname": "坎乾",
+  "abrname": "水天"
+ },
+ "小畜": {
+  "name": "小畜",
+  "desc": "风天小畜 巽上乾下",
+  "url": "https://www.guoyi360.com/64gua09/",
+  "yao": [
+   1,
+   1,
+   1,
+   0,
+   1,
+   1
+  ],
+  "guaCi": "亨。密云不雨。自我西郊。",
+  "guaname": "巽乾",
+  "abrname": "风天"
+ },
+ "大壮": {
+  "name": "大壮",
+  "desc": "雷天大壮 震上乾下",
+  "url": "https://www.guoyi360.com/64gua34/",
+  "yao": [
+   1,
+   1,
+   1,
+   1,
+   0,
+   0
+  ],
+  "guaCi": "利贞。",
+  "guaname": "震乾",
+  "abrname": "雷天"
+ },
+ "大有": {
+  "name": "大有",
+  "desc": "火天大有 离上乾下",
+  "url": "https://www.guoyi360.com/64gua14/",
+  "yao": [
+   1,
+   1,
+   1,
+   1,
+   0,
+   1
+  ],
+  "guaCi": "元亨。",
+  "guaname": "离乾",
+  "abrname": "火天"
+ },
+ "夬": {
+  "name": "夬",
+  "desc": "泽天夬 兑上乾下",
+  "url": "https://www.guoyi360.com/64gua43/",
+  "yao": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   0
+  ],
+  "guaCi": "扬于王庭，孚号。有厉，告自邑。不利即戎，利有攸往。",
+  "guaname": "兑乾",
+  "abrname": "泽天"
+ },
+ "乾": {
+  "name": "乾",
+  "desc": "乾为天，乾上乾下",
+  "url": "https://www.guoyi360.com/64gua01/",
+  "yao": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "guaCi": "元，亨，利，贞。",
+  "guaname": "乾乾",
+  "abrname": "天天"
+ }
+}

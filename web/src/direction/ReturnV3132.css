@@ -1,0 +1,41 @@
+.direction-solar-lunar .return-v3132-side { display:flex; flex-direction:column; gap:0; min-width:0; color:var(--text-primary,inherit); }
+.return-v3132-settings { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.return-v3132-settings label,.return-v3132-option { display:flex; flex-direction:column; gap:4px; min-width:0; color:var(--text-muted,#94a3b8); font-size:12px; }
+.return-v3132-settings .return-v3132-orb { grid-column:1 / -1; }
+.return-v3132-settings [data-slot="select-trigger"] { padding-inline:6px; gap:4px; }
+.return-v3132-settings select { box-sizing:border-box; width:100%; min-width:0; min-height:32px; padding:4px 7px; border:1px solid var(--border-subtle,#38332a); border-radius:5px; color:var(--text-primary,inherit); background:var(--bg-surface-elevated,#202124); font:inherit; }
+.return-v3132-settings select:disabled { opacity:.55; }
+.direction-solar-lunar .return-coordinate-fields { margin:0; }
+.direction-solar-lunar .return-coordinate-row [data-slot="select-trigger"] { padding-inline:5px; gap:2px; }
+.direction-solar-lunar .return-location-actions { margin-top:6px; }
+.direction-solar-lunar .direction-return-advanced { margin:10px 0; }
+@media (min-width:1200px) {
+ .direction-solar-lunar .return-coordinate-fields { grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:8px; }
+ .direction-solar-lunar .return-location-actions { grid-column:1 / -1; }
+}
+@media (min-width:1024px) {
+ .direction-return.direction-solar-lunar,
+ .direction-return.direction-solar-lunar:has(.pc-astro-svg),
+ .direction-return.direction-solar-lunar:has(.reference-wheelart) { grid-template-columns:var(--xy-workbench-chart-columns, minmax(0,56fr) minmax(320px,44fr)); }
+}
+@media (min-width:1024px) and (min-height:700px) {
+ .direction-solar-lunar .return-v3132-side { height:calc(100vh - 96px); max-height:none; overflow-y:auto; }
+ .return-v3132-side .timed-predictive-content { flex:1 1 200px; min-height:180px; }
+ .return-v3132-side .timed-predictive-card { flex:1 1 0; min-height:0; }
+ .return-v3132-side .timed-predictive-table-scroll { flex:1 1 auto; min-height:0; }
+}
+@media (max-width:600px) {
+ .return-v3132-settings select,.direction-solar-lunar .return-location-actions button { min-height:40px; }
+}
+
+.return-workbench-overlay .return-v3132-side { display:flex; flex-direction:column; gap:0; min-width:0; color:var(--text-primary,inherit); }
+.return-workbench-overlay .timed-predictive-content { margin-top:0; }
+.return-workbench-overlay .direction-return-details { margin-top:12px; }
+@media (max-width:767px) {
+ .direction-solar-lunar .return-workbench-feedback { order:-3; }
+ .return-workbench-overlay .return-coordinate-fields { margin:0; }
+ .return-workbench-overlay .return-coordinate-row [data-slot="select-trigger"] { padding-inline:5px; gap:2px; min-height:44px; }
+ .return-workbench-overlay .return-location-actions { margin-top:6px; }
+ .return-workbench-overlay .return-location-actions button { min-height:44px; }
+ .return-workbench-overlay .direction-return-details .desktop-table-container { display:block; }
+}

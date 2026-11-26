@@ -1,0 +1,315 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "内置浏览器星阙，福州 119e19 · 26n04、UTC+08:00、男、2026-11-20 11:58:35。策天书法与引证图、演禽自动农历、一掌经时上起命、藏历藏占、玛雅 GMT 584283、二十八宿宿盘、金口诀直接时间与地盘法、五兆干支起盘、太玄易断。荆诀、地占、灵棋经使用种子 19900101。皇极轨策年月日时起例、小六壬按占时取三数、小成图手动天泽履无动爻、飞宫按占时。卦名沿用参考盘面字形。"
+  },
+  "profile": {
+    "name": "命理易卜合成样例",
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:58:35",
+    "zone": "+08:00",
+    "latitude": 26.066666666666666,
+    "longitude": 119.31666666666666,
+    "cityName": "福州"
+  },
+  "clock": "2026-11-20T03:58:35.000Z",
+  "cases": {
+    "cetian-yiyu": {
+      "root": "[aria-label=\"策天十二宫\"]",
+      "fields": [
+        {
+          "selector": ".cetian-center-summary",
+          "expected": "命宫：子 身宫：戌 紫微：丑 午时(11-13)"
+        }
+      ]
+    },
+    "xianqin": {
+      "root": "[aria-label=\"演禽十二宫\"]",
+      "fields": [
+        {
+          "selector": ".cetian-center-summary",
+          "expected": "命星：角木蛟 身星：星日马 胎星：昴日鸡 三元：上元"
+        }
+      ]
+    },
+    "yizhangjing": {
+      "root": ".yizhangjing-palace-grid",
+      "fields": [
+        {
+          "selector": ":scope > div:last-child > div:nth-child(3)",
+          "expected": "天孤"
+        },
+        {
+          "selector": ":scope > div:last-child > div:nth-child(4)",
+          "expected": "申宫 · 阳年顺行"
+        }
+      ]
+    },
+    "dongya": {
+      "root": "svg.arts-diagram",
+      "fields": [
+        {
+          "selector": "g[aria-label*=\"流年八卦\"]",
+          "read": "svg-title",
+          "expected": "离 南 火 · 流年"
+        },
+        {
+          "selector": "g[aria-label*=\"出生日八卦\"]",
+          "read": "svg-title",
+          "expected": "坎 北 水 · 出生日"
+        }
+      ]
+    },
+    "zhufang": {
+      "root": "svg.arts-diagram",
+      "fields": [
+        {
+          "selector": ":scope > g > text:nth-of-type(2)",
+          "expected": "13.0.14.2.2"
+        },
+        {
+          "selector": ":scope > g > text:nth-of-type(3)",
+          "expected": "3 Ik' 风"
+        },
+        {
+          "selector": ":scope > g > text:nth-of-type(4)",
+          "expected": "15 Keh · G6"
+        }
+      ]
+    },
+    "suzhan": {
+      "root": ".suzhan-board-svg",
+      "fields": [
+        {
+          "selector": "g:has(> text:nth-of-type(7)) > text:nth-of-type(n+4):nth-of-type(-n+7)",
+          "read": "text-sequence",
+          "expected": "真太阳日：2026-11-20\n真太阳时：12:10:20\n农历:丙午年十月十二午时\n四柱:丙午,己亥,戊戌,戊午时"
+        }
+      ]
+    },
+    "jinkou": {
+      "root": "[aria-label=\"金口诀课盘\"]",
+      "fields": [
+        {
+          "selector": ".jinkou-pan-heading > span:first-child",
+          "expected": "真太阳时：2026-11-20 12:10:20"
+        },
+        {
+          "selector": ".jinkou-pan-heading > span:last-child",
+          "expected": "四柱：丙午 己亥 戊戌 戊午"
+        },
+        {
+          "selector": ".jinkou-pan-tables > :first-child table tr:first-child td",
+          "read": "text-sequence",
+          "expected": "午\n寅\n午"
+        },
+        {
+          "selector": "[aria-label=\"金口诀四位\"] .is-yong th",
+          "expected": "贵神"
+        },
+        {
+          "selector": "[aria-label=\"金口诀四位\"] .is-yong td:nth-child(3)",
+          "expected": "+"
+        }
+      ]
+    },
+    "tongshefa": {
+      "root": "[aria-label=\"统摄盘·本卦\"]",
+      "fields": [
+        {
+          "selector": ":scope > div:nth-child(3)",
+          "expected": "（益 · 复）"
+        },
+        {
+          "selector": "table tr:nth-child(2) td:first-child",
+          "expected": "风"
+        },
+        {
+          "selector": "table tr:nth-child(2) td:last-child",
+          "expected": "地"
+        }
+      ]
+    },
+    "wangji": {
+      "root": "[aria-label=\"皇极经世结论\"]",
+      "fields": [
+        {
+          "selector": ".is-macro .wangji-hex strong",
+          "read": "text-sequence",
+          "expected": "大過\n姤\n鼎\n姤"
+        },
+        {
+          "selector": ".is-macro .wangji-hex:nth-child(3) small",
+          "expected": "世卦 · 动爻5"
+        },
+        {
+          "selector": ".wangji-hex-grid:not(.is-macro) .wangji-hex strong",
+          "read": "text-sequence",
+          "expected": "同人\n離\n旅\n解\n訟"
+        }
+      ]
+    },
+    "wuzhao": {
+      "root": ".wuzhao-board",
+      "fields": [
+        {
+          "selector": ".wuzhao-meta > div:nth-child(2) > strong",
+          "expected": "立冬"
+        },
+        {
+          "selector": ".wuzhao-meta > div:nth-child(3) > strong",
+          "expected": "2026年十月12日"
+        },
+        {
+          "selector": ".wuzhao-meta > div:nth-child(4) > strong",
+          "expected": "戊午 / 戊申"
+        },
+        {
+          "selector": ".wuzhao-meta > div:nth-child(5) > strong",
+          "expected": "金兆土支"
+        }
+      ]
+    },
+    "taixuan": {
+      "root": ".taixuan-board",
+      "fields": [
+        {
+          "selector": ".taixuan-meta > div:nth-child(-n+8) > strong",
+          "read": "text-sequence",
+          "expected": "翕\n旦\n58，违\n軫十度\n三方一州二部一家\n大咎\n4 / 256\n2025-12-21，334日"
+        },
+        {
+          "selector": ".taixuan-symbol-head > strong",
+          "expected": "3121"
+        },
+        {
+          "selector": ".taixuan-text-card > strong",
+          "expected": "陰來逆變，陽往順化，物退降集。"
+        }
+      ]
+    },
+    "jingjue": {
+      "root": "[data-testid=\"jingjue-conclusion\"]",
+      "fields": [
+        {
+          "selector": ".jingjue-meta > div:nth-last-child(-n+7) > strong",
+          "read": "text-sequence",
+          "expected": "丁\n吉\n424\n4、2、4\n百事顺成，美人相知\n—\n19900101"
+        },
+        {
+          "selector": ".jingjue-group > strong",
+          "read": "text-sequence",
+          "expected": "4 算\n22 算\n4 算"
+        },
+        {
+          "selector": ".taixuan-text-card > strong",
+          "expected": "善哉善哉，百事順成。得天之時，弗召自來。翩翩飛鳥，止陽之枝。美人將來，與我相知。中心愛之，不知其疵。吉。"
+        }
+      ]
+    },
+    "geomancy": {
+      "root": ".xy-geomancy-shield",
+      "fields": [
+        {
+          "selector": ".xy-geomancy-cell > strong",
+          "read": "text-sequence",
+          "expected": "大吉\n白\n龙首\n大吉\n民众\n白\n道路\n少女\n忧伤\n赤红\n白\n赤红\n获得\n会合\n大吉\n民众"
+        }
+      ]
+    },
+    "lingqijing": {
+      "root": "[aria-label=\"灵棋盘\"]",
+      "setup": [
+        { "selector": "button[aria-label=\"灵棋经参数\"][aria-expanded=\"false\"]", "mobileOnly": true },
+        { "selector": ".lingqi-settings [aria-label=\"种子来源\"] button[role=\"radio\"]:last-of-type" },
+        { "selector": ".lingqi-settings input[aria-label=\"手动种子\"]", "value": "19900101" },
+        { "selector": "[role=\"dialog\"]:has(.lingqi-settings) button[aria-label=\"关闭\"]", "mobileOnly": true }
+      ],
+      "fields": [
+        {
+          "selector": ".lingqi-row-label small",
+          "read": "text-sequence",
+          "expected": "3 枚\n4 枚\n2 枚"
+        },
+        {
+          "selector": ".lingqi-board-result > :is(span, strong)",
+          "read": "text-sequence",
+          "expected": "第 46 卦\n凝滞卦\n不定之象"
+        }
+      ]
+    },
+    "shenyishu": {
+      "root": "[data-testid=\"shenyishu-conclusion\"]",
+      "fields": [
+        {
+          "selector": ".wangji-meta-grid > div:nth-child(3) > strong",
+          "expected": "479"
+        },
+        {
+          "selector": ".wangji-meta-grid > div:nth-child(n+4):nth-child(-n+6) > strong",
+          "read": "text-sequence",
+          "expected": "乾\n金\n离、巽、乾"
+        },
+        {
+          "selector": ".taixuan-text-card > strong:last-of-type",
+          "expected": "吉凶参半，谨慎行事"
+        }
+      ]
+    },
+    "guice": {
+      "root": ".guice-board",
+      "fields": [
+        {
+          "selector": "header > span",
+          "expected": "6 爻动"
+        },
+        {
+          "selector": ".wangji-hex:nth-child(1) > strong",
+          "expected": "风雷益"
+        },
+        {
+          "selector": ".wangji-hex:nth-child(3) > strong",
+          "expected": "水雷屯"
+        }
+      ]
+    },
+    "xiaoliuren": {
+      "root": ".xlr-board",
+      "fields": [
+        {
+          "selector": "header > div > span",
+          "expected": "三数 10、12、7 · 自大安作一顺数"
+        },
+        {
+          "selector": ".xlr-summary",
+          "expected": "一传赤口 · 二传速喜 · 三传速喜"
+        }
+      ]
+    },
+    "xiaochengtu": {
+      "root": "[aria-label=\"小成图盘面\"]",
+      "fields": [
+        {
+          "selector": ":scope > div:first-child > div > span:last-child",
+          "expected": "本卦 天泽履 之 天泽履"
+        },
+        {
+          "selector": ":scope > div:first-child > span",
+          "expected": "用宫 1·坎"
+        }
+      ]
+    },
+    "feigong": {
+      "root": "[aria-label=\"飞宫盘面\"]",
+      "fields": [
+        {
+          "selector": ".fg-board header > span",
+          "expected": "起支 午 · 建起 申 · 青龙落9宫"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,42 @@
+// Compare the persisted, mounted solar-arc AI text from both live pages.
+import {BrowserSession,pause} from './lib/browser-session.mjs';
+import {mkdir,writeFile} from 'node:fs/promises';
+const ref=await new BrowserSession().open(),loc=await new BrowserSession().open();
+const props=`(()=>{const e=document.querySelector('#root')?.firstElementChild;const k=Object.keys(e||{}).find(k=>k.startsWith('__reactFiber'));for(let f=e?.[k];f;f=f.return){const p=f.memoizedProps;if(p?.astro?.fields&&p.dispatch)return p}return null})()`;
+const panel=`(()=>{const e=[...document.querySelectorAll('input[placeholder="年"]')].find(e=>e.getBoundingClientRect().width>0);const k=Object.keys(e||{}).find(k=>k.startsWith('__reactFiber'));for(let f=e?.[k];f;f=f.return)if(f.stateNode?.state?.params&&typeof f.stateNode.requestDirection==='function'&&typeof f.stateNode.changeArcSource==='undefined')return f.stateNode;return null})()`;
+const key='horosa.ai.snapshot.module.v1.solararc';
+try{
+ const build=await (await fetch('http://127.0.0.1:8003/build-info.json')).json();
+ if(build.commit!=='7d09acb4b75bd1312a312fbee168497a3f59d70a')throw Error('Unexpected reference version');
+ await mkdir('.artifacts/direction-solararc-v313',{recursive:true});
+ const frozen=`(()=>{const RealDate=Date;window.Date=class extends RealDate{constructor(...args){if(args.length)super(...args);else super('2026-10-29T08:15:00Z')}static now(){return new RealDate('2026-10-29T08:15:00Z').getTime()}}})()`;
+ await ref.send('Page.addScriptToEvaluateOnNewDocument',{source:frozen});await loc.send('Page.addScriptToEvaluateOnNewDocument',{source:frozen});
+ const profile={id:'solararc-snapshot-v313-audit',name:'太阳弧快照对照',gender:'male',date:'1990-01-01',time:'12:00:00',zone:'+08:00',latitude:30,longitude:120,createdAt:1,updatedAt:1};
+ await loc.send('Page.addScriptToEvaluateOnNewDocument',{source:`if(location.origin==='http://127.0.0.1:5223'){localStorage.setItem('horosa.user_profiles',${JSON.stringify(JSON.stringify([profile]))});localStorage.setItem('horosa.active_profile_id',${JSON.stringify(profile.id)});localStorage.removeItem(${JSON.stringify(key)});}`});
+ await ref.resize(1440,1000);await ref.navigate('http://127.0.0.1:8003/?srv=http%3A%2F%2F127.0.0.1%3A9999&chartSrv=http%3A%2F%2F127.0.0.1%3A8899');
+ await ref.waitFor(`!!(${props})?.astro?.chartObj`,{timeout:120000});
+ await ref.evaluate(`localStorage.removeItem(${JSON.stringify(key)});(${props}).dispatch({type:'astro/fetchByChartData',payload:{birth:'1990-01-01 12:00:00',ad:1,zone:'+08:00',lat:'30n00',lon:'120e00',gpsLat:30,gpsLon:120,gender:1,hsys:1,zodiacal:0,name:'太阳弧快照对照'}});true`);
+ await ref.waitFor(`(${props})?.astro?.fields?.date?.value?.format('YYYY-MM-DD HH:mm:ss')==='1990-01-01 12:00:00'`,{timeout:120000});
+ await ref.evaluate(`window.dispatchEvent(new CustomEvent('horosa:navigate',{detail:{key:'direction'}}));true`);await ref.waitFor(`!!document.querySelector('[data-node-key="solararc"] [role="tab"]')`);
+ await ref.evaluate(`document.querySelector('[data-node-key="solararc"] [role="tab"]').click();true`);await ref.waitFor(`!!${panel}?.state?.dirChart`,{timeout:120000});
+ await loc.resize(1440,1000);await loc.navigate('http://127.0.0.1:5223/#chart/direction');
+ await loc.waitFor(`[...document.querySelectorAll('.desktop-direction-tabs-sidebar button')].some(e=>e.textContent.trim()==='太阳弧')`,{timeout:120000});
+ await loc.evaluate(`([...document.querySelectorAll('.desktop-direction-tabs-sidebar button')].find(e=>e.textContent.trim()==='太阳弧')).click();true`);
+ await loc.waitFor(`!!document.querySelector('[aria-label^="太阳弧双盘"] [data-chart="太阳弧"][data-body="Sun"]')`,{timeout:120000});
+ const actualTarget=await loc.evaluate(`document.querySelector('[data-reference-chart-info="return"]').textContent.replace(/^行运时间：/,'')`);
+ await ref.evaluate(`(async()=>{const p=${panel};await p.requestDirection({...p.state.params,datetime:${JSON.stringify(actualTarget)}});return true})()`);
+ await ref.waitFor(`${panel}?.state?.dirChart?.date===${JSON.stringify(actualTarget)}`,{timeout:120000});
+ const states=await Promise.all([ref.evaluate(`(()=>{const p=${panel}.state.params;return {tmType:p.tmType,lon:p.lon,lat:p.lat,dirLon:p.dirLon,dirLat:p.dirLat,datetime:p.datetime?.format?.('YYYY-MM-DD HH:mm:ss')}})()`),loc.evaluate(`({step:document.querySelector('[aria-label="太阳弧步长"]')?.value})`)]);
+ console.log('states',JSON.stringify(states));
+ await pause(3000);
+ const records=await Promise.all([ref.evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(key)})||'null')`),loc.evaluate(`JSON.parse(localStorage.getItem(${JSON.stringify(key)})||'null')`)]);
+ if(!records.every(r=>r?.content))throw Error('Snapshot missing: '+JSON.stringify(records.map(r=>!!r?.content)));
+ const [reference,local]=records.map(r=>r.content);
+ await writeFile('.artifacts/direction-solararc-v313/snapshot-reference.txt',reference);
+ await writeFile('.artifacts/direction-solararc-v313/snapshot-local.txt',local);
+ const a=reference.split('\n'),b=local.split('\n'),diff=[];
+ for(let i=0;i<Math.max(a.length,b.length);i++)if(a[i]!==b[i])diff.push({line:i+1,reference:a[i],local:b[i]});
+ await writeFile('.artifacts/direction-solararc-v313/snapshot-diff.json',JSON.stringify({actualTarget,lines:[a.length,b.length],diff},null,2));
+ console.log(JSON.stringify({actualTarget,lines:[a.length,b.length],differences:diff.length,first:diff.slice(0,5)}));
+ if(diff.length)process.exitCode=1;
+}finally{await ref.close();await loc.close()}

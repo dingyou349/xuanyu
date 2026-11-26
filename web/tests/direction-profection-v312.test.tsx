@@ -1,0 +1,170 @@
+import {chooseSelectValue} from './helpers/select';
+import {openTimedEditor,setTimedYear,setTimedPart,selectProfectionGrain} from './helpers/timedPredictive';
+import React from 'react';
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
+import {fireEvent,render,screen,waitFor} from '@testing-library/react';
+import {AstroProfectionOriginalPanel} from '../src/direction/AstroClassicalDerivedOriginalPanels';
+import {writePlanetHouseInfo} from '../src/renderers/astroSettings/planetHouseInfoStore';
+import {act} from '@testing-library/react';
+const rpc=vi.hoisted(()=>vi.fn());
+const save=vi.hoisted(()=>vi.fn());
+vi.mock('../src/direction/astroPredictiveNativeRpc',()=>({invokeAstroPredictiveNative:rpc}));
+vi.mock('../src/ai/techniqueSnapshots',()=>({saveTechniqueSnapshot:save,invalidateTechniqueSnapshot:vi.fn()}));
+const chart={params:{date:'1990/01/01',time:'12:00:00',zone:'+08:00',lat:'30n00',lon:'120e00',hsys:1,zodiacal:0},result:{chart:{isDiurnal:true,objects:[{id:'Sun',lon:280},{id:'Moon',lon:320},{id:'Asc',lon:15},{id:'MC',lon:290},{id:'Pars Fortuna',lon:80}],houses:[]}}};
+const response={date:'2026-10-29 16:15',chart:{objects:[{id:'Sun',lon:305}],aspects:[]},lots:[]};
+beforeEach(()=>{localStorage.clear();vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-10-29T08:15:00Z'));rpc.mockReset().mockResolvedValue(response);save.mockReset();});
+afterEach(()=>vi.useRealTimers());
+describe('小限法参考交互',()=>{
+ it('页面快照使用参考端的秒数、经纬度文本和时间轴标记',async()=>{
+  const source={...chart,params:{...chart.params,lat:30,lon:120},result:{...chart.result,params:{...chart.params}}};
+  render(<AstroProfectionOriginalPanel chart={source}/>);
+  await waitFor(()=>expect(save).toHaveBeenCalled());
+  const text=save.mock.calls.at(-1)?.[1] as string;
+  expect(text).toMatch(/推运时间：\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}/);
+  expect(text).toContain('推运经纬度：120e00 30n00');
+  expect(text).toContain('时间步进：y');
+ });
+ it('双盘显示真实出生与目标资料，手机位置清单按两圈实际数据区分',async()=>{
+  const houses=Array.from({length:12},(_,i)=>({id:`House${i+1}`,lon:i*30}));
+  const natal={...chart,params:{...chart.params,name:'测试命主',pos:'杭州',birth:'1990-01-01 12:00:00'},result:{...chart.result,
+   chart:{...chart.result.chart,houses},lots:[{id:'Pars Spirit',lon:44}]}};
+  rpc.mockResolvedValueOnce({date:'2026-10-29 16:15',chart:{objects:[{id:'Sun',lon:305}],aspects:[]},lots:[{id:'Pars Spirit',lon:54}]});
+  localStorage.setItem('horosa.astro.visibleStars',JSON.stringify(['Sun']));
+  localStorage.setItem('horosa.astro.visibleLots',JSON.stringify(['Pars Spirit']));
+  render(<AstroProfectionOriginalPanel chart={natal}/>);
+  await screen.findByRole('img',{name:'小限双盘：内圈本命，外圈小限'});
+  expect(document.querySelector('[data-reference-chart-info="natal"]')?.textContent).toContain('测试命主');
+  expect(document.querySelector('[data-reference-chart-info="return"]')?.textContent).toContain('2026-10-29 16:15');
+  expect(document.querySelector('[data-chart="本命"][data-body="Pars Spirit"]')?.getAttribute('data-longitude')).toBe('44.000000');
+  expect(document.querySelector('[data-chart="小限"][data-body="Pars Spirit"]')?.getAttribute('data-longitude')).toBe('54.000000');
+  const list=screen.getByLabelText('手机星体位置');
+  expect(list.querySelector('[aria-label="原命盘（内圈）"]')?.textContent).toContain('摩羯 10º 0′');
+  expect(list.querySelector('[aria-label="小限盘（外圈）"]')?.textContent).toContain('水瓶 5º 0′');
+ });
+ it('相位按行运星分组并随全局设置显示对应盘的后天宫信息',async()=>{
+  const natal={...chart,result:{...chart.result,chart:{...chart.result.chart,objects:chart.result.chart.objects.map(o=>o.id==='Moon'?{...o,house:'House4',ruleHouses:['House2','House7']}:o)}}};
+  rpc.mockResolvedValueOnce({chart:{objects:[{id:'Sun',lon:305,house:'House9',ruleHouses:['House5']}],aspects:[{directId:'Sun',objects:[{natalId:'Moon',aspect:90,delta:0.2468}]}]},lots:[]});
+  localStorage.setItem('globalSetup',JSON.stringify({showPlanetHouseInfo:1}));
+  render(<AstroProfectionOriginalPanel chart={natal}/>);
+  const group=await screen.findByLabelText('行运太阳相位');
+  expect(group.textContent).toContain('(9th; 5R)');
+  expect(group.textContent).toContain('(4th; 2R7R)');
+  expect(group.textContent).toContain('0.247');
+  expect(screen.getByRole('columnheader',{name:'误差'})).toBeTruthy();
+  act(()=>writePlanetHouseInfo(false));
+  await waitFor(()=>{
+   const updated=screen.getByLabelText('行运太阳相位');
+   expect(updated.textContent).not.toContain('9th');
+   expect(updated.textContent).not.toContain('4th');
+  });
+  expect(rpc).toHaveBeenCalledTimes(1);
+ });
+ it('按当前目标时刻与时区提交真实后端请求，并允许改变交点和容许度',async()=>{
+  render(<AstroProfectionOriginalPanel chart={chart}/>);
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({method:'profection',params:expect.objectContaining({datetime:'2026-10-29 16:15',dirZone:'+08:00',asporb:1,nodeRetrograde:false})})));
+  setTimedPart('小限','小时','14');
+  setTimedPart('小限','分钟','42');
+  setTimedPart('小限','时区','-05:00');
+  chooseSelectValue('小限交点逆移','true');
+  chooseSelectValue('小限相位容许度','2.5');
+  fireEvent.click(screen.getByRole('button',{name:'确定'}));
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2026-10-29 14:42:00',dirZone:'-05:00',asporb:2.5,nodeRetrograde:true})})));
+ });
+ it('有效日期、时间和时区编辑即时重新请求',async()=>{
+  render(<AstroProfectionOriginalPanel chart={chart}/>);
+  await waitFor(()=>expect(rpc).toHaveBeenCalledTimes(1));
+  setTimedYear('小限',2024);
+  setTimedPart('小限','月份','2');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2024-02-29 16:15:00'})})));
+  setTimedPart('小限','小时','14');
+  setTimedPart('小限','分钟','42');
+  setTimedPart('小限','秒','37');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2024-02-29 14:42:37'})})));
+  setTimedPart('小限','时区','-05:00');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({dirZone:'-05:00'})})));
+ });
+ it('用参考端纪元、日期与时钟分项选择并即时计算，月底自动截到当月末',async()=>{
+  render(<AstroProfectionOriginalPanel chart={chart}/>);
+  await waitFor(()=>expect(rpc).toHaveBeenCalledTimes(1));
+  setTimedYear('小限',2024);
+  setTimedPart('小限','月份','1');
+  setTimedPart('小限','日期','31');
+  setTimedPart('小限','月份','2');
+  setTimedPart('小限','小时','14');
+  setTimedPart('小限','分钟','42');
+  setTimedPart('小限','秒','37');
+  setTimedPart('小限','时区','-05:00');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2024-02-29 14:42:37',dirZone:'-05:00'})})));
+  setTimedPart('小限','纪元','-1');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'-2024-02-28 14:42:37',ad:-1})})));
+ });
+ it('出生日期与当前日期相同时，初始目标推到次日',async()=>{
+  const todayChart={...chart,params:{...chart.params,birth:'2026-10-29 12:00:00',date:'2026/10/29'}};
+  render(<AstroProfectionOriginalPanel chart={todayChart}/>);
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2026-10-30 16:15'})})));
+ });
+ it('初始采用出生纪元，修改目标时刻后采用目标纪元',async()=>{
+  const bcChart={...chart,params:{...chart.params,date:'-0044/01/01'}};
+  render(<AstroProfectionOriginalPanel chart={bcChart}/>);
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2026-10-29 16:15',ad:-1})})));
+  setTimedPart('小限','时区','-05:00');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({ad:1,dirZone:'-05:00'})})));
+  setTimedPart('小限','秒','10');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2026-10-29 16:15:10',ad:1})})));
+ });
+ it('推进盘加载或失败时不显示模拟盘或写入快照，并可重试',async()=>{
+  rpc.mockRejectedValueOnce(new Error('网络中断'));
+  render(<AstroProfectionOriginalPanel chart={chart}/>);
+  await screen.findByText(/网络中断/);
+  expect(screen.queryByRole('img',{name:/小限双盘/})).toBeNull();
+  expect(save).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button',{name:'确定'}));
+  await waitFor(()=>expect(screen.getByRole('img',{name:/小限双盘/})).toBeTruthy());
+ });
+ it('年/月/日起点设置持久化且仅改变摘要，不重算后端盘',async()=>{
+  const view=render(<AstroProfectionOriginalPanel chart={chart}/>);
+  await waitFor(()=>expect(rpc).toHaveBeenCalledTimes(1));
+  expect(screen.getByLabelText('小限摘要').textContent).toContain('满 36 岁');
+  selectProfectionGrain('d');
+  chooseSelectValue('小限起算点','moon');
+  expect(rpc).toHaveBeenCalledTimes(1);
+  view.unmount();render(<AstroProfectionOriginalPanel chart={chart}/>);
+  expect(screen.getByRole('tab',{name:'日'})).toHaveAttribute('aria-selected','true');
+  expect(screen.getByRole('combobox',{name:'小限起算点'})).toHaveAttribute('data-value','moon');
+ });
+ it('提交和步进保留手动输入的目标秒数',async()=>{
+  render(<AstroProfectionOriginalPanel chart={chart}/>);
+  await waitFor(()=>expect(rpc).toHaveBeenCalledTimes(1));
+  setTimedPart('小限','小时','14');
+  setTimedPart('小限','分钟','42');
+  setTimedPart('小限','秒','37');
+  fireEvent.click(screen.getByRole('button',{name:'确定'}));
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2026-10-29 14:42:37'})})));
+  fireEvent.click(screen.getByLabelText('小限向后一步'));
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2026-10-29 14:46:37'})})));
+ });
+ it('月步进按参考日期溢出规则进入下个月第一天',async()=>{
+  render(<AstroProfectionOriginalPanel chart={chart}/>);
+  await waitFor(()=>expect(rpc).toHaveBeenCalledTimes(1));
+  setTimedYear('小限',2024);
+  setTimedPart('小限','月份','1');
+  setTimedPart('小限','日期','31');
+  setTimedPart('小限','小时','12');
+  setTimedPart('小限','分钟','0');
+  setTimedPart('小限','秒','37');
+  chooseSelectValue('小限步长','1mo');
+  fireEvent.click(screen.getByLabelText('小限向后一步'));
+  openTimedEditor('小限');
+  expect(screen.getByLabelText('年份')).toHaveValue(2024);
+  expect(screen.getByRole('combobox',{name:'月份'})).toHaveTextContent('3月');
+  expect(screen.getByRole('combobox',{name:'日期'})).toHaveTextContent('1');
+  await waitFor(()=>expect(rpc).toHaveBeenLastCalledWith('astro_predictive_native',expect.objectContaining({params:expect.objectContaining({datetime:'2024-03-01 12:00:37'})})));
+ });
+ it('出生资料变更尚未重排时隐藏旧摘要和盘',async()=>{
+  const view=render(<AstroProfectionOriginalPanel chart={chart} chartParams={chart.params}/>);
+  await screen.findByRole('img',{name:/小限双盘/});
+  view.rerender(<AstroProfectionOriginalPanel chart={chart} chartParams={{...chart.params,date:'1991/01/01'}}/>);
+  expect(screen.queryByRole('img',{name:/小限双盘/})).toBeNull();
+  expect(screen.queryByText(/小限主星/)).toBeNull();
+ });
+});

@@ -1,0 +1,71 @@
+.xy-technique :is(.xy-panel-frame-body, .result-structured-stage, [data-table-scroll]) {
+  scroll-padding-block: var(--xy-space-3);
+}
+
+.xy-technique [data-table-scroll] {
+  scrollbar-width: thin;
+  scrollbar-color: var(--xy-border-strong) transparent;
+}
+
+.xy-empty.xy-empty-technique {
+  width: min(100%, 36rem);
+  min-height: 0;
+  margin: clamp(1rem, 6vh, 3rem) auto 0;
+  padding: clamp(1rem, 4vw, 2rem);
+}
+
+.xy-empty-technique .xy-empty-action {
+  max-width: 100%;
+}
+
+.xy-technique-error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--xy-space-2);
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: var(--xy-space-3);
+  border: 1px solid var(--xy-border);
+  border-inline-start: 3px solid var(--xy-danger);
+  border-radius: var(--xy-radius-md);
+  color: var(--xy-danger);
+  background: var(--xy-surface);
+  font-size: var(--xy-text-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.xy-technique-error > svg { flex: 0 0 auto; }
+
+.xy-input-card .xy-input-row-copy small {
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-sm);
+}
+
+.xy-input-parameter-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--xy-space-2);
+  margin: 0 0 var(--xy-space-3);
+}
+
+.xy-input-parameter-summary > div {
+  min-width: 0;
+  padding: var(--xy-space-2);
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-surface);
+}
+
+.xy-input-parameter-summary dt {
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+
+.xy-input-parameter-summary dd {
+  margin: var(--xy-space-1) 0 0;
+  color: var(--xy-text);
+  font-size: var(--xy-text-sm);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}

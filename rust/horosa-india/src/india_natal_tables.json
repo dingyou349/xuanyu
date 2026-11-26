@@ -1,0 +1,252 @@
+{
+  "provenance": "Fixed original remedy constants, independent of any chart",
+  "sourceHashes": {
+    "astropy/astrostudy/india/jyotish_engine.py": "3d1a3000dd9cfc79ba0365bc16aaaed08b04de4825a6a5352768da5f1925942a",
+    "astropy/astrostudy/india/remedies.py": "182b7380f9f3ebd12f260de6a6b5beb53eaf1c7bde6f156e99a668abc2c0166a"
+  },
+  "gemTable": [
+    {
+      "planet": "Sun",
+      "planetCn": "太阳",
+      "gem": "红宝石",
+      "gemEn": "Ruby",
+      "metal": "黄金",
+      "metalEn": "Gold",
+      "finger": "无名指",
+      "fingerEn": "Ring finger",
+      "mantraCount": 6000,
+      "day": "周日",
+      "deity": [
+        "湿婆 (Shiva)",
+        "罗摩 (Rama)"
+      ],
+      "goodDeed": "前往寺庙、向寺庙捐资或协助寺庙管理",
+      "grain": "小麦",
+      "source": {
+        "gem": "classical",
+        "metal": "classical",
+        "finger": "classical",
+        "mantra": "classical",
+        "deity": "classical",
+        "day": "community"
+      }
+    },
+    {
+      "planet": "Moon",
+      "planetCn": "月亮",
+      "gem": "珍珠",
+      "gemEn": "White Pearl",
+      "metal": "黄金",
+      "metalEn": "Gold",
+      "finger": null,
+      "fingerEn": null,
+      "mantraCount": 10000,
+      "day": "周一",
+      "deity": [
+        "高丽 (Gauri)",
+        "拉利塔 (Lalita)",
+        "辩才天女 (Saraswati)",
+        "黑天 (Krishna)"
+      ],
+      "goodDeed": "向音乐机构捐资，或帮助有需要的女性",
+      "grain": "稻米",
+      "source": {
+        "gem": "classical",
+        "metal": "classical",
+        "finger": null,
+        "mantra": "classical",
+        "deity": "classical",
+        "day": "community"
+      }
+    },
+    {
+      "planet": "Mars",
+      "planetCn": "火星",
+      "gem": "红珊瑚",
+      "gemEn": "Red Coral",
+      "metal": "紫铜",
+      "metalEn": "Copper",
+      "finger": null,
+      "fingerEn": null,
+      "mantraCount": 7000,
+      "day": "周二",
+      "deity": [
+        "哈奴曼 (Hanuman)",
+        "楼陀罗 (Rudra)",
+        "室建陀 (Kartikeya/Subrahmanya)"
+      ],
+      "goodDeed": "进行体育锻炼，或向学校体育馆捐资",
+      "grain": "木豆 (toor daal)",
+      "source": {
+        "gem": "classical",
+        "metal": "classical",
+        "finger": null,
+        "mantra": "classical",
+        "deity": "classical",
+        "day": "community"
+      }
+    },
+    {
+      "planet": "Mercury",
+      "planetCn": "水星",
+      "gem": "祖母绿",
+      "gemEn": "Emerald",
+      "metal": "白银 / 铂金",
+      "metalEn": "Silver / Platinum",
+      "finger": "小指",
+      "fingerEn": "Little finger",
+      "mantraCount": 17000,
+      "day": "周三",
+      "deity": [
+        "毗湿奴 (Vishnu)",
+        "那罗延 (Narayana)",
+        "佛陀 (Buddha)"
+      ],
+      "goodDeed": "向学者团体捐资，或获得学者的祝福",
+      "grain": "绿豆 (moong daal)",
+      "source": {
+        "gem": "classical",
+        "metal": "classical",
+        "finger": "classical",
+        "mantra": "classical",
+        "deity": "classical",
+        "day": "community"
+      }
+    },
+    {
+      "planet": "Jupiter",
+      "planetCn": "木星",
+      "gem": "黄宝石",
+      "gemEn": "Yellow Sapphire",
+      "metal": "黄金",
+      "metalEn": "Gold",
+      "finger": "食指",
+      "fingerEn": "Index finger",
+      "mantraCount": 16000,
+      "day": "周四",
+      "deity": [
+        "马首 (Hayagreeva)",
+        "毗湿奴 (Vishnu)",
+        "至上自在天 (Parameswara)",
+        "达塔特雷耶 (Dattatreya)",
+        "上师 (Guru)"
+      ],
+      "goodDeed": "敬重并向有学问的婆罗门或祭司捐资，或向祭司奉献牛只",
+      "grain": "鹰嘴豆",
+      "source": {
+        "gem": "classical",
+        "metal": "classical",
+        "finger": "classical",
+        "mantra": "classical",
+        "deity": "classical",
+        "day": "community"
+      }
+    },
+    {
+      "planet": "Venus",
+      "planetCn": "金星",
+      "gem": "钻石",
+      "gemEn": "Diamond",
+      "metal": "白银 / 铂金",
+      "metalEn": "Silver / Platinum",
+      "finger": "小指",
+      "fingerEn": "Little finger",
+      "mantraCount": 20000,
+      "day": "周五",
+      "deity": [
+        "吉祥天女 (Lakshmi)",
+        "雪山神女 (Parvati)"
+      ],
+      "goodDeed": "诵读诗歌，或帮助诗人",
+      "grain": "白色谷物",
+      "source": {
+        "gem": "classical",
+        "metal": "classical",
+        "finger": "classical",
+        "mantra": "classical",
+        "deity": "classical",
+        "day": "community"
+      }
+    },
+    {
+      "planet": "Saturn",
+      "planetCn": "土星",
+      "gem": "蓝宝石",
+      "gemEn": "Blue Sapphire",
+      "metal": "铁 (或白银)",
+      "metalEn": "Iron (or Silver)",
+      "finger": "中指",
+      "fingerEn": "Middle finger",
+      "mantraCount": 19000,
+      "day": "周六",
+      "deity": [
+        "毗湿奴 (Vishnu)",
+        "梵天 (Brahma)"
+      ],
+      "goodDeed": "从事体力劳作，或帮助以体力劳动谋生的人",
+      "grain": "芝麻",
+      "source": {
+        "gem": "classical",
+        "metal": "classical",
+        "finger": "classical",
+        "mantra": "classical",
+        "deity": "classical",
+        "day": "community"
+      }
+    },
+    {
+      "planet": "North Node",
+      "planetCn": "罗睺",
+      "gem": "锆石 (Gomedha)",
+      "gemEn": "Hessonite (Gomedha)",
+      "metal": "白银",
+      "metalEn": "Silver",
+      "finger": null,
+      "fingerEn": null,
+      "mantraCount": 18000,
+      "day": "周六",
+      "deity": [
+        "杜尔迦 (Durga)"
+      ],
+      "goodDeed": "向研究机构捐资，或前往朝圣",
+      "grain": "黑吉豆 (black gram daal)",
+      "source": {
+        "gem": "classical",
+        "metal": "classical",
+        "finger": null,
+        "mantra": "classical",
+        "deity": "classical",
+        "day": "community"
+      }
+    },
+    {
+      "planet": "South Node",
+      "planetCn": "计都",
+      "gem": "猫眼",
+      "gemEn": "Cat's Eye",
+      "metal": "白银",
+      "metalEn": "Silver",
+      "finger": null,
+      "fingerEn": null,
+      "mantraCount": 7000,
+      "day": "周二",
+      "deity": [
+        "象头神 (Ganesa)"
+      ],
+      "goodDeed": "进行冥想 (meditation)",
+      "grain": null,
+      "source": {
+        "gem": "classical",
+        "metal": "classical",
+        "finger": null,
+        "mantra": "classical",
+        "deity": "classical",
+        "day": "community"
+      }
+    }
+  ],
+  "meta": {
+    "mantraNote": "各行星真言原文仅以天城体梵文传世，权威来源反对罗马字转写以免误读，故此处仅列推荐诵念次数与适宜星期；正文请向通晓者请教。",
+    "disclaimer": "以上为传统吠陀补救法的参考选项，仅供了解，非处方或保证；宝石/真言之取舍应结合整盘吉凶与功能吉凶慎重判断。"
+  }
+}

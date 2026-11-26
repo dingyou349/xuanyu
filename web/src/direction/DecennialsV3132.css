@@ -1,0 +1,41 @@
+.decennials-v3132 .decennials-side { min-width:0; display:flex; flex-direction:column; gap:10px; }
+.decennials-v3132 .decennials-side-controls { min-width:0; display:flex; flex-direction:column; gap:10px; }
+.decennials-v3132 .decennials-side-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:6px 8px; min-width:0; }
+.decennials-v3132 .decennials-side-heading h2 { margin:0; color:var(--text-primary); font-size:16px; line-height:1.4; }
+.decennials-v3132 .decennials-side-heading > span { flex:1 1 auto; min-width:0; color:var(--text-secondary); font-size:11px; }
+.decennials-v3132 .decennials-description { position:relative; color:var(--text-secondary); font-size:12px; }
+.decennials-v3132 .decennials-description summary { cursor:pointer; text-decoration:underline dotted; }
+.decennials-v3132 .decennials-description p { position:absolute; z-index:5; right:0; width:min(300px,75vw); margin:5px 0 0; padding:10px; border:1px solid var(--border-subtle); border-radius:6px; color:var(--text-primary); background:var(--bg-surface-elevated); box-shadow:0 8px 24px #0005; }
+.decennials-v3132 .decennials-settings { display:block; max-height:none; overflow:visible; }
+.decennials-v3132 .decennials-settings h3 { display:flex; align-items:center; gap:8px; margin:6px 0 8px; padding:0; border:0; color:var(--text-secondary); font-size:12px; text-align:left; }
+.decennials-v3132 .decennials-settings h3::before,.decennials-v3132 .decennials-settings h3::after { content:''; height:1px; background:var(--border-subtle); }
+.decennials-v3132 .decennials-settings h3::before { width:16px; }
+.decennials-v3132 .decennials-settings h3::after { flex:1; }
+.decennials-v3132 .decennials-select { display:grid; min-width:0; gap:4px; margin-bottom:8px; color:var(--text-secondary); font-size:12px; }
+.decennials-v3132 .decennials-select [data-slot="select-trigger"] { min-width:0; min-height:36px; }
+.decennials-v3132 .decennials-settings p { margin:0 0 8px; }
+.decennials-v3132 .decennials-primary-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.decennials-v3132 .decennials-periods { min-width:0; padding:10px 12px; border:1px solid var(--border-subtle); border-radius:6px; box-sizing:border-box; }
+.decennials-v3132 .decennials-periods h3 { margin:0 0 8px; padding:0; border:0; text-align:left; font-size:14px; }
+.decennials-v3132 .decennials-periods h3 small { color:var(--text-secondary); font-size:11px; font-weight:400; }
+.decennials-v3132 .decennials-tree { min-height:0; max-height:none; }
+.decennials-v3132 .decennials-selected-label { display:block; }
+@media (min-width:901px) {
+ .decennials-v3132 .decennials-side { max-height:calc(100vh - 96px); }
+ .decennials-v3132 .decennials-periods { display:flex; flex:1 0 260px; flex-direction:column; min-height:260px; }
+ .decennials-v3132 .decennials-tree { flex:1 1 auto; min-height:160px; overflow:auto; }
+}
+@media (max-width:900px) {
+ .decennials-v3132 .decennials-tree { max-height:520px; overflow:auto; }
+}
+@media (max-width:480px) {
+ .decennials-v3132 .decennials-primary-options { grid-template-columns:minmax(0,1fr); gap:0; }
+ .decennials-v3132 .decennials-select [data-slot="select-trigger"] { min-height:44px; }
+ .decennials-v3132 .decennials-toggle,.decennials-v3132 .decennials-toggle-space { flex-basis:36px; width:36px; height:40px; }
+}
+@media (max-width:767px) {
+ .decennials-mobile-overlay .decennials-description p { position:static; width:auto; box-shadow:none; }
+ .decennials-mobile-overlay .decennials-tree { max-height:none; overflow:visible; }
+ .decennials-mobile-overlay .decennials-row { color:var(--xy-text); }
+ .decennials-mobile-overlay .decennials-toggle { min-height:44px; color:var(--xy-accent); background:transparent; box-shadow:none; }
+}

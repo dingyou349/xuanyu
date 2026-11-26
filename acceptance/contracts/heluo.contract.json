@@ -1,0 +1,101 @@
+{
+  "contractVersion": 1,
+  "technique": "heluo",
+  "displayName": "河洛理数",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-heluo-zhengchuan.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-shusuan-heluo-zhengchuan-local-js"
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "time": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "zone": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "lon": {
+      "type": "string",
+      "precision": "C1"
+    },
+    "lat": {
+      "type": "string",
+      "precision": "C1"
+    },
+    "timeAlg": {
+      "type": "integer",
+      "precision": "C0"
+    },
+    "gender": {
+      "type": "integer",
+      "precision": "C0"
+    },
+    "after23NewDay": {
+      "type": "integer",
+      "precision": "C0"
+    },
+    "lateZiHourUseNextDay": {
+      "type": "integer",
+      "precision": "C0"
+    },
+    "opts": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "period": {
+      "type": "object",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "fourPillars": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "reading": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "daYun": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "selected": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "judgement": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "texts": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "solarTerm": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "analysisStatus": {
+      "type": "object",
+      "precision": "C3"
+    }
+  },
+  "branches": [],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

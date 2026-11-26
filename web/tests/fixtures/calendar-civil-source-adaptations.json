@@ -1,0 +1,30 @@
+{
+  "sourceCommit": "e117c8c0d025126fca74644339035a8e07e2a946",
+  "description": "Recorded civil-calendar import and signed-year parsing adaptation from immutable Git blobs; historical source oracle remains unchanged.",
+  "files": {
+    "web/src/platform/calendar/huangliSnapshot.js": {
+      "beforeSha256": "7bb73042a6db7affe9869effe73d3b8ba92850c66a306cd0ca7f3d7e4a26c143",
+      "afterSha256": "5b5d3da7e82c0e25559272adabbaca1a0b50d746413d12cba115cfdce7c089a6",
+      "operations": [
+        {
+          "op": "sub",
+          "from": "import { wutuForDate } from './tongshu/wutu';   // [Q-458/T-421] 乌兔九星值日(与 lunar 的「九星值日」非同一体系)\r\nimport { buildYearAuspicious } from './yearAuspicious';   // [Q-458/T-421] 年度吉日榜(候选段,开过面板才产)\r\n",
+          "to": "import { parseCivilInputDate } from './civilCalendar.js';\r\nimport { civilWutuDay, civilYearAuspicious } from './civilTongshu.js';   // [Q-458/T-421] 乌兔九星值日(与 lunar 的「九星值日」非同一体系)\r\n",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "\t\tconst _ymd = `${(day.solar && day.solar.ymd) || ''}`.split('-').map((x)=> parseInt(x, 10));\r\n\t\tconst _wt = (_ymd.length === 3 && _ymd.every((n)=> !isNaN(n))) ? wutuForDate({ y: _ymd[0], m: _ymd[1], d: _ymd[2] }) : null;\r\n",
+          "to": "\t\tconst _ymd = parseCivilInputDate(day.solar && day.solar.ymd);\r\n\t\tconst _wt = _ymd ? civilWutuDay({ year: _ymd.year, month: _ymd.month, day: _ymd.day }) : null;\r\n",
+          "count": 1
+        },
+        {
+          "op": "sub",
+          "from": "\t\t\tconst buckets = buildYearAuspicious(opts.yearTop.year, { events: _keys, topN: 12 }) || {};\r\n",
+          "to": "\t\t\tconst buckets = civilYearAuspicious(opts.yearTop.year, { events: _keys, topN: 12 }) || {};\r\n",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

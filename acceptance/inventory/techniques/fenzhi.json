@@ -1,0 +1,352 @@
+{
+  "schemaVersion": 1,
+  "technique": "fenzhi",
+  "displayName": "分至",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.3",
+    "environment": "pinned 90269b7e core: Python /jieqi/year + signed Java /chart",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T14:30:42.683Z",
+  "generatedBy": "acceptance/inventory/tools/build-fenzhi.mjs",
+  "sourceRoots": [
+    "astropy/astrostudy/jieqi/YearJieQi.py",
+    "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+    "astropy/astrostudy/jieqi/jieqiconst.py"
+  ],
+  "items": [
+    {
+      "id": "HB.DESTINY.FENZHI.INPUT.YEAR_ZONE",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "年份（1800–2399）与时区偏移",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-terms-00",
+        "fenzhi-terms-01",
+        "fenzhi-terms-02",
+        "fenzhi-terms-03",
+        "fenzhi-terms-04",
+        "fenzhi-terms-05",
+        "fenzhi-terms-06",
+        "fenzhi-terms-07",
+        "fenzhi-terms-08",
+        "fenzhi-terms-09",
+        "fenzhi-terms-10",
+        "fenzhi-terms-11"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.INPUT.LATITUDE",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "纬度（决定南半球节气名对冲与季节盘宫位）",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-terms-00",
+        "fenzhi-terms-01",
+        "fenzhi-terms-02",
+        "fenzhi-terms-03",
+        "fenzhi-terms-04",
+        "fenzhi-terms-05",
+        "fenzhi-terms-06",
+        "fenzhi-terms-07",
+        "fenzhi-terms-08",
+        "fenzhi-terms-09",
+        "fenzhi-terms-10",
+        "fenzhi-terms-11"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.OUTPUT.TERMS24",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "二十四节气名与交节时刻（UTC+8）",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-terms-00",
+        "fenzhi-terms-01",
+        "fenzhi-terms-02",
+        "fenzhi-terms-03",
+        "fenzhi-terms-04",
+        "fenzhi-terms-05",
+        "fenzhi-terms-06",
+        "fenzhi-terms-07",
+        "fenzhi-terms-08",
+        "fenzhi-terms-09",
+        "fenzhi-terms-10",
+        "fenzhi-terms-11"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.OUTPUT.SOUTH_TERMS",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "南半球节气名（SouthEarthJieQi 对冲）",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-terms-07",
+        "fenzhi-terms-08",
+        "fenzhi-terms-09"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.OUTPUT.SEASON_CHART",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "交节时刻的完整本命盘星曜/轴点（原版 /chart 口径）",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-season-00",
+        "fenzhi-season-01",
+        "fenzhi-season-02",
+        "fenzhi-season-03",
+        "fenzhi-season-04",
+        "fenzhi-season-05",
+        "fenzhi-season-06",
+        "fenzhi-season-07",
+        "fenzhi-season-08",
+        "fenzhi-season-09",
+        "fenzhi-season-10",
+        "fenzhi-season-11",
+        "fenzhi-season-12",
+        "fenzhi-season-13",
+        "fenzhi-season-14"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": "交节时刻完整本命盘；3D 盘由 chart3d、宿盘由 suzhan 技法清单覆盖"
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.OUTPUT.SEASON_HOUSES",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "交节时刻的十二宫宫头（按 hsys）",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-season-00",
+        "fenzhi-season-01",
+        "fenzhi-season-02",
+        "fenzhi-season-03",
+        "fenzhi-season-04",
+        "fenzhi-season-05",
+        "fenzhi-season-06",
+        "fenzhi-season-07",
+        "fenzhi-season-08",
+        "fenzhi-season-09",
+        "fenzhi-season-10",
+        "fenzhi-season-11",
+        "fenzhi-season-12",
+        "fenzhi-season-13",
+        "fenzhi-season-14"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.OUTPUT.SEASON_ASPECTS",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "交节时刻的相位（Exact/Applicative/Separative/Obvious）",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-season-00",
+        "fenzhi-season-01",
+        "fenzhi-season-02",
+        "fenzhi-season-03",
+        "fenzhi-season-04",
+        "fenzhi-season-05",
+        "fenzhi-season-06",
+        "fenzhi-season-07",
+        "fenzhi-season-08",
+        "fenzhi-season-09",
+        "fenzhi-season-10",
+        "fenzhi-season-11",
+        "fenzhi-season-12",
+        "fenzhi-season-13",
+        "fenzhi-season-14"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.ERROR.INVALID_YEAR",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "ERROR",
+      "description": "年份越界或非数字返回 INVALID_INPUT",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C6",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-error-year-00",
+        "fenzhi-error-year-01",
+        "fenzhi-error-year-02"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.ERROR.INVALID_ZONE",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "ERROR",
+      "description": "时区越界返回 INVALID_INPUT",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C6",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-error-zone-00"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.ERROR.INVALID_TERM",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "ERROR",
+      "description": "非二十四节气名返回 INVALID_INPUT",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C6",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-error-term-00"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.FENZHI.ERROR.INVALID_LATITUDE",
+      "domain": "DESTINY",
+      "technique": "fenzhi",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "ERROR",
+      "description": "纬度越界返回 INVALID_INPUT",
+      "sourceRef": "astropy/astrostudy/jieqi/YearJieQi.py",
+      "uiRef": "astrostudyui/src/components/jieqi/JieQiChartsMain.js",
+      "contractRef": "acceptance/contracts/fenzhi.contract.json",
+      "precisionClass": "C6",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "fenzhi-error-lat-00"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/fenzhi-native-parity.json"
+      ],
+      "notes": ""
+    }
+  ]
+}

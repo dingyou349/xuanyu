@@ -1,0 +1,167 @@
+{
+  "source": "9999 reference /india/chart, synthetic Beijing day and night",
+  "cases": [
+    {
+      "id": "beijing-day",
+      "params": {
+        "date": "1990/05/18",
+        "ad": 1,
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gpsLat": 0,
+        "gpsLon": 0,
+        "hsys": 0,
+        "indiaHsys": 0,
+        "indiaAyanamsa": "lahiri",
+        "ayanamsa": "lahiri",
+        "siderealMode": "lahiri",
+        "zodiacal": 1,
+        "tradition": 0,
+        "predictive": 0,
+        "chartnum": 1,
+        "transitDate": "2026/11/10",
+        "tajakaYear": 2026,
+        "time": "16:30:00"
+      },
+      "isDiurnal": true,
+      "lots": [
+        {
+          "id": "Pars Venus",
+          "type": "Arabic Part",
+          "lon": 268.8532462160323,
+          "lat": 0,
+          "ra": 0,
+          "decl": 0,
+          "sign": "Sagittarius",
+          "signlon": 28.85324621603229,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "house": "House4",
+          "movedir": null,
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": null,
+            "dayTrip": "Sun",
+            "nightTrip": "Jupiter",
+            "partTrip": "Saturn",
+            "term": "Mars",
+            "face": "Saturn",
+            "exile": "Mercury",
+            "fall": null
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 268.8532462160323,
+          "lat": 0,
+          "ra": 0,
+          "decl": 0,
+          "sign": "Sagittarius",
+          "signlon": 28.85324621603229,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "house": "House4",
+          "movedir": null,
+          "dignities": {
+            "ruler": "Jupiter",
+            "exalt": null,
+            "dayTrip": "Sun",
+            "nightTrip": "Jupiter",
+            "partTrip": "Saturn",
+            "term": "Mars",
+            "face": "Saturn",
+            "exile": "Mercury",
+            "fall": null
+          },
+          "selfDignity": []
+        }
+      ]
+    },
+    {
+      "id": "beijing-night",
+      "params": {
+        "date": "1990/05/18",
+        "ad": 1,
+        "zone": "+08:00",
+        "lat": "39n54",
+        "lon": "116e24",
+        "gpsLat": 0,
+        "gpsLon": 0,
+        "hsys": 0,
+        "indiaHsys": 0,
+        "indiaAyanamsa": "lahiri",
+        "ayanamsa": "lahiri",
+        "siderealMode": "lahiri",
+        "zodiacal": 1,
+        "tradition": 0,
+        "predictive": 0,
+        "chartnum": 1,
+        "transitDate": "2026/11/10",
+        "tajakaYear": 2026,
+        "time": "02:00:00"
+      },
+      "isDiurnal": false,
+      "lots": [
+        {
+          "id": "Pars Venus",
+          "type": "Arabic Part",
+          "lon": 201.40531192665435,
+          "lat": 0,
+          "ra": 0,
+          "decl": 0,
+          "sign": "Libra",
+          "signlon": 21.40531192665435,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "house": "House9",
+          "movedir": null,
+          "dignities": {
+            "ruler": "Venus",
+            "exalt": "Saturn",
+            "dayTrip": "Saturn",
+            "nightTrip": "Mercury",
+            "partTrip": "Jupiter",
+            "term": "Venus",
+            "face": "Jupiter",
+            "exile": "Mars",
+            "fall": "Sun"
+          },
+          "selfDignity": []
+        },
+        {
+          "id": "Pars Eros",
+          "type": "Arabic Part",
+          "lon": 201.40531192665435,
+          "lat": 0,
+          "ra": 0,
+          "decl": 0,
+          "sign": "Libra",
+          "signlon": 21.40531192665435,
+          "azimuth": 0,
+          "altitudeTrue": 0,
+          "altitudeAppa": 0,
+          "house": "House9",
+          "movedir": null,
+          "dignities": {
+            "ruler": "Venus",
+            "exalt": "Saturn",
+            "dayTrip": "Saturn",
+            "nightTrip": "Mercury",
+            "partTrip": "Jupiter",
+            "term": "Venus",
+            "face": "Jupiter",
+            "exile": "Mars",
+            "fall": "Sun"
+          },
+          "selfDignity": []
+        }
+      ]
+    }
+  ]
+}

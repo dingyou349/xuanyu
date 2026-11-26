@@ -1,0 +1,68 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙辅盘，福州 119e19 · 26n04，回归黄道、Alcabitus。十二分盘及十三分盘取行星表黄经，重置盘保持出生地，调波盘 H9、龙盘平交点整宫、变换盘倒置改进、黄道制十三星座甲本取对应结果表。角度统一到两位小数。"
+  },
+  "profile": {
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:58:35",
+    "zone": "+08:00",
+    "latitude": 26.066666666666666,
+    "longitude": 119.31666666666666,
+    "cityName": "福州"
+  },
+  "cases": {
+    "quant": { "root": ".quant-midpoint-layout", "fields": [
+      { "selector": "svg[aria-label='量化盘星盘'] [data-natal-point='Sun']", "read": "svg-longitude", "expected": "237.84" },
+      { "selector": "svg[aria-label='量化盘星盘'] [data-natal-point='Moon']", "read": "svg-longitude", "expected": "358.96" }
+    ] },
+    "chart13": { "root": ".aux-subchart-stage[aria-label='十三分盘']", "fields": [
+      { "selector": ".aux-divisional-wheel [data-natal-point='Sun']", "read": "svg-longitude", "expected": "214.17" },
+      { "selector": ".aux-divisional-wheel [data-natal-point='Moon']", "read": "svg-longitude", "expected": "348.81" },
+      { "selector": ".aux-divisional-wheel [data-natal-point='Mercury']", "read": "svg-longitude", "expected": "319.71" },
+      { "selector": ".aux-divisional-wheel [data-natal-point='Venus']", "read": "svg-longitude", "expected": "128.70" },
+      { "selector": ".aux-divisional-wheel [data-natal-point='Mars']", "read": "svg-longitude", "expected": "120.96" }
+    ] },
+    "chart12": { "root": ".aux-subchart-stage[aria-label='十二分盘']", "fields": [
+      { "selector": ".aux-divisional-wheel [data-natal-point='Sun']", "read": "svg-longitude", "expected": "184.05" },
+      { "selector": ".aux-divisional-wheel [data-natal-point='Moon']", "read": "svg-longitude", "expected": "317.48" },
+      { "selector": ".aux-divisional-wheel [data-natal-point='Mercury']", "read": "svg-longitude", "expected": "310.64" },
+      { "selector": ".aux-divisional-wheel [data-natal-point='Venus']", "read": "svg-longitude", "expected": "103.16" },
+      { "selector": ".aux-divisional-wheel [data-natal-point='Mars']", "read": "svg-longitude", "expected": "91.11" }
+    ] },
+    "aux-relocation": { "root": ".aux-subchart-stage[aria-label='重置盘']", "fields": [
+      { "selector": ".aux-lab-wheel [data-natal-point='Sun']", "read": "svg-longitude", "expected": "237.84" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Moon']", "read": "svg-longitude", "expected": "358.96" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Asc']", "read": "svg-longitude", "expected": "317.94" },
+      { "selector": ".aux-lab-wheel [data-natal-point='MC']", "read": "svg-longitude", "expected": "240.32" }
+    ] },
+    "aux-harmonic": { "root": ".aux-subchart-stage[aria-label='调波盘']", "fields": [
+      { "selector": ".aux-lab-wheel [data-natal-point='Sun']", "read": "svg-longitude", "expected": "340.54" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Moon']", "read": "svg-longitude", "expected": "350.61" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Mercury']", "read": "svg-longitude", "expected": "165.48" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Venus']", "read": "svg-longitude", "expected": "32.37" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Mars']", "read": "svg-longitude", "expected": "248.33" }
+    ] },
+    "draconic": { "root": ".aux-subchart-stage[aria-label='龙盘']", "fields": [
+      { "selector": ".aux-lab-wheel [data-natal-point='Sun']", "read": "svg-longitude", "expected": "272.78" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Moon']", "read": "svg-longitude", "expected": "33.90" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Mercury']", "read": "svg-longitude", "expected": "253.33" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Venus']", "read": "svg-longitude", "expected": "238.54" },
+      { "selector": ".aux-lab-wheel [data-natal-point='Mars']", "read": "svg-longitude", "expected": "182.53" }
+    ] },
+    "transformchart": { "root": ".aux-subchart-stage[aria-label='变换盘']", "fields": [
+      { "selector": ".aux-lab-stage [data-natal-point='Sun']", "read": "svg-longitude", "expected": "57.84" },
+      { "selector": ".aux-lab-stage [data-natal-point='Moon']", "read": "svg-longitude", "expected": "178.96" },
+      { "selector": ".aux-lab-stage [data-natal-point='Mercury']", "read": "svg-longitude", "expected": "38.39" },
+      { "selector": ".aux-lab-stage [data-natal-point='Venus']", "read": "svg-longitude", "expected": "23.60" },
+      { "selector": ".aux-lab-stage [data-natal-point='Mars']", "read": "svg-longitude", "expected": "327.59" }
+    ] },
+    "zodiacsystems": { "root": ".aux-subchart-stage[aria-label='黄道制']", "fields": [
+      { "selector": ".aux-zodiac-body[aria-label^='太阳 ']", "read": "svg-title", "expected": "太阳 回归黄经 237.84° · 星座天秤" },
+      { "selector": ".aux-zodiac-body[aria-label^='月亮 ']", "read": "svg-title", "expected": "月亮 回归黄经 358.96° · 星座双鱼" }
+    ] }
+  }
+}

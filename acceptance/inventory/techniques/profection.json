@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "technique": "profection",
+  "displayName": "西洋小限",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T08:02:31.207Z",
+  "generatedBy": "acceptance/inventory/tools/build-predict-family.mjs",
+  "sourceRoots": [
+    "astropy/websrv/webpredictsrv.py",
+    "astropy/astrostudy/perpredict.py"
+  ],
+  "items": [
+    {
+      "id": "HB.DESTINY.PROFECTION.INPUT.DATE",
+      "domain": "DESTINY",
+      "technique": "profection",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生日期",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:203",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/profection.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "pf-date-1984"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.PROFECTION.INPUT.TIME",
+      "domain": "DESTINY",
+      "technique": "profection",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时刻",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:203",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/profection.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "pf-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.PROFECTION.INPUT.ZONE",
+      "domain": "DESTINY",
+      "technique": "profection",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时区",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:203",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/profection.contract.json#input",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "pf-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.PROFECTION.INPUT.LAT",
+      "domain": "DESTINY",
+      "technique": "profection",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生纬度",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:203",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/profection.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "pf-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.PROFECTION.INPUT.LON",
+      "domain": "DESTINY",
+      "technique": "profection",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生经度",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:203",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/profection.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "pf-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.PROFECTION.INPUT.TARGET_DATE",
+      "domain": "DESTINY",
+      "technique": "profection",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "目标日期（targetDate）",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:203",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/profection.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "pf-input-baseline",
+        "pf-target-midnight"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.PROFECTION.OUTPUT.DATE",
+      "domain": "DESTINY",
+      "technique": "profection",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "目标时刻回显",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:230",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/profection.contract.json#output",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "pf-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.date"
+    },
+    {
+      "id": "HB.DESTINY.PROFECTION.OUTPUT.CHART",
+      "domain": "DESTINY",
+      "technique": "profection",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "小限盘 chart",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:227",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/profection.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "pf-input-baseline",
+        "pf-date-1984"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.chart"
+    },
+    {
+      "id": "HB.DESTINY.PROFECTION.OUTPUT.LOTS",
+      "domain": "DESTINY",
+      "technique": "profection",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "小限盘阿拉伯点",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:227",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/profection.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "pf-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.lots"
+    }
+  ]
+}

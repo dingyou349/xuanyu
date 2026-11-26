@@ -1,0 +1,56 @@
+.election-reference-wheel > [data-workbench-canvas] {
+  width: 100%;
+}
+
+.election-reference-wheel .election-wheel-empty {
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .election-reference-layout[data-workbench-height="fill"] > .election-reference-wheel {
+    position: static;
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .election-reference-layout[data-workbench-height="fill"] > .election-reference-wheel > [data-workbench-canvas] {
+    flex: 1 1 auto;
+    height: 100%;
+  }
+
+}
+
+@media (max-width: 767px) {
+  .election-reference-layout.xy-mobile-workbench {
+    display: block;
+    padding: 0 0 60px;
+  }
+
+  .election-reference-layout.xy-mobile-workbench .election-reference-wheel {
+    position: static;
+    min-width: 0;
+  }
+
+  .election-mobile-stage-controls {
+    display: grid;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .election-mobile-stage-controls p { margin: 0; font-size: 12px; }
+  .election-mobile-stage-controls button { min-height: 44px; width: 100%; }
+  .election-mobile-overlay .election-reference-settings,
+  .election-mobile-overlay .election-reference-judgment { min-width: 0; }
+  .election-mobile-overlay .election-reference-settings > h2 { display: none; }
+  .election-mobile-overlay .election-reference-judgment [role="tablist"] { flex-wrap: nowrap; overflow-x: auto; }
+  .election-mobile-overlay .election-reference-judgment [role="tab"] { flex: 0 0 auto; min-height: 44px; }
+  .election-mobile-overlay .election-reference-judgment > [aria-label="择日择优扫描"] { order: -2; }
+  .election-mobile-overlay .election-mobile-close-reference { min-height: 44px; }
+}
+
+.election-reference-judgment [aria-label="择日表格速查"] th {
+  color: var(--xy-text);
+  background: var(--xy-surface-raised);
+}

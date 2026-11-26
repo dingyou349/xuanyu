@@ -1,0 +1,838 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-10-24T02:03:04.300Z",
+  "strict": false,
+  "report": [
+    {
+      "technique": "bazi",
+      "surface": "Result.bazi",
+      "contractKeys": [
+        "timeOffset",
+        "timeOffsetJDN",
+        "nongliMonth",
+        "timezi",
+        "ad",
+        "adjustJieqi",
+        "nongli",
+        "season",
+        "fourColumns",
+        "tiaohou",
+        "gong12God",
+        "gender",
+        "directTimeJdn",
+        "directTime",
+        "directAge",
+        "direction",
+        "smallDirection"
+      ],
+      "goldenKeys": [
+        "timeOffset",
+        "timeOffsetJDN",
+        "nongliMonth",
+        "timezi",
+        "ad",
+        "adjustJieqi",
+        "nongli",
+        "season",
+        "fourColumns",
+        "tiaohou",
+        "gong12God",
+        "gender",
+        "directTimeJdn",
+        "directTime",
+        "directAge",
+        "direction",
+        "smallDirection"
+      ],
+      "rustFields": [],
+      "ts": [],
+      "rows": [
+        {
+          "field": "timeOffset",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "timeOffsetJDN",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "nongliMonth",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "timezi",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "ad",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "adjustJieqi",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "nongli",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "season",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "fourColumns",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "tiaohou",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "gong12God",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "gender",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "directTimeJdn",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "directTime",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "directAge",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "direction",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        },
+        {
+          "field": "smallDirection",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [],
+          "verdict": "present"
+        }
+      ],
+      "extra": {
+        "goldenOnly": [],
+        "rustOnly": [],
+        "tsOnly": []
+      }
+    },
+    {
+      "technique": "qimen",
+      "surface": "Result",
+      "contractKeys": [
+        "source",
+        "engine",
+        "mode",
+        "modeLabel",
+        "dateStr",
+        "timeStr",
+        "realSunTime",
+        "jiedelta",
+        "qijuMethod",
+        "option",
+        "school",
+        "selected",
+        "raw",
+        "allRaw",
+        "sections",
+        "capabilities"
+      ],
+      "goldenKeys": [
+        "source",
+        "engine",
+        "mode",
+        "modeLabel",
+        "dateStr",
+        "timeStr",
+        "realSunTime",
+        "jiedelta",
+        "qijuMethod",
+        "option",
+        "school",
+        "selected",
+        "raw",
+        "allRaw",
+        "sections",
+        "capabilities"
+      ],
+      "rustFields": [],
+      "ts": [
+        {
+          "label": "QimenCorePan (derived view)",
+          "keys": [
+            "core",
+            "provenance",
+            "engine",
+            "mode",
+            "modeLabel",
+            "dateStr",
+            "timeStr",
+            "realSunTime",
+            "jiedelta",
+            "ganzhi",
+            "juText",
+            "jieqiText",
+            "xunShou",
+            "xunKong",
+            "maXing",
+            "cells",
+            "options",
+            "sections",
+            "families",
+            "primaryFamily",
+            "isJinhan",
+            "jinhan"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "field": "source",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "engine",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            true
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "mode",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            true
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "modeLabel",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            true
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "dateStr",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            true
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "timeStr",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            true
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "realSunTime",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            true
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "jiedelta",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            true
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "qijuMethod",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "option",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "school",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "selected",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "raw",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "allRaw",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "sections",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            true
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "capabilities",
+          "contract": true,
+          "golden": true,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "present"
+        }
+      ],
+      "extra": {
+        "goldenOnly": [],
+        "rustOnly": [],
+        "tsOnly": [
+          {
+            "label": "QimenCorePan (derived view)",
+            "keys": [
+              "core",
+              "provenance",
+              "ganzhi",
+              "juText",
+              "jieqiText",
+              "xunShou",
+              "xunKong",
+              "maXing",
+              "cells",
+              "options",
+              "families",
+              "primaryFamily",
+              "isJinhan",
+              "jinhan"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "technique": "liuyao",
+      "surface": "analysis",
+      "contractKeys": [
+        "settings",
+        "gua",
+        "palaceType",
+        "guaXing",
+        "heHui",
+        "yaos",
+        "guaShen",
+        "yongShen",
+        "dongBian",
+        "shenSha",
+        "liuShen",
+        "fushenAll",
+        "related",
+        "kongPair",
+        "monthKong",
+        "env",
+        "gans",
+        "riYue",
+        "nayinDay",
+        "shiShen",
+        "yueLiuShenAnn",
+        "shenShaEx",
+        "duanJue",
+        "gufa",
+        "yingqi",
+        "shiYingRel",
+        "guaBianDuan",
+        "dongTai",
+        "jianYao",
+        "tianshi"
+      ],
+      "goldenKeys": null,
+      "rustFields": [
+        "gua_name",
+        "palace",
+        "palace_element",
+        "generation",
+        "yaos",
+        "bian_gua_name",
+        "moving_lines"
+      ],
+      "ts": [
+        {
+          "label": "LiuyaoComputeResult",
+          "keys": [
+            "ok",
+            "error",
+            "engine",
+            "cast",
+            "nongli",
+            "context",
+            "analysis"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "field": "settings",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "gua",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "palaceType",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "guaXing",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "heHui",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "yaos",
+          "contract": true,
+          "golden": null,
+          "rust": true,
+          "ts": [
+            false
+          ],
+          "verdict": "present"
+        },
+        {
+          "field": "guaShen",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "yongShen",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "dongBian",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "shenSha",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "liuShen",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "fushenAll",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "related",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "kongPair",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "monthKong",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "env",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "gans",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "riYue",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "nayinDay",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "shiShen",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "yueLiuShenAnn",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "shenShaEx",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "duanJue",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "gufa",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "yingqi",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "shiYingRel",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "guaBianDuan",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "dongTai",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "jianYao",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        },
+        {
+          "field": "tianshi",
+          "contract": true,
+          "golden": null,
+          "rust": false,
+          "ts": [
+            false
+          ],
+          "verdict": "MISSING_ON_ALL_SURFACES"
+        }
+      ],
+      "extra": {
+        "goldenOnly": [],
+        "rustOnly": [
+          "guaName",
+          "palace",
+          "palaceElement",
+          "generation",
+          "bianGuaName",
+          "movingLines"
+        ],
+        "tsOnly": [
+          {
+            "label": "LiuyaoComputeResult",
+            "keys": [
+              "ok",
+              "error",
+              "engine",
+              "cast",
+              "nongli",
+              "context",
+              "analysis"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

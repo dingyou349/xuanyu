@@ -1,0 +1,10 @@
+[package]
+name = "horosa-secondary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+description = "Original Windows secondary/Taiyi source kernels and planetarium/astrodata source kernels."
+
+[dependencies]
+serde_json = { workspace = true }

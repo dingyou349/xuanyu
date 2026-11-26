@@ -1,0 +1,165 @@
+@reference "tailwindcss";
+
+.wangji-workspace { display:grid; grid-template-columns:minmax(230px, 260px) minmax(380px, 1.7fr) minmax(260px, .95fr); gap:10px; min-width:0; align-items:start; color:var(--xy-text); }
+.wangji-settings,.wangji-center,.wangji-information { @apply min-w-0 p-3; border:1px solid var(--xy-border); border-radius:var(--xy-radius-md); background:var(--xy-surface); }
+.wangji-workspace[data-workbench-height="fill"] > :is(.wangji-settings,.wangji-center,.wangji-information) { min-height:0; }
+.wangji-settings > h3,.wangji-information > h3 { margin:0 0 10px; font-size:14px; font-weight:700; }
+.wangji-time-place { display:grid; grid-template-columns:minmax(0, 3fr) minmax(58px, 1fr); gap:5px; margin-bottom:10px; }
+.wangji-time-place > :not(.xy-liuyao-time-actions):not(.xy-liuyao-confirm) { grid-column:1 / -1; }
+.wangji-time-place .xy-liuyao-detail-label { font-size:12px; font-weight:600; }
+.wangji-time-place .xy-liuyao-local-time { color:var(--xy-text-muted); font-size:11px; }
+.wangji-time-place .xy-liuyao-time-actions { display:flex; align-items:center; gap:4px; min-width:0; }
+.wangji-time-place .xy-liuyao-time-actions, .wangji-time-place .xy-liuyao-confirm { grid-column:1 / -1; }
+.wangji-time-place .xy-liuyao-time-actions > :nth-child(2) { flex:1; min-width:0; }
+.wangji-time-place .xy-liuyao-time-actions > button { flex:0 0 auto; padding-inline:7px; }
+.wangji-time-place .xy-liuyao-confirm { width:100%; }
+.wangji-time-place .xy-liuyao-reference-place { display:flex; flex-direction:column; gap:4px; }
+.wangji-time-place .xy-liuyao-place-trigger { width:100%; min-height:45px; @apply h-auto flex flex-col items-start; gap:2px; text-align:left; }
+.wangji-time-place .xy-liuyao-place-trigger small { font-size:11px; color:var(--xy-text-muted); font-weight:400; }
+.wangji-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.wangji-form-grid > :has(.wangji-wide) { grid-column:1 / -1; }
+.wangji-field { @apply flex min-w-0 flex-col; gap:4px; font-size:12px; color:var(--xy-text-secondary); }
+.wangji-field > button { width:100%; }
+.wangji-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.wangji-error { color:var(--xy-danger); font-size:12px; }
+.wangji-settings [role=status] { font-size:12px; color:var(--xy-text-muted); }
+.wangji-center { padding:10px; }
+.wangji-board { min-width:0; padding:22px; border:1px solid var(--xy-border); border-radius:8px; }
+.wangji-board header { @apply flex justify-between items-baseline; gap:12px; border-bottom:1px solid var(--xy-border); padding-bottom:10px; margin-bottom:14px; }
+.wangji-board h2 { margin:0; font-size:24px; font-weight:700; }
+.wangji-board header span { color:var(--xy-text-muted); font-size:11px; white-space:nowrap; }
+.wangji-board h4 { margin:14px 0 7px; font-weight:600; font-size:13px; }
+.wangji-meta-grid,.wangji-cycles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+.wangji-meta-grid > div,.wangji-cycles > div,.wangji-hex { border:1px solid var(--xy-border); border-radius:7px; min-width:0; padding:9px; }
+.wangji-meta-grid > div,.wangji-cycles > div { display:flex; flex-direction:column; gap:3px; }
+.wangji-meta-grid span,.wangji-cycles span,.wangji-cycles small,.wangji-hex small { color:var(--xy-text-muted); font-size:11px; }
+.wangji-meta-grid strong { font-size:12px; overflow-wrap:anywhere; }
+.wangji-meta-grid .wangji-ganzhi { grid-column:1 / -1; }
+.wangji-ganzhi > div { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; }
+.wangji-ganzhi > div > div { display:flex; flex-direction:column; gap:3px; padding:6px; border:1px solid var(--xy-border); border-radius:5px; }
+.wangji-ganzhi small { color:var(--xy-text-muted); font-size:10px; }
+.wangji-cycles { margin-top:10px; }.wangji-cycles strong { color:var(--xy-accent); font-size:25px; line-height:1.1; }
+.wangji-hex-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
+.wangji-hex-grid.is-macro { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.wangji-hex { @apply flex flex-col items-center text-center; gap:3px; }
+.wangji-glyph { font-size:32px; line-height:1.1; color:var(--xy-accent); min-height:36px; }.wangji-hex strong { font-size:16px; }
+.wangji-info-cards { display:grid; gap:8px; }
+.wangji-information .wangji-hex-grid { grid-template-columns:repeat(3,minmax(0,1fr)); margin-bottom:8px; }
+.wangji-classic-content { white-space:pre-wrap; font-size:13px; line-height:1.7; }.wangji-classic-link { @apply block w-full text-left; padding:6px 0; color:var(--xy-text); border:0; background:transparent; cursor:pointer; }
+.wangji-full-text { margin-top:8px; padding:10px 12px; border:1px solid var(--xy-border); border-radius:7px; overflow-wrap:anywhere; }
+.wangji-full-text summary { cursor:pointer; font-size:13px; font-weight:600; }
+.wangji-empty { color:var(--xy-text-muted); font-size:12px; }
+@media (max-width:1023px) { .wangji-workspace { grid-template-columns:minmax(0, 240px) minmax(0,1fr); }.wangji-information { grid-column:2; } }
+@media (max-width:720px) { .wangji-workspace { grid-template-columns:minmax(0,1fr); }.wangji-information { grid-column:auto; }.wangji-settings,.wangji-center,.wangji-information { max-height:none; overflow:visible; }.wangji-board { padding:12px; } }
+@media (max-width:430px) { .wangji-hex-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }.wangji-hex-grid.is-macro { grid-template-columns:repeat(2,minmax(0,1fr)); }.wangji-ganzhi > div { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+@media (max-width: 767px) {
+  .mundane-mobile-workbench.xy-mobile-workbench { display: block; }
+  .mundane-mobile-stage { min-width: 0; }
+  .mundane-mobile-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+  .mundane-mobile-actions > button { min-height: 44px; }
+  .mundane-mobile-stage > [role="status"], .mundane-mobile-stage > [role="alert"] { margin: 0 0 8px; font-size: 12px; }
+  .mundane-mobile-stage > .wangji-center { max-height: none; overflow: visible; }
+  .mundane-mobile-overlay .wangji-settings, .mundane-mobile-overlay .wangji-information { max-height: none; overflow: visible; border: 0; padding: 0; }
+  .mundane-mobile-overlay .wangji-settings > h3, .mundane-mobile-overlay .wangji-information > h3 { display: none; }
+  .mundane-mobile-overlay .wangji-actions { margin-top: 10px; }
+  .mundane-mobile-scroll-hint { margin: 0 0 6px; color: var(--xy-text-muted); font-size: 12px; }
+  .mundane-mobile-chart-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+  .mundane-mobile-chart-scroll > .wangji-center { width: var(--mundane-chart-width); max-height: none; overflow: visible; }
+  .guice-mobile-chart-scroll { --mundane-chart-width: 620px; }
+  .guice-mobile-chart-scroll .wangji-hex-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .xct-mobile-chart-scroll { --mundane-chart-width: 480px; }
+  .fg-mobile-chart-scroll { --mundane-chart-width: 520px; }
+}
+
+.classical-mantic > .wangji-center { container: mantic-chart / inline-size; }
+
+.classical-mantic .wangji-board {
+  @apply grid min-w-0 content-start gap-3 border-0 p-0;
+}
+.classical-mantic .classical-mantic-header {
+  @apply m-0 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pb-2;
+}
+.classical-mantic .classical-mantic-header h2 {
+  font-family: var(--xy-font-display);
+  font-size: clamp(1.125rem, 4.5cqi, 1.65rem);
+  line-height: 1.25;
+}
+.classical-mantic .classical-mantic-header > span {
+  @apply whitespace-normal tabular-nums;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+.classical-mantic .wangji-settings > h3 { @apply mb-2; }
+.classical-mantic .wangji-settings > .xq-side-section,
+.classical-mantic-overlay .wangji-settings > .xq-side-section { @apply mb-2; }
+
+.classical-mantic .classical-mantic-meta { @apply m-0 border-t pt-2; border-color: var(--xy-border); }
+.classical-mantic .classical-mantic-meta > div {
+  @apply grid content-start border-0 px-2 py-1.5;
+  border-radius: var(--xy-radius-sm);
+  background: var(--xy-surface-raised);
+}
+.classical-mantic :is(.wangji-meta-grid span, .wangji-ganzhi small, .wangji-cycles span, .wangji-cycles small, .wangji-hex small) {
+  color: var(--xy-text-secondary);
+}
+.classical-mantic .wangji-ganzhi > div > div { @apply p-1; border-color: var(--xy-border); }
+.classical-mantic .wangji-cycles { @apply m-0; }
+.classical-mantic .wangji-cycles > div { @apply p-2; background: var(--xy-surface-raised); }
+.classical-mantic .wangji-cycles strong { @apply tabular-nums; font-size: clamp(1.15rem, 4.8cqi, 2.3rem); }
+.huangji-hexagrams { @apply grid min-w-0 content-start gap-2; }
+.huangji-hexagrams > section { @apply grid min-w-0 content-start gap-1.5; }
+.huangji-hexagrams h4 { @apply m-0; }
+.huangji-hexagrams .wangji-hex { @apply justify-center p-1.5; background: var(--xy-surface-raised); }
+.huangji-hexagrams .wangji-hex.is-primary {
+  border-color: color-mix(in srgb, var(--xy-accent) 60%, var(--xy-border));
+  background: color-mix(in srgb, var(--xy-accent) 7%, var(--xy-surface-raised));
+}
+.huangji-hexagrams .wangji-glyph { font-size: clamp(1.65rem, 6.6cqi, 3.2rem); min-height: 0; }
+.huangji-hexagrams .wangji-hex > strong { font-size: var(--xy-text-base); }
+
+.classical-mantic-reading:not([hidden]) { @apply m-0 grid min-w-0 content-start gap-2 wrap-anywhere; }
+.classical-mantic .wangji-information, .classical-mantic-overlay .wangji-information { @apply flex flex-col gap-2; }
+.classical-mantic .wangji-information > h3 { @apply m-0; }
+.classical-mantic .wangji-information > :not(.classical-mantic-reading) { @apply shrink-0; }
+.classical-mantic .wangji-information [role="tablist"],
+.classical-mantic-overlay .wangji-information [role="tablist"] { @apply flex-wrap gap-0.5; --xy-tab-padding: 6px 7px; }
+.classical-mantic .wangji-information [role="tab"],
+.classical-mantic-overlay .wangji-information [role="tab"] {
+  @apply flex-auto min-w-0;
+  font-size: var(--xy-text-xs);
+}
+.classical-mantic-section > [data-slot="card-content"] { @apply gap-0; }
+.classical-mantic-section .xy-key-value-row { @apply gap-x-2; }
+.classical-mantic .wuzhao-note, .classical-mantic .taixuan-note,
+.classical-mantic-overlay :is(.taixuan-note, .wuzhao-note) { color: var(--xy-text-secondary); }
+
+@container mantic-chart (min-width: 700px) {
+  .huangji-hexagrams { grid-template-columns: minmax(0, 4fr) minmax(0, 5fr); }
+  .huangji-hexagrams .wangji-hex-grid { height: 100%; }
+}
+@container mantic-chart (max-width: 370px) {
+  .huangji-hexagrams .wangji-hex-grid.is-macro { @apply grid-cols-2; }
+  .huangji-hexagrams .wangji-hex-grid:not(.is-macro) { @apply grid-cols-3; }
+}
+@media (min-width: 1024px) {
+  .classical-mantic[data-workbench-height="fill"] > .wangji-information { @apply overflow-hidden; }
+  .classical-mantic[data-workbench-height="fill"] .classical-mantic-reading:not([hidden]) {
+    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain;
+    scrollbar-gutter: stable;
+  }
+  .classical-mantic > .wangji-center { @apply flex flex-col; }
+  .classical-mantic > .wangji-center > .huangji-chart {
+    @apply flex-1;
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+  }
+  .huangji-chart .huangji-hexagrams { @apply content-stretch; }
+  .huangji-chart .huangji-hexagrams > section {
+    @apply content-stretch;
+    grid-template-rows: auto minmax(min-content, 1fr);
+  }
+}
+@media (max-width: 767px) {
+  .classical-mantic .wangji-center { container: mantic-chart / inline-size; }
+  .classical-mantic .mundane-mobile-actions { @apply grid grid-flow-col auto-cols-fr gap-2; }
+}

@@ -1,0 +1,44 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙合盘七页调用的 /modern/relative（relative=0..4）、/astroextra/relative、/astroextra/ashtakoota 同输入回包；A 男，B 女 1987-03-15 12:00:00 UTC+08:00、26n04 / 119e19；Placidus，西占热带，八重合 Lahiri、A 为男方"
+  },
+  "profile": { "name": "合成甲", "gender": "male", "date": "1990-01-01", "time": "12:00:00", "zone": "+08:00", "latitude": 30, "longitude": 120, "cityName": "杭州" },
+  "cases": {
+    "composite": { "root": "svg[aria-label='实际星盘实际黄经']", "fields": [
+      { "selector": "[data-natal-point='Sun']", "read": "svg-title", "expected": "太阳 (Sun): 水瓶座 17°15', 第10宫 · 官禄宫 (MC), 黄经 317.26°" },
+      { "selector": "[data-natal-point='Moon']", "read": "svg-title", "expected": "月亮 (Moon): 射手座 9°8', 第7宫 · 夫妻宫 (Desc), 黄经 249.14°" }
+    ] },
+    "relative-compare": { "root": "svg[aria-label^='比较盘：']", "fields": [
+      { "selector": "[data-chart='合成甲'][data-body='Sun']", "read": "svg-title", "expected": "合成甲 Sun · 280.474432° House10" },
+      { "selector": "[data-chart='合成甲'][data-body='Moon']", "read": "svg-title", "expected": "合成甲 Moon · 328.788629° House11" },
+      { "selector": "[data-chart='星盘B'][data-body='Sun']", "read": "svg-title", "expected": "星盘B Sun · 354.036916° House10" },
+      { "selector": "[data-chart='星盘B'][data-body='Moon']", "read": "svg-title", "expected": "星盘B Moon · 169.491524° House4" }
+    ] },
+    "relative-composite": { "root": "section[aria-label='组合盘'] .reference-single-wheel", "fields": [
+      { "selector": "[data-natal-point='Sun']", "read": "svg-title", "expected": "太阳 (Sun): 水瓶座 17°15', 第10宫 · 官禄宫 (MC), 黄经 317.26°" },
+      { "selector": "[data-natal-point='Moon']", "read": "svg-title", "expected": "月亮 (Moon): 射手座 9°8', 第7宫 · 夫妻宫 (Desc), 黄经 249.14°" }
+    ] },
+    "relative-influence": { "root": "section[aria-label='影响盘'] .reference-single-wheel", "fields": [
+      { "selector": "[data-natal-point='Sun']", "read": "svg-title", "expected": "太阳 (Sun): 双鱼座 24°2', 第12宫 · 相貌宫, 黄经 354.04°" },
+      { "selector": "[data-natal-point='Moon']", "read": "svg-title", "expected": "月亮 (Moon): 处女座 19°29', 第6宫 · 奴仆宫, 黄经 169.49°" }
+    ] },
+    "relative-midpoint": { "root": "section[aria-label='时空中点盘'] .reference-single-wheel", "fields": [
+      { "selector": "[data-natal-point='Sun']", "read": "svg-title", "expected": "太阳 (Sun): 狮子座 15°20', 第4宫 · 田宅宫 (IC), 黄经 135.35°" },
+      { "selector": "[data-natal-point='Moon']", "read": "svg-title", "expected": "月亮 (Moon): 双子座 20°36', 第2宫 · 财帛宫, 黄经 80.61°" }
+    ] },
+    "relative-marks": { "root": "section[aria-label='马克斯盘'] .reference-single-wheel", "fields": [
+      { "selector": "[data-natal-point='Sun']", "read": "svg-title", "expected": "太阳 (Sun): 金牛座 0°17', 第7宫 · 夫妻宫 (Desc), 黄经 30.30°" },
+      { "selector": "[data-natal-point='Moon']", "read": "svg-title", "expected": "月亮 (Moon): 天秤座 22°25', 第1宫 · 命宫 (Asc), 黄经 202.43°" }
+    ] },
+    "relative-scoring": { "root": ".relative-score[aria-label='关系量化']", "fields": [
+      { "selector": ".relative-score-summary .relative-score-number", "expected": "57.2" }
+    ] },
+    "relative-ashtakoota": { "root": ".relative-score[aria-label='八重合']", "fields": [
+      { "selector": ".relative-ashtakoota-summary .relative-score-number", "expected": "10.5 / 36" },
+      { "selector": ".relative-ashtakoota-summary > p", "expected": "月亮宿和月亮座均使用恒星黄道，岁差 Lahiri / Chitrapaksha；另一套传统表合计 11.5。" }
+    ] }
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "upstream": "https://github.com/aloistr/swisseph",
+  "tag": "v2.10.03",
+  "commit": "175e1fcb3108bcd5c0d146c803f51dcf23508012",
+  "licenseChoice": "AGPL-3.0",
+  "files": [
+    {
+      "file": "sweph.c",
+      "sha256": "80761ccfae7cd7207a33559d8898b9c5386cced609cfaebbbbf050f7a80ddc4f",
+      "bytes": 290642
+    },
+    {
+      "file": "swephlib.c",
+      "sha256": "d41eb2f396163fedd574749de02a25e8547b4e1e4c66783d47ccc0c7e4885a05",
+      "bytes": 164395
+    },
+    {
+      "file": "swedate.c",
+      "sha256": "6790e989a003cb6422080d9aecf3c6567a25030f5b5647fd749e5b16422cfac7",
+      "bytes": 20063
+    },
+    {
+      "file": "swehouse.c",
+      "sha256": "384c1d7b2a8bcef9f2cf16f7fbf02e7aa18f372bc11320874a5543b92aed95d9",
+      "bytes": 112151
+    },
+    {
+      "file": "swecl.c",
+      "sha256": "ab46bdc303978523c69d814d236432541ff48cb410b756ef78cc1e8d2b2be303",
+      "bytes": 225794
+    },
+    {
+      "file": "swejpl.c",
+      "sha256": "44014e260ae9ab2b1e8f413bb8a35fa270e369e3fb4907cd137ae103d2a8d0c2",
+      "bytes": 33480
+    },
+    {
+      "file": "swemmoon.c",
+      "sha256": "1d5f5ef9a95cf9a2f395b6334a58c63851ce0512d65bf08e49d3caf0a9fecb00",
+      "bytes": 61388
+    },
+    {
+      "file": "swemplan.c",
+      "sha256": "d13502ca7b92e3e32317b67ba7f012d92fabd1d358c3394c094d5515a3567caa",
+      "bytes": 27880
+    },
+    {
+      "file": "swehel.c",
+      "sha256": "7b4be28627afd22b059389abc4ef679b7259a0bcb9d0510e7ca3825901754b93",
+      "bytes": 123264
+    },
+    {
+      "file": "sweph.h",
+      "sha256": "8e44b9c00d23a0b583581f17fc6798ea376649d2517abbb556ee1b1aff6a138a",
+      "bytes": 34361
+    },
+    {
+      "file": "swephlib.h",
+      "sha256": "29a151bb0c6adcb73fa73eff805b498c26bdffbb81e82d55e1b50f79218ea82a",
+      "bytes": 7786
+    },
+    {
+      "file": "swedate.h",
+      "sha256": "886b001815561f2c5f5e40418ce00d62377cb8962180c38062ac83bfdab77b38",
+      "bytes": 3191
+    },
+    {
+      "file": "swehouse.h",
+      "sha256": "7a91a007a4de0900ed6d234d74da421b2372d245b09a2ba8b74d6e2e054a200c",
+      "bytes": 3702
+    },
+    {
+      "file": "swejpl.h",
+      "sha256": "f61ae6173b150f456540afba68500989c642506822e0397cf99c2cb7f50aac0d",
+      "bytes": 3995
+    },
+    {
+      "file": "swemptab.h",
+      "sha256": "dc7595b81bd49e86a6204ed1e0a041c410a9de5c068fd1d90d350a82d604fb85",
+      "bytes": 311984
+    },
+    {
+      "file": "swenut2000a.h",
+      "sha256": "83b0a2f569174b56c8e26971b00f85f5ae52265b34c1c53436c7122e0f1faad7",
+      "bytes": 68486
+    },
+    {
+      "file": "sweodef.h",
+      "sha256": "a2ace0fc0ea81ffbf9eb0a7f9fc1c1446d98f07d3a170a2c54b8ef4908325462",
+      "bytes": 10838
+    },
+    {
+      "file": "swephexp.h",
+      "sha256": "dd8e74e2853915a316041397f31730219b7910333be6bba3934fd77130335f22",
+      "bytes": 40932
+    },
+    {
+      "file": "swedll.h",
+      "sha256": "cc33c8a26c28d7cba817012040f4ff68260b378d2149d66bf2c341cbb80549d1",
+      "bytes": 17785
+    },
+    {
+      "file": "LICENSE",
+      "sha256": "b6345743292c516d07799dfad46f1a641e5270da2160cc4d6bd54594d6faa991",
+      "bytes": 2371
+    },
+    {
+      "file": "LICENSE.TXT",
+      "sha256": "c693279643b8cd5d248172d9c22cb7cf4ed163a3c98c8a3f69c2717edd3eacb7",
+      "bytes": 7
+    },
+    {
+      "file": "agpl-3.0.txt",
+      "sha256": "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0",
+      "bytes": 34523
+    }
+  ]
+}

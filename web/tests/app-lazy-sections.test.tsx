@@ -1,0 +1,36 @@
+import { act, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import App from "../src/App";
+import { COMPLETE_MODULE_DIRECTORY } from "../src/components/moduleForm/completeModuleDirectory";
+
+const loads = vi.hoisted(() => ({ ai: 0, techniques: 0, profile: 0, member: 0, planetarium: 0, astrodata: 0, xuanshi: 0 }));
+vi.mock("../src/AIPanel", () => { loads.ai++; return { AIPanel: () => <div data-testid="section-ai" /> }; });
+vi.mock("../src/pages/technique/WanxiangPage", () => { loads.techniques++; return { WanxiangPage: () => <div data-testid="section-techniques" /> }; });
+vi.mock("../src/profile/ProfileCenter", () => { loads.profile++; return { ProfileCenter: () => <div data-testid="section-profile" /> }; });
+vi.mock("../src/Membership", () => { loads.member++; return { Membership: () => <div data-testid="section-member" /> }; });
+vi.mock("../src/pages/planetarium/PlanetariumPage", () => { loads.planetarium++; return { PlanetariumPage: () => <div data-testid="section-planetarium" /> }; });
+vi.mock("../src/database/AstrodataView", () => { loads.astrodata++; return { AstrodataView: () => <div data-testid="section-astrodata" /> }; });
+vi.mock("../src/xuanshi/XuanShiView", () => { loads.xuanshi++; return { XuanShiView: () => <div data-testid="section-xuanshi" /> }; });
+
+beforeEach(() => {
+  sessionStorage.clear(); localStorage.clear();
+  history.replaceState(null, "", "/#home");
+  vi.stubGlobal("fetch", async (input: string) => String(input).endsWith("/modules")
+    ? Response.json(COMPLETE_MODULE_DIRECTORY) : Response.json([]));
+});
+afterEach(() => vi.unstubAllGlobals());
+
+it("only loads each secondary section when it is first opened", async () => {
+  render(<App />);
+  expect(await screen.findByRole("heading", { name: "观象", level: 1 })).toBeVisible();
+  expect(Object.values(loads)).toEqual([0, 0, 0, 0, 0, 0, 0]);
+
+  for (const name of ["ai", "techniques", "profile", "member", "planetarium", "astrodata", "xuanshi"] as const) {
+    act(() => {
+      history.pushState(null, "", `/#${name}`);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
+    expect(await screen.findByTestId(`section-${name}`)).toBeInTheDocument();
+    expect(loads[name]).toBe(1);
+  }
+});

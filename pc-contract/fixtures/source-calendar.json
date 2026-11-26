@@ -1,0 +1,224 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "J2000-UTC",
+      "snapshot": {
+        "ad": 1,
+        "year": 2000,
+        "month": 1,
+        "date": 1,
+        "hour": 12,
+        "minute": 0,
+        "second": 0,
+        "zone": "+00:00",
+        "jdn": 0
+      },
+      "jdn": 2451545,
+      "date": "2000/01/01",
+      "time": "12:00:00",
+      "monthDays": 31
+    },
+    {
+      "id": "Julian-last-day",
+      "snapshot": {
+        "ad": 1,
+        "year": 1582,
+        "month": 10,
+        "date": 4,
+        "hour": 12,
+        "minute": 0,
+        "second": 0,
+        "zone": "+00:00",
+        "jdn": 0
+      },
+      "jdn": 2299160,
+      "date": "1582/10/04",
+      "time": "12:00:00",
+      "monthDays": 31,
+      "afterAddOneDay": "1582-10-15 12:00:00"
+    },
+    {
+      "id": "Gregorian-first-day",
+      "snapshot": {
+        "ad": 1,
+        "year": 1582,
+        "month": 10,
+        "date": 15,
+        "hour": 12,
+        "minute": 0,
+        "second": 0,
+        "zone": "+00:00",
+        "jdn": 0
+      },
+      "jdn": 2299161,
+      "date": "1582/10/15",
+      "time": "12:00:00",
+      "monthDays": 31,
+      "afterSubtractOneDay": "1582-10-04 12:00:00"
+    },
+    {
+      "id": "BC1-exact-seconds",
+      "snapshot": {
+        "ad": -1,
+        "year": 1,
+        "month": 1,
+        "date": 1,
+        "hour": 12,
+        "minute": 34,
+        "second": 56,
+        "zone": "+08:00",
+        "jdn": 0
+      },
+      "jdn": 1721057.690925926,
+      "date": "-1/01/01",
+      "time": "12:34:56",
+      "monthDays": 31
+    },
+    {
+      "id": "AD1-exact-seconds",
+      "snapshot": {
+        "ad": 1,
+        "year": 1,
+        "month": 1,
+        "date": 1,
+        "hour": 12,
+        "minute": 34,
+        "second": 56,
+        "zone": "-04:30",
+        "jdn": 0
+      },
+      "jdn": 1721424.2117592592,
+      "date": "1/01/01",
+      "time": "12:34:56",
+      "monthDays": 31
+    },
+    {
+      "id": "pre-modern-Julian-century",
+      "snapshot": {
+        "ad": 1,
+        "year": 1500,
+        "month": 2,
+        "date": 29,
+        "hour": 0,
+        "minute": 0,
+        "second": 0,
+        "zone": "+00:00",
+        "jdn": 0
+      },
+      "jdn": 2268991.5,
+      "date": "1500/02/29",
+      "time": "00:00:00",
+      "monthDays": 29
+    },
+    {
+      "id": "BC-leap-source-observation",
+      "snapshot": {
+        "ad": -1,
+        "year": 1,
+        "month": 2,
+        "date": 29,
+        "hour": 0,
+        "minute": 0,
+        "second": 0,
+        "zone": "+00:00",
+        "jdn": 0
+      },
+      "jdn": 1721116.5,
+      "date": "-1/02/29",
+      "time": "00:00:00",
+      "monthDays": 28
+    }
+  ],
+  "transportCases": [
+    {
+      "id": "controlled-J2000-UTC",
+      "snapshot": {
+        "zone": "+00:00",
+        "ad": 1,
+        "year": 2000,
+        "month": 1,
+        "date": 1,
+        "hour": 12,
+        "minute": 0,
+        "second": 0,
+        "jdn": 2451545
+      },
+      "request": {
+        "version": 1,
+        "operation": "calendar.jdn-date",
+        "params": {
+          "jdn": 2451545,
+          "zone": "+00:00"
+        }
+      },
+      "result": {
+        "version": 1,
+        "operation": "calendar.jdn-date",
+        "input": {
+          "jdn": 2451545,
+          "zone": "+00:00"
+        },
+        "response": {
+          "ResultCode": 0,
+          "Result": {
+            "date": "2000-01-01 12:00:00"
+          }
+        },
+        "coreVersion": "controlled-test-fixture",
+        "receivedAt": "2026-10-02T21:04:27.401583+00:00"
+      },
+      "provenance": {
+        "meaning": "Controlled synthetic transport test, independent known calendar literal; not a core response"
+      }
+    },
+    {
+      "id": "controlled-Julian-last-day",
+      "snapshot": {
+        "zone": "+00:00",
+        "ad": 1,
+        "year": 1582,
+        "month": 10,
+        "date": 4,
+        "hour": 12,
+        "minute": 0,
+        "second": 0,
+        "jdn": 2299160
+      },
+      "request": {
+        "version": 1,
+        "operation": "calendar.jdn-date",
+        "params": {
+          "jdn": 2299160,
+          "zone": "+00:00"
+        }
+      },
+      "result": {
+        "version": 1,
+        "operation": "calendar.jdn-date",
+        "input": {
+          "jdn": 2299160,
+          "zone": "+00:00"
+        },
+        "response": {
+          "ResultCode": 0,
+          "Result": {
+            "date": "1582-10-04 12:00:00"
+          }
+        },
+        "coreVersion": "controlled-test-fixture",
+        "receivedAt": "2026-10-02T21:04:27.401583+00:00"
+      },
+      "provenance": {
+        "meaning": "Controlled synthetic transport test, independent known calendar literal; not a core response"
+      }
+    }
+  ],
+  "provenance": {
+    "evidenceId": "pc-date-pure-probe.json",
+    "evidenceSha256": "52283276670c3510caf7f907e051111b2d229291f4b1a3c94fb21a16dd5fe93a",
+    "provenanceId": "ui:src/components/comp/DateTime.js",
+    "sha256": "b948b65746068b7fb7c8a97eb0a725b64d1a2b261436bbc5d0492ca1efc5e267",
+    "meaning": "Exact copied pure DateTime characterization, original quirks preserved"
+  }
+}

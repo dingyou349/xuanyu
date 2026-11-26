@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "technique": "xianqin",
+  "displayName": "先天神数",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T08:21:45.472Z",
+  "generatedBy": "acceptance/inventory/tools/build-shusuan.mjs",
+  "sourceRoots": [
+    "astropy/websrv/webxianqinsrv.py"
+  ],
+  "items": [
+    {
+      "id": "HB.DIVINATION.XIANQIN.INPUT.DATE",
+      "domain": "DIVINATION",
+      "technique": "xianqin",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "公历日期",
+      "sourceRef": "astropy/websrv/webxianqinsrv.py:285",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/xianqin.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "xq-date-1984"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.XIANQIN.INPUT.TIME",
+      "domain": "DIVINATION",
+      "technique": "xianqin",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时刻",
+      "sourceRef": "astropy/websrv/webxianqinsrv.py:285",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/xianqin.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "xq-date-1984",
+        "xq-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.XIANQIN.INPUT.ZONE",
+      "domain": "DIVINATION",
+      "technique": "xianqin",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "时区",
+      "sourceRef": "astropy/websrv/webxianqinsrv.py:285",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/xianqin.contract.json#input",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "xq-zone-0545"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.XIANQIN.INPUT.GENDER",
+      "domain": "DIVINATION",
+      "technique": "xianqin",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "性别（男女盘）",
+      "sourceRef": "astropy/websrv/webxianqinsrv.py:285",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/xianqin.contract.json#input",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "xq-gender-female",
+        "xq-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.XIANQIN.OUTPUT.CALENDAR_MODE",
+      "domain": "DIVINATION",
+      "technique": "xianqin",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "历法模式（calendarMode）",
+      "sourceRef": "astropy/websrv/webxianqinsrv.py:285",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/xianqin.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "xq-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result"
+    },
+    {
+      "id": "HB.DIVINATION.XIANQIN.OUTPUT.RESULT",
+      "domain": "DIVINATION",
+      "technique": "xianqin",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "先天神数盘",
+      "sourceRef": "astropy/websrv/webxianqinsrv.py:285",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/xianqin.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "xq-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result"
+    }
+  ]
+}

@@ -1,0 +1,107 @@
+function NaqiJudgePanel({ engine, vm, onCanvasAction }) {
+  const prereq = naqiPrerequisite(vm);
+  const na = prereq.na;
+  if (!na) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { role: "status", className: "horosa-fs-naqi-missing", children: "未取数：需要先完成纳气盘/门向（当前尚未建立判定模型）。" });
+  }
+  const filter = vm?.currentFilter ?? "all";
+  const filtered = (na.markers || []).filter((m) => {
+    if (filter === "all") return true;
+    if (filter === "unknown") return !m.sector;
+    if (filter === "ok") return m.ok;
+    if (filter === "wind-bad") return m.category === "wind" && m.sector && !m.ok;
+    if (filter === "water-bad") return m.category === "water" && m.sector && !m.ok;
+    return true;
+  });
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { "aria-label": "纳气盘判定", children: [
+    prereq.ready ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx(NaqiScoreRing, { score: na.score, grade: na.grade }),
+      na.dragonTiger ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { flex: 1, minWidth: 200 }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
+          "龙虎灶台 · ",
+          na.dragonTiger.pattern
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 12 }, children: na.dragonTiger.text })
+      ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { flex: 1, minWidth: 200 }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: na.dragonTigerHint ? "龙虎灶台" : "综合判定" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 12 }, children: na.dragonTigerHint || vm?.summary || "已按当前标记实算。" })
+      ] })
+    ] }) : /* @__PURE__ */ jsxRuntimeExports.jsx(NaqiMissingCard, { prereq }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { display: "flex", gap: 4, flexWrap: "wrap", margin: "8px 0" }, children: FILTERS.map((f) => /* @__PURE__ */ jsxRuntimeExports.jsx(
+      "button",
+      {
+        type: "button",
+        className: "pd-btn",
+        "aria-pressed": filter === f.key,
+        onClick: () => engine?.setFilter(f.key),
+        children: f.label
+      },
+      f.key
+    )) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { "aria-label": "标记判定列表", children: (na.markers || []).length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 13, color: "#64748b" }, children: "暂无标记，请先放置。" }) : filtered.length === 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 13, color: "#64748b" }, children: "当前筛选无结果" }) : filtered.map((m) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { borderTop: "1px solid rgba(148,163,184,.25)", padding: "4px 0" }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs(
+        "div",
+        {
+          style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", cursor: "pointer" },
+          onClick: () => engine?.selectMarker(m.id),
+          children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { width: 10, height: 10, borderRadius: "50%", background: m.color, display: "inline-block" } }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+              m.label,
+              m.kitchen ? "（厨房·龙虎）" : ""
+            ] }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { fontSize: 12, color: "#64748b" }, children: m.sector ? `${m.sector.name} · ${m.actual === "wind" ? "气位" : "水位"}` : m.center ? "中宫 · 盘心不计" : "未定位" }),
+            /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { fontSize: 12 }, children: m.center ? "不计" : m.category === "neutral" ? "观察" : m.kitchen ? "厨房" : m.ok ? "合适" : "冲突" })
+          ]
+        }
+      ),
+      m.harm ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12, color: "#cf1322" }, children: [
+        "危害：",
+        m.harm.affect
+      ] }) : null,
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 4, flexWrap: "wrap" }, children: [
+        m.type === "stove" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("button", { type: "button", className: "pd-btn", onClick: () => {
+          engine?.startStoveFacing(m.id);
+          onCanvasAction?.();
+        }, children: [
+          "画灶口朝向",
+          m.facingAngle != null ? " ✓" : ""
+        ] }) : null,
+        ["bed", "desk", "sofa"].includes(m.type) ? /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", onClick: () => {
+          engine?.setDiskCenterMode("marker");
+          engine?.selectMarker(m.id);
+        }, children: "以此为盘心" }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", onClick: () => engine?.deleteMarker(m.id), children: "删除" })
+      ] })
+    ] }, m.id)) }),
+    na.houseHarms && na.houseHarms.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { marginTop: 8 }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: "破局危害" }),
+      na.houseHarms.map((h, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12, color: "#cf1322" }, children: [
+        h.label,
+        "：",
+        h.affect
+      ] }, `hh${i}`))
+    ] }) : null,
+    na.probe ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { marginTop: 8 }, "aria-label": "移动盘", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("strong", { children: [
+        "移动盘 · ",
+        na.probe.centerLabel,
+        "为太极"
+      ] }),
+      na.probe.items.map((it, i) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12 }, children: [
+        it.label,
+        " 在 ",
+        it.sectorName,
+        it.windOrWater ? it.windOrWater === "wind" ? " · 气位" : " · 水位" : ""
+      ] }, i))
+    ] }) : null,
+    na.remedies && na.remedies.length ? /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { style: { marginTop: 8 }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { style: { cursor: "pointer", fontSize: 13 }, children: "缓解建议" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { style: { fontSize: 12 }, children: na.remedies.flatMap((r) => r.items).map((t, i) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: t }, i)) })
+    ] }) : null,
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { style: { marginTop: 8 }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { style: { cursor: "pointer", fontSize: 13 }, children: "使用要点" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { style: { fontSize: 12 }, children: TIPS.map((t, i) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: t }, i)) })
+    ] })
+  ] });
+}

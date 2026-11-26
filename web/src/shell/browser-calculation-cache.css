@@ -1,0 +1,75 @@
+.xy-toast-stack.xy-calculation-download-notice {
+  top: calc(var(--xy-safe-top) + var(--xy-header-h) + var(--xy-space-3));
+}
+
+.xy-calculation-download-notice .xy-toast {
+  display: grid;
+  gap: var(--xy-space-3);
+  padding: var(--xy-space-3);
+  pointer-events: none;
+}
+
+.xy-calculation-cache,
+.xy-calculation-cache-row {
+  display: grid;
+  gap: var(--xy-space-2);
+  min-width: 0;
+}
+
+.xy-calculation-cache-row {
+  border-block-start: 1px solid var(--xy-border);
+  padding-block-start: var(--xy-space-2);
+}
+
+.xy-calculation-cache h3,
+.xy-calculation-cache h4,
+.xy-calculation-cache-note,
+.xy-calculation-cache-error {
+  margin: 0;
+}
+
+.xy-calculation-cache h4 {
+  font-size: var(--xy-text-sm);
+  font-weight: 600;
+}
+
+.xy-calculation-cache-note,
+.xy-calculation-cache-error,
+.xy-calculation-bytes {
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+  line-height: 1.5;
+}
+
+.xy-calculation-cache-error {
+  color: var(--xy-danger);
+}
+
+.xy-calculation-bytes {
+  font-variant-numeric: tabular-nums;
+}
+
+.xy-calculation-resource-line,
+.xy-calculation-cache-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--xy-space-2);
+}
+
+.xy-calculation-resource-line {
+  justify-content: space-between;
+}
+
+.xy-calculation-progress {
+  display: grid;
+  gap: var(--xy-space-1);
+  font-size: var(--xy-text-sm);
+}
+
+.xy-calculation-progress progress {
+  display: block;
+  inline-size: 100%;
+  block-size: var(--xy-space-2);
+  accent-color: var(--xy-accent);
+}

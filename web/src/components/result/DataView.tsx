@@ -1,0 +1,219 @@
+import { Table as SharedTable } from "@/components/ui/table";
+import { useState, type ReactNode } from "react";
+import { literal, object } from "../../utils/resultValue";
+
+const titles: Record<string, string> = {
+  positions: "星体位置",
+  chart: "星盘",
+  objects: "星体",
+  aspects: "相位",
+  midpoints: "中点",
+  tnp: "虚星",
+  houseFrames: "宫位框架",
+  rows: "条目",
+  label: "名称",
+  id: "标识",
+  idA: "星体 A",
+  idB: "星体 B",
+  lon: "黄经",
+  lat: "黄纬",
+  sign: "星座",
+  signlon: "星座度数",
+  natalLon: "本命黄经",
+  delta: "容许度",
+  aspect: "相位角",
+  palace: "宫位",
+  palaces: "宫位",
+  house: "宫位",
+  houses: "宫位",
+  items: "星曜 / 标记",
+  branch: "地支",
+  content: "内容",
+  ganZhi: "干支",
+  element: "五行",
+  yinYang: "阴阳",
+  power: "旺衰",
+  isYong: "用神",
+  di: "地盘",
+  tian: "天盘",
+  jiang: "月将",
+  shen: "神",
+  gui: "贵神",
+  date: "日期",
+  datetime: "日期时间",
+  ageDays: "年龄天数",
+  target: "目标时刻",
+  methods: "进展方法",
+  method: "方法",
+  progressedDate: "进展时刻",
+  zr: "时间层级",
+  level: "层级",
+  days: "天数",
+  sublevel: "子层级",
+  pillars: "四柱",
+  basic: "基础",
+  birth: "出生信息",
+  season: "季节",
+  rules: "规则",
+  reading: "占读",
+  figures: "卦形",
+  nameEn: "原名",
+  nameZh: "名称",
+  question: "问题",
+  qizheng: "七政四余",
+  lots: "阿拉伯点",
+  patterns: "格局",
+  distribution: "分布",
+  almutem: "尊贵主星",
+  accidentalDignity: "偶然尊贵",
+  topicAlmuten: "主题主星",
+  temperament: "气质",
+  nakshatras: "月宿",
+  panchanga: "历法五要素",
+  yogas: "瑜伽",
+  dasha: "时期",
+  vargaVariants: "分盘",
+  homeCal: "主算",
+  awayCal: "客算",
+  hostGuestRule: "主客规则",
+  ganzhi: "干支",
+  lunarDate: "农历",
+  history: "历史",
+  raw: "核心原始字段",
+  value: "值",
+  qijuMethod: "核心局法",
+  number: "起数",
+  name: "名称",
+  time: "时间",
+  month: "月",
+  day: "日",
+  year: "年",
+  solarTime: "真太阳时",
+  clockTime: "钟表时",
+  jieqi: "节气",
+  jiedelta: "节气间隔",
+  dayGanZi: "日干支",
+  monthGanZi: "月干支",
+  meta: "书目",
+  author: "作者",
+  selectedKey: "所选经典",
+  sections: "经典章节",
+  title: "标题",
+};
+const label = (key: string) => titles[key] || key;
+const excluded = /svg|html|snapshot|ai.?prompt/i;
+
+export function LazyData({ value, title }: { value: unknown; title: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <details className="xy-result-details" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{title}</summary>
+      {open && <DataView value={value} depth={0} />}
+    </details>
+  );
+}
+export function DataView({
+  value,
+  depth = 0,
+  label: scopeLabel,
+}: {
+  value: unknown;
+  depth?: number;
+  /** Accessible name for the top-level table rendered by this view. */
+  label?: string;
+}): ReactNode {
+  if (value === null || value === undefined)
+    return <span className="meta">未提供</span>;
+  if (typeof value !== "object")
+    return <span className="literal">{literal(value)}</span>;
+  if (depth > 4) return <LazyData value={value} title="展开更多字段" />;
+  if (Array.isArray(value)) {
+    if (!value.length) return <span className="meta">无条目</span>;
+    const rows = value.slice(0, 20),
+      records = rows.every(
+        (v) => v && typeof v === "object" && !Array.isArray(v),
+      );
+    const keys = records
+      ? [...new Set(rows.flatMap((v) => Object.keys(object(v))))].filter(
+          (k) => !excluded.test(k),
+        )
+      : [];
+    return (
+      <>
+        {records && keys.length ? (
+          
+            <SharedTable density="compact" containerProps={{"className":"table-scroll xy-table-scroll","tabIndex":0,"role":"group","aria-label":scopeLabel ? `${scopeLabel}数据表，可横向滚动` : "数据表，可横向滚动"}}
+              className="xy-result-table"
+              aria-label={scopeLabel ? `${scopeLabel}数据表` : undefined}
+            >
+              <thead>
+                <tr>
+                  {keys.map((k) => (
+                    <th key={k} scope="col">
+                      {label(k)}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((v, i) => (
+                  <tr key={i}>
+                    {keys.map((k) => (
+                      <td key={k}>
+                        <DataView value={object(v)[k]} depth={depth + 1} />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </SharedTable>
+          
+        ) : (
+          <div className="data-list xy-data-cards">
+            {rows.map((v, i) => (
+              <article key={i}>
+                <DataView value={v} depth={depth + 1} />
+              </article>
+            ))}
+          </div>
+        )}
+        {value.length > 20 && (
+          <LazyData
+            value={value.slice(20)}
+            title={`展开剩余 ${value.length - 20} 条`}
+          />
+        )}
+      </>
+    );
+  }
+  const entries = Object.entries(object(value)).filter(
+    ([k]) => !excluded.test(k),
+  );
+  return entries.length ? (
+    <>
+      <SharedTable containerProps={{"className":"table-scroll xy-table-scroll","tabIndex":0,"role":"group","aria-label":scopeLabel ? `${scopeLabel}字段表，可横向滚动` : "字段表，可横向滚动"}} density="compact"
+        className="field-table xy-result-table"
+        aria-label={scopeLabel ? `${scopeLabel}字段表` : undefined}
+      >
+        <tbody>
+          {entries.slice(0, 24).map(([k, v]) => (
+            <tr key={k}>
+              <th scope="row">{label(k)}</th>
+              <td>
+                <DataView value={v} depth={depth + 1} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </SharedTable>
+      {entries.length > 24 && (
+        <LazyData
+          title={`展开剩余 ${entries.length - 24} 个字段`}
+          value={Object.fromEntries(entries.slice(24))}
+        />
+      )}
+    </>
+  ) : (
+    <span className="meta">无字段</span>
+  );
+}

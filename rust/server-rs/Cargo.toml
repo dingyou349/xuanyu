@@ -1,0 +1,25 @@
+[package]
+name = "horosa-server"
+version = "0.1.0"
+edition = "2021"
+
+# M2 兼容壳：只转发 horosa-service；M7 删除。
+[dependencies]
+horosa-service = { path = "../horosa-service" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+
+[dev-dependencies]
+sha2 = "0.10"
+# 面积断言与负例矩阵要遍历 CATALOG，dev-only 依赖（不进二进制）。
+horosa-contract = { path = "../horosa-contract" }
+# 塔罗 oracle 门禁：m0 只跑 server-rs 的 --test，跑不到 horosa-tarot 的单元测试，
+# 这里直接用 crate 公开 API 回放 rust/horosa-tarot/test-data 的原始源录制件。
+horosa-tarot = { path = "../horosa-tarot" }
+flate2 = "1.1.10"
+# 端点金标回放（tests/endpoint_goldens.rs）：走 HTTP 层逐例回放 tests/endpoints/*.json.gz，
+# 需要 Router::oneshot（tower util）与整包收 body（http-body-util）。三者都已由
+# horosa-service 传递引入，这里只声明 dev 侧可直接使用。
+axum = "=0.8"
+tower = { version = "=0.5", features = ["util"] }
+http-body-util = "0.1"
+serde_json = { version = "1.0", features = ["float_roundtrip", "preserve_order", "arbitrary_precision"] }

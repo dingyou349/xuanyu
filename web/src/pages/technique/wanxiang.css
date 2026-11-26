@@ -1,0 +1,45 @@
+@reference "tailwindcss";
+
+.xy-wanxiang-shortcuts {
+  @apply grid min-w-0 gap-(--xy-space-2);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.xy-wanxiang-entries .xy-wanxiang-shortcuts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.xy-wanxiang-featured .xy-holographic-slot {
+  @apply grid;
+}
+
+.xy-wanxiang-shortcuts button {
+  @apply h-auto min-w-0 min-h-(--xy-touch) whitespace-normal px-2 py-2;
+}
+
+.xy-wanxiang-shortcuts button svg {
+  @apply shrink-0;
+  color: var(--xy-accent);
+}
+
+.xy-wanxiang-shortcuts button .xy-wanxiang-group-chevron {
+  width: 12px;
+  height: 12px;
+  color: var(--xy-text-secondary);
+}
+
+@media (min-width: 1024px) {
+  .xy-wanxiang-featured .xy-wanxiang-shortcuts button {
+    @apply justify-start gap-2 px-3;
+  }
+
+  .xy-wanxiang-group-chevron {
+    margin-inline-start: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .xy-wanxiang-featured .xy-wanxiang-shortcuts button {
+    @apply flex-col gap-1;
+  }
+}

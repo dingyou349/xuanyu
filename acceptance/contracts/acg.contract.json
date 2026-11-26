@@ -1,0 +1,95 @@
+{
+  "contractVersion": 1,
+  "technique": "acg",
+  "displayName": "占星地图",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-acg.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-acg-local-js"
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "time": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "zone": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "lat": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "lon": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "clickLat": {
+      "type": "number",
+      "precision": "C0"
+    },
+    "clickLon": {
+      "type": "number",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "meta": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "planets": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "pointReport": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "mundaneEvent": {
+      "type": "object",
+      "precision": "C3"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.ACG.MODE",
+      "option": "mode",
+      "values": [
+        "mundo",
+        "zodiac"
+      ],
+      "precision": "C3"
+    },
+    {
+      "id": "BR.ACG.COORD",
+      "option": "coord",
+      "values": [
+        "geo",
+        "helio",
+        "topo"
+      ],
+      "precision": "C3"
+    }
+  ],
+  "errors": [
+    {
+      "code": "INVALID_CLICK",
+      "when": "acgpoint 缺少 clickLat/clickLon",
+      "precision": "C6"
+    }
+  ],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "files": [],
+    "random": false,
+    "aiSnapshot": true
+  }
+}

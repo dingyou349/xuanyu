@@ -1,0 +1,170 @@
+@reference "tailwindcss";
+
+.lingqi-workbench-grid {
+  @apply grid w-full min-w-0 grid-cols-1 items-start gap-(--xy-workbench-gap);
+  color: var(--xy-text);
+}
+.lingqi-cast-error {
+  @apply mb-2 rounded-(--xy-radius-md) border px-3 py-2 text-sm;
+  background: var(--xy-surface);
+  border-color: color-mix(in srgb, var(--xy-danger) 42%, var(--xy-border));
+  color: var(--xy-danger);
+}
+.lingqi-settings, .lingqi-board, .lingqi-deck {
+  @apply min-w-0 rounded-(--xy-radius-md) border;
+  background: var(--xy-surface);
+  border-color: var(--xy-border);
+}
+.lingqi-settings, .lingqi-deck { padding: var(--xy-space-2); }
+.lingqi-settings > :last-child { margin-block-end: 0; }
+.lingqi-fields > .xy-segmented { @apply flex w-full; }
+.lingqi-fields > .xy-segmented > * { @apply min-w-0 flex-1 justify-center; }
+.lingqi-fields > :is(span, small), .lingqi-field {
+  font-size: var(--xy-text-xs);
+  color: var(--xy-text-secondary);
+}
+.lingqi-fields > small { overflow-wrap: anywhere; }
+.lingqi-field { @apply grid min-w-0 gap-1; }
+.lingqi-counts { @apply grid grid-cols-3 gap-1.5; }
+
+.lingqi-board {
+  @apply m-0 flex flex-col;
+  container: lingqi-board / inline-size;
+  gap: var(--xy-space-2);
+  padding: var(--xy-space-3);
+}
+.lingqi-board-head {
+  @apply flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-b pb-2;
+  border-color: var(--xy-border);
+}
+.lingqi-board-head h2 { @apply m-0 font-semibold leading-snug; font-size: var(--xy-text-md); }
+.lingqi-board-head p { @apply m-0; color: var(--xy-text-secondary); font-size: var(--xy-text-xs); }
+.lingqi-board-rows {
+  @apply grid min-w-0 gap-2;
+  --lingqi-coin-size: clamp(var(--xy-touch), 15cqi, 5.5rem);
+}
+.lingqi-row {
+  @apply grid min-w-0 items-center gap-2 rounded-(--xy-radius-md) border px-2.5 py-2;
+  grid-template-columns: clamp(2.4rem, 11cqi, 4.5rem) minmax(0, 1fr);
+  border-color: var(--xy-border);
+  background: var(--xy-surface-raised);
+}
+.lingqi-row-label { @apply grid min-w-0 justify-items-start gap-0.5 leading-tight; }
+.lingqi-row-label strong {
+  color: var(--xy-accent);
+  font-size: clamp(var(--xy-text-md), 4.4cqi, var(--xy-text-xl));
+  font-family: var(--xy-font-display);
+}
+.lingqi-row-label span, .lingqi-row-label small {
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+.lingqi-row-label span { white-space: nowrap; }
+.lingqi-row-label small { @apply font-semibold tabular-nums; color: var(--xy-text); }
+.lingqi-coins { @apply grid min-w-0 grid-cols-4 items-center justify-items-center gap-1; }
+.lingqi-coin {
+  @apply grid aspect-square min-w-0 place-items-center rounded-full border p-0 font-semibold leading-none;
+  inline-size: min(var(--lingqi-coin-size), 100%);
+  font-family: var(--xy-font-display);
+  font-size: clamp(var(--xy-text-md), 4.8cqi, var(--xy-text-xl));
+  cursor: pointer;
+}
+.lingqi-coin:disabled { opacity: 1; cursor: default; }
+.lingqi-coin[data-face="front"] {
+  color: var(--xy-accent);
+  border-color: color-mix(in srgb, var(--xy-accent) 75%, var(--xy-border));
+  background: color-mix(in srgb, var(--xy-accent) 16%, var(--xy-surface-raised));
+  box-shadow: inset 0 0 0 3px var(--xy-surface-raised);
+}
+.lingqi-coin[data-face="back"] {
+  border-color: var(--xy-border-strong);
+  background: var(--xy-surface-sunken);
+  box-shadow: inset 0 0 0 3px var(--xy-surface-raised);
+}
+.lingqi-coin[data-face="empty"] { border-style: dashed; border-color: var(--xy-border); background: var(--xy-surface); }
+.lingqi-coin[data-face="tossing"] { border-color: var(--xy-accent); background: var(--xy-accent-soft); }
+.lingqi-coin:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: 2px; }
+@media (hover: hover) {
+  .lingqi-coin:enabled:hover { border-color: var(--xy-accent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lingqi-coin[data-face="tossing"] {
+    animation: lingqi-coin-toss var(--lingqi-coin-duration) var(--xy-ease) var(--lingqi-coin-delay) both;
+  }
+}
+@keyframes lingqi-coin-toss {
+  0%, 100% { transform: none; }
+  35% { transform: perspective(160px) translateY(-28%) rotateX(155deg) rotateZ(-8deg); }
+  75% { transform: perspective(160px) translateY(2%) rotateX(336deg) rotateZ(4deg); }
+}
+.lingqi-board-summary {
+  @apply grid min-h-16 place-items-center rounded-(--xy-radius-md) border px-3 py-2 text-center;
+  border-color: var(--xy-border);
+  background: var(--xy-surface-raised);
+}
+.lingqi-board-summary[data-ready] {
+  border-color: color-mix(in srgb, var(--xy-accent) 42%, var(--xy-border));
+  background: color-mix(in srgb, var(--xy-accent) 8%, var(--xy-surface-raised));
+}
+.lingqi-result-identity { @apply flex flex-wrap items-baseline justify-center gap-x-2 gap-y-0.5; }
+.lingqi-result-identity h3 {
+  @apply m-0 font-semibold leading-snug;
+  font-family: var(--xy-font-display);
+  font-size: clamp(var(--xy-text-lg), 5.3cqi, var(--xy-text-2xl));
+  color: var(--xy-accent);
+}
+.lingqi-result-identity span, .lingqi-board-result p, .lingqi-board-note {
+  @apply m-0 leading-relaxed;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+.lingqi-board-result p { margin-block-start: var(--xy-space-1); }
+
+.lingqi-deck { @apply flex flex-col; }
+.lingqi-deck > h3 { @apply mb-2; }
+.lingqi-deck [role="tablist"] { @apply grid grid-cols-5 gap-0; }
+.lingqi-deck [role="tab"] { @apply min-w-0 px-0; font-size: var(--xy-text-xs); }
+.lingqi-reading-sections { @apply grid min-w-0 gap-2; }
+.lingqi-reading-identity { @apply flex flex-wrap items-baseline gap-x-2 gap-y-0.5; }
+.lingqi-reading-identity strong { color: var(--xy-accent); }
+.lingqi-reading-identity span, .lingqi-reading-note { color: var(--xy-text-secondary); font-size: var(--xy-text-xs); }
+.lingqi-reading-note { @apply m-0 leading-relaxed; }
+.lingqi-reading-prose, .lingqi-poetry {
+  @apply whitespace-pre-wrap wrap-anywhere;
+  font-size: var(--xy-text-sm);
+  line-height: 1.8;
+}
+.lingqi-poetry { @apply ps-2.5; border-inline-start: 2px solid var(--xy-border-strong); font-family: var(--xy-font-display); }
+.lingqi-category-mark { background: var(--xy-accent-soft); color: var(--xy-text); }
+.lingqi-reading-tools { @apply mt-2 flex flex-wrap items-center gap-1 border-t pt-1.5; border-color: var(--xy-border); }
+
+@media (768px <= width < 1024px) {
+  .lingqi-workbench-grid { grid-template-columns: var(--xy-workbench-settings) minmax(0, 1fr); }
+  .lingqi-workbench-grid > .lingqi-deck { grid-column: 1 / -1; }
+}
+
+@media (min-width: 1024px) {
+  .lingqi-workbench-grid[data-workbench-height="fill"] > .lingqi-board { @apply min-h-0; }
+  .lingqi-workbench-grid .lingqi-board-rows {
+    flex: 1 0 auto;
+    grid-template-rows: repeat(3, minmax(min-content, 1fr));
+    --lingqi-coin-size: clamp(var(--xy-touch), min(14cqi, 9dvh), 6rem);
+  }
+  .lingqi-workbench-grid[data-workbench-height="fill"] > .lingqi-deck { @apply min-h-0 overflow-hidden; }
+  .lingqi-deck > :not(.lingqi-reading-panel) { @apply shrink-0; }
+  .lingqi-workbench-grid .lingqi-reading-panel:not([hidden]) { @apply min-h-0 flex-1 overflow-y-auto overscroll-contain; }
+}
+
+@media (max-width: 767px) {
+  .lingqi-workbench-grid.xy-mobile-workbench { @apply block; }
+  .lingqi-board { padding: var(--xy-space-2); }
+  .lingqi-board-rows { --lingqi-coin-size: clamp(var(--xy-touch), 19cqi, 5.5rem); }
+  .lingqi-row {
+    @apply gap-1 px-1.5;
+    grid-template-columns: max(2.7rem, 11cqi) minmax(0, 1fr);
+    padding-block: clamp(var(--xy-space-2), 1.6dvh, var(--xy-space-4));
+  }
+  .lingqi-row-label span, .lingqi-row-label small { font-size: 11px; }
+  .xy-mobile-workbench-overlay :is(.lingqi-settings, .lingqi-deck) { @apply overflow-visible border-0 p-0; }
+  .xy-mobile-workbench-overlay .lingqi-deck > h3 { @apply hidden; }
+}

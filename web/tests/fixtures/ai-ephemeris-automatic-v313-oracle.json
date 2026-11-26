@@ -1,0 +1,128 @@
+{
+  "frozenNow": "2026-10-19T04:00:00.000Z",
+  "referenceSha256": "5D7CD5529CFEE9FB7CC4EC090E77298CA816D56A3B56125232CC7A5834B939CD",
+  "chartObj": {
+    "params": {
+      "birth": "1990-04-12 08:30:00",
+      "lon": 116.4,
+      "lat": 39.9,
+      "zone": "+08:00",
+      "hsys": 1,
+      "zodiacal": 0
+    },
+    "chart": {
+      "dayofweek": "星期四",
+      "isDiurnal": true
+    }
+  },
+  "opts": {
+    "startDate": "2026-10-19",
+    "endDate": "2027-01-17",
+    "includeTransits": true
+  },
+  "ephemerisResult": {
+    "params": {
+      "startDate": {
+        "date": "2026-10-19",
+        "datetime": "2026-10-19 00:00:00"
+      },
+      "endDate": {
+        "date": "2026-12-18",
+        "datetime": "2026-12-18 00:00:00"
+      },
+      "limits": {
+        "rangeTruncated": true,
+        "rangeDays": 60,
+        "requestedEndDate": {
+          "date": "2027-01-17"
+        },
+        "dailyTruncated": true,
+        "dailyDays": 60,
+        "transitTruncated": true,
+        "transitTotal": 78,
+        "transitLimit": 60
+      }
+    },
+    "ingresses": [
+      {
+        "datetime": "2026-10-23 05:12:00",
+        "body": "Sun",
+        "toSign": "Scorpio",
+        "lon": 209.9999
+      },
+      {
+        "datetime": "2026-11-11 18:44:00",
+        "body": "Mercury",
+        "toSign": "Sagittarius",
+        "sign": "Sagittarius",
+        "signlon": 0
+      }
+    ],
+    "stations": [
+      {
+        "datetime": "2026-11-09 03:20:00",
+        "body": "Mercury",
+        "direction": "retrograde",
+        "lon": 246.54
+      },
+      {
+        "datetime": "2026-11-29 22:01:00",
+        "body": "Mercury",
+        "direction": "direct",
+        "sign": "Scorpio",
+        "signlon": 20.1
+      }
+    ],
+    "lunarPhases": [
+      {
+        "datetime": "2026-10-26 13:12:00",
+        "phase": "new",
+        "sign": "Scorpio",
+        "signlon": 2.5
+      },
+      {
+        "datetime": "2026-11-02 05:40:00",
+        "phase": "firstQuarter",
+        "sign": "Aquarius",
+        "signlon": 9.9
+      }
+    ],
+    "eclipses": [
+      {
+        "datetime": "2026-11-17 11:02:00",
+        "type": "solar",
+        "eclipseType": "partial",
+        "sign": "Scorpio",
+        "signlon": 25.1,
+        "digit": 0.87,
+        "band": "北界"
+      },
+      {
+        "datetime": "2026-12-02 08:15:00",
+        "type": "lunar",
+        "eclipseType": "total",
+        "sign": "Gemini",
+        "signlon": 10.3,
+        "digit": null
+      }
+    ],
+    "transitAspects": [
+      {
+        "datetime": "2026-10-21 06:30:00",
+        "transitBody": "Mars",
+        "aspect": 90,
+        "natalPoint": "Sun",
+        "orb": 0.12
+      },
+      {
+        "datetime": "2026-11-05 17:45:00",
+        "transitBody": "Jupiter",
+        "aspect": 120,
+        "natalPoint": "Moon",
+        "orb": 0.004
+      }
+    ]
+  },
+  "expected": "[起盘信息]\n出生时间：1990-04-12 08:30:00 星期四\n经纬度：116.4 39.9\n时区：+08:00\n黄道：回归黄道\n宫制：Alcabitus\n盘型：日生盘\n\n[星历事件（入座 · 留逆 · 朔望弦 · 食相）]\n区间：2026-10-19 至 2027-01-17（以本命盘地点与时区计;各表最多列 60 行）\n截断说明：区间超过 60 天上限，有效区间 2026-10-19 至 2026-12-18（请求至 2027-01-17）；每日位置只列前 60 天；行运触发共 78 条，按时间先后只列前 60 条（缩小日期范围可查看全部）\n\n入座：\n| 时间 | 星体 | 进入 | 位置 |\n| --- | --- | --- | --- |\n| 2026-10-23 05:12:00 | 日 | 天蝎 | 天蝎 0.00° |\n| 2026-11-11 18:44:00 | 水 | 射手 | 射手 0.00° |\n\n留与顺逆转向：\n| 时间 | 星体 | 方向 | 位置 |\n| --- | --- | --- | --- |\n| 2026-11-09 03:20:00 | 水 | retrograde | 射手 6.54° |\n| 2026-11-29 22:01:00 | 水 | direct | 天蝎 20.10° |\n\n朔望弦：\n| 时间 | 月相 | 月亮位置 |\n| --- | --- | --- |\n| 2026-10-26 13:12:00 | new | 天蝎 2.50° |\n| 2026-11-02 05:40:00 | firstQuarter | 宝瓶 9.90° |\n\n食相：\n| 时间 | 类型 | 细分 | 位置 | 食分 |\n| --- | --- | --- | --- | --- |\n| 2026-11-17 11:02:00 | solar | partial | 天蝎 25.10° | 0.87 北界 |\n| 2026-12-02 08:15:00 | lunar | total | 双子 10.30° | — |\n\n[行运触发本命]\n| 时间 | 行运 | 相位 | 本命 | 误差 |\n| --- | --- | --- | --- | --- |\n| 2026-10-21 06:30:00 | 火 | 90° | 日 | 0.120 |\n| 2026-11-05 17:45:00 | 木 | 120° | 月 | 0.004 |\n\n[当前时点]\n导出时刻：2026-10-19 12:00\n盘主当前年龄：36.52 岁\n\n[方法说明]\n星历：以本命盘地点与时区列出区间内行星入座、留与顺逆转向、朔望弦与食相,并按容许度筛出行运触发本命点的时刻。\n读法：入座换宫定阶段主题,留点前后事件易停滞反复,食相落宫标重大转折;行运触发行只列精确时刻,结合本命点性质判吉凶。\n",
+  "expectedSha256": "B8CD18FCAC2CB0F78AB1B7595269288C741AF687A5AF4361504C39C6E58CCD96"
+}

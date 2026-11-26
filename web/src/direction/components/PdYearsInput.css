@@ -1,0 +1,98 @@
+.pd-years-control {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  min-width: 0;
+  margin-top: 7px;
+}
+
+.pd-years-control--compact {
+  width: 68px;
+}
+
+.pd-years-control > .pd-years-field {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+  padding-right: 25px;
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.pd-years-field::-webkit-inner-spin-button,
+.pd-years-field::-webkit-outer-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.pd-years-stepper {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  display: flex;
+  flex-direction: column;
+  width: 21px;
+  overflow: hidden;
+  border-radius: 0 5px 5px 0;
+}
+
+.pd-years-control .pd-years-stepper-button {
+  box-sizing: border-box;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid var(--border-hairline, rgba(255,255,255,.16));
+  border-radius: 0;
+  background: var(--bg-surface-elevated, #202124);
+  color: var(--text-secondary, #cbd5e1);
+  font-size: 6px;
+  line-height: 1;
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.pd-years-control .pd-years-stepper-button + .pd-years-stepper-button {
+  border-top: 1px solid var(--border-hairline, rgba(255,255,255,.16));
+}
+
+.pd-years-control .pd-years-stepper-button:hover {
+  color: var(--gold-primary, #d4af37);
+}
+
+.pd-years-control .pd-years-stepper-button:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+@media (hover: hover) {
+  .pd-years-stepper { opacity: 0; }
+  .pd-years-control:hover .pd-years-stepper,
+  .pd-years-stepper:focus-within { opacity: 1; }
+}
+
+@media (max-width: 767px) {
+  .pd-years-control:not(.pd-years-control--compact) > .pd-years-field {
+    padding-right: 94px;
+  }
+
+  .pd-years-control:not(.pd-years-control--compact) .pd-years-stepper {
+    inset: 0 0 0 auto;
+    flex-direction: row-reverse;
+    width: 88px;
+    opacity: 1;
+  }
+
+  .pd-years-control:not(.pd-years-control--compact) .pd-years-stepper-button {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 11px;
+  }
+
+  .pd-years-control:not(.pd-years-control--compact) .pd-years-stepper-button + .pd-years-stepper-button {
+    border-top: 0;
+  }
+}

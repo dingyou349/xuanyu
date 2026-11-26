@@ -1,0 +1,94 @@
+{
+  "contractVersion": 1,
+  "technique": "direction",
+  "displayName": "星运",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-direction.mjs",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "time": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "zone": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "lat": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "lon": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "hsys": {
+      "type": "number",
+      "precision": "C0"
+    },
+    "zodiacal": {
+      "type": "number",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "pd": {
+      "type": "array",
+      "precision": "C3"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.DIRECTION.PDTYPE",
+      "option": "pdtype",
+      "values": [
+        "0",
+        "1"
+      ],
+      "precision": "C3"
+    },
+    {
+      "id": "BR.DIRECTION.CONVERSE",
+      "option": "pdConverse",
+      "values": [
+        "0",
+        "1"
+      ],
+      "precision": "C3"
+    },
+    {
+      "id": "BR.DIRECTION.ANTISCIA",
+      "option": "pdAntiscia",
+      "values": [
+        "0",
+        "1"
+      ],
+      "precision": "C3"
+    },
+    {
+      "id": "BR.DIRECTION.TERMS",
+      "option": "pdTerms",
+      "values": [
+        "0",
+        "1"
+      ],
+      "precision": "C3"
+    }
+  ],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "files": [],
+    "random": false,
+    "aiSnapshot": true
+  }
+}

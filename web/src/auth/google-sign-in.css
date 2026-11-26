@@ -1,0 +1,17 @@
+/* Google-approved sign-in colors. The dialog and all interaction states use
+   the shared Button; this rule supplies the provider's neutral brand surface. */
+.auth-modal .xy-google-sign-in[data-slot="button"] {
+  gap: 10px;
+  padding-inline: 12px;
+  background: #fff;
+  color: #1f1f1f;
+  border-color: #747775;
+  font-family: "Google Sans", var(--xy-font-sans);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+}
+
+.auth-modal .xy-google-sign-in[data-slot="button"]:hover {
+  background: #f2f2f2;
+}

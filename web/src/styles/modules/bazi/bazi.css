@@ -1,0 +1,2417 @@
+@reference "tailwindcss";
+
+/* ==========================================================================
+   Chinese Metaphysics: BaZi (四柱八字) & ZiWei (紫微斗数)
+   ========================================================================== */
+
+.structure {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+/* BaZi Monumental Tablets */
+.structure.bazi {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+
+.structure.bazi article {
+  text-align: center;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: var(--radius-md);
+  padding: 16px 10px;
+  box-shadow: var(--shadow-card);
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.structure.bazi article:hover {
+  border-color: var(--gold-primary);
+  box-shadow: var(--shadow-card);
+}
+
+.structure.bazi article h3 {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--gold-light);
+  margin-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+  padding-bottom: 6px;
+}
+
+.pillar {
+  font-size: 36px;
+  letter-spacing: 6px;
+  color: var(--gold-light);
+  display: block;
+  text-align: center;
+  margin: 14px 0;
+  font-family: var(--font-sans);
+  font-weight: 700;
+}
+
+/* ZiWei 12 Palaces Celestial Matrix */
+.structure.ziwei {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.structure.ziwei article {
+  background: var(--xy-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  min-width: 0;
+  transition: all 0.2s ease;
+}
+
+.structure.ziwei article:hover {
+  border-color: var(--border-hairline);
+  background: var(--xy-accent-soft);
+}
+
+.structure.ziwei article.life-house {
+  background: var(--xy-surface);
+  border: 1px solid var(--xy-border-strong);
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.12);
+}
+
+.structure.ziwei article h3 {
+  font-size: 14px;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.structure.ziwei .life-house h3 {
+  color: var(--gold-light);
+}
+
+.structure .star {
+  font-size: 11px;
+  margin: 4px 0;
+  line-height: 1.5;
+}
+
+.starsMain .star {
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+.starsEvil .star {
+  color: #fb7185;
+}
+
+.starsAssist .star {
+  color: var(--aurora-teal);
+}
+
+
+/* ========================================================
+   国学八字三盘式样式 (像素级对齐 PC app.less)
+   ======================================================== */
+
+:root {
+  --horosa-bazi-wood: var(--wuxing-wood);
+  --horosa-bazi-fire: var(--wuxing-fire);
+  --horosa-bazi-earth: var(--wuxing-earth);
+  --horosa-bazi-metal: var(--wuxing-metal);
+  --horosa-bazi-water: var(--wuxing-water);
+  --horosa-bazi-interaction: var(--text-tertiary);
+  --horosa-gold: var(--gold-primary);
+}
+
+/* 盘式选择工具栏 */
+.horosa-bazi-summary-style-actions {
+  @apply flex flex-wrap items-center justify-end;
+  gap: 28px;
+  margin-left: auto;
+  padding-right: 8px;
+}
+
+.horosa-bazi-summary-style-button {
+  min-width: 112px;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.3));
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 760;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+
+.horosa-bazi-summary-style-button:hover {
+  background: var(--bg-surface-hover);
+  color: var(--text-primary);
+  border-color: var(--gold-primary);
+}
+
+.horosa-bazi-summary-style-button.is-active {
+  background: var(--gold-gradient, linear-gradient(135deg, rgba(212, 175, 55, 0.35) 0%, rgba(154, 106, 37, 0.45) 100%));
+  border-color: var(--gold-primary);
+  color: var(--xy-text);
+  box-shadow: 0 0 12px var(--gold-glow);
+}
+
+:root[data-theme="paper"] .bazi-studio-root .horosa-bazi-summary-style-button.is-active {
+  background: var(--xy-accent-soft);
+  border-color: var(--xy-accent);
+  color: var(--xy-accent);
+  box-shadow: var(--sg-shadow-selected);
+}
+
+/* 细盘容器 */
+.horosa-bazi-fine-chart {
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: 16px;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+  margin-bottom: 0;
+}
+
+.horosa-bazi-fine-chart-simple {
+  min-height: 100%;
+}
+
+/* 原版简盘不画关系桥（合/冲/刑/害层仅细盘呈现）。 */
+.horosa-bazi-fine-chart-simple .horosa-bazi-fine-relation-row {
+  display: none;
+}
+
+.horosa-bazi-fine-chart-simple .horosa-bazi-fine-label,
+.horosa-bazi-fine-chart-simple .horosa-bazi-fine-cell {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+.horosa-bazi-fine-row {
+  display: grid;
+  min-width: 0;
+}
+
+.horosa-bazi-fine-header,
+.horosa-bazi-fine-main-star-row {
+  background: var(--bg-surface);
+}
+
+.horosa-bazi-fine-label,
+.horosa-bazi-fine-cell {
+  min-width: 0;
+  padding: 10px 6px;
+  text-align: center;
+}
+
+.horosa-bazi-fine-label {
+  color: var(--text-secondary);
+  font-size: 14px;
+  font-weight: 760;
+  @apply flex items-center justify-center;
+}
+
+.horosa-bazi-fine-cell {
+  @apply flex items-center justify-center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 720;
+  line-height: 1.28;
+}
+
+.horosa-bazi-fine-natal-start {
+  border-left: 1px solid rgba(212, 175, 55, 0.25);
+}
+
+.horosa-bazi-fine-header .horosa-bazi-fine-cell {
+  color: var(--gold-light);
+  font-size: 16px;
+  font-weight: 780;
+}
+
+.horosa-bazi-fine-stem-row,
+.horosa-bazi-fine-branch-row {
+  border-top: 1px solid rgba(142, 148, 158, 0.12);
+}
+
+.horosa-bazi-fine-branch-row {
+  background: var(--xy-surface-sunken);
+}
+
+.horosa-bazi-fine-glyph {
+  @apply inline-flex items-center justify-center;
+  min-width: 46px;
+  font-size: 37px;
+  font-weight: 860;
+  line-height: 1;
+}
+
+.horosa-bazi-fine-chart-simple .horosa-bazi-fine-glyph {
+  min-width: 36px;
+  font-size: 32px;
+}
+
+/* 流派徽标条 */
+.horosa-bazi-fine-school-bar {
+  @apply flex flex-wrap items-baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
+  background: var(--bg-surface);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.horosa-bazi-fine-school-name {
+  font-weight: 800;
+  color: var(--gold-light);
+}
+
+.horosa-bazi-fine-school-xi {
+  color: var(--starlight-cyan);
+}
+
+.horosa-bazi-fine-school-ji {
+  color: #f87171;
+  text-decoration: line-through;
+}
+
+/* 关系桥梁行 (天干与地支) */
+.horosa-bazi-fine-relation-row {
+  position: relative;
+  min-height: 26px;
+  padding: 2px 0;
+}
+
+.horosa-bazi-fine-relation-grid {
+  @apply relative block min-w-0 w-full;
+}
+
+.horosa-bazi-fine-relation {
+  @apply absolute flex items-start justify-center min-w-0;
+  height: 22px;
+}
+
+.horosa-bazi-fine-relation::before {
+  content: "";
+  position: absolute;
+  top: 13px;
+  right: 6px;
+  left: 6px;
+  height: 8px;
+  border: 2px solid rgba(142, 148, 158, 0.4);
+  border-bottom: 0;
+  border-radius: 6px 6px 0 0;
+}
+
+.horosa-bazi-fine-branch-relations .horosa-bazi-fine-relation::before {
+  top: 3px;
+  border-top: 0;
+  border-bottom: 2px solid rgba(142, 148, 158, 0.4);
+  border-radius: 0 0 6px 6px;
+}
+
+.horosa-bazi-fine-relation span {
+  position: relative;
+  z-index: 1;
+  @apply inline-flex items-center justify-center;
+  min-width: 24px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 800;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+}
+
+.horosa-bazi-fine-relation-fire span { background: var(--horosa-bazi-fire); }
+.horosa-bazi-fine-relation-water span { background: var(--horosa-bazi-water); }
+.horosa-bazi-fine-relation-wood span { background: var(--horosa-bazi-wood); }
+.horosa-bazi-fine-relation-metal span { background: var(--horosa-bazi-metal); }
+.horosa-bazi-fine-relation-earth span { background: var(--horosa-bazi-earth); }
+.horosa-bazi-fine-relation-clash span { background: rgba(239, 68, 68, 0.7); }
+.horosa-bazi-fine-relation-xing span { background: rgba(249, 115, 22, 0.7); }
+.horosa-bazi-fine-relation-hai span { background: rgba(168, 85, 247, 0.7); }
+.horosa-bazi-fine-relation-po span { background: rgba(100, 116, 139, 0.7); }
+
+/* 横向生克连线 */
+.horosa-bazi-fine-row-wrap {
+  position: relative;
+}
+
+.horosa-bazi-fine-hconn-layer {
+  @apply absolute right-0 top-0 bottom-0 pointer-events-none;
+  z-index: 1;
+}
+
+.horosa-bazi-fine-conn {
+  position: absolute;
+}
+
+.horosa-bazi-fine-conn-h {
+  transform: translateY(-50%);
+}
+
+.horosa-bazi-fine-conn-h .horosa-bazi-fine-conn-line {
+  @apply block w-full h-0;
+  border-top: 2px solid var(--horosa-bazi-interaction);
+}
+
+/* 纵向生克连线 */
+.horosa-bazi-fine-vconn-row {
+  min-height: 20px;
+}
+
+.horosa-bazi-fine-vconn-cell {
+  position: relative;
+}
+
+.horosa-bazi-fine-vconn-cell .horosa-bazi-fine-conn-vline {
+  position: absolute;
+  left: 50%;
+  top: 2px;
+  bottom: 2px;
+  width: 0;
+  border-left: 2px solid var(--horosa-bazi-interaction);
+  transform: translateX(-50%);
+}
+
+.horosa-bazi-fine-conn-arrow {
+  @apply absolute w-0 h-0;
+}
+
+.horosa-bazi-fine-conn-arrow-right {
+  right: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left: 6px solid var(--horosa-bazi-interaction);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.horosa-bazi-fine-conn-arrow-left {
+  left: -2px;
+  top: 50%;
+  transform: translateY(-50%);
+  border-right: 6px solid var(--horosa-bazi-interaction);
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+}
+
+.horosa-bazi-fine-vconn-cell .horosa-bazi-fine-conn-arrow-down {
+  bottom: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-top: 6px solid var(--horosa-bazi-interaction);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+
+.horosa-bazi-fine-vconn-cell .horosa-bazi-fine-conn-arrow-up {
+  top: -1px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-bottom: 6px solid var(--horosa-bazi-interaction);
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+}
+
+.horosa-bazi-fine-hidden-row,
+.horosa-bazi-fine-shensha-row,
+.horosa-bazi-fine-info-row {
+  border-top: 1px solid rgba(142, 148, 158, 0.1);
+}
+
+.horosa-bazi-fine-hidden-row .horosa-bazi-fine-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 50px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.12;
+}
+
+.horosa-bazi-fine-hidden-row .horosa-bazi-fine-cell span {
+  display: block;
+  min-height: 14px;
+}
+
+.horosa-bazi-fine-shensha-row .horosa-bazi-fine-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-height: 64px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  color: var(--text-primary);
+  font-size: 11px;
+  line-height: 1.14;
+}
+
+.horosa-bazi-fine-shensha-row .horosa-bazi-fine-cell span {
+  display: block;
+}
+
+.horosa-bazi-fine-info-row .horosa-bazi-fine-cell {
+  min-height: 30px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-size: 13px;
+  line-height: 1.18;
+}
+
+.horosa-bazi-fine-info-row .horosa-bazi-fine-label {
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+.horosa-bazi-fine-empty {
+  color: var(--text-muted);
+  opacity: 0.6;
+}
+
+/* 古法盘样式 (BaZiAncientChart) */
+.horosa-bazi-ancient {
+  padding: 4px 2px 10px;
+  margin-bottom: 12px;
+}
+
+.horosa-bazi-ancient-note {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.horosa-bazi-anc-table {
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: 10px;
+  overflow-x: auto;
+  background: var(--bg-surface-elevated);
+  box-shadow: var(--shadow-card);
+}
+
+.horosa-bazi-anc-tr {
+  display: grid;
+  grid-template-columns: 66px repeat(5, minmax(0, 1fr));
+  min-width: 340px;
+  border-bottom: 1px solid rgba(142, 148, 158, 0.1);
+}
+
+.horosa-bazi-anc-tr:last-child {
+  border-bottom: none;
+}
+
+.horosa-bazi-anc-th {
+  @apply flex items-center justify-center;
+  padding: 8px 4px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--bg-surface);
+  border-right: 1px solid rgba(142, 148, 158, 0.12);
+}
+
+.horosa-bazi-anc-td {
+  @apply flex flex-col items-center justify-center;
+  gap: 2px;
+  padding: 8px 4px;
+  min-width: 0;
+  text-align: center;
+  font-size: 13px;
+  border-right: 1px solid rgba(142, 148, 158, 0.08);
+}
+
+.horosa-bazi-anc-td:last-child {
+  border-right: none;
+}
+
+.horosa-bazi-anc-td.is-primary {
+  background: rgba(199, 45, 34, 0.12);
+}
+
+.horosa-bazi-anc-td.is-fifth {
+  background: var(--xy-surface-sunken);
+}
+
+.horosa-bazi-anc-head {
+  color: var(--gold-light);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.horosa-bazi-anc-head em {
+  display: block;
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  margin-top: 1px;
+}
+
+.horosa-bazi-anc-glyph {
+  font-size: 26px;
+  font-weight: 850;
+  line-height: 1;
+}
+
+.horosa-bazi-anc-self {
+  color: var(--horosa-bazi-fire);
+}
+
+.horosa-bazi-anc-hide {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.horosa-bazi-anc-nayin {
+  font-weight: 800;
+  font-size: 12px;
+}
+
+.horosa-bazi-anc-gods {
+  font-size: 11px;
+  color: var(--text-primary);
+  line-height: 1.35;
+}
+
+.horosa-bazi-ancient-chain {
+  @apply flex flex-wrap items-center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.horosa-bazi-ancient-chain-label {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--gold-light);
+  margin-right: 4px;
+}
+
+.horosa-bazi-ancient-chain-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.horosa-bazi-ancient-chain-seg b {
+  font-size: 14px;
+}
+
+.horosa-bazi-ancient-chain-seg em {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+
+/* ==========================================================================
+   PC-ALIGNED BAZI 4-LEVEL LUCK FLOW & COMPREHENSIVE INFO DECK STYLES
+   ========================================================================== */
+
+/* 1. Mobile Floating Sticky Calculate Bar & Quick Actions */
+.quick-calc-top-btn {
+  @apply inline-flex items-center justify-center;
+  gap: 5px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: var(--radius-md, 8px);
+  background: var(--xy-accent-fill);
+  color: #0b111c !important;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.25);
+  transition: all 0.2s ease;
+}
+
+.quick-calc-top-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.4);
+}
+
+.hero-quick-calc-btn,
+.hero-instant-calc-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--border-gold);
+  color: var(--gold-light);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.hero-instant-calc-btn.primary {
+  background: var(--xy-accent-fill);
+  color: #0b111c;
+  font-weight: 700;
+}
+
+.hero-quick-calc-btn:hover,
+.hero-instant-calc-btn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+}
+
+.instant-tool-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  margin: 10px 0;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--xy-border-strong);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
+
+.instant-tool-banner .banner-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.instant-tool-banner .banner-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.instant-tool-banner .banner-content strong {
+  display: block;
+  font-size: 13px;
+  color: var(--gold-light);
+  margin-bottom: 2px;
+}
+
+.instant-tool-banner .banner-content p {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.instant-tool-banner .banner-action-btn {
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: var(--radius-md, 8px);
+  background: var(--xy-accent-fill);
+  color: #0b111c;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(212, 175, 55, 0.3);
+}
+
+.mobile-floating-calculate-bar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .mobile-floating-calculate-bar {
+    display: flex;
+    position: fixed;
+    bottom: calc(var(--nav-height, 60px) + env(safe-area-inset-bottom, 0px) + 8px);
+    left: 12px;
+    right: 12px;
+    z-index: 95;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-radius: var(--radius-lg, 14px);
+    background: var(--bg-glass-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-gold);
+    box-shadow: var(--shadow-glass, 0 8px 32px rgba(0, 0, 0, 0.45));
+    animation: floatBarIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .floating-bar-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .floating-bar-icon {
+    @apply inline-flex items-center justify-center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--gold-glow);
+    color: var(--gold-primary);
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+
+  .floating-bar-text {
+    @apply flex flex-col min-w-0;
+  }
+
+  .floating-bar-title {
+    font-size: 13px;
+    color: var(--text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .floating-bar-hint {
+    font-size: 10px;
+    color: var(--gold-primary);
+  }
+
+  .floating-calculate-btn {
+    padding: 9px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: var(--radius-md, 10px);
+    flex-shrink: 0;
+    background: var(--xy-accent-fill);
+    color: #0b111c;
+    border: none;
+    box-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+    cursor: pointer;
+  }
+}
+
+/* 2. PC-Aligned 4-Level Luck Flow Interactive Panel */
+.bazi-luck-flow-interactive-panel {
+  margin: 16px 0;
+  padding: 14px;
+  border-radius: var(--radius-lg, 14px);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  box-shadow: var(--shadow-card);
+}
+
+.flow-panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.flow-title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.flow-badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--xy-accent-soft);
+  color: var(--gold-light);
+  border: 1px solid var(--xy-border-strong);
+  font-weight: 600;
+}
+
+.flow-title-row h4 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  border: none;
+  padding: 0;
+}
+
+.flow-selection-summary {
+  @apply flex flex-wrap items-center;
+  gap: 5px;
+  font-size: 11px;
+}
+
+.summary-pill {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.summary-pill.luck-pill {
+  border-color: var(--xy-border-strong);
+  color: var(--gold-light);
+}
+
+.summary-arrow {
+  color: var(--text-tertiary);
+  font-size: 12px;
+}
+
+.flow-level-strip {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 4px 0;
+}
+
+.level-label {
+  @apply flex flex-col justify-center items-center;
+  width: 52px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  padding: 4px;
+  text-align: center;
+}
+
+.level-label span {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+.level-label small {
+  font-size: 9px;
+  color: var(--text-tertiary);
+}
+
+.flow-cards-scroll {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.2) transparent;
+  -webkit-overflow-scrolling: touch;
+  flex: 1;
+}
+
+.flow-card-item {
+  @apply flex flex-col items-center justify-center;
+  min-width: 62px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.flow-card-item:hover {
+  background: var(--bg-surface-hover);
+  border-color: var(--xy-accent);
+}
+
+.flow-card-item.is-selected {
+  background: var(--xy-accent-soft);
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.25);
+}
+
+.card-top-info {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  font-weight: 500;
+}
+
+.card-age-info {
+  font-size: 10.5px;
+  color: var(--gold-light);
+  font-weight: 600;
+  margin-bottom: 2px;
+}
+
+.card-ganzi-row {
+  display: flex;
+  gap: 3px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.card-rel-row {
+  display: flex;
+  gap: 4px;
+  font-size: 9.5px;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.card-nayin-foot {
+  font-size: 9px;
+  color: var(--text-tertiary);
+  margin-top: 3px;
+  white-space: nowrap;
+}
+
+.flow-card-item.is-label-only {
+  justify-content: space-around;
+}
+
+.card-label-only {
+  @apply flex flex-col items-center justify-center;
+  gap: 2px;
+  min-height: 44px;
+  color: var(--gold-light);
+}
+
+.card-label-only b {
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.flow-card-mini {
+  min-width: 48px;
+  padding: 4px 6px;
+}
+
+.flow-card-mini .card-top-info {
+  font-size: 9.5px;
+}
+
+.flow-card-mini .card-ganzi-row {
+  font-size: 13px;
+}
+
+/* Keep each dependent rail the same size while its calendar is calculated. */
+.bazi-luck-flow-interactive-panel .summary-pill.month-pill {
+  min-width: 65px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bazi-luck-flow-interactive-panel .summary-pill.day-pill {
+  min-width: 70px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.flow-summary-placeholder {
+  display: inline-block;
+  width: 38px;
+  height: 0.55em;
+  border-radius: 3px;
+  background: var(--xy-border-strong);
+  vertical-align: middle;
+}
+
+.flow-rail-placeholder {
+  pointer-events: none;
+}
+
+.flow-card-placeholder {
+  cursor: default;
+  font-size: 13px;
+  line-height: 1.65;
+  gap: var(--xy-space-2);
+}
+
+.flow-skeleton-ink {
+  color: transparent;
+  background: var(--xy-border-strong);
+  border-radius: 3px;
+}
+
+.flow-rail-placeholder.is-loading {
+  animation: bazi-flow-loading 1.4s ease-in-out infinite;
+}
+
+.flow-rail-placeholder.is-unavailable .flow-skeleton-ink {
+  opacity: 0.35;
+}
+
+@keyframes bazi-flow-loading {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.8; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-rail-placeholder.is-loading {
+    animation: none;
+  }
+}
+
+/* 3. PC-Aligned BaZi App Info Deck (五行力量 + 身强身弱 + 格局用神) */
+.horosa-bazi-info-deck-container {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 16px 0;
+}
+
+.horosa-bazi-info-card {
+  padding: 14px;
+  border-radius: var(--radius-lg, 14px);
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--shadow-card);
+}
+
+.card-header-line {
+  @apply flex justify-between items-center;
+  margin-bottom: 12px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.card-header-line h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--gold-light);
+  border: none;
+  padding: 0;
+}
+
+.method-pill {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--xy-accent-soft);
+  color: var(--gold-primary);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.bazi-info-name-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.horosa-bazi-info-name {
+  margin-bottom: 10px;
+  color: var(--text-primary);
+  font-size: 19px;
+  font-weight: 860;
+  line-height: 1.25;
+}
+
+.name-text {
+  font-size: 19px;
+  font-weight: 860;
+  color: var(--text-primary);
+}
+
+.gender-badge {
+  font-size: 11px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--starlight-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  font-weight: 600;
+}
+
+.hero-origin-badge {
+  font-size: 10.5px;
+  color: var(--gold-primary);
+}
+
+.horosa-bazi-info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px 12px;
+}
+
+.horosa-bazi-info-pair {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12px;
+}
+
+.horosa-bazi-info-pair.full-row {
+  grid-column: 1 / -1;
+}
+
+.horosa-bazi-info-pair span {
+  font-size: 12px;
+  font-weight: 720;
+  line-height: 1.2;
+  color: var(--text-tertiary);
+}
+
+.horosa-bazi-info-pair strong {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 760;
+  line-height: 1.35;
+}
+
+/* 五行力量 5 色进度条 */
+.horosa-bazi-wuxing-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.horosa-bazi-wuxing-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.horosa-bazi-wuxing-label {
+  width: 20px;
+  font-weight: 800;
+  font-size: 13px;
+  text-align: center;
+}
+
+.horosa-bazi-wuxing-track {
+  flex: 1;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  position: relative;
+}
+
+.horosa-bazi-wuxing-fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  transition: width 0.4s ease;
+}
+
+.horosa-bazi-wuxing-pct {
+  width: 44px;
+  text-align: right;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.horosa-bazi-wuxing-score {
+  min-width: 5ch;
+  font-size: var(--xy-text-sm);
+  color: var(--xy-text-secondary);
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 身强身弱判定 */
+.horosa-bazi-wuxing-verdict {
+  margin: 12px 0 8px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--border-subtle);
+}
+
+.verdict-main-row {
+  @apply flex justify-between items-center;
+  margin-bottom: 4px;
+}
+
+.verdict-el {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.verdict-pill {
+  font-size: 12px;
+  font-weight: 800;
+  padding: 2px 10px;
+  border-radius: var(--radius-full);
+}
+
+.verdict-pill.is-strong {
+  background: rgba(239, 68, 68, 0.2);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.verdict-pill.is-weak {
+  background: rgba(56, 189, 248, 0.2);
+  color: var(--starlight-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.verdict-pill.is-neutral {
+  background: var(--xy-accent-soft);
+  color: #facc15;
+  border: 1px solid var(--xy-border-strong);
+}
+
+.verdict-sub-ratios {
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.verdict-sub-ratios em {
+  font-style: normal;
+}
+
+/* 得令得地得势三维微标 */
+.horosa-bazi-wuxing-dims {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.horosa-bazi-dim-pill {
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.horosa-bazi-dim-pill.is-got {
+  background: rgba(74, 222, 128, 0.15);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.35);
+}
+
+.horosa-bazi-dim-pill.is-miss {
+  background: rgba(148, 163, 184, 0.12);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.horosa-bazi-wuxing-formula {
+  font-size: 10px;
+  color: var(--text-tertiary);
+  margin-top: 6px;
+  line-height: 1.4;
+}
+
+/* 格局与成败救应 */
+.horosa-bazi-geju-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+
+.geju-title {
+  color: var(--text-tertiary);
+  font-size: 11.5px;
+}
+
+.geju-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--gold-light);
+}
+
+.geju-via {
+  font-style: normal;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.horosa-bazi-chengbai {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-size: 11.5px;
+}
+
+.horosa-bazi-chengbai.is-cheng {
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.horosa-bazi-chengbai.is-cheng .chengbai-badge {
+  color: #4ade80;
+  font-weight: 800;
+}
+
+.horosa-bazi-chengbai.is-bai {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.horosa-bazi-chengbai.is-bai .chengbai-badge {
+  color: #f87171;
+  font-weight: 800;
+}
+
+.horosa-bazi-chengbai.is-jiu {
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.horosa-bazi-chengbai.is-jiu .chengbai-badge {
+  color: #facc15;
+  font-weight: 800;
+}
+
+.horosa-bazi-chengbai.is-hold {
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.chengbai-reason {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+/* 多流派用神对照表 */
+.horosa-bazi-yong-table-wrap {
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.horosa-bazi-yong-thead {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 6px 10px;
+  background: var(--xy-surface);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--gold-light);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.horosa-bazi-yong-trow {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 8px 10px;
+  font-size: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.horosa-bazi-yong-trow:last-child {
+  border-bottom: none;
+}
+
+.yong-school-cell strong {
+  display: block;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.yong-school-cell small {
+  font-size: 10px;
+  color: var(--text-tertiary);
+}
+
+.yong-xi-cell {
+  color: #4ade80;
+  font-weight: 700;
+}
+
+.yong-ji-cell {
+  color: #f87171;
+  font-weight: 700;
+}
+
+.yong-school-cur-tag {
+  display: inline-block;
+  padding: 1px 4px;
+  margin-right: 4px;
+  border-radius: 4px;
+  background: var(--xy-accent-soft);
+  color: var(--gold-light);
+  font-size: 10px;
+  font-style: normal;
+  border: 1px solid var(--xy-border-strong);
+}
+
+.horosa-bazi-yong-trow.is-active {
+  background: var(--xy-accent-soft);
+  border-left: 2px solid var(--gold-primary);
+}
+
+/* ==========================================================================
+   PC 星阙端 1:1 三栏八字工作台布局 (Professional 3-Column BaZi Studio)
+   ========================================================================== */
+
+.pc-bazi-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  flex: 1;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* 三栏工作台网格 (左栏设置 · 中栏主舞台 · 右栏研学甲板 - 整体布局固定如塔罗) */
+.pc-bazi-workspace-grid {
+  display: grid;
+  grid-template-columns: clamp(280px, 18vw, 330px) minmax(0, 1fr) clamp(280px, 18vw, 330px);
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  flex: 1;
+  @apply min-h-0 items-stretch box-border overflow-hidden;
+}
+
+/* 移动端八字流派与盘面连线速切条 & 命理章节速跳导航 (桌面端隐藏) */
+.bazi-mobile-quick-school-bar,
+.bazi-info-quick-anchor-bar {
+  display: none;
+}
+
+@media (max-width: 1080px) {
+  .bazi-mobile-quick-school-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    background: var(--bg-surface-elevated);
+    border: 1px solid var(--border-gold);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  }
+
+  .bazi-quick-schools-scroll {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .bazi-quick-schools-scroll::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bazi-quick-bar-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--gold-primary);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .bazi-quick-school-pill {
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+  }
+
+  .bazi-quick-school-pill:hover {
+    border-color: var(--border-gold);
+    color: var(--text-primary);
+  }
+
+  .bazi-quick-school-pill.is-active {
+    background: var(--gold-glow);
+    border-color: var(--gold-primary);
+    color: var(--gold-primary);
+    font-weight: 700;
+    box-shadow: 0 0 10px var(--gold-glow);
+  }
+
+  .bazi-quick-toggles-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-top: 4px;
+    border-top: 1px dashed var(--border-subtle);
+  }
+
+  .bazi-quick-toggles-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .bazi-quick-toggle-chip {
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    border-radius: 999px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-tertiary);
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .bazi-quick-toggle-chip.is-on {
+    border-color: var(--border-gold);
+    color: var(--gold-light);
+    background: var(--xy-accent-soft);
+  }
+
+  .bazi-info-quick-anchor-bar {
+    @apply flex items-center gap-1 overflow-x-auto overscroll-x-contain p-0.5;
+    scrollbar-width: thin;
+  }
+
+  .bazi-anchor-pill {
+    @apply min-h-(--xy-touch) shrink-0 rounded-(--xy-radius-md) px-2.5 text-sm font-medium whitespace-nowrap;
+  }
+
+  .pc-bazi-container {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  .pc-bazi-workspace-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+  .pc-bazi-settings-stage {
+    display: none !important;
+  }
+  .pc-bazi-center-stage {
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+  .pc-bazi-info-stage {
+    height: auto !important;
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+}
+
+/* 手机窄屏 (≤ 640px) 八字细盘左列吸顶与多柱防挤压排版优化 */
+@media (max-width: 640px) {
+  .horosa-bazi-fine-chart {
+    border-radius: 10px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .horosa-bazi-fine-row {
+    min-width: 340px;
+  }
+
+  .horosa-bazi-fine-label {
+    position: sticky;
+    left: 0;
+    z-index: 3;
+    background: var(--bg-surface-elevated);
+    border-right: 1px solid var(--border-subtle);
+    font-size: 11.5px;
+    padding: 6px 2px;
+  }
+
+  .horosa-bazi-fine-header .horosa-bazi-fine-label,
+  .horosa-bazi-fine-main-star-row .horosa-bazi-fine-label {
+    background: var(--bg-surface);
+  }
+
+  .horosa-bazi-fine-cell {
+    padding: 6px 2px;
+    font-size: 12.5px;
+  }
+
+  .horosa-bazi-fine-glyph {
+    min-width: 28px;
+    font-size: clamp(22px, 5.8vw, 28px);
+  }
+
+  .horosa-bazi-summary-inner {
+    flex-direction: column;
+    align-items: flex-start !important;
+    gap: 8px;
+  }
+
+  .horosa-bazi-summary-style-actions {
+    width: 100%;
+    overflow-x: auto;
+    margin-bottom: 0;
+    padding-bottom: 2px;
+  }
+}
+
+/* 左栏设置舞台 (可独立滚动) */
+.pc-bazi-settings-stage {
+  @apply min-w-0 w-full h-full max-h-full min-h-0 flex flex-col overflow-hidden box-border m-0 p-0;
+}
+
+.pc-bazi-settings-sidebar {
+  width: 100%;
+  margin: 0;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: var(--radius-lg, 12px);
+  padding: var(--xy-settings-inset);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  @apply flex flex-col gap-(--xy-settings-gap) box-border;
+  color: var(--text-primary);
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.25) transparent;
+}
+
+.pc-bazi-settings-sidebar.is-drawer-mode {
+  border: none;
+  background: transparent;
+  padding: 0;
+  box-shadow: none;
+}
+
+/* 侧栏顶端标题 */
+.horosa-side-panel-heading {
+  @apply flex items-center justify-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(215, 173, 105, 0.16);
+}
+
+.horosa-side-panel-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-light);
+  letter-spacing: 0.04em;
+}
+
+.horosa-side-panel-subtitle {
+  font-size: 11px;
+  color: var(--text-tertiary);
+  margin-top: 2px;
+}
+
+.drawer-close-inline-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* 折叠区块 */
+.horosa-bazi-input-stack {
+  @apply flex flex-col gap-(--xy-settings-gap);
+  flex: 1;
+  min-height: 0;
+}
+
+.horosa-side-section {
+  border: 1px solid var(--xy-border);
+  border-radius: 8px;
+  overflow: visible;
+  position: relative;
+}
+
+.horosa-section-header-btn {
+  @apply w-full flex items-center justify-between;
+  min-height: var(--xy-settings-control-height, 32px);
+  padding: var(--xy-space-1) var(--xy-settings-inset, var(--xy-space-3));
+  border: none;
+  cursor: pointer;
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  transition: background-color var(--xy-fast) var(--xy-ease);
+}
+
+.horosa-section-header-btn:hover {
+  background: var(--xy-accent-soft);
+}
+
+.section-head-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold-light);
+}
+
+.collapse-arrow {
+  color: var(--text-tertiary);
+  font-size: 12px;
+  transform: rotate(-90deg);
+  transition: transform var(--xy-fast) var(--xy-ease);
+}
+
+.collapse-arrow.is-open,
+.horosa-section-header-btn[data-panel-open] .collapse-arrow {
+  transform: rotate(0deg);
+}
+
+.horosa-section-body {
+  padding: var(--xy-space-1) var(--xy-settings-inset, var(--xy-space-3)) var(--xy-settings-inset, var(--xy-space-3));
+  display: flex;
+  flex-direction: column;
+  gap: var(--xy-settings-gap, var(--xy-space-3));
+}
+
+/* 字段与输入 */
+.horosa-field-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.horosa-field-block.full-width {
+  width: 100%;
+}
+
+.horosa-field-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.horosa-field-hint {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  margin-top: 1px;
+}
+
+.horosa-time-input-wrap {
+  @apply relative flex items-center w-full;
+}
+
+.horosa-time-input-wrap .field-icon {
+  position: absolute;
+  left: 8px;
+  font-size: 13px;
+  pointer-events: none;
+  color: var(--gold-primary);
+}
+
+.horosa-text-input {
+  width: 100%;
+  padding: 6px 8px 6px 28px;
+  border-radius: 6px;
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface-sunken);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-family: var(--font-mono, monospace);
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.horosa-text-input:focus {
+  border-color: var(--gold-primary);
+}
+
+.pc-bazi-settings-sidebar .civil-date-time-input {
+  padding: var(--xy-space-1) var(--xy-settings-inset);
+}
+
+.pc-bazi-settings-sidebar .horosa-field-label {
+  margin-block: 0;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .pc-bazi-settings-sidebar .civil-date-time-input { font-size: 16px; }
+}
+
+/* 时间微调栏 (三步时轮) */
+.horosa-time-adjust-row {
+  @apply flex items-center flex-wrap;
+  gap: 4px;
+  width: 100%;
+  margin-top: 4px;
+}
+
+.pc-bazi-settings-sidebar .bazi-step-select-wrap { flex: 1 1 86px; min-width: 80px; }
+.pc-bazi-settings-sidebar .bazi-pill-btn { min-width: 52px; white-space: nowrap; }
+.pc-bazi-settings-sidebar .horosa-field-grid [data-slot="select-trigger"] > span:first-child {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.bazi-step-btn {
+  flex: 0 0 28px;
+  height: 28px;
+  @apply inline-flex items-center justify-center;
+  border-radius: 6px;
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface-sunken);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bazi-step-btn:hover {
+  background: var(--xy-accent-soft);
+  border-color: var(--gold-primary);
+}
+
+.bazi-step-select {
+  flex: 1 1 70px;
+  height: 28px;
+  padding: 0 4px;
+  border-radius: 6px;
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface-sunken);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  outline: none;
+  cursor: pointer;
+}
+
+.bazi-pill-btn {
+  padding: 0 8px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.bazi-pill-btn.now-btn {
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+}
+
+.bazi-pill-btn.now-btn:hover {
+  background: var(--xy-accent-soft);
+  color: var(--text-primary);
+}
+
+.bazi-pill-btn.confirm-btn {
+  background: var(--gold-gradient, linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-deep) 100%));
+  border: 1px solid var(--gold-primary);
+  color: #1a1506;
+  font-weight: 700;
+}
+
+.bazi-pill-btn.confirm-btn:hover {
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+}
+
+/* 地点字段 */
+.horosa-place-field {
+  @apply w-full flex items-center justify-between;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface);
+  color: var(--text-primary);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease;
+}
+
+.horosa-place-field:hover {
+  border-color: var(--gold-primary);
+}
+
+.place-copy {
+  @apply flex flex-col flex-auto;
+  margin: 0 8px;
+}
+
+.place-copy strong {
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.place-copy small {
+  font-size: 10.5px;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono, monospace);
+}
+
+.place-icon,
+.place-globe-icon {
+  font-size: 13px;
+  color: var(--gold-primary);
+}
+
+/* 地点内嵌微调抽屉 */
+.location-editor-subpanel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--xy-surface);
+  border: 1px dashed var(--xy-border-strong);
+  margin-top: 6px;
+}
+
+.loc-sub-row {
+  @apply flex items-center justify-between;
+  gap: 8px;
+}
+
+.loc-sub-row label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  width: 36px;
+}
+
+.loc-sub-row input {
+  flex: 1;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface-sunken);
+  color: var(--text-primary);
+  font-size: 11.5px;
+}
+
+.loc-save-btn {
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--gold-primary);
+  background: var(--xy-accent-soft);
+  color: var(--gold-light);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 2px;
+}
+
+/* 双列网格起盘选项 */
+.horosa-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.horosa-select {
+  width: 100%;
+  padding: 4px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface-sunken);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s ease;
+}
+
+.horosa-select:focus {
+  border-color: var(--gold-primary);
+}
+
+.horosa-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 复选框小卡片 */
+.horosa-bazi-option-card {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface-sunken);
+}
+
+.horosa-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.horosa-checkbox-label input {
+  margin-right: 8px;
+}
+
+/* 兼容原有 class 的优雅过渡 */
+.horosa-bazi-shensha-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--ios26-radius-cell, 14px);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  background: var(--bg-surface-elevated, rgba(16, 24, 40, 0.65));
+}
+
+.horosa-checkbox-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.horosa-checkbox-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  transition: all 0.2s ease;
+}
+
+.horosa-checkbox-chip:hover {
+  background: var(--xy-accent-soft);
+  border-color: var(--xy-accent);
+}
+
+/* ──────────────────────────────────────────────────────────
+   中栏主舞台 (排盘主盘 + 行运面板 - 可独立上下滚动，同塔罗舞台)
+   ────────────────────────────────────────────────────────── */
+
+.pc-bazi-center-stage {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 4px 0 0 !important;
+  margin: 0 !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.25) transparent;
+  position: relative;
+}
+
+.pc-bazi-center-stage::-webkit-scrollbar {
+  width: 5px;
+}
+
+.pc-bazi-center-stage::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.pc-bazi-center-stage::-webkit-scrollbar-thumb {
+  background: var(--xy-accent-soft);
+  border-radius: 4px;
+}
+
+.pc-bazi-center-stage::-webkit-scrollbar-thumb:hover {
+  background: var(--xy-accent-fill);
+}
+
+.horosa-bazi-main-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-height: min-content;
+  box-sizing: border-box;
+}
+
+/* 顶部元数据摘要栏: 保持案主信息与盘式切换常驻置顶 */
+.horosa-bazi-summary {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  flex-shrink: 0;
+  margin: 4px 2px 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.22));
+  border-radius: var(--radius-md, 8px);
+  padding: 10px 16px;
+  box-sizing: border-box;
+  backdrop-filter: blur(8px);
+}
+
+.horosa-bazi-summary-inner {
+  @apply flex items-center justify-between flex-wrap;
+  gap: 16px;
+}
+
+.horosa-bazi-summary-copy {
+  display: flex;
+  flex: 1 1 200px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.summary-gender-tag {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--gold-light);
+}
+
+.summary-name-tag {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-right: 4px;
+}
+
+.summary-meta-item {
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.summary-extra-line {
+  color: var(--gold-primary);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.horosa-bazi-main-chart-slot {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.horosa-bazi-main-flow-slot {
+  flex-shrink: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ──────────────────────────────────────────────────────────
+   右栏研学分析甲板 (可独立上下滚动，同塔罗透镜)
+   ────────────────────────────────────────────────────────── */
+
+.pc-bazi-info-stage {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 4px 0 0 !important;
+  margin: 0 !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(212, 175, 55, 0.25) transparent;
+  box-sizing: border-box;
+}
+
+/* PC BaZiFineChart school tags: original mark layer, kept independent from five-element color. */
+.horosa-bazi-fine-school-role {font-size:11px;opacity:.9;}
+.horosa-bazi-fine-role-tag {display:inline-block;margin-left:4px;font-size:10px;
+  font-weight:600;font-style:normal;padding:1px 4px;border-radius:4px;}
+.horosa-bazi-fine-role-tag.is-zhu {color:var(--horosa-bazi-fire);
+  background:color-mix(in srgb,var(--horosa-bazi-fire) 12%,transparent);}
+.horosa-bazi-fine-role-tag.is-bin {color:var(--gold-primary);
+  background:color-mix(in srgb,var(--gold-primary) 12%,transparent);}
+.horosa-bazi-fine-glyph.is-yong {font-weight:900;
+  box-shadow:inset 0 -3px 0 color-mix(in srgb,#2ca66a 65%,transparent);}
+.horosa-bazi-fine-glyph.is-ji {box-shadow:inset 0 -3px 0 color-mix(in srgb,#d34242 68%,transparent);}
+
+@media (max-width: 767px) {
+  /* The fine chart keeps a 320px desktop floor; phones need it to follow the
+     result card width instead of forcing a horizontal crop. */
+  .horosa-bazi-fine-row {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .horosa-bazi-fine-label,
+  .horosa-bazi-fine-cell {
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+
+  .horosa-bazi-fine-header .horosa-bazi-fine-cell {
+    font-size: 13px;
+  }
+}
+
+/* ==========================================================================
+   BaZi settings · migrated from the retired ios26-theme.css
+   Only the classes still used by BaZiSettingsSidebar are kept here; the old
+   global theme file was never imported by the production entry.
+   ========================================================================== */
+.pc-bazi-settings-sidebar .ios26-switch-row,
+.pc-bazi-settings-sidebar .ios26-grouped-section {
+  @apply flex items-center justify-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--xy-border, var(--border-subtle, rgba(255, 255, 255, 0.08)));
+  border-radius: var(--xy-radius-md, 12px);
+}
+
+.pc-bazi-settings-sidebar .ios26-switch-row {
+  background: var(--xy-surface-raised);
+}
+
+.pc-bazi-settings-sidebar .ios26-grouped-section {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.pc-bazi-settings-sidebar .ios26-switch-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.pc-bazi-settings-sidebar .ios26-switch-title,
+.pc-bazi-settings-sidebar .ios26-section-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--xy-text, var(--text-primary));
+}
+
+.pc-bazi-settings-sidebar .ios26-switch-desc,
+.pc-bazi-settings-sidebar .ios26-section-hint {
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--xy-text-muted, var(--text-muted));
+}
+
+.pc-bazi-settings-sidebar .ios26-section-header {
+  @apply flex items-center justify-between;
+  gap: 8px;
+}
+
+.pc-bazi-settings-sidebar .ios26-switch-control {
+  position: relative;
+  width: 48px;
+  height: 28px;
+  min-width: 48px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--xy-border-strong, rgba(255, 255, 255, 0.18));
+  background: var(--xy-surface-sunken, rgba(255, 255, 255, 0.12));
+  cursor: pointer;
+  transition: background-color 0.22s ease, border-color 0.22s ease;
+  flex-shrink: 0;
+}
+
+.pc-bazi-settings-sidebar .ios26-switch-control.checked {
+  background: var(--xy-accent, var(--gold-primary));
+  border-color: var(--xy-accent, var(--gold-primary));
+}
+
+.pc-bazi-settings-sidebar .ios26-switch-control [data-slot="switch-thumb"] {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  transition: transform 0.22s ease;
+}
+
+.pc-bazi-settings-sidebar .ios26-switch-control.checked [data-slot="switch-thumb"] {
+  transform: translateX(20px);
+}
+
+.pc-bazi-settings-sidebar .ios26-chip-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.pc-bazi-settings-sidebar .ios26-filter-pill {
+  @apply inline-flex items-center justify-between;
+  gap: 7px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--xy-border, rgba(255, 255, 255, 0.1));
+  background: var(--xy-surface-sunken, rgba(255, 255, 255, 0.04));
+  color: var(--xy-text-secondary, var(--text-secondary));
+  cursor: pointer;
+}
+
+.pc-bazi-settings-sidebar :is(.ios26-switch-control, .ios26-filter-pill):focus-visible,
+.flow-card-item:focus-visible {
+  outline: 2px solid var(--xy-focus);
+  outline-offset: 2px;
+}
+
+.pc-bazi-settings-sidebar .ios26-filter-pill .pill-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.pc-bazi-settings-sidebar .ios26-filter-pill .pill-label {
+  font-size: 12px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pc-bazi-settings-sidebar .ios26-filter-pill .pill-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--xy-text-muted, rgba(255, 255, 255, 0.2));
+  flex-shrink: 0;
+}
+
+.pc-bazi-settings-sidebar .ios26-filter-pill.active {
+  border-color: var(--xy-accent, var(--gold-primary));
+  background: var(--xy-accent-soft, rgba(56, 189, 248, 0.14));
+  color: var(--xy-text);
+}
+
+.pc-bazi-settings-sidebar .ios26-filter-pill.active .pill-status-dot {
+  background: var(--xy-accent, var(--gold-primary));
+}

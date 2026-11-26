@@ -1,0 +1,6 @@
+function FengshuiEngineWorkspacePanel({
+  requestedSchool = null,
+  onRequestedSchoolDone,
+  active = true,
+  workspaceSelector
+}

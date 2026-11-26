@@ -1,0 +1,9 @@
+{
+  "schema": "horosa.technique.v1",
+  "techniques": [
+    { "id": "astrochart", "label": "本命星盘", "tool": "chart", "dataKind": "chart" },
+    { "id": "bazi", "label": "八字", "tool": "bazi_birth", "dataKind": "bazi" },
+    { "id": "solarreturn", "label": "太阳返照", "tool": "solarreturn", "dataKind": "return" },
+    { "id": "rizi", "label": "日子馆", "tool": "rizi-module", "dataKind": "rizi" }
+  ]
+}

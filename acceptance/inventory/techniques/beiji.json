@@ -1,0 +1,135 @@
+{
+  "schemaVersion": 1,
+  "technique": "beiji",
+  "displayName": "北极神数",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T08:21:45.467Z",
+  "generatedBy": "acceptance/inventory/tools/build-shusuan.mjs",
+  "sourceRoots": [
+    "astropy/websrv/webbeijisrv.py"
+  ],
+  "items": [
+    {
+      "id": "HB.DIVINATION.BEIJI.INPUT.DATE",
+      "domain": "DIVINATION",
+      "technique": "beiji",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "公历日期",
+      "sourceRef": "astropy/websrv/webbeijisrv.py:159",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/beiji.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "bj-date-1984"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.BEIJI.INPUT.TIME",
+      "domain": "DIVINATION",
+      "technique": "beiji",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时刻",
+      "sourceRef": "astropy/websrv/webbeijisrv.py:159",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/beiji.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "bj-date-1984",
+        "bj-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.BEIJI.INPUT.ZONE",
+      "domain": "DIVINATION",
+      "technique": "beiji",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "时区",
+      "sourceRef": "astropy/websrv/webbeijisrv.py:159",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/beiji.contract.json#input",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "bj-zone-0545"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.BEIJI.INPUT.GENDER",
+      "domain": "DIVINATION",
+      "technique": "beiji",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "性别（男女盘）",
+      "sourceRef": "astropy/websrv/webbeijisrv.py:159",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/beiji.contract.json#input",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "bj-gender-female",
+        "bj-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.BEIJI.OUTPUT.RESULT",
+      "domain": "DIVINATION",
+      "technique": "beiji",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "北极神数盘",
+      "sourceRef": "astropy/websrv/webbeijisrv.py:159",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/beiji.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "bj-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result"
+    }
+  ]
+}

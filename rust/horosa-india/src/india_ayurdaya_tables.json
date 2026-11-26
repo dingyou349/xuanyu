@@ -1,0 +1,162 @@
+{
+  "provenance": "Original fixed metadata only; no chart answers",
+  "sourceHashes": {
+    "astropy/astrostudy/india/jyotish_engine.py": "3d1a3000dd9cfc79ba0365bc16aaaed08b04de4825a6a5352768da5f1925942a",
+    "astropy/astrostudy/india/yoga_engine.py": "a5b9511654249e6fa2bb40a92baa852e2aa203c0eb5a3ac299f903845340020e",
+    "astropy/astrostudy/india/primitives.py": "b52de5b08486be7fc93605f7246c57fb15db5dc29015f35337c9718dea8623d0",
+    "astropy/astrostudy/india/varga.py": "dad43a7bcb5e3b5c209f6daa41b16c421e3439ea96de291b2a4d147d5201c174",
+    "astropy/astrostudy/india/rasi_dasha.py": "901de6bec168a61029ccd390d894b052ba7d5154f582701f09bfbe8910fecd5a",
+    "astropy/astrostudy/india/india_chart_kernel.py": "99f32a15e3511616a20a15bdea11efba8429474fb65a4ed4d691947594a698fd",
+    "astropy/astrostudy/india/dasha_variants.py": "017df92ed6194cf75a43a97b803ded25659f5e805868dc55f9c5c782afe16a4c",
+    "astropy/astrostudy/nakshatra.py": "bf0cf385401fa10412f2ccc05f9afef7de3cc03acb13ae977ad13954261a1e80",
+    "flatlib-ctrad2/flatlib/const.py": "6461f14b02fa3e1902be74f10d7e25f02e2e0a3096932cfc047d84762bc31a4d",
+    "flatlib-ctrad2/flatlib/ephem/eph.py": "d588ad15c7f832d7a8531bc5a13a206bac69711b01444e00095c6c46a7aa1ca4",
+    "astropy/astrostudy/india/jyotish_parts/__init__.py": "d18ff022d5690c2d5cd8f2f66c761e22a843e59ff1b9ad130da5cc2e93745a66",
+    "astropy/astrostudy/india/jyotish_parts/ayurdaya.py": "360207cace621a073ab524816a97cfa22e046efaa92c4feaa682ed18fbf509f2",
+    "astropy/astrostudy/india/jyotish_parts/dashas.py": "16248f2134c0be390312612ab3de40b1bf37b8bfb9cc7650550ece5aeb4697ce",
+    "astropy/astrostudy/india/jyotish_parts/factors.py": "a77350155a4138da24919ea8b8373412d438c442423d98d6ffef1078c6e63d74",
+    "astropy/astrostudy/india/jyotish_parts/helpers.py": "efa2cd95e2c28a644b11643004c9bea41b61df30e4ef50fc3e157a3902e37275",
+    "astropy/astrostudy/india/jyotish_parts/jaimini_kp.py": "9ed5fb936dcd8e4e7f6fec086209a36eea6de82f204091a5fdf7b9f45d6c90e3",
+    "astropy/astrostudy/india/jyotish_parts/nadi_varga.py": "3879ffc9ba129cb906fea187d5853ff8040f7807b654d8db0c844de984a36aaf",
+    "astropy/astrostudy/india/jyotish_parts/panchanga.py": "eaf6f7b01d0faea1c9cbe1ae4ee0648378aba4ffa652d3d581de8392740a62fa",
+    "astropy/astrostudy/india/jyotish_parts/strengths.py": "b9dff9983fbd3b31c1c4e307b5df078005c6463e96da4a81e1d06412814028bd",
+    "astropy/astrostudy/india/jyotish_parts/tables.py": "709aa0df0030f0b6d4ba524911e59713db4330c6862f3703bfc4ae5da5074f88"
+  },
+  "fullYears": {
+    "Sun": 19,
+    "Moon": 25,
+    "Mars": 15,
+    "Mercury": 12,
+    "Jupiter": 15,
+    "Venus": 21,
+    "Saturn": 20
+  },
+  "exaltLongitudes": {
+    "Sun": 10.0,
+    "Moon": 33.0,
+    "Mars": 298.0,
+    "Mercury": 165.0,
+    "Jupiter": 95.0,
+    "Venus": 357.0,
+    "Saturn": 200.0
+  },
+  "naturalYears": {
+    "Sun": 20,
+    "Moon": 1,
+    "Mars": 2,
+    "Mercury": 9,
+    "Jupiter": 18,
+    "Venus": 20,
+    "Saturn": 50
+  },
+  "ayurdaya": {
+    "available": true,
+    "pindayu": {
+      "method": "Piṇḍāyu (Grahadatta)",
+      "contributions": null,
+      "baseYears": null,
+      "note": "7 曜度式基础贡献和(未施 haraṇa 减);满寿表 Sun19/Moon25/Mars15/Mer12/Jup15/Ven21/Sat20。"
+    },
+    "nisargayu": {
+      "method": "Nisargāyu (自然寿)",
+      "naturalYears": null,
+      "totalYears": 120,
+      "note": "自然寿表(Sun20/Moon1/Mars2/Mer9/Jup18/Ven20/Sat50=120);全期派原样不施 haraṇa。"
+    },
+    "amsayu": {
+      "method": "Aṁśāyu (Satyacharya ÷200)",
+      "contributions": null,
+      "baseYears": null,
+      "bharanaVariants": [
+        {
+          "key": "majority",
+          "label": "多数派(svakṣetra×2·庙旺/逆×3·取最高)",
+          "baseYears": null
+        },
+        {
+          "key": "bphs",
+          "label": "BPHS-literal(svakṣetra×3·略逆/vargottama)",
+          "baseYears": null
+        },
+        {
+          "key": "multiply",
+          "label": "Sārāvalī 相乘(×3·×2 合并→×6)",
+          "baseYears": null
+        }
+      ],
+      "note": "每曜 base=(自白羊角分/200)%12(≤12);Bharaṇa 分组/合并门派分歧→三选项:多数派(默认)/BPHS-literal/Sārāvalī相乘;未施 haraṇa。"
+    },
+    "methodSelection": "强者定法:Lagna 强→Aṁśāyu、Sun 强→Piṇḍāyu、Moon 强→Nisargāyu(以 bala 比强;本视图列候选不自动选)。",
+    "haranaNote": "haraṇa 减(敌座⅓/合日½/Chakrapata/Krurodaya)门派分歧大;基础值未施,见下 harana 块的流派选项。",
+    "harana": null,
+    "haranaNisarga": null
+  },
+  "ayurdaya_final": {
+    "available": true,
+    "methodSelection": {
+      "auto": null,
+      "override": null,
+      "selected": null,
+      "scores": null,
+      "note": "强度判据按尊位级+座内推进度简化口径(Lagna 以其主代比);可手动指定法覆盖"
+    },
+    "finals": null,
+    "selectedFinal": null,
+    "ayuClass": null,
+    "classBoundaries": null,
+    "triPairYears": null,
+    "triPairVotes": null,
+    "triPairNote": "离散寿数按三票读表(长3/2/1→120/108/91;中→80/72/64;短→32/36/40);木星升档/土星降档修正之触发条件权威未详,未施",
+    "maraka": {
+      "sthana": {
+        "second": null,
+        "seventh": null
+      },
+      "lords": null,
+      "occupants": null,
+      "planets": null
+    },
+    "trishula": null,
+    "drekkana22": null,
+    "navamsa64": null,
+    "chhidraNote": "Chhidra 脆弱窗定义权威未详 → 不输出(不臆造)",
+    "projection": null,
+    "disclaimer": "仅信息·非处方:风险窗口与因子清单,不构成对任何个人的生死断言"
+  },
+  "_ayurdaya_harana": {
+    "available": true,
+    "method": null,
+    "planets": null,
+    "baseSum": null,
+    "sumReduced": null,
+    "krurodaya": {
+      "applies": null,
+      "planetCN": null,
+      "mitigated": null,
+      "formulaA": null,
+      "formulaB": null
+    },
+    "lagnaAyu": null,
+    "profiles": [
+      {
+        "key": "noharana",
+        "label": "未减·全期派(传承)",
+        "savanaYears": null,
+        "solarYears": null
+      },
+      {
+        "key": "harana_a",
+        "label": "施减·式A 角分(技术派/Sārāvalī)",
+        "savanaYears": null,
+        "solarYears": null
+      },
+      {
+        "key": "harana_b",
+        "label": "施减·式B navāṁśa",
+        "savanaYears": null,
+        "solarYears": null
+      }
+    ],
+    "note": "Piṇḍāyu haraṇa:敌座⅓/合日½取大者(逆免敌·金土免合)·Chakrapata可见半球(12→1·11→½·10→⅓·9→¼·8→1/5·7→1/6,吉星半)独立·Krurodaya总和一次(吉星望Lagna减半);未施「一宫只取最强」与Krurodaya「吉在Lagna远近」细分(标注)。"
+  }
+}

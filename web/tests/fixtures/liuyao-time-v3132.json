@@ -1,0 +1,541 @@
+{
+  "reference": "Starque 3.13.2 /nongli/time",
+  "cases": [
+    {
+      "id": "far-from-zone-meridian-alg-0",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "12:10:00",
+        "zone": "+08:00",
+        "lon": "0e00",
+        "timeAlg": 0
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "甲申",
+        "time": "丙寅",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 04:26:26",
+        "solarTime": "2026-11-06 04:26:26",
+        "clockTime": "2026-11-06 12:10:00"
+      }
+    },
+    {
+      "id": "far-from-zone-meridian-alg-1",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "12:10:00",
+        "zone": "+08:00",
+        "lon": "0e00",
+        "timeAlg": 1
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "甲申",
+        "time": "庚午",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 12:10:00"
+      }
+    },
+    {
+      "id": "far-from-zone-meridian-alg-2",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "12:10:00",
+        "zone": "+08:00",
+        "lon": "0e00",
+        "timeAlg": 2
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "甲申",
+        "time": "庚午",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 12:10:00"
+      }
+    },
+    {
+      "id": "far-from-zone-meridian-alg-3",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "12:10:00",
+        "zone": "+08:00",
+        "lon": "0e00",
+        "timeAlg": 3
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "甲申",
+        "time": "丙寅",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 04:26:26",
+        "solarTime": "2026-11-06 04:26:26",
+        "clockTime": "2026-11-06 12:10:00"
+      }
+    },
+    {
+      "id": "late-zi-boundary-alg-0",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "23:05:00",
+        "zone": "+08:00",
+        "lon": "116e24",
+        "timeAlg": 0
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "乙酉",
+        "time": "丙子",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 23:07:01",
+        "solarTime": "2026-11-06 23:07:01",
+        "clockTime": "2026-11-06 23:05:00"
+      }
+    },
+    {
+      "id": "late-zi-boundary-alg-1",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "23:05:00",
+        "zone": "+08:00",
+        "lon": "116e24",
+        "timeAlg": 1
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "乙酉",
+        "time": "丙子",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 23:05:00"
+      }
+    },
+    {
+      "id": "late-zi-boundary-alg-2",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "23:05:00",
+        "zone": "+08:00",
+        "lon": "116e24",
+        "timeAlg": 2
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "乙酉",
+        "time": "丙子",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 23:05:00"
+      }
+    },
+    {
+      "id": "late-zi-boundary-alg-3",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "23:05:00",
+        "zone": "+08:00",
+        "lon": "116e24",
+        "timeAlg": 3
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "甲申",
+        "time": "乙亥",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 23:07:01",
+        "solarTime": "2026-11-06 23:07:01",
+        "clockTime": "2026-11-06 23:05:00"
+      }
+    },
+    {
+      "id": "half-hour-zone-cross-midnight-alg-0",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "1990-05-18",
+        "time": "00:05:00",
+        "zone": "+05:30",
+        "lon": "73e30",
+        "timeAlg": 0
+      },
+      "expected": {
+        "year": "庚午",
+        "yearJieqi": "庚午",
+        "monthGanZi": "辛巳",
+        "dayGanZi": "癸未",
+        "time": "壬子",
+        "monthInt": 4,
+        "dayInt": 23,
+        "leap": false,
+        "birth": "1990-05-17 23:32:38",
+        "solarTime": "1990-05-17 23:32:38",
+        "clockTime": "1990-05-18 00:05:00"
+      }
+    },
+    {
+      "id": "half-hour-zone-cross-midnight-alg-1",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "1990-05-18",
+        "time": "00:05:00",
+        "zone": "+05:30",
+        "lon": "73e30",
+        "timeAlg": 1
+      },
+      "expected": {
+        "year": "庚午",
+        "yearJieqi": "庚午",
+        "monthGanZi": "辛巳",
+        "dayGanZi": "癸未",
+        "time": "壬子",
+        "monthInt": 4,
+        "dayInt": 24,
+        "leap": false,
+        "birth": "1990-05-18 00:05:00"
+      }
+    },
+    {
+      "id": "half-hour-zone-cross-midnight-alg-2",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "1990-05-18",
+        "time": "00:05:00",
+        "zone": "+05:30",
+        "lon": "73e30",
+        "timeAlg": 2
+      },
+      "expected": {
+        "year": "庚午",
+        "yearJieqi": "庚午",
+        "monthGanZi": "辛巳",
+        "dayGanZi": "癸未",
+        "time": "壬子",
+        "monthInt": 4,
+        "dayInt": 24,
+        "leap": false,
+        "birth": "1990-05-18 00:05:00"
+      }
+    },
+    {
+      "id": "half-hour-zone-cross-midnight-alg-3",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "1990-05-18",
+        "time": "00:05:00",
+        "zone": "+05:30",
+        "lon": "73e30",
+        "timeAlg": 3
+      },
+      "expected": {
+        "year": "庚午",
+        "yearJieqi": "庚午",
+        "monthGanZi": "辛巳",
+        "dayGanZi": "癸未",
+        "time": "壬子",
+        "monthInt": 4,
+        "dayInt": 23,
+        "leap": false,
+        "birth": "1990-05-17 23:32:38",
+        "solarTime": "1990-05-17 23:32:38",
+        "clockTime": "1990-05-18 00:05:00"
+      }
+    },
+    {
+      "id": "west-longitude-year-boundary-alg-0",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2025-01-01",
+        "time": "00:10:00",
+        "zone": "-05:00",
+        "lon": "74w00",
+        "timeAlg": 0
+      },
+      "expected": {
+        "year": "甲辰",
+        "yearJieqi": "甲辰",
+        "monthGanZi": "丙子",
+        "dayGanZi": "庚午",
+        "time": "丙子",
+        "monthInt": 12,
+        "dayInt": 2,
+        "leap": false,
+        "birth": "2025-01-01 00:10:27",
+        "solarTime": "2025-01-01 00:10:27",
+        "clockTime": "2025-01-01 00:10:00"
+      }
+    },
+    {
+      "id": "west-longitude-year-boundary-alg-1",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2025-01-01",
+        "time": "00:10:00",
+        "zone": "-05:00",
+        "lon": "74w00",
+        "timeAlg": 1
+      },
+      "expected": {
+        "year": "甲辰",
+        "yearJieqi": "甲辰",
+        "monthGanZi": "丙子",
+        "dayGanZi": "庚午",
+        "time": "丙子",
+        "monthInt": 12,
+        "dayInt": 2,
+        "leap": false,
+        "birth": "2025-01-01 00:10:00"
+      }
+    },
+    {
+      "id": "west-longitude-year-boundary-alg-2",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2025-01-01",
+        "time": "00:10:00",
+        "zone": "-05:00",
+        "lon": "74w00",
+        "timeAlg": 2
+      },
+      "expected": {
+        "year": "甲辰",
+        "yearJieqi": "甲辰",
+        "monthGanZi": "丙子",
+        "dayGanZi": "庚午",
+        "time": "丙子",
+        "monthInt": 12,
+        "dayInt": 2,
+        "leap": false,
+        "birth": "2025-01-01 00:10:00"
+      }
+    },
+    {
+      "id": "west-longitude-year-boundary-alg-3",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2025-01-01",
+        "time": "00:10:00",
+        "zone": "-05:00",
+        "lon": "74w00",
+        "timeAlg": 3
+      },
+      "expected": {
+        "year": "甲辰",
+        "yearJieqi": "甲辰",
+        "monthGanZi": "丙子",
+        "dayGanZi": "庚午",
+        "time": "丙子",
+        "monthInt": 12,
+        "dayInt": 2,
+        "leap": false,
+        "birth": "2025-01-01 00:10:27",
+        "solarTime": "2025-01-01 00:10:27",
+        "clockTime": "2025-01-01 00:10:00"
+      }
+    },
+    {
+      "id": "late-zi-direct-0-0",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 0,
+        "lateZiHourUseNextDay": 0,
+        "date": "2026-11-06",
+        "time": "23:05:00",
+        "zone": "+08:00",
+        "lon": "120e00",
+        "timeAlg": 1
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "甲申",
+        "time": "甲子",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 23:05:00"
+      }
+    },
+    {
+      "id": "late-zi-direct-0-1",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 0,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "23:05:00",
+        "zone": "+08:00",
+        "lon": "120e00",
+        "timeAlg": 1
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "甲申",
+        "time": "丙子",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 23:05:00"
+      }
+    },
+    {
+      "id": "late-zi-direct-1-0",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 0,
+        "date": "2026-11-06",
+        "time": "23:05:00",
+        "zone": "+08:00",
+        "lon": "120e00",
+        "timeAlg": 1
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "乙酉",
+        "time": "甲子",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 23:05:00"
+      }
+    },
+    {
+      "id": "late-zi-direct-1-1",
+      "input": {
+        "lat": "30n00",
+        "gender": 1,
+        "ad": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2026-11-06",
+        "time": "23:05:00",
+        "zone": "+08:00",
+        "lon": "120e00",
+        "timeAlg": 1
+      },
+      "expected": {
+        "year": "丙午",
+        "yearJieqi": "丙午",
+        "monthGanZi": "戊戌",
+        "dayGanZi": "乙酉",
+        "time": "丙子",
+        "monthInt": 9,
+        "dayInt": 28,
+        "leap": false,
+        "birth": "2026-11-06 23:05:00"
+      }
+    }
+  ]
+}

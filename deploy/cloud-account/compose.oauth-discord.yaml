@@ -1,0 +1,19 @@
+# Enable after the Discord OAuth migration and provider credentials are ready.
+services:
+  api:
+    environment:
+      HOROSA_DISCORD_OAUTH_ENABLED: "1"
+      HOROSA_DISCORD_OAUTH_CALLBACK_URL: https://api.xuanyu.app/api/v1/auth/oauth/discord/callback
+    volumes:
+      - type: bind
+        source: ./secrets/discord-client-id
+        target: /run/horosa-secrets/discord-client-id
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./secrets/discord-client-secret
+        target: /run/horosa-secrets/discord-client-secret
+        read_only: true
+        bind:
+          create_host_path: false

@@ -1,0 +1,878 @@
+{
+  "contractVersion": 1,
+  "technique": "qimen",
+  "displayName": "奇门遁甲",
+  "status": "draft",
+  "generatedBy": "acceptance/contracts/tools/build-contracts.mjs",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "oraclePackId": null
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "time": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "zone": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "lat": {
+      "type": "string",
+      "precision": "C2",
+      "required": true
+    },
+    "lon": {
+      "type": "string",
+      "precision": "C2",
+      "required": true
+    },
+    "gender": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "male",
+        "female"
+      ],
+      "default": "male"
+    },
+    "dateType": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "solar",
+        "lunar"
+      ],
+      "default": "solar"
+    },
+    "leapMonth": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "paiPanType": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "year",
+        "month",
+        "day",
+        "hour",
+        "minute",
+        "jinhan"
+      ],
+      "default": "hour"
+    },
+    "qijuMethod": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "zhirun",
+        "chaibu",
+        "maoshan",
+        "wurun",
+        "shuzi"
+      ],
+      "default": "zhirun"
+    },
+    "school": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "zhuanpan",
+        "feipan",
+        "hunhe"
+      ],
+      "default": "zhuanpan"
+    },
+    "zhiShiType": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "tianqin_simen",
+        "tianqin_yinyang",
+        "tianqin_jieqi"
+      ],
+      "default": "tianqin_simen"
+    },
+    "yueJiaQiJuType": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "year_futou",
+        "year_branch",
+        "monthly"
+      ],
+      "default": "year_futou"
+    },
+    "yearGanZhiType": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "lunar_new_year",
+        "lichun_day",
+        "lichun_moment"
+      ],
+      "default": "lichun_moment"
+    },
+    "monthGanZhiType": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "jie_day",
+        "jie_moment"
+      ],
+      "default": "jie_day"
+    },
+    "dayGanZhiType": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "late_zi_today",
+        "late_zi_tomorrow"
+      ],
+      "default": "late_zi_today"
+    },
+    "after23NewDay": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": true
+    },
+    "timeAlg": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "real_solar",
+        "direct"
+      ],
+      "default": "real_solar"
+    },
+    "zhirunLeapDays": {
+      "type": "enum",
+      "precision": "C1",
+      "values": [
+        9,
+        8,
+        10
+      ],
+      "default": 9
+    },
+    "godsPreset": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "baihu_xuanwu",
+        "system",
+        "gouchen_zhuque"
+      ],
+      "default": "baihu_xuanwu"
+    },
+    "jiGongMode": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "kun",
+        "yang_gen_yin_kun",
+        "gen",
+        "siwei",
+        "bajie"
+      ],
+      "default": "kun"
+    },
+    "anGanMode": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "off",
+        "dipan",
+        "zhishi_fei",
+        "zhishi_zhuan",
+        "manpan_fei"
+      ],
+      "default": "off"
+    },
+    "shiftZhiFuMode": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "follow",
+        "recalc"
+      ],
+      "default": "follow"
+    },
+    "kongMode": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "day",
+        "time"
+      ],
+      "default": "day"
+    },
+    "yimaMode": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "day",
+        "time"
+      ],
+      "default": "day"
+    },
+    "yiXing": {
+      "type": "number",
+      "precision": "C1",
+      "min": 0,
+      "max": 7,
+      "default": 0
+    },
+    "jinhanMenPai": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "book",
+        "shun"
+      ],
+      "default": "book"
+    },
+    "keJiaFenDun": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "zihou",
+        "jieqi"
+      ],
+      "default": "zihou"
+    },
+    "dayJiaJu": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "yiyuan",
+        "shitian",
+        "yitian"
+      ],
+      "default": "yiyuan"
+    },
+    "chartCategory": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "shi",
+        "ming"
+      ],
+      "default": "shi"
+    },
+    "fengju": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "feiXingShun": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": true
+    },
+    "feiMenShun": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": true
+    },
+    "feiShenShun": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": true
+    },
+    "feiMenZhongCan": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "feiMenZhongShow": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "kongMarkBoth": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "showAllKong": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "keZiZhengHuanShi": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "showAnZhi": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "fullNameTips": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "showPatternInterpretation": {
+      "type": "boolean",
+      "precision": "C0",
+      "default": false
+    },
+    "askTopic": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "shexin",
+        "wealth",
+        "career",
+        "romance"
+      ],
+      "default": null
+    }
+  },
+  "outputs": {
+    "Result": {
+      "type": "object",
+      "precision": "C0",
+      "required": [
+        "selected",
+        "sections",
+        "raw",
+        "allRaw"
+      ],
+      "fields": {
+        "source": {
+          "type": "string",
+          "precision": "C3"
+        },
+        "engine": {
+          "type": "string",
+          "precision": "C3"
+        },
+        "mode": {
+          "type": "string",
+          "precision": "C3"
+        },
+        "modeLabel": {
+          "type": "string",
+          "precision": "C3"
+        },
+        "dateStr": {
+          "type": "string",
+          "precision": "C3"
+        },
+        "timeStr": {
+          "type": "string",
+          "precision": "C3"
+        },
+        "realSunTime": {
+          "type": "string",
+          "precision": "C3"
+        },
+        "jiedelta": {
+          "type": "string",
+          "precision": "C2"
+        },
+        "qijuMethod": {
+          "type": "string",
+          "precision": "C3"
+        },
+        "option": {
+          "type": "number",
+          "precision": "C1"
+        },
+        "school": {
+          "type": "string",
+          "precision": "C3"
+        },
+        "selected": {
+          "type": "object",
+          "precision": "C0",
+          "required": [
+            "排盤方式",
+            "盤式",
+            "干支",
+            "旬首",
+            "旬空",
+            "局日",
+            "排局",
+            "節氣",
+            "值符值使",
+            "天乙",
+            "天盤",
+            "地盤",
+            "門",
+            "星",
+            "神",
+            "馬星",
+            "長生運"
+          ]
+        },
+        "raw": {
+          "type": "object",
+          "precision": "C0"
+        },
+        "allRaw": {
+          "type": "object",
+          "precision": "C0"
+        },
+        "sections": {
+          "type": "object",
+          "precision": "C0",
+          "note": "0..7 八宫"
+        },
+        "capabilities": {
+          "type": "object",
+          "precision": "C0"
+        }
+      }
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.QIMEN.PAI_PAN_TYPE",
+      "option": "paiPanType",
+      "values": [
+        "YEAR",
+        "MONTH",
+        "DAY",
+        "HOUR",
+        "MINUTE",
+        "JINHAN"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.QIJU_METHOD",
+      "option": "qijuMethod",
+      "values": [
+        "ZHIRUN",
+        "CHAIBU",
+        "MAOSHAN",
+        "WURUN",
+        "SHUZI"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.QIJU_METHOD_NON_SHI",
+      "option": "qijuMethodNonShi",
+      "values": [
+        "BENJIA",
+        "SHUZI"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.SCHOOL",
+      "option": "school",
+      "values": [
+        "ZHUANPAN",
+        "FEIPAN",
+        "HUNHE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.ZHI_SHI_TYPE",
+      "option": "zhiShiType",
+      "values": [
+        "TIANQIN_SIMEN",
+        "TIANQIN_YINYANG",
+        "TIANQIN_JIEQI"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.YUE_JIA_QI_JU_TYPE",
+      "option": "yueJiaQiJuType",
+      "values": [
+        "YEAR_FUTOU",
+        "YEAR_BRANCH",
+        "MONTHLY"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.YEAR_GAN_ZHI_TYPE",
+      "option": "yearGanZhiType",
+      "values": [
+        "LUNAR_NEW_YEAR",
+        "LICHUN_DAY",
+        "LICHUN_MOMENT"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.MONTH_GAN_ZHI_TYPE",
+      "option": "monthGanZhiType",
+      "values": [
+        "JIE_DAY",
+        "JIE_MOMENT"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.DAY_GAN_ZHI_TYPE",
+      "option": "dayGanZhiType",
+      "values": [
+        "LATE_ZI_TODAY",
+        "LATE_ZI_TOMORROW"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.AFTER23_NEW_DAY",
+      "option": "after23NewDay",
+      "values": [
+        "23",
+        "24"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.TIME_ALG",
+      "option": "timeAlg",
+      "values": [
+        "REAL_SOLAR",
+        "DIRECT"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.ZHIRUN_LEAP_DAYS",
+      "option": "zhirunLeapDays",
+      "values": [
+        "9",
+        "8",
+        "10"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.GODS_PRESET",
+      "option": "godsPreset",
+      "values": [
+        "BAIHU_XUANWU",
+        "SYSTEM",
+        "GOUCHEN_ZHUQUE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.JI_GONG_MODE",
+      "option": "jiGongMode",
+      "values": [
+        "KUN",
+        "YANG_GEN_YIN_KUN",
+        "GEN",
+        "SIWEI",
+        "BAJIE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.AN_GAN_MODE",
+      "option": "anGanMode",
+      "values": [
+        "OFF",
+        "DIPAN",
+        "ZHISHI_FEI",
+        "ZHISHI_ZHUAN",
+        "MANPAN_FEI"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.SHIFT_ZHI_FU_MODE",
+      "option": "shiftZhiFuMode",
+      "values": [
+        "FOLLOW",
+        "RECALC"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.KONG_MODE",
+      "option": "kongMode",
+      "values": [
+        "DAY",
+        "TIME"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.YIMA_MODE",
+      "option": "yimaMode",
+      "values": [
+        "DAY",
+        "TIME"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.YI_XING",
+      "option": "yiXing",
+      "values": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.JINHAN_MEN_PAI",
+      "option": "jinhanMenPai",
+      "values": [
+        "BOOK",
+        "SHUN"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.KE_JIA_FEN_DUN",
+      "option": "keJiaFenDun",
+      "values": [
+        "ZIHOU",
+        "JIEQI"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.DAY_JIA_JU",
+      "option": "dayJiaJu",
+      "values": [
+        "YIYUAN",
+        "SHITIAN",
+        "YITIAN"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.CHART_CATEGORY",
+      "option": "chartCategory",
+      "values": [
+        "SHI",
+        "MING"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.FENGJU",
+      "option": "fengju",
+      "values": [
+        "0",
+        "1"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.FEI_XING_SHUN",
+      "option": "feiXingShun",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.FEI_MEN_SHUN",
+      "option": "feiMenShun",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.FEI_SHEN_SHUN",
+      "option": "feiShenShun",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.FEI_MEN_ZHONG_CAN",
+      "option": "feiMenZhongCan",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.FEI_MEN_ZHONG_SHOW",
+      "option": "feiMenZhongShow",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.KONG_MARK_BOTH",
+      "option": "kongMarkBoth",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.SHOW_ALL_KONG",
+      "option": "showAllKong",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.KE_ZI_ZHENG_HUAN_SHI",
+      "option": "keZiZhengHuanShi",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.SHOW_AN_ZHI",
+      "option": "showAnZhi",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.FULL_NAME_TIPS",
+      "option": "fullNameTips",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.SHOW_PATTERN_INTERPRETATION",
+      "option": "showPatternInterpretation",
+      "values": [
+        "TRUE",
+        "FALSE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.QIMEN.ASK_TOPIC",
+      "option": "askTopic",
+      "values": [
+        "SHEXIN",
+        "WEALTH",
+        "CAREER",
+        "ROMANCE"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    }
+  ],
+  "errors": [
+    {
+      "code": "MISSING_DATE",
+      "when": "缺日期/时间/时区/经纬度",
+      "precision": "C6",
+      "oracleCases": []
+    },
+    {
+      "code": "INVALID_PAIPAN",
+      "when": "非法排盘体例/起局法",
+      "precision": "C6",
+      "oracleCases": []
+    },
+    {
+      "code": "UNSUPPORTED_QIJU_FOR_NONSHI",
+      "when": "非时家不支持特定起局法",
+      "precision": "C6",
+      "oracleCases": []
+    },
+    {
+      "code": "ENGINE_UNAVAILABLE",
+      "when": "Python 引擎不可用/返回异常",
+      "precision": "C6",
+      "oracleCases": []
+    },
+    {
+      "code": "INVALID_OPTION",
+      "when": "未实现选项/非法选项",
+      "precision": "C6",
+      "oracleCases": []
+    }
+  ],
+  "sideEffects": {
+    "storage": [
+      "qimenShowPatternInterpretation",
+      "qimenFaAskTopic"
+    ],
+    "network": [
+      "kentang:/qimen/pan",
+      "java-fallback:/qimen/pan"
+    ],
+    "random": false,
+    "files": [],
+    "aiSnapshot": true
+  }
+}

@@ -1,0 +1,295 @@
+/* Core selectors also work in the PC frame's Chrome 83 baseline, which does
+   not understand :is(). The richer rules below style the legacy rails too. */
+.xy-shared-tab-list {
+  gap: 4px !important;
+  padding: 3px !important;
+  border: 1px solid var(--xy-tab-border, rgba(168, 199, 216, 0.42)) !important;
+  border-radius: 22px !important;
+  background: var(--xy-surface-raised, #1e2320) !important;
+  box-shadow: none !important;
+}
+
+.xy-shared-tab-list:where([data-tab-fill][data-orientation="horizontal"]) {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.xy-shared-tab-list:where([data-tab-fill][data-orientation="horizontal"])::-webkit-scrollbar {
+  display: none;
+}
+
+.xy-shared-tab-list[data-tab-fill][data-orientation="horizontal"] > :where(.xy-shared-tab, .xy-holographic-slot) {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+
+.xy-shared-tab {
+  min-height: var(--xy-tab-target, 36px);
+  padding: var(--xy-tab-padding, 6px 14px) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--xy-text-muted, #8e948c) !important;
+  box-shadow: none !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.65;
+  cursor: pointer;
+  transition: color var(--xy-tab-motion, 200ms) var(--xy-tab-ease, ease),
+    background-color var(--xy-tab-motion, 200ms) var(--xy-tab-ease, ease),
+    box-shadow var(--xy-tab-motion, 200ms) var(--xy-tab-ease, ease);
+}
+.xy-shared-tab[aria-selected="true"],
+.xy-shared-tab[aria-current="location"] {
+  background: var(--xy-control-picked, var(--xy-surface)) !important;
+  color: var(--xy-control-primary, var(--xy-text)) !important;
+  font-weight: 700 !important;
+  box-shadow: var(--sg-shadow-selected, inset 0 1px 0 var(--sg-rim, transparent), inset 0 0 0 1px var(--sg-edge, var(--xy-border)), 0 1px 2px var(--sg-contact, rgba(0, 0, 0, 0.12))) !important;
+}
+.xy-shared-tab:focus { outline: 2px solid var(--xy-control-focus, var(--xy-focus, #a8c7d8)) !important; outline-offset: -2px !important; }
+.xy-shared-tab:focus:not(:focus-visible) { outline: none !important; }
+.xy-shared-tab[aria-disabled="true"], .xy-shared-tab:disabled { cursor: not-allowed; opacity: 0.45; }
+@media (max-width: 599px) { .xy-shared-tab { min-width: 44px; min-height: 44px; } }
+@media (forced-colors: active) {
+  .xy-shared-tab-list { border-color: CanvasText !important; }
+  .xy-shared-tab[aria-selected="true"],
+  .xy-shared-tab[aria-current="location"] { background: Highlight !important; color: HighlightText !important; }
+}
+
+/* Shared Ziwei tab skin. Layout, scrolling and orientation stay with each
+   host. The important declarations bridge older panel CSS and inline skins;
+   they intentionally affect only appearance, not placement or sizing. */
+:is(.xy-shared-tab-list,
+  .xy-has-tab-indicator[data-slot="radio-group"],
+  .wheel-picker-tabs,
+  .realm-master-tabs,
+  .module-selector-fallback > .tabs,
+  .sidebar-sub-tabs,
+  .liuyao-triad-tabs,
+  .stage-tabs-left,
+  .tarot-mobile-seg-bar,
+  .xy-tabs[data-slot="radio-group"],
+  .direction-ephemeris-tabs,
+  .xuanshi-trad-tabs,
+  nav.xy-liuyao-tabs,
+  .ai-history-filters) {
+  gap: 4px !important;
+  padding: 3px !important;
+  border: 1px solid var(--xy-tab-border, rgba(168, 199, 216, 0.42)) !important;
+  border-radius: 22px !important;
+  background: var(--xy-surface-raised, #1e2320) !important;
+  box-shadow: none !important;
+}
+
+:is(.xy-shared-tab,
+  .xy-has-tab-indicator[data-slot="radio-group"] > [data-slot="radio-group-item"],
+  .wheel-picker-tabs > [data-slot="radio-group-item"],
+  .realm-master-tabs > [data-slot="radio-group-item"],
+  .module-selector-fallback > .tabs > [data-slot="radio-group-item"],
+  .sidebar-sub-tabs > [data-slot="radio-group-item"],
+  .liuyao-triad-tabs > [data-slot="radio-group-item"],
+  .stage-tabs-left > [data-slot="radio-group-item"],
+  .tarot-mobile-seg-bar > [data-slot="radio-group-item"],
+  .xy-tabs[data-slot="radio-group"] > [data-slot="radio-group-item"],
+  .direction-ephemeris-tabs > button,
+  .xuanshi-trad-tabs > button,
+  nav.xy-liuyao-tabs > button,
+  .ai-history-filters > button) {
+  min-height: var(--xy-tab-target, 36px);
+  padding: var(--xy-tab-padding, 6px 14px) !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  color: var(--xy-text-muted, #8e948c) !important;
+  box-shadow: none !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.65;
+  cursor: pointer;
+  transition: color var(--xy-tab-motion, 200ms) var(--xy-tab-ease, ease),
+    background-color var(--xy-tab-motion, 200ms) var(--xy-tab-ease, ease),
+    box-shadow var(--xy-tab-motion, 200ms) var(--xy-tab-ease, ease);
+}
+
+:is(.xy-shared-tab,
+  .xy-has-tab-indicator[data-slot="radio-group"] > [data-slot="radio-group-item"],
+  .wheel-picker-tabs > [data-slot="radio-group-item"],
+  .realm-master-tabs > [data-slot="radio-group-item"],
+  .module-selector-fallback > .tabs > [data-slot="radio-group-item"],
+  .sidebar-sub-tabs > [data-slot="radio-group-item"],
+  .liuyao-triad-tabs > [data-slot="radio-group-item"],
+  .stage-tabs-left > [data-slot="radio-group-item"],
+  .tarot-mobile-seg-bar > [data-slot="radio-group-item"],
+  .xy-tabs[data-slot="radio-group"] > [data-slot="radio-group-item"],
+  .direction-ephemeris-tabs > button,
+  .xuanshi-trad-tabs > button,
+  nav.xy-liuyao-tabs > button,
+  .ai-history-filters > button):hover:not(:disabled):not([aria-disabled="true"]):not(:is([aria-selected="true"], [aria-checked="true"], [data-checked], [aria-pressed="true"], [aria-current="location"])) {
+  background: var(--xy-tab-hover, rgba(255, 255, 255, 0.04)) !important;
+  color: var(--xy-text, #f1ede3) !important;
+}
+
+:is(.xy-shared-tab,
+  .xy-has-tab-indicator[data-slot="radio-group"] > [data-slot="radio-group-item"],
+  .wheel-picker-tabs > [data-slot="radio-group-item"],
+  .realm-master-tabs > [data-slot="radio-group-item"],
+  .module-selector-fallback > .tabs > [data-slot="radio-group-item"],
+  .sidebar-sub-tabs > [data-slot="radio-group-item"],
+  .liuyao-triad-tabs > [data-slot="radio-group-item"],
+  .stage-tabs-left > [data-slot="radio-group-item"],
+  .tarot-mobile-seg-bar > [data-slot="radio-group-item"],
+  .xy-tabs[data-slot="radio-group"] > [data-slot="radio-group-item"],
+  .direction-ephemeris-tabs > button,
+  .xuanshi-trad-tabs > button,
+  nav.xy-liuyao-tabs > button,
+  .ai-history-filters > button):is([aria-selected="true"], [aria-checked="true"], [data-checked], [aria-pressed="true"], [aria-current="location"]) {
+  background: var(--xy-control-picked, var(--xy-surface)) !important;
+  background: var(--xy-control-picked, color-mix(in srgb, var(--xy-surface) 88%, var(--xy-accent) 12%)) !important;
+  color: var(--xy-control-primary, var(--xy-text)) !important;
+  font-weight: 700 !important;
+  box-shadow: var(--sg-shadow-selected, inset 0 1px 0 var(--sg-rim, transparent), inset 0 0 0 1px var(--sg-edge, var(--xy-border)), 0 1px 2px var(--sg-contact, rgba(0, 0, 0, 0.12))) !important;
+}
+
+:is(.xy-shared-tab,
+  .xy-has-tab-indicator[data-slot="radio-group"] > [data-slot="radio-group-item"],
+  .wheel-picker-tabs > [data-slot="radio-group-item"],
+  .realm-master-tabs > [data-slot="radio-group-item"],
+  .module-selector-fallback > .tabs > [data-slot="radio-group-item"],
+  .sidebar-sub-tabs > [data-slot="radio-group-item"],
+  .liuyao-triad-tabs > [data-slot="radio-group-item"],
+  .stage-tabs-left > [data-slot="radio-group-item"],
+  .tarot-mobile-seg-bar > [data-slot="radio-group-item"],
+  .xy-tabs[data-slot="radio-group"] > [data-slot="radio-group-item"],
+  .direction-ephemeris-tabs > button,
+  .xuanshi-trad-tabs > button,
+  nav.xy-liuyao-tabs > button,
+  .ai-history-filters > button):focus-visible {
+  outline: 2px solid var(--xy-control-focus, var(--xy-focus, #a8c7d8)) !important;
+  outline-offset: -2px !important;
+}
+
+:is(.xy-shared-tab,
+  .xy-has-tab-indicator[data-slot="radio-group"] > [data-slot="radio-group-item"],
+  :is(.wheel-picker-tabs, .realm-master-tabs, .module-selector-fallback > .tabs,
+    .sidebar-sub-tabs, .liuyao-triad-tabs, .stage-tabs-left, .tarot-mobile-seg-bar,
+    .xy-tabs[data-slot="radio-group"]) > [data-slot="radio-group-item"],
+  :is(.direction-ephemeris-tabs, .xuanshi-trad-tabs, nav.xy-liuyao-tabs, .ai-history-filters) > button
+):is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* The PC compatibility host wraps each tab in an Ant-style div. */
+.ant-tabs-nav-list.xy-shared-tab-list { display: flex; }
+.ant-tabs-nav-list.xy-shared-tab-list[data-orientation="vertical"] { flex-direction: column; }
+.xy-shared-tab-wrapper {
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.ant-tabs-nav-list[data-orientation="vertical"] .xy-shared-tab { width: 100%; }
+
+/* Base UI positions one shared pane behind the tabs. Only transform moves on
+   selection, so rapid changes can retarget the running transition. */
+.xy-has-tab-indicator { position: relative; isolation: isolate; }
+.xy-tab-indicator {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100px;
+  height: 100px;
+  z-index: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: transform 250ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+.xy-tab-indicator-surface {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--xy-control-picked, var(--xy-surface));
+  background: var(--xy-control-picked, color-mix(in srgb, var(--xy-surface) 88%, var(--xy-accent) 12%));
+  box-shadow: var(--sg-shadow-selected, inset 0 1px 0 var(--sg-rim, transparent),
+    inset 0 0 0 1px var(--sg-edge, var(--xy-border)),
+    0 1px 2px var(--sg-contact, rgba(0, 0, 0, 0.12)));
+}
+.xy-tab-indicator[hidden] { display: none !important; }
+@supports selector(:has(*)) {
+  .xy-tab-indicator { display: block; }
+  .xy-has-tab-indicator:has(> .xy-tab-indicator:not([hidden])) :is(.xy-shared-tab, [data-slot="radio-group-item"], button) {
+    position: relative;
+    z-index: 1;
+  }
+  .xy-has-tab-indicator:has(> .xy-tab-indicator:not([hidden])) :is(.xy-shared-tab, [data-slot="radio-group-item"], button):is([aria-selected="true"], [aria-checked="true"], [data-checked], [aria-pressed="true"], [aria-current="location"]) {
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+}
+/* Suppress old decorative layers that otherwise mask the shared fill. */
+.xy-shared-tab-list[data-glassy-candidate="track"]::before,
+.xy-shared-tab[data-glassy-candidate="slab"]::before,
+.wheel-picker-tabs > [data-slot="radio-group-item"]::after {
+  content: none !important;
+}
+
+@media (max-width: 599px) {
+  :is(.xy-shared-tab,
+    .xy-has-tab-indicator[data-slot="radio-group"] > [data-slot="radio-group-item"],
+    .wheel-picker-tabs > [data-slot="radio-group-item"],
+    .realm-master-tabs > [data-slot="radio-group-item"],
+    .module-selector-fallback > .tabs > [data-slot="radio-group-item"],
+    .sidebar-sub-tabs > [data-slot="radio-group-item"],
+    .liuyao-triad-tabs > [data-slot="radio-group-item"],
+    .stage-tabs-left > [data-slot="radio-group-item"],
+    .tarot-mobile-seg-bar > [data-slot="radio-group-item"],
+    .xy-tabs[data-slot="radio-group"] > [data-slot="radio-group-item"],
+    .direction-ephemeris-tabs > button,
+    .xuanshi-trad-tabs > button,
+    nav.xy-liuyao-tabs > button,
+    .ai-history-filters > button) { min-width: 44px; min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-tab-indicator { transition: none !important; }
+  .xy-shared-tab { transition: none; }
+  :is(.xy-shared-tab,
+    .xy-has-tab-indicator[data-slot="radio-group"] > [data-slot="radio-group-item"],
+    :is(.wheel-picker-tabs, .realm-master-tabs, .module-selector-fallback > .tabs,
+      .sidebar-sub-tabs, .liuyao-triad-tabs, .stage-tabs-left, .tarot-mobile-seg-bar,
+      .xy-tabs[data-slot="radio-group"]) > [data-slot="radio-group-item"],
+    :is(.direction-ephemeris-tabs, .xuanshi-trad-tabs, nav.xy-liuyao-tabs, .ai-history-filters) > button
+  ) { transition: none; }
+}
+
+@media (forced-colors: active) {
+  .xy-tab-indicator { display: none !important; }
+  :is(.xy-shared-tab-list, .xy-has-tab-indicator[data-slot="radio-group"], .wheel-picker-tabs, .realm-master-tabs,
+    .module-selector-fallback > .tabs, .sidebar-sub-tabs, .liuyao-triad-tabs,
+    .stage-tabs-left, .tarot-mobile-seg-bar, .xy-tabs[data-slot="radio-group"],
+    .direction-ephemeris-tabs, .xuanshi-trad-tabs, nav.xy-liuyao-tabs, .ai-history-filters
+  ) { border-color: CanvasText !important; }
+  :is(.xy-shared-tab,
+    .xy-has-tab-indicator[data-slot="radio-group"] > [data-slot="radio-group-item"],
+    :is(.wheel-picker-tabs, .realm-master-tabs, .module-selector-fallback > .tabs,
+      .sidebar-sub-tabs, .liuyao-triad-tabs, .stage-tabs-left, .tarot-mobile-seg-bar,
+      .xy-tabs[data-slot="radio-group"]) > [data-slot="radio-group-item"],
+    :is(.direction-ephemeris-tabs, .xuanshi-trad-tabs, nav.xy-liuyao-tabs, .ai-history-filters) > button
+  ):is([aria-selected="true"], [aria-checked="true"], [data-checked], [aria-pressed="true"], [aria-current="location"]) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+    box-shadow: none !important;
+  }
+  .xy-has-tab-indicator:has(> .xy-tab-indicator:not([hidden])) :is(.xy-shared-tab, [data-slot="radio-group-item"], button):is([aria-selected="true"], [aria-checked="true"], [data-checked], [aria-pressed="true"], [aria-current="location"]) {
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+}

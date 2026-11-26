@@ -1,0 +1,30 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙八字工作台，北京夏令时合成档案，男命，真太阳时。核对四柱、真太阳时和页面显示的交运时刻。"
+  },
+  "profile": {
+    "date": "1990-05-18",
+    "time": "16:30:25",
+    "zone": "+09:00",
+    "latitude": 39.9,
+    "longitude": 116.4,
+    "gender": "male",
+    "cityName": "北京"
+  },
+  "cases": {
+    "bazi": {
+      "scope": "document",
+      "root": "body",
+      "setup": [{ "selector": "button[aria-label='八字判读']", "mobileOnly": true }],
+      "fields": [
+        { "selector": "[aria-label='四柱盘面'] .horosa-bazi-fine-stem-row .horosa-bazi-fine-glyph", "read": "text-sequence", "expected": "庚\n辛\n癸\n庚" },
+        { "selector": "[aria-label='四柱盘面'] .horosa-bazi-fine-branch-row .horosa-bazi-fine-glyph", "read": "text-sequence", "expected": "午\n巳\n未\n申" },
+        { "selector": "#bazi-card-hero .horosa-bazi-info-pair:nth-child(5) > strong", "expected": "1990-05-18 15:19:38" },
+        { "selector": "#bazi-card-hero .horosa-bazi-info-pair:last-child > strong", "expected": "1996-08-07 15:19:38" }
+      ]
+    }
+  }
+}

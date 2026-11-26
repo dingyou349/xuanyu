@@ -1,0 +1,2981 @@
+{
+  "reference": "v3.13.2 af88b0de95796e3b3024ca9f7709bd5312a96f7e",
+  "cases": [
+    {
+      "id": "case-00",
+      "positions": {
+        "Asc": [
+          0.33,
+          8.61
+        ],
+        "LifeMasterDeg74": [
+          6.11,
+          20.19
+        ],
+        "Moon": [
+          50.77,
+          57.43
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "甲子",
+      "params": {
+        "date": "1990/07/15",
+        "time": "00:00:00",
+        "guolaoLifeMode": "asc",
+        "guolaoBodyMode": "taiyin"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "Asc",
+          "longitude": 0.33,
+          "degreeText": "0度19分",
+          "sign": "Aries",
+          "signName": "白羊",
+          "zi": "戌",
+          "area": "降娄",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 50.77,
+          "degreeText": "20度46分",
+          "sign": "Taurus",
+          "signName": "金牛",
+          "zi": "酉",
+          "area": "大梁",
+          "moiraHouse": "财帛"
+        },
+        "lifeSignIndex": 0,
+        "lifeSignName": "白羊",
+        "lifeZi": "戌",
+        "lifeMode": "asc",
+        "lifeModeName": "占星上升"
+      },
+      "lifeModeName": "占星上升",
+      "anchorLines": [
+        "命度：白羊 0度19分（戌 · 降娄 · 命宫 · 占星上升）",
+        "身度：金牛 20度46分（酉 · 大梁 · 财帛）",
+        "命度宿主：室 6度58分；身度宿主：胃 3度32分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：火\n命宫宫主：火\n命度度主(宿主曜)：火\n身主(身宫宫主)：金\n命宫配干(五虎遁)：甲戌\n生年化曜(A诀)：火\n◆ 难仇恩用（主星五行四役）\n度(火)：难=水孛，仇=金，恩=木炁，用=土计\n宫(火)：难=水孛，仇=金，恩=木炁，用=土计"
+    },
+    {
+      "id": "case-01",
+      "positions": {
+        "Asc": [
+          29.52,
+          32.18
+        ],
+        "LifeMasterDeg74": [
+          23.82,
+          39.42
+        ],
+        "Moon": [
+          62.080000000000005,
+          70.64
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "乙丑",
+      "params": {
+        "date": "1990/07/15",
+        "time": "03:00:00",
+        "guolaoLifeMode": "yumao",
+        "guolaoBodyMode": "taiyin"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 39.42,
+          "degreeText": "9度25分",
+          "sign": "Taurus",
+          "signName": "金牛",
+          "zi": "酉",
+          "area": "大梁",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 70.64,
+          "degreeText": "10度38分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "财帛"
+        },
+        "lifeSignIndex": 1,
+        "lifeSignName": "金牛",
+        "lifeZi": "酉",
+        "lifeMode": "yumao",
+        "lifeModeName": "日出安命"
+      },
+      "lifeModeName": "日出安命",
+      "anchorLines": [
+        "命度：金牛 9度25分（酉 · 大梁 · 命宫 · 日出安命）",
+        "身度：双子 10度38分（申 · 实沉 · 财帛）",
+        "命度宿主：娄 5度34分；身度宿主：毕 2度18分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：金\n命宫宫主：金\n命度度主(宿主曜)：金\n身主(身宫宫主)：水\n命宫配干(五虎遁)：乙酉\n生年化曜(A诀)：月孛\n◆ 难仇恩用（主星五行四役）\n度(金)：难=火罗，仇=木炁，恩=土计，用=水孛\n宫(金)：难=火罗，仇=木炁，恩=土计，用=水孛"
+    },
+    {
+      "id": "case-02",
+      "positions": {
+        "Asc": [
+          58.71,
+          55.75
+        ],
+        "LifeMasterDeg74": [
+          41.53,
+          58.650000000000006
+        ],
+        "Moon": [
+          73.39,
+          83.85
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "丙寅",
+      "params": {
+        "date": "1990/07/15",
+        "time": "06:00:00",
+        "guolaoLifeMode": "cotrans",
+        "guolaoBodyMode": "youjin"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 41.53,
+          "degreeText": "11度31分",
+          "sign": "Taurus",
+          "signName": "金牛",
+          "zi": "酉",
+          "area": "大梁",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 240,
+          "degreeText": "0度0分",
+          "sign": "Sagittarius",
+          "signName": "射手",
+          "zi": "寅",
+          "area": "析木",
+          "moiraHouse": "疾厄"
+        },
+        "lifeSignIndex": 1,
+        "lifeSignName": "金牛",
+        "lifeZi": "酉",
+        "lifeMode": "cotrans",
+        "lifeModeName": "赤黄转换"
+      },
+      "lifeModeName": "赤黄转换",
+      "anchorLines": [
+        "命度：金牛 11度31分（酉 · 大梁 · 命宫 · 赤黄转换）",
+        "身度：射手 0度0分（寅 · 析木 · 疾厄）",
+        "命度宿主：娄 7度41分；身度宿主：氐 15度1分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：金\n命宫宫主：金\n命度度主(宿主曜)：金\n身主(身宫宫主)：木\n命宫配干(五虎遁)：丁酉\n生年化曜(A诀)：木\n◆ 难仇恩用（主星五行四役）\n度(金)：难=火罗，仇=木炁，恩=土计，用=水孛\n宫(金)：难=火罗，仇=木炁，恩=土计，用=水孛"
+    },
+    {
+      "id": "case-03",
+      "positions": {
+        "Asc": [
+          87.9,
+          79.32000000000001
+        ],
+        "LifeMasterDeg74": [
+          59.24,
+          77.88
+        ],
+        "Moon": [
+          84.7,
+          97.06
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "丁卯",
+      "params": {
+        "date": "1990/07/15",
+        "time": "09:00:00",
+        "guolaoLifeMode": "gumao",
+        "guolaoBodyMode": "youjin"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 77.88,
+          "degreeText": "17度52分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 210,
+          "degreeText": "0度0分",
+          "sign": "Scorpio",
+          "signName": "天蝎",
+          "zi": "卯",
+          "area": "大火",
+          "moiraHouse": "奴仆"
+        },
+        "lifeSignIndex": 2,
+        "lifeSignName": "双子",
+        "lifeZi": "申",
+        "lifeMode": "gumao",
+        "lifeModeName": "遇卯安命(古法)"
+      },
+      "lifeModeName": "遇卯安命(古法)",
+      "anchorLines": [
+        "命度：双子 17度52分（申 · 实沉 · 命宫 · 遇卯安命(古法)）",
+        "身度：天蝎 0度0分（卯 · 大火 · 奴仆）",
+        "命度宿主：毕 9度32分；身度宿主：角 6度17分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：水\n命宫宫主：水\n命度度主(宿主曜)：月\n身主(身宫宫主)：火\n命宫配干(五虎遁)：戊申\n生年化曜(A诀)：金\n◆ 难仇恩用（主星五行四役）\n度(月)：难=土计，仇=火罗，恩=金水，用=木炁\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-04",
+      "positions": {
+        "Asc": [
+          117.09,
+          102.89
+        ],
+        "LifeMasterDeg74": [
+          76.95,
+          97.11
+        ],
+        "Moon": [
+          96.01,
+          110.27000000000001
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "戊辰",
+      "params": {
+        "date": "1990/07/15",
+        "time": "12:00:00",
+        "guolaoLifeMode": "子",
+        "guolaoBodyMode": "子"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 76.95,
+          "degreeText": "16度57分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 300,
+          "degreeText": "0度0分",
+          "sign": "Aquarius",
+          "signName": "水瓶",
+          "zi": "子",
+          "area": "玄枵",
+          "moiraHouse": "迁移"
+        },
+        "lifeSignIndex": 2,
+        "lifeSignName": "双子",
+        "lifeZi": "申",
+        "lifeMode": "子",
+        "lifeModeName": "自定命宫·子"
+      },
+      "lifeModeName": "自定命宫·子",
+      "anchorLines": [
+        "命度：双子 16度57分（申 · 实沉 · 命宫 · 自定命宫·子）",
+        "身度：水瓶 0度0分（子 · 玄枵 · 迁移）",
+        "命度宿主：毕 8度37分；身度宿主：斗 19度53分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：月\n命宫宫主：水\n命度度主(宿主曜)：月\n身主(身宫宫主)：土\n命宫配干(五虎遁)：庚申\n生年化曜(A诀)：土\n◆ 难仇恩用（主星五行四役）\n度(月)：难=土计，仇=火罗，恩=金水，用=木炁\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-05",
+      "positions": {
+        "Asc": [
+          146.28000000000003,
+          126.46
+        ],
+        "LifeMasterDeg74": [
+          94.66000000000001,
+          116.34
+        ],
+        "Moon": [
+          107.32000000000001,
+          123.48000000000002
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "己巳",
+      "params": {
+        "date": "1990/07/15",
+        "time": "15:00:00",
+        "guolaoLifeMode": "丑",
+        "guolaoBodyMode": "子"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 116.34,
+          "degreeText": "26度20分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 300,
+          "degreeText": "0度0分",
+          "sign": "Aquarius",
+          "signName": "水瓶",
+          "zi": "子",
+          "area": "玄枵",
+          "moiraHouse": "疾厄"
+        },
+        "lifeSignIndex": 3,
+        "lifeSignName": "巨蟹",
+        "lifeZi": "未",
+        "lifeMode": "丑",
+        "lifeModeName": "自定命宫·丑"
+      },
+      "lifeModeName": "自定命宫·丑",
+      "anchorLines": [
+        "命度：巨蟹 26度20分（未 · 鹑首 · 命宫 · 自定命宫·丑）",
+        "身度：水瓶 0度0分（子 · 玄枵 · 疾厄）",
+        "命度宿主：井 21度10分；身度宿主：斗 19度53分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：木\n命宫宫主：月\n命度度主(宿主曜)：木\n身主(身宫宫主)：土\n命宫配干(五虎遁)：辛未\n生年化曜(A诀)：太阴\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(月)：难=土计，仇=火罗，恩=金水，用=木炁"
+    },
+    {
+      "id": "case-06",
+      "positions": {
+        "Asc": [
+          175.47000000000003,
+          150.03000000000003
+        ],
+        "LifeMasterDeg74": [
+          112.37,
+          135.57
+        ],
+        "Moon": [
+          118.63,
+          136.69
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "庚午",
+      "params": {
+        "date": "1990/07/15",
+        "time": "18:00:00",
+        "guolaoLifeMode": "寅",
+        "guolaoBodyMode": "丑"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 112.37,
+          "degreeText": "22度22分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 270,
+          "degreeText": "0度0分",
+          "sign": "Capricorn",
+          "signName": "摩羯",
+          "zi": "丑",
+          "area": "星纪",
+          "moiraHouse": "夫妻"
+        },
+        "lifeSignIndex": 3,
+        "lifeSignName": "巨蟹",
+        "lifeZi": "未",
+        "lifeMode": "寅",
+        "lifeModeName": "自定命宫·寅"
+      },
+      "lifeModeName": "自定命宫·寅",
+      "anchorLines": [
+        "命度：巨蟹 22度22分（未 · 鹑首 · 命宫 · 自定命宫·寅）",
+        "身度：摩羯 0度0分（丑 · 星纪 · 夫妻）",
+        "命度宿主：井 17度12分；身度宿主：尾 13度58分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：月\n命宫宫主：月\n命度度主(宿主曜)：木\n身主(身宫宫主)：土\n命宫配干(五虎遁)：癸未\n生年化曜(A诀)：水\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(月)：难=土计，仇=火罗，恩=金水，用=木炁"
+    },
+    {
+      "id": "case-07",
+      "positions": {
+        "Asc": [
+          204.66000000000003,
+          173.60000000000002
+        ],
+        "LifeMasterDeg74": [
+          130.08,
+          154.8
+        ],
+        "Moon": [
+          129.94,
+          149.9
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "辛未",
+      "params": {
+        "date": "1990/07/15",
+        "time": "21:00:00",
+        "guolaoLifeMode": "卯",
+        "guolaoBodyMode": "丑"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 154.8,
+          "degreeText": "4度48分",
+          "sign": "Virgo",
+          "signName": "处女",
+          "zi": "巳",
+          "area": "鹑尾",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 270,
+          "degreeText": "0度0分",
+          "sign": "Capricorn",
+          "signName": "摩羯",
+          "zi": "丑",
+          "area": "星纪",
+          "moiraHouse": "男女"
+        },
+        "lifeSignIndex": 5,
+        "lifeSignName": "处女",
+        "lifeZi": "巳",
+        "lifeMode": "卯",
+        "lifeModeName": "自定命宫·卯"
+      },
+      "lifeModeName": "自定命宫·卯",
+      "anchorLines": [
+        "命度：处女 4度48分（巳 · 鹑尾 · 命宫 · 自定命宫·卯）",
+        "身度：摩羯 0度0分（丑 · 星纪 · 男女）",
+        "命度宿主：张 1度16分；身度宿主：尾 13度58分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：月\n命宫宫主：水\n命度度主(宿主曜)：月\n身主(身宫宫主)：土\n命宫配干(五虎遁)：癸巳\n生年化曜(A诀)：紫炁\n◆ 难仇恩用（主星五行四役）\n度(月)：难=土计，仇=火罗，恩=金水，用=木炁\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-08",
+      "positions": {
+        "Asc": [
+          233.85000000000002,
+          197.17000000000002
+        ],
+        "LifeMasterDeg74": [
+          147.79000000000002,
+          174.03
+        ],
+        "Moon": [
+          141.25,
+          163.11
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "壬申",
+      "params": {
+        "date": "1990/07/15",
+        "time": "00:00:00",
+        "guolaoLifeMode": "辰",
+        "guolaoBodyMode": "寅"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 147.79,
+          "degreeText": "27度47分",
+          "sign": "Leo",
+          "signName": "狮子",
+          "zi": "午",
+          "area": "鹑火",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 240,
+          "degreeText": "0度0分",
+          "sign": "Sagittarius",
+          "signName": "射手",
+          "zi": "寅",
+          "area": "析木",
+          "moiraHouse": "男女"
+        },
+        "lifeSignIndex": 4,
+        "lifeSignName": "狮子",
+        "lifeZi": "午",
+        "lifeMode": "辰",
+        "lifeModeName": "自定命宫·辰"
+      },
+      "lifeModeName": "自定命宫·辰",
+      "anchorLines": [
+        "命度：狮子 27度47分（午 · 鹑火 · 命宫 · 自定命宫·辰）",
+        "身度：射手 0度0分（寅 · 析木 · 男女）",
+        "命度宿主：星 1度25分；身度宿主：氐 15度1分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：日\n命宫宫主：日\n命度度主(宿主曜)：日\n身主(身宫宫主)：木\n命宫配干(五虎遁)：丙午\n生年化曜(A诀)：计都\n◆ 难仇恩用（主星五行四役）\n度(日)：难=木炁，仇=土计，恩=金水，用=火罗\n宫(日)：难=木炁，仇=土计，恩=金水，用=火罗"
+    },
+    {
+      "id": "case-09",
+      "positions": {
+        "Asc": [
+          263.04,
+          220.74
+        ],
+        "LifeMasterDeg74": [
+          165.50000000000003,
+          193.26
+        ],
+        "Moon": [
+          152.56,
+          176.32000000000002
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "癸酉",
+      "params": {
+        "date": "1990/07/15",
+        "time": "03:00:00",
+        "guolaoLifeMode": "巳",
+        "guolaoBodyMode": "寅"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 193.26,
+          "degreeText": "13度15分",
+          "sign": "Libra",
+          "signName": "天秤",
+          "zi": "辰",
+          "area": "寿星",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 240,
+          "degreeText": "0度0分",
+          "sign": "Sagittarius",
+          "signName": "射手",
+          "zi": "寅",
+          "area": "析木",
+          "moiraHouse": "兄弟"
+        },
+        "lifeSignIndex": 6,
+        "lifeSignName": "天秤",
+        "lifeZi": "辰",
+        "lifeMode": "巳",
+        "lifeModeName": "自定命宫·巳"
+      },
+      "lifeModeName": "自定命宫·巳",
+      "anchorLines": [
+        "命度：天秤 13度15分（辰 · 寿星 · 命宫 · 自定命宫·巳）",
+        "身度：射手 0度0分（寅 · 析木 · 兄弟）",
+        "命度宿主：轸 2度39分；身度宿主：氐 15度1分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：金\n命宫宫主：金\n命度度主(宿主曜)：水\n身主(身宫宫主)：木\n命宫配干(五虎遁)：丙辰\n生年化曜(A诀)：罗睺\n◆ 难仇恩用（主星五行四役）\n度(水)：难=土计，仇=火罗，恩=金，用=木炁\n宫(金)：难=火罗，仇=木炁，恩=土计，用=水孛"
+    },
+    {
+      "id": "case-10",
+      "positions": {
+        "Asc": [
+          292.23,
+          244.31
+        ],
+        "LifeMasterDeg74": [
+          183.21000000000004,
+          212.49
+        ],
+        "Moon": [
+          163.87,
+          189.53000000000003
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "甲戌",
+      "params": {
+        "date": "1990/07/15",
+        "time": "06:00:00",
+        "guolaoLifeMode": "午",
+        "guolaoBodyMode": "卯"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 183.21,
+          "degreeText": "3度12分",
+          "sign": "Libra",
+          "signName": "天秤",
+          "zi": "辰",
+          "area": "寿星",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 210,
+          "degreeText": "0度0分",
+          "sign": "Scorpio",
+          "signName": "天蝎",
+          "zi": "卯",
+          "area": "大火",
+          "moiraHouse": "财帛"
+        },
+        "lifeSignIndex": 6,
+        "lifeSignName": "天秤",
+        "lifeZi": "辰",
+        "lifeMode": "午",
+        "lifeModeName": "自定命宫·午"
+      },
+      "lifeModeName": "自定命宫·午",
+      "anchorLines": [
+        "命度：天秤 3度12分（辰 · 寿星 · 命宫 · 自定命宫·午）",
+        "身度：天蝎 0度0分（卯 · 大火 · 财帛）",
+        "命度宿主：翼 9度27分；身度宿主：角 6度17分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：火\n命宫宫主：金\n命度度主(宿主曜)：火\n身主(身宫宫主)：火\n命宫配干(五虎遁)：戊辰\n生年化曜(A诀)：火\n◆ 难仇恩用（主星五行四役）\n度(火)：难=水孛，仇=金，恩=木炁，用=土计\n宫(金)：难=火罗，仇=木炁，恩=土计，用=水孛"
+    },
+    {
+      "id": "case-11",
+      "positions": {
+        "Asc": [
+          321.42,
+          267.88
+        ],
+        "LifeMasterDeg74": [
+          200.92000000000002,
+          231.72
+        ],
+        "Moon": [
+          175.18,
+          202.74
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "乙亥",
+      "params": {
+        "date": "1990/07/15",
+        "time": "09:00:00",
+        "guolaoLifeMode": "未",
+        "guolaoBodyMode": "卯"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 231.72,
+          "degreeText": "21度43分",
+          "sign": "Scorpio",
+          "signName": "天蝎",
+          "zi": "卯",
+          "area": "大火",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 210,
+          "degreeText": "0度0分",
+          "sign": "Scorpio",
+          "signName": "天蝎",
+          "zi": "卯",
+          "area": "大火",
+          "moiraHouse": "命宫"
+        },
+        "lifeSignIndex": 7,
+        "lifeSignName": "天蝎",
+        "lifeZi": "卯",
+        "lifeMode": "未",
+        "lifeModeName": "自定命宫·未"
+      },
+      "lifeModeName": "自定命宫·未",
+      "anchorLines": [
+        "命度：天蝎 21度43分（卯 · 大火 · 命宫 · 自定命宫·未）",
+        "身度：天蝎 0度0分（卯 · 大火 · 命宫）",
+        "命度宿主：氐 6度44分；身度宿主：角 6度17分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：土\n命宫宫主：火\n命度度主(宿主曜)：土\n身主(身宫宫主)：火\n命宫配干(五虎遁)：己卯\n生年化曜(A诀)：月孛\n◆ 难仇恩用（主星五行四役）\n度(土)：难=木炁，仇=水孛，恩=火罗，用=金\n宫(火)：难=水孛，仇=金，恩=木炁，用=土计"
+    },
+    {
+      "id": "case-12",
+      "positions": {
+        "Asc": [
+          350.61,
+          291.45000000000005
+        ],
+        "LifeMasterDeg74": [
+          218.63000000000002,
+          250.95
+        ],
+        "Moon": [
+          186.49,
+          215.95000000000002
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "丙子",
+      "params": {
+        "date": "1990/07/15",
+        "time": "12:00:00",
+        "guolaoLifeMode": "申",
+        "guolaoBodyMode": "辰"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 218.63,
+          "degreeText": "8度37分",
+          "sign": "Scorpio",
+          "signName": "天蝎",
+          "zi": "卯",
+          "area": "大火",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 180,
+          "degreeText": "0度0分",
+          "sign": "Libra",
+          "signName": "天秤",
+          "zi": "辰",
+          "area": "寿星",
+          "moiraHouse": "相貌"
+        },
+        "lifeSignIndex": 7,
+        "lifeSignName": "天蝎",
+        "lifeZi": "卯",
+        "lifeMode": "申",
+        "lifeModeName": "自定命宫·申"
+      },
+      "lifeModeName": "自定命宫·申",
+      "anchorLines": [
+        "命度：天蝎 8度37分（卯 · 大火 · 命宫 · 自定命宫·申）",
+        "身度：天秤 0度0分（辰 · 寿星 · 相貌）",
+        "命度宿主：亢 4度12分；身度宿主：翼 6度14分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：火\n命宫宫主：火\n命度度主(宿主曜)：金\n身主(身宫宫主)：金\n命宫配干(五虎遁)：辛卯\n生年化曜(A诀)：木\n◆ 难仇恩用（主星五行四役）\n度(金)：难=火罗，仇=木炁，恩=土计，用=水孛\n宫(火)：难=水孛，仇=金，恩=木炁，用=土计"
+    },
+    {
+      "id": "case-13",
+      "positions": {
+        "Asc": [
+          19.80000000000001,
+          315.02000000000004
+        ],
+        "LifeMasterDeg74": [
+          236.34000000000003,
+          270.18
+        ],
+        "Moon": [
+          197.8,
+          229.16000000000003
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "丁丑",
+      "params": {
+        "date": "1990/07/15",
+        "time": "15:00:00",
+        "guolaoLifeMode": "酉",
+        "guolaoBodyMode": "辰"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 270.18,
+          "degreeText": "0度10分",
+          "sign": "Capricorn",
+          "signName": "摩羯",
+          "zi": "丑",
+          "area": "星纪",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 180,
+          "degreeText": "0度0分",
+          "sign": "Libra",
+          "signName": "天秤",
+          "zi": "辰",
+          "area": "寿星",
+          "moiraHouse": "官禄"
+        },
+        "lifeSignIndex": 9,
+        "lifeSignName": "摩羯",
+        "lifeZi": "丑",
+        "lifeMode": "酉",
+        "lifeModeName": "自定命宫·酉"
+      },
+      "lifeModeName": "自定命宫·酉",
+      "anchorLines": [
+        "命度：摩羯 0度10分（丑 · 星纪 · 命宫 · 自定命宫·酉）",
+        "身度：天秤 0度0分（辰 · 寿星 · 官禄）",
+        "命度宿主：尾 14度9分；身度宿主：翼 6度14分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：火\n命宫宫主：土\n命度度主(宿主曜)：火\n身主(身宫宫主)：金\n命宫配干(五虎遁)：癸丑\n生年化曜(A诀)：金\n◆ 难仇恩用（主星五行四役）\n度(火)：难=水孛，仇=金，恩=木炁，用=土计\n宫(土)：难=木炁，仇=水孛，恩=火罗，用=金"
+    },
+    {
+      "id": "case-14",
+      "positions": {
+        "Asc": [
+          48.99000000000001,
+          338.59000000000003
+        ],
+        "LifeMasterDeg74": [
+          254.05,
+          289.41
+        ],
+        "Moon": [
+          209.11,
+          242.37
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "戊寅",
+      "params": {
+        "date": "1990/07/15",
+        "time": "18:00:00",
+        "guolaoLifeMode": "戌",
+        "guolaoBodyMode": "巳"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 254.05,
+          "degreeText": "14度3分",
+          "sign": "Sagittarius",
+          "signName": "射手",
+          "zi": "寅",
+          "area": "析木",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 150,
+          "degreeText": "0度0分",
+          "sign": "Virgo",
+          "signName": "处女",
+          "zi": "巳",
+          "area": "鹑尾",
+          "moiraHouse": "官禄"
+        },
+        "lifeSignIndex": 8,
+        "lifeSignName": "射手",
+        "lifeZi": "寅",
+        "lifeMode": "戌",
+        "lifeModeName": "自定命宫·戌"
+      },
+      "lifeModeName": "自定命宫·戌",
+      "anchorLines": [
+        "命度：射手 14度3分（寅 · 析木 · 命宫 · 自定命宫·戌）",
+        "身度：处女 0度0分（巳 · 鹑尾 · 官禄）",
+        "命度宿主：心 6度22分；身度宿主：星 3度37分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：月\n命宫宫主：木\n命度度主(宿主曜)：月\n身主(身宫宫主)：水\n命宫配干(五虎遁)：甲寅\n生年化曜(A诀)：土\n◆ 难仇恩用（主星五行四役）\n度(月)：难=土计，仇=火罗，恩=金水，用=木炁\n宫(木)：难=金，仇=土计，恩=水孛，用=火罗"
+    },
+    {
+      "id": "case-15",
+      "positions": {
+        "Asc": [
+          78.18,
+          2.160000000000025
+        ],
+        "LifeMasterDeg74": [
+          271.76000000000005,
+          308.64
+        ],
+        "Moon": [
+          220.42000000000002,
+          255.58
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "己卯",
+      "params": {
+        "date": "1990/07/15",
+        "time": "21:00:00",
+        "guolaoLifeMode": "亥",
+        "guolaoBodyMode": "巳"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 308.64,
+          "degreeText": "8度38分",
+          "sign": "Aquarius",
+          "signName": "水瓶",
+          "zi": "子",
+          "area": "玄枵",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 150,
+          "degreeText": "0度0分",
+          "sign": "Virgo",
+          "signName": "处女",
+          "zi": "巳",
+          "area": "鹑尾",
+          "moiraHouse": "疾厄"
+        },
+        "lifeSignIndex": 10,
+        "lifeSignName": "水瓶",
+        "lifeZi": "子",
+        "lifeMode": "亥",
+        "lifeModeName": "自定命宫·亥"
+      },
+      "lifeModeName": "自定命宫·亥",
+      "anchorLines": [
+        "命度：水瓶 8度38分（子 · 玄枵 · 命宫 · 自定命宫·亥）",
+        "身度：处女 0度0分（巳 · 鹑尾 · 疾厄）",
+        "命度宿主：牛 4度43分；身度宿主：星 3度37分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：土\n命宫宫主：土\n命度度主(宿主曜)：金\n身主(身宫宫主)：水\n命宫配干(五虎遁)：丙子\n生年化曜(A诀)：太阴\n◆ 难仇恩用（主星五行四役）\n度(金)：难=火罗，仇=木炁，恩=土计，用=水孛\n宫(土)：难=木炁，仇=水孛，恩=火罗，用=金"
+    },
+    {
+      "id": "case-16",
+      "positions": {
+        "Asc": [
+          107.37,
+          25.730000000000018
+        ],
+        "LifeMasterDeg74": [
+          289.47,
+          327.87
+        ],
+        "Moon": [
+          231.73000000000002,
+          268.79
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "庚辰",
+      "params": {
+        "date": "1990/07/15",
+        "time": "00:00:00",
+        "guolaoLifeMode": "asc",
+        "guolaoBodyMode": "午"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "Asc",
+          "longitude": 107.37,
+          "degreeText": "17度22分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 120,
+          "degreeText": "0度0分",
+          "sign": "Leo",
+          "signName": "狮子",
+          "zi": "午",
+          "area": "鹑火",
+          "moiraHouse": "财帛"
+        },
+        "lifeSignIndex": 3,
+        "lifeSignName": "巨蟹",
+        "lifeZi": "未",
+        "lifeMode": "asc",
+        "lifeModeName": "占星上升"
+      },
+      "lifeModeName": "占星上升",
+      "anchorLines": [
+        "命度：巨蟹 17度22分（未 · 鹑首 · 命宫 · 占星上升）",
+        "身度：狮子 0度0分（午 · 鹑火 · 财帛）",
+        "命度宿主：井 12度12分；身度宿主：井 24度49分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：木\n命宫宫主：月\n命度度主(宿主曜)：木\n身主(身宫宫主)：日\n命宫配干(五虎遁)：癸未\n生年化曜(A诀)：水\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(月)：难=土计，仇=火罗，恩=金水，用=木炁"
+    },
+    {
+      "id": "case-17",
+      "positions": {
+        "Asc": [
+          136.56,
+          49.30000000000001
+        ],
+        "LifeMasterDeg74": [
+          307.18,
+          347.1
+        ],
+        "Moon": [
+          243.04000000000002,
+          282
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "辛巳",
+      "params": {
+        "date": "1990/07/15",
+        "time": "03:00:00",
+        "guolaoLifeMode": "yumao",
+        "guolaoBodyMode": "午"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 347.1,
+          "degreeText": "17度6分",
+          "sign": "Pisces",
+          "signName": "双鱼",
+          "zi": "亥",
+          "area": "娵訾",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 120,
+          "degreeText": "0度0分",
+          "sign": "Leo",
+          "signName": "狮子",
+          "zi": "午",
+          "area": "鹑火",
+          "moiraHouse": "奴仆"
+        },
+        "lifeSignIndex": 11,
+        "lifeSignName": "双鱼",
+        "lifeZi": "亥",
+        "lifeMode": "yumao",
+        "lifeModeName": "日出安命"
+      },
+      "lifeModeName": "日出安命",
+      "anchorLines": [
+        "命度：双鱼 17度6分（亥 · 娵訾 · 命宫 · 日出安命）",
+        "身度：狮子 0度0分（午 · 鹑火 · 奴仆）",
+        "命度宿主：危 13度52分；身度宿主：井 24度49分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：月\n命宫宫主：木\n命度度主(宿主曜)：月\n身主(身宫宫主)：日\n命宫配干(五虎遁)：己亥\n生年化曜(A诀)：紫炁\n◆ 难仇恩用（主星五行四役）\n度(月)：难=土计，仇=火罗，恩=金水，用=木炁\n宫(木)：难=金，仇=土计，恩=水孛，用=火罗"
+    },
+    {
+      "id": "case-18",
+      "positions": {
+        "Asc": [
+          165.7500000000001,
+          72.87
+        ],
+        "LifeMasterDeg74": [
+          324.89000000000004,
+          6.329999999999984
+        ],
+        "Moon": [
+          254.35000000000002,
+          295.21000000000004
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "壬午",
+      "params": {
+        "date": "1990/07/15",
+        "time": "06:00:00",
+        "guolaoLifeMode": "cotrans",
+        "guolaoBodyMode": "未"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 324.89,
+          "degreeText": "24度53分",
+          "sign": "Aquarius",
+          "signName": "水瓶",
+          "zi": "子",
+          "area": "玄枵",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 90,
+          "degreeText": "0度0分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "奴仆"
+        },
+        "lifeSignIndex": 10,
+        "lifeSignName": "水瓶",
+        "lifeZi": "子",
+        "lifeMode": "cotrans",
+        "lifeModeName": "赤黄转换"
+      },
+      "lifeModeName": "赤黄转换",
+      "anchorLines": [
+        "命度：水瓶 24度53分（子 · 玄枵 · 命宫 · 赤黄转换）",
+        "身度：巨蟹 0度0分（未 · 鹑首 · 奴仆）",
+        "命度宿主：虚 1度35分；身度宿主：参 5度27分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：土\n命宫宫主：土\n命度度主(宿主曜)：日\n身主(身宫宫主)：月\n命宫配干(五虎遁)：壬子\n生年化曜(A诀)：计都\n◆ 难仇恩用（主星五行四役）\n度(日)：难=木炁，仇=土计，恩=金水，用=火罗\n宫(土)：难=木炁，仇=水孛，恩=火罗，用=金"
+    },
+    {
+      "id": "case-19",
+      "positions": {
+        "Asc": [
+          194.94000000000005,
+          96.44
+        ],
+        "LifeMasterDeg74": [
+          342.6,
+          25.560000000000002
+        ],
+        "Moon": [
+          265.66,
+          308.42
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "癸未",
+      "params": {
+        "date": "1990/07/15",
+        "time": "09:00:00",
+        "guolaoLifeMode": "gumao",
+        "guolaoBodyMode": "未"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 25.56,
+          "degreeText": "25度33分",
+          "sign": "Aries",
+          "signName": "白羊",
+          "zi": "戌",
+          "area": "降娄",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 90,
+          "degreeText": "0度0分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "田宅"
+        },
+        "lifeSignIndex": 0,
+        "lifeSignName": "白羊",
+        "lifeZi": "戌",
+        "lifeMode": "gumao",
+        "lifeModeName": "遇卯安命(古法)"
+      },
+      "lifeModeName": "遇卯安命(古法)",
+      "anchorLines": [
+        "命度：白羊 25度33分（戌 · 降娄 · 命宫 · 遇卯安命(古法)）",
+        "身度：巨蟹 0度0分（未 · 鹑首 · 田宅）",
+        "命度宿主：奎 3度0分；身度宿主：参 5度27分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：木\n命宫宫主：火\n命度度主(宿主曜)：木\n身主(身宫宫主)：月\n命宫配干(五虎遁)：壬戌\n生年化曜(A诀)：罗睺\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(火)：难=水孛，仇=金，恩=木炁，用=土计"
+    },
+    {
+      "id": "case-20",
+      "positions": {
+        "Asc": [
+          224.1300000000001,
+          120.00999999999999
+        ],
+        "LifeMasterDeg74": [
+          0.3100000000000591,
+          44.79000000000002
+        ],
+        "Moon": [
+          276.97,
+          321.63000000000005
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "甲申",
+      "params": {
+        "date": "1990/07/15",
+        "time": "12:00:00",
+        "guolaoLifeMode": "子",
+        "guolaoBodyMode": "申"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 0.31,
+          "degreeText": "0度18分",
+          "sign": "Aries",
+          "signName": "白羊",
+          "zi": "戌",
+          "area": "降娄",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 60,
+          "degreeText": "0度0分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "兄弟"
+        },
+        "lifeSignIndex": 0,
+        "lifeSignName": "白羊",
+        "lifeZi": "戌",
+        "lifeMode": "子",
+        "lifeModeName": "自定命宫·子"
+      },
+      "lifeModeName": "自定命宫·子",
+      "anchorLines": [
+        "命度：白羊 0度18分（戌 · 降娄 · 命宫 · 自定命宫·子）",
+        "身度：双子 0度0分（申 · 实沉 · 兄弟）",
+        "命度宿主：室 6度57分；身度宿主：昴 0度41分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：火\n命宫宫主：火\n命度度主(宿主曜)：火\n身主(身宫宫主)：水\n命宫配干(五虎遁)：甲戌\n生年化曜(A诀)：火\n◆ 难仇恩用（主星五行四役）\n度(火)：难=水孛，仇=金，恩=木炁，用=土计\n宫(火)：难=水孛，仇=金，恩=木炁，用=土计"
+    },
+    {
+      "id": "case-21",
+      "positions": {
+        "Asc": [
+          253.32000000000005,
+          143.58000000000004
+        ],
+        "LifeMasterDeg74": [
+          18.02000000000004,
+          64.01999999999998
+        ],
+        "Moon": [
+          288.28000000000003,
+          334.84000000000003
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "乙酉",
+      "params": {
+        "date": "1990/07/15",
+        "time": "15:00:00",
+        "guolaoLifeMode": "丑",
+        "guolaoBodyMode": "申"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 64.02,
+          "degreeText": "4度1分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 60,
+          "degreeText": "0度0分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "命宫"
+        },
+        "lifeSignIndex": 2,
+        "lifeSignName": "双子",
+        "lifeZi": "申",
+        "lifeMode": "丑",
+        "lifeModeName": "自定命宫·丑"
+      },
+      "lifeModeName": "自定命宫·丑",
+      "anchorLines": [
+        "命度：双子 4度1分（申 · 实沉 · 命宫 · 自定命宫·丑）",
+        "身度：双子 0度0分（申 · 实沉 · 命宫）",
+        "命度宿主：昴 4度43分；身度宿主：昴 0度41分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：水\n命宫宫主：水\n命度度主(宿主曜)：日\n身主(身宫宫主)：水\n命宫配干(五虎遁)：甲申\n生年化曜(A诀)：月孛\n◆ 难仇恩用（主星五行四役）\n度(日)：难=木炁，仇=土计，恩=金水，用=火罗\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-22",
+      "positions": {
+        "Asc": [
+          282.5100000000001,
+          167.14999999999998
+        ],
+        "LifeMasterDeg74": [
+          35.73000000000002,
+          83.25
+        ],
+        "Moon": [
+          299.59000000000003,
+          348.05
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "丙戌",
+      "params": {
+        "date": "1990/07/15",
+        "time": "18:00:00",
+        "guolaoLifeMode": "寅",
+        "guolaoBodyMode": "酉"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 35.73,
+          "degreeText": "5度43分",
+          "sign": "Taurus",
+          "signName": "金牛",
+          "zi": "酉",
+          "area": "大梁",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 30,
+          "degreeText": "0度0分",
+          "sign": "Taurus",
+          "signName": "金牛",
+          "zi": "酉",
+          "area": "大梁",
+          "moiraHouse": "命宫"
+        },
+        "lifeSignIndex": 1,
+        "lifeSignName": "金牛",
+        "lifeZi": "酉",
+        "lifeMode": "寅",
+        "lifeModeName": "自定命宫·寅"
+      },
+      "lifeModeName": "自定命宫·寅",
+      "anchorLines": [
+        "命度：金牛 5度43分（酉 · 大梁 · 命宫 · 自定命宫·寅）",
+        "身度：金牛 0度0分（酉 · 大梁 · 命宫）",
+        "命度宿主：娄 1度53分；身度宿主：奎 7度27分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：金\n命宫宫主：金\n命度度主(宿主曜)：金\n身主(身宫宫主)：金\n命宫配干(五虎遁)：丁酉\n生年化曜(A诀)：木\n◆ 难仇恩用（主星五行四役）\n度(金)：难=火罗，仇=木炁，恩=土计，用=水孛\n宫(金)：难=火罗，仇=木炁，恩=土计，用=水孛"
+    },
+    {
+      "id": "case-23",
+      "positions": {
+        "Asc": [
+          311.70000000000005,
+          190.72000000000003
+        ],
+        "LifeMasterDeg74": [
+          53.440000000000055,
+          102.48000000000002
+        ],
+        "Moon": [
+          310.9,
+          1.2600000000000477
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "丁亥",
+      "params": {
+        "date": "1990/07/15",
+        "time": "21:00:00",
+        "guolaoLifeMode": "卯",
+        "guolaoBodyMode": "酉"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 102.48,
+          "degreeText": "12度28分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 30,
+          "degreeText": "0度0分",
+          "sign": "Taurus",
+          "signName": "金牛",
+          "zi": "酉",
+          "area": "大梁",
+          "moiraHouse": "福德"
+        },
+        "lifeSignIndex": 3,
+        "lifeSignName": "巨蟹",
+        "lifeZi": "未",
+        "lifeMode": "卯",
+        "lifeModeName": "自定命宫·卯"
+      },
+      "lifeModeName": "自定命宫·卯",
+      "anchorLines": [
+        "命度：巨蟹 12度28分（未 · 鹑首 · 命宫 · 自定命宫·卯）",
+        "身度：金牛 0度0分（酉 · 大梁 · 福德）",
+        "命度宿主：井 7度18分；身度宿主：奎 7度27分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：木\n命宫宫主：月\n命度度主(宿主曜)：木\n身主(身宫宫主)：金\n命宫配干(五虎遁)：丁未\n生年化曜(A诀)：金\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(月)：难=土计，仇=火罗，恩=金水，用=木炁"
+    },
+    {
+      "id": "case-24",
+      "positions": {
+        "Asc": [
+          340.8900000000001,
+          214.29000000000008
+        ],
+        "LifeMasterDeg74": [
+          71.15000000000003,
+          121.70999999999998
+        ],
+        "Moon": [
+          322.21,
+          14.470000000000027
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "戊子",
+      "params": {
+        "date": "1990/07/15",
+        "time": "00:00:00",
+        "guolaoLifeMode": "辰",
+        "guolaoBodyMode": "戌"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 71.15,
+          "degreeText": "11度9分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 0,
+          "degreeText": "0度0分",
+          "sign": "Aries",
+          "signName": "白羊",
+          "zi": "戌",
+          "area": "降娄",
+          "moiraHouse": "福德"
+        },
+        "lifeSignIndex": 2,
+        "lifeSignName": "双子",
+        "lifeZi": "申",
+        "lifeMode": "辰",
+        "lifeModeName": "自定命宫·辰"
+      },
+      "lifeModeName": "自定命宫·辰",
+      "anchorLines": [
+        "命度：双子 11度9分（申 · 实沉 · 命宫 · 自定命宫·辰）",
+        "身度：白羊 0度0分（戌 · 降娄 · 福德）",
+        "命度宿主：毕 2度49分；身度宿主：室 6度38分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：水\n命宫宫主：水\n命度度主(宿主曜)：月\n身主(身宫宫主)：火\n命宫配干(五虎遁)：庚申\n生年化曜(A诀)：土\n◆ 难仇恩用（主星五行四役）\n度(月)：难=土计，仇=火罗，恩=金水，用=木炁\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-25",
+      "positions": {
+        "Asc": [
+          10.080000000000041,
+          237.86
+        ],
+        "LifeMasterDeg74": [
+          88.86000000000001,
+          140.94
+        ],
+        "Moon": [
+          333.52,
+          27.680000000000007
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "己丑",
+      "params": {
+        "date": "1990/07/15",
+        "time": "03:00:00",
+        "guolaoLifeMode": "巳",
+        "guolaoBodyMode": "戌"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 140.94,
+          "degreeText": "20度56分",
+          "sign": "Leo",
+          "signName": "狮子",
+          "zi": "午",
+          "area": "鹑火",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 0,
+          "degreeText": "0度0分",
+          "sign": "Aries",
+          "signName": "白羊",
+          "zi": "戌",
+          "area": "降娄",
+          "moiraHouse": "迁移"
+        },
+        "lifeSignIndex": 4,
+        "lifeSignName": "狮子",
+        "lifeZi": "午",
+        "lifeMode": "巳",
+        "lifeModeName": "自定命宫·巳"
+      },
+      "lifeModeName": "自定命宫·巳",
+      "anchorLines": [
+        "命度：狮子 20度56分（午 · 鹑火 · 命宫 · 自定命宫·巳）",
+        "身度：白羊 0度0分（戌 · 降娄 · 迁移）",
+        "命度宿主：柳 10度44分；身度宿主：室 6度38分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：土\n命宫宫主：日\n命度度主(宿主曜)：土\n身主(身宫宫主)：火\n命宫配干(五虎遁)：庚午\n生年化曜(A诀)：太阴\n◆ 难仇恩用（主星五行四役）\n度(土)：难=木炁，仇=水孛，恩=火罗，用=金\n宫(日)：难=木炁，仇=土计，恩=金水，用=火罗"
+    },
+    {
+      "id": "case-26",
+      "positions": {
+        "Asc": [
+          39.270000000000095,
+          261.43000000000006
+        ],
+        "LifeMasterDeg74": [
+          106.57000000000005,
+          160.17000000000007
+        ],
+        "Moon": [
+          344.83,
+          40.89000000000004
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "庚寅",
+      "params": {
+        "date": "1990/07/15",
+        "time": "06:00:00",
+        "guolaoLifeMode": "午",
+        "guolaoBodyMode": "亥"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 106.57,
+          "degreeText": "16度34分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 330,
+          "degreeText": "0度0分",
+          "sign": "Pisces",
+          "signName": "双鱼",
+          "zi": "亥",
+          "area": "娵訾",
+          "moiraHouse": "迁移"
+        },
+        "lifeSignIndex": 3,
+        "lifeSignName": "巨蟹",
+        "lifeZi": "未",
+        "lifeMode": "午",
+        "lifeModeName": "自定命宫·午"
+      },
+      "lifeModeName": "自定命宫·午",
+      "anchorLines": [
+        "命度：巨蟹 16度34分（未 · 鹑首 · 命宫 · 自定命宫·午）",
+        "身度：双鱼 0度0分（亥 · 娵訾 · 迁移）",
+        "命度宿主：井 11度24分；身度宿主：虚 6度42分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：木\n命宫宫主：月\n命度度主(宿主曜)：木\n身主(身宫宫主)：木\n命宫配干(五虎遁)：癸未\n生年化曜(A诀)：水\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(月)：难=土计，仇=火罗，恩=金水，用=木炁"
+    },
+    {
+      "id": "case-27",
+      "positions": {
+        "Asc": [
+          68.46000000000004,
+          285
+        ],
+        "LifeMasterDeg74": [
+          124.28000000000003,
+          179.4000000000001
+        ],
+        "Moon": [
+          356.14,
+          54.10000000000002
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "辛卯",
+      "params": {
+        "date": "1990/07/15",
+        "time": "09:00:00",
+        "guolaoLifeMode": "未",
+        "guolaoBodyMode": "亥"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 179.4,
+          "degreeText": "29度24分",
+          "sign": "Virgo",
+          "signName": "处女",
+          "zi": "巳",
+          "area": "鹑尾",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 330,
+          "degreeText": "0度0分",
+          "sign": "Pisces",
+          "signName": "双鱼",
+          "zi": "亥",
+          "area": "娵訾",
+          "moiraHouse": "夫妻"
+        },
+        "lifeSignIndex": 5,
+        "lifeSignName": "处女",
+        "lifeZi": "巳",
+        "lifeMode": "未",
+        "lifeModeName": "自定命宫·未"
+      },
+      "lifeModeName": "自定命宫·未",
+      "anchorLines": [
+        "命度：处女 29度24分（巳 · 鹑尾 · 命宫 · 自定命宫·未）",
+        "身度：双鱼 0度0分（亥 · 娵訾 · 夫妻）",
+        "命度宿主：翼 5度38分；身度宿主：虚 6度42分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：水\n命宫宫主：水\n命度度主(宿主曜)：火\n身主(身宫宫主)：木\n命宫配干(五虎遁)：癸巳\n生年化曜(A诀)：紫炁\n◆ 难仇恩用（主星五行四役）\n度(火)：难=水孛，仇=金，恩=木炁，用=土计\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-28",
+      "positions": {
+        "Asc": [
+          97.65000000000009,
+          308.57000000000005
+        ],
+        "LifeMasterDeg74": [
+          141.99,
+          198.6300000000001
+        ],
+        "Moon": [
+          7.449999999999989,
+          67.31
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "壬辰",
+      "params": {
+        "date": "1990/07/15",
+        "time": "12:00:00",
+        "guolaoLifeMode": "申",
+        "guolaoBodyMode": "taiyin"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 141.99,
+          "degreeText": "21度59分",
+          "sign": "Leo",
+          "signName": "狮子",
+          "zi": "午",
+          "area": "鹑火",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 7.45,
+          "degreeText": "7度26分",
+          "sign": "Aries",
+          "signName": "白羊",
+          "zi": "戌",
+          "area": "降娄",
+          "moiraHouse": "迁移"
+        },
+        "lifeSignIndex": 4,
+        "lifeSignName": "狮子",
+        "lifeZi": "午",
+        "lifeMode": "申",
+        "lifeModeName": "自定命宫·申"
+      },
+      "lifeModeName": "自定命宫·申",
+      "anchorLines": [
+        "命度：狮子 21度59分（午 · 鹑火 · 命宫 · 自定命宫·申）",
+        "身度：白羊 7度26分（戌 · 降娄 · 迁移）",
+        "命度宿主：柳 11度47分；身度宿主：室 14度5分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：土\n命宫宫主：日\n命度度主(宿主曜)：土\n身主(身宫宫主)：火\n命宫配干(五虎遁)：丙午\n生年化曜(A诀)：计都\n◆ 难仇恩用（主星五行四役）\n度(土)：难=木炁，仇=水孛，恩=火罗，用=金\n宫(日)：难=木炁，仇=土计，恩=金水，用=火罗"
+    },
+    {
+      "id": "case-29",
+      "positions": {
+        "Asc": [
+          126.84000000000003,
+          332.14
+        ],
+        "LifeMasterDeg74": [
+          159.70000000000005,
+          217.86
+        ],
+        "Moon": [
+          18.75999999999999,
+          80.52000000000004
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "癸巳",
+      "params": {
+        "date": "1990/07/15",
+        "time": "15:00:00",
+        "guolaoLifeMode": "酉",
+        "guolaoBodyMode": "taiyin"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 217.86,
+          "degreeText": "7度51分",
+          "sign": "Scorpio",
+          "signName": "天蝎",
+          "zi": "卯",
+          "area": "大火",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 80.52,
+          "degreeText": "20度31分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "疾厄"
+        },
+        "lifeSignIndex": 7,
+        "lifeSignName": "天蝎",
+        "lifeZi": "卯",
+        "lifeMode": "酉",
+        "lifeModeName": "自定命宫·酉"
+      },
+      "lifeModeName": "自定命宫·酉",
+      "anchorLines": [
+        "命度：天蝎 7度51分（卯 · 大火 · 命宫 · 自定命宫·酉）",
+        "身度：双子 20度31分（申 · 实沉 · 疾厄）",
+        "命度宿主：亢 3度26分；身度宿主：毕 12度11分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：金\n命宫宫主：火\n命度度主(宿主曜)：金\n身主(身宫宫主)：水\n命宫配干(五虎遁)：乙卯\n生年化曜(A诀)：罗睺\n◆ 难仇恩用（主星五行四役）\n度(金)：难=火罗，仇=木炁，恩=土计，用=水孛\n宫(火)：难=水孛，仇=金，恩=木炁，用=土计"
+    },
+    {
+      "id": "case-30",
+      "positions": {
+        "Asc": [
+          156.0300000000001,
+          355.71000000000004
+        ],
+        "LifeMasterDeg74": [
+          177.41000000000008,
+          237.09000000000003
+        ],
+        "Moon": [
+          30.069999999999993,
+          93.73000000000002
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "甲午",
+      "params": {
+        "date": "1990/07/15",
+        "time": "18:00:00",
+        "guolaoLifeMode": "戌",
+        "guolaoBodyMode": "youjin"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 177.41,
+          "degreeText": "27度24分",
+          "sign": "Virgo",
+          "signName": "处女",
+          "zi": "巳",
+          "area": "鹑尾",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 30,
+          "degreeText": "0度0分",
+          "sign": "Taurus",
+          "signName": "金牛",
+          "zi": "酉",
+          "area": "大梁",
+          "moiraHouse": "迁移"
+        },
+        "lifeSignIndex": 5,
+        "lifeSignName": "处女",
+        "lifeZi": "巳",
+        "lifeMode": "戌",
+        "lifeModeName": "自定命宫·戌"
+      },
+      "lifeModeName": "自定命宫·戌",
+      "anchorLines": [
+        "命度：处女 27度24分（巳 · 鹑尾 · 命宫 · 自定命宫·戌）",
+        "身度：金牛 0度0分（酉 · 大梁 · 迁移）",
+        "命度宿主：翼 3度39分；身度宿主：奎 7度27分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：水\n命宫宫主：水\n命度度主(宿主曜)：火\n身主(身宫宫主)：金\n命宫配干(五虎遁)：己巳\n生年化曜(A诀)：火\n◆ 难仇恩用（主星五行四役）\n度(火)：难=水孛，仇=金，恩=木炁，用=土计\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-31",
+      "positions": {
+        "Asc": [
+          185.22000000000003,
+          19.279999999999973
+        ],
+        "LifeMasterDeg74": [
+          195.12,
+          256.32000000000005
+        ],
+        "Moon": [
+          41.379999999999995,
+          106.94000000000005
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "乙未",
+      "params": {
+        "date": "1990/07/15",
+        "time": "21:00:00",
+        "guolaoLifeMode": "亥",
+        "guolaoBodyMode": "youjin"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 256.32,
+          "degreeText": "16度19分",
+          "sign": "Sagittarius",
+          "signName": "射手",
+          "zi": "寅",
+          "area": "析木",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 30,
+          "degreeText": "0度0分",
+          "sign": "Taurus",
+          "signName": "金牛",
+          "zi": "酉",
+          "area": "大梁",
+          "moiraHouse": "奴仆"
+        },
+        "lifeSignIndex": 8,
+        "lifeSignName": "射手",
+        "lifeZi": "寅",
+        "lifeMode": "亥",
+        "lifeModeName": "自定命宫·亥"
+      },
+      "lifeModeName": "自定命宫·亥",
+      "anchorLines": [
+        "命度：射手 16度19分（寅 · 析木 · 命宫 · 自定命宫·亥）",
+        "身度：金牛 0度0分（酉 · 大梁 · 奴仆）",
+        "命度宿主：尾 0度18分；身度宿主：奎 7度27分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：火\n命宫宫主：木\n命度度主(宿主曜)：火\n身主(身宫宫主)：金\n命宫配干(五虎遁)：戊寅\n生年化曜(A诀)：月孛\n◆ 难仇恩用（主星五行四役）\n度(火)：难=水孛，仇=金，恩=木炁，用=土计\n宫(木)：难=金，仇=土计，恩=水孛，用=火罗"
+    },
+    {
+      "id": "case-32",
+      "positions": {
+        "Asc": [
+          214.41000000000008,
+          42.85000000000002
+        ],
+        "LifeMasterDeg74": [
+          212.83000000000004,
+          275.55000000000007
+        ],
+        "Moon": [
+          52.69,
+          120.15000000000003
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "丙申",
+      "params": {
+        "date": "1990/07/15",
+        "time": "00:00:00",
+        "guolaoLifeMode": "asc",
+        "guolaoBodyMode": "子"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "Asc",
+          "longitude": 214.41,
+          "degreeText": "4度24分",
+          "sign": "Scorpio",
+          "signName": "天蝎",
+          "zi": "卯",
+          "area": "大火",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 300,
+          "degreeText": "0度0分",
+          "sign": "Aquarius",
+          "signName": "水瓶",
+          "zi": "子",
+          "area": "玄枵",
+          "moiraHouse": "田宅"
+        },
+        "lifeSignIndex": 7,
+        "lifeSignName": "天蝎",
+        "lifeZi": "卯",
+        "lifeMode": "asc",
+        "lifeModeName": "占星上升"
+      },
+      "lifeModeName": "占星上升",
+      "anchorLines": [
+        "命度：天蝎 4度24分（卯 · 大火 · 命宫 · 占星上升）",
+        "身度：水瓶 0度0分（子 · 玄枵 · 田宅）",
+        "命度宿主：角 10度42分；身度宿主：斗 19度53分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：木\n命宫宫主：火\n命度度主(宿主曜)：木\n身主(身宫宫主)：土\n命宫配干(五虎遁)：辛卯\n生年化曜(A诀)：木\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(火)：难=水孛，仇=金，恩=木炁，用=土计"
+    },
+    {
+      "id": "case-33",
+      "positions": {
+        "Asc": [
+          243.60000000000014,
+          66.42000000000007
+        ],
+        "LifeMasterDeg74": [
+          230.54000000000008,
+          294.7800000000001
+        ],
+        "Moon": [
+          64,
+          133.36
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "丁酉",
+      "params": {
+        "date": "1990/07/15",
+        "time": "03:00:00",
+        "guolaoLifeMode": "yumao",
+        "guolaoBodyMode": "子"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 294.78,
+          "degreeText": "24度46分",
+          "sign": "Capricorn",
+          "signName": "摩羯",
+          "zi": "丑",
+          "area": "星纪",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 300,
+          "degreeText": "0度0分",
+          "sign": "Aquarius",
+          "signName": "水瓶",
+          "zi": "子",
+          "area": "玄枵",
+          "moiraHouse": "财帛"
+        },
+        "lifeSignIndex": 9,
+        "lifeSignName": "摩羯",
+        "lifeZi": "丑",
+        "lifeMode": "yumao",
+        "lifeModeName": "日出安命"
+      },
+      "lifeModeName": "日出安命",
+      "anchorLines": [
+        "命度：摩羯 24度46分（丑 · 星纪 · 命宫 · 日出安命）",
+        "身度：水瓶 0度0分（子 · 玄枵 · 财帛）",
+        "命度宿主：斗 14度40分；身度宿主：斗 19度53分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：土\n命宫宫主：土\n命度度主(宿主曜)：木\n身主(身宫宫主)：土\n命宫配干(五虎遁)：癸丑\n生年化曜(A诀)：金\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(土)：难=木炁，仇=水孛，恩=火罗，用=金"
+    },
+    {
+      "id": "case-34",
+      "positions": {
+        "Asc": [
+          272.7900000000001,
+          89.99000000000001
+        ],
+        "LifeMasterDeg74": [
+          248.25,
+          314.0100000000001
+        ],
+        "Moon": [
+          75.31,
+          146.57000000000005
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "戊戌",
+      "params": {
+        "date": "1990/07/15",
+        "time": "06:00:00",
+        "guolaoLifeMode": "cotrans",
+        "guolaoBodyMode": "丑"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 248.25,
+          "degreeText": "8度15分",
+          "sign": "Sagittarius",
+          "signName": "射手",
+          "zi": "寅",
+          "area": "析木",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 270,
+          "degreeText": "0度0分",
+          "sign": "Capricorn",
+          "signName": "摩羯",
+          "zi": "丑",
+          "area": "星纪",
+          "moiraHouse": "财帛"
+        },
+        "lifeSignIndex": 8,
+        "lifeSignName": "射手",
+        "lifeZi": "寅",
+        "lifeMode": "cotrans",
+        "lifeModeName": "赤黄转换"
+      },
+      "lifeModeName": "赤黄转换",
+      "anchorLines": [
+        "命度：射手 8度15分（寅 · 析木 · 命宫 · 赤黄转换）",
+        "身度：摩羯 0度0分（丑 · 星纪 · 财帛）",
+        "命度宿主：心 0度34分；身度宿主：尾 13度58分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：月\n命宫宫主：木\n命度度主(宿主曜)：月\n身主(身宫宫主)：土\n命宫配干(五虎遁)：甲寅\n生年化曜(A诀)：土\n◆ 难仇恩用（主星五行四役）\n度(月)：难=土计，仇=火罗，恩=金水，用=木炁\n宫(木)：难=金，仇=土计，恩=水孛，用=火罗"
+    },
+    {
+      "id": "case-35",
+      "positions": {
+        "Asc": [
+          301.98000000000013,
+          113.56000000000006
+        ],
+        "LifeMasterDeg74": [
+          265.96000000000004,
+          333.2400000000001
+        ],
+        "Moon": [
+          86.62,
+          159.77999999999997
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "己亥",
+      "params": {
+        "date": "1990/07/15",
+        "time": "09:00:00",
+        "guolaoLifeMode": "gumao",
+        "guolaoBodyMode": "丑"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 333.24,
+          "degreeText": "3度14分",
+          "sign": "Pisces",
+          "signName": "双鱼",
+          "zi": "亥",
+          "area": "娵訾",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 270,
+          "degreeText": "0度0分",
+          "sign": "Capricorn",
+          "signName": "摩羯",
+          "zi": "丑",
+          "area": "星纪",
+          "moiraHouse": "福德"
+        },
+        "lifeSignIndex": 11,
+        "lifeSignName": "双鱼",
+        "lifeZi": "亥",
+        "lifeMode": "gumao",
+        "lifeModeName": "遇卯安命(古法)"
+      },
+      "lifeModeName": "遇卯安命(古法)",
+      "anchorLines": [
+        "命度：双鱼 3度14分（亥 · 娵訾 · 命宫 · 遇卯安命(古法)）",
+        "身度：摩羯 0度0分（丑 · 星纪 · 福德）",
+        "命度宿主：危 0度1分；身度宿主：尾 13度58分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：月\n命宫宫主：木\n命度度主(宿主曜)：月\n身主(身宫宫主)：土\n命宫配干(五虎遁)：乙亥\n生年化曜(A诀)：太阴\n◆ 难仇恩用（主星五行四役）\n度(月)：难=土计，仇=火罗，恩=金水，用=木炁\n宫(木)：难=金，仇=土计，恩=水孛，用=火罗"
+    },
+    {
+      "id": "case-36",
+      "positions": {
+        "Asc": [
+          331.1700000000001,
+          137.13
+        ],
+        "LifeMasterDeg74": [
+          283.6700000000001,
+          352.47
+        ],
+        "Moon": [
+          97.93,
+          172.99
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "庚子",
+      "params": {
+        "date": "1990/07/15",
+        "time": "12:00:00",
+        "guolaoLifeMode": "子",
+        "guolaoBodyMode": "寅"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 283.67,
+          "degreeText": "13度40分",
+          "sign": "Capricorn",
+          "signName": "摩羯",
+          "zi": "丑",
+          "area": "星纪",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 240,
+          "degreeText": "0度0分",
+          "sign": "Sagittarius",
+          "signName": "射手",
+          "zi": "寅",
+          "area": "析木",
+          "moiraHouse": "相貌"
+        },
+        "lifeSignIndex": 9,
+        "lifeSignName": "摩羯",
+        "lifeZi": "丑",
+        "lifeMode": "子",
+        "lifeModeName": "自定命宫·子"
+      },
+      "lifeModeName": "自定命宫·子",
+      "anchorLines": [
+        "命度：摩羯 13度40分（丑 · 星纪 · 命宫 · 自定命宫·子）",
+        "身度：射手 0度0分（寅 · 析木 · 相貌）",
+        "命度宿主：斗 3度33分；身度宿主：氐 15度1分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：土\n命宫宫主：土\n命度度主(宿主曜)：木\n身主(身宫宫主)：木\n命宫配干(五虎遁)：己丑\n生年化曜(A诀)：水\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(土)：难=木炁，仇=水孛，恩=火罗，用=金"
+    },
+    {
+      "id": "case-37",
+      "positions": {
+        "Asc": [
+          0.35999999999989996,
+          160.70000000000005
+        ],
+        "LifeMasterDeg74": [
+          301.38,
+          11.700000000000045
+        ],
+        "Moon": [
+          109.24000000000001,
+          186.20000000000005
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "辛丑",
+      "params": {
+        "date": "1990/07/15",
+        "time": "15:00:00",
+        "guolaoLifeMode": "丑",
+        "guolaoBodyMode": "寅"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 11.7,
+          "degreeText": "11度42分",
+          "sign": "Aries",
+          "signName": "白羊",
+          "zi": "戌",
+          "area": "降娄",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 240,
+          "degreeText": "0度0分",
+          "sign": "Sagittarius",
+          "signName": "射手",
+          "zi": "寅",
+          "area": "析木",
+          "moiraHouse": "迁移"
+        },
+        "lifeSignIndex": 0,
+        "lifeSignName": "白羊",
+        "lifeZi": "戌",
+        "lifeMode": "丑",
+        "lifeModeName": "自定命宫·丑"
+      },
+      "lifeModeName": "自定命宫·丑",
+      "anchorLines": [
+        "命度：白羊 11度42分（戌 · 降娄 · 命宫 · 自定命宫·丑）",
+        "身度：射手 0度0分（寅 · 析木 · 迁移）",
+        "命度宿主：壁 1度45分；身度宿主：氐 15度1分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：水\n命宫宫主：火\n命度度主(宿主曜)：水\n身主(身宫宫主)：木\n命宫配干(五虎遁)：戊戌\n生年化曜(A诀)：紫炁\n◆ 难仇恩用（主星五行四役）\n度(水)：难=土计，仇=火罗，恩=金，用=木炁\n宫(火)：难=水孛，仇=金，恩=木炁，用=土计"
+    },
+    {
+      "id": "case-38",
+      "positions": {
+        "Asc": [
+          29.549999999999955,
+          184.26999999999998
+        ],
+        "LifeMasterDeg74": [
+          319.09000000000003,
+          30.930000000000064
+        ],
+        "Moon": [
+          120.55000000000001,
+          199.40999999999997
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "壬寅",
+      "params": {
+        "date": "1990/07/15",
+        "time": "18:00:00",
+        "guolaoLifeMode": "寅",
+        "guolaoBodyMode": "卯"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 319.09,
+          "degreeText": "19度5分",
+          "sign": "Aquarius",
+          "signName": "水瓶",
+          "zi": "子",
+          "area": "玄枵",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 210,
+          "degreeText": "0度0分",
+          "sign": "Scorpio",
+          "signName": "天蝎",
+          "zi": "卯",
+          "area": "大火",
+          "moiraHouse": "官禄"
+        },
+        "lifeSignIndex": 10,
+        "lifeSignName": "水瓶",
+        "lifeZi": "子",
+        "lifeMode": "寅",
+        "lifeModeName": "自定命宫·寅"
+      },
+      "lifeModeName": "自定命宫·寅",
+      "anchorLines": [
+        "命度：水瓶 19度5分（子 · 玄枵 · 命宫 · 自定命宫·寅）",
+        "身度：天蝎 0度0分（卯 · 大火 · 官禄）",
+        "命度宿主：女 7度29分；身度宿主：角 6度17分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：土\n命宫宫主：土\n命度度主(宿主曜)：土\n身主(身宫宫主)：火\n命宫配干(五虎遁)：壬子\n生年化曜(A诀)：计都\n◆ 难仇恩用（主星五行四役）\n度(土)：难=木炁，仇=水孛，恩=火罗，用=金\n宫(土)：难=木炁，仇=水孛，恩=火罗，用=金"
+    },
+    {
+      "id": "case-39",
+      "positions": {
+        "Asc": [
+          58.74000000000001,
+          207.84000000000003
+        ],
+        "LifeMasterDeg74": [
+          336.80000000000007,
+          50.16000000000008
+        ],
+        "Moon": [
+          131.86,
+          212.62
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "癸卯",
+      "params": {
+        "date": "1990/07/15",
+        "time": "21:00:00",
+        "guolaoLifeMode": "卯",
+        "guolaoBodyMode": "卯"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 50.16,
+          "degreeText": "20度9分",
+          "sign": "Taurus",
+          "signName": "金牛",
+          "zi": "酉",
+          "area": "大梁",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 210,
+          "degreeText": "0度0分",
+          "sign": "Scorpio",
+          "signName": "天蝎",
+          "zi": "卯",
+          "area": "大火",
+          "moiraHouse": "夫妻"
+        },
+        "lifeSignIndex": 1,
+        "lifeSignName": "金牛",
+        "lifeZi": "酉",
+        "lifeMode": "卯",
+        "lifeModeName": "自定命宫·卯"
+      },
+      "lifeModeName": "自定命宫·卯",
+      "anchorLines": [
+        "命度：金牛 20度9分（酉 · 大梁 · 命宫 · 自定命宫·卯）",
+        "身度：天蝎 0度0分（卯 · 大火 · 夫妻）",
+        "命度宿主：胃 2度55分；身度宿主：角 6度17分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：金\n命宫宫主：金\n命度度主(宿主曜)：土\n身主(身宫宫主)：火\n命宫配干(五虎遁)：辛酉\n生年化曜(A诀)：罗睺\n◆ 难仇恩用（主星五行四役）\n度(土)：难=木炁，仇=水孛，恩=火罗，用=金\n宫(金)：难=火罗，仇=木炁，恩=土计，用=水孛"
+    },
+    {
+      "id": "case-40",
+      "positions": {
+        "Asc": [
+          87.93000000000006,
+          231.40999999999997
+        ],
+        "LifeMasterDeg74": [
+          354.5100000000001,
+          69.3900000000001
+        ],
+        "Moon": [
+          143.17000000000002,
+          225.83000000000004
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "甲辰",
+      "params": {
+        "date": "1990/07/15",
+        "time": "00:00:00",
+        "guolaoLifeMode": "辰",
+        "guolaoBodyMode": "辰"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 354.51,
+          "degreeText": "24度30分",
+          "sign": "Pisces",
+          "signName": "双鱼",
+          "zi": "亥",
+          "area": "娵訾",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 180,
+          "degreeText": "0度0分",
+          "sign": "Libra",
+          "signName": "天秤",
+          "zi": "辰",
+          "area": "寿星",
+          "moiraHouse": "疾厄"
+        },
+        "lifeSignIndex": 11,
+        "lifeSignName": "双鱼",
+        "lifeZi": "亥",
+        "lifeMode": "辰",
+        "lifeModeName": "自定命宫·辰"
+      },
+      "lifeModeName": "自定命宫·辰",
+      "anchorLines": [
+        "命度：双鱼 24度30分（亥 · 娵訾 · 命宫 · 自定命宫·辰）",
+        "身度：天秤 0度0分（辰 · 寿星 · 疾厄）",
+        "命度宿主：室 1度9分；身度宿主：翼 6度14分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：火\n命宫宫主：木\n命度度主(宿主曜)：火\n身主(身宫宫主)：金\n命宫配干(五虎遁)：乙亥\n生年化曜(A诀)：火\n◆ 难仇恩用（主星五行四役）\n度(火)：难=水孛，仇=金，恩=木炁，用=土计\n宫(木)：难=金，仇=土计，恩=水孛，用=火罗"
+    },
+    {
+      "id": "case-41",
+      "positions": {
+        "Asc": [
+          117.11999999999989,
+          254.98000000000002
+        ],
+        "LifeMasterDeg74": [
+          12.220000000000027,
+          88.62000000000012
+        ],
+        "Moon": [
+          154.48000000000002,
+          239.03999999999996
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "乙巳",
+      "params": {
+        "date": "1990/07/15",
+        "time": "03:00:00",
+        "guolaoLifeMode": "巳",
+        "guolaoBodyMode": "辰"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 88.62,
+          "degreeText": "28度37分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 180,
+          "degreeText": "0度0分",
+          "sign": "Libra",
+          "signName": "天秤",
+          "zi": "辰",
+          "area": "寿星",
+          "moiraHouse": "男女"
+        },
+        "lifeSignIndex": 2,
+        "lifeSignName": "双子",
+        "lifeZi": "申",
+        "lifeMode": "巳",
+        "lifeModeName": "自定命宫·巳"
+      },
+      "lifeModeName": "自定命宫·巳",
+      "anchorLines": [
+        "命度：双子 28度37分（申 · 实沉 · 命宫 · 自定命宫·巳）",
+        "身度：天秤 0度0分（辰 · 寿星 · 男女）",
+        "命度宿主：参 4度4分；身度宿主：翼 6度14分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：水\n命宫宫主：水\n命度度主(宿主曜)：水\n身主(身宫宫主)：金\n命宫配干(五虎遁)：甲申\n生年化曜(A诀)：月孛\n◆ 难仇恩用（主星五行四役）\n度(水)：难=土计，仇=火罗，恩=金，用=木炁\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-42",
+      "positions": {
+        "Asc": [
+          146.30999999999995,
+          278.55000000000007
+        ],
+        "LifeMasterDeg74": [
+          29.930000000000064,
+          107.85000000000002
+        ],
+        "Moon": [
+          165.79000000000008,
+          252.25
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "丙午",
+      "params": {
+        "date": "1990/07/15",
+        "time": "06:00:00",
+        "guolaoLifeMode": "午",
+        "guolaoBodyMode": "巳"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 29.93,
+          "degreeText": "29度55分",
+          "sign": "Aries",
+          "signName": "白羊",
+          "zi": "戌",
+          "area": "降娄",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 150,
+          "degreeText": "0度0分",
+          "sign": "Virgo",
+          "signName": "处女",
+          "zi": "巳",
+          "area": "鹑尾",
+          "moiraHouse": "奴仆"
+        },
+        "lifeSignIndex": 0,
+        "lifeSignName": "白羊",
+        "lifeZi": "戌",
+        "lifeMode": "午",
+        "lifeModeName": "自定命宫·午"
+      },
+      "lifeModeName": "自定命宫·午",
+      "anchorLines": [
+        "命度：白羊 29度55分（戌 · 降娄 · 命宫 · 自定命宫·午）",
+        "身度：处女 0度0分（巳 · 鹑尾 · 奴仆）",
+        "命度宿主：奎 7度22分；身度宿主：星 3度37分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：火\n命宫宫主：火\n命度度主(宿主曜)：木\n身主(身宫宫主)：水\n命宫配干(五虎遁)：戊戌\n生年化曜(A诀)：木\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(火)：难=水孛，仇=金，恩=木炁，用=土计"
+    },
+    {
+      "id": "case-43",
+      "positions": {
+        "Asc": [
+          175.5,
+          302.12
+        ],
+        "LifeMasterDeg74": [
+          47.6400000000001,
+          127.08000000000004
+        ],
+        "Moon": [
+          177.10000000000002,
+          265.46000000000004
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "丁未",
+      "params": {
+        "date": "1990/07/15",
+        "time": "09:00:00",
+        "guolaoLifeMode": "未",
+        "guolaoBodyMode": "巳"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 127.08,
+          "degreeText": "7度4分",
+          "sign": "Leo",
+          "signName": "狮子",
+          "zi": "午",
+          "area": "鹑火",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 150,
+          "degreeText": "0度0分",
+          "sign": "Virgo",
+          "signName": "处女",
+          "zi": "巳",
+          "area": "鹑尾",
+          "moiraHouse": "财帛"
+        },
+        "lifeSignIndex": 4,
+        "lifeSignName": "狮子",
+        "lifeZi": "午",
+        "lifeMode": "未",
+        "lifeModeName": "自定命宫·未"
+      },
+      "lifeModeName": "自定命宫·未",
+      "anchorLines": [
+        "命度：狮子 7度4分（午 · 鹑火 · 命宫 · 自定命宫·未）",
+        "身度：处女 0度0分（巳 · 鹑尾 · 财帛）",
+        "命度宿主：鬼 1度10分；身度宿主：星 3度37分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：金\n命宫宫主：日\n命度度主(宿主曜)：金\n身主(身宫宫主)：水\n命宫配干(五虎遁)：丙午\n生年化曜(A诀)：金\n◆ 难仇恩用（主星五行四役）\n度(金)：难=火罗，仇=木炁，恩=土计，用=水孛\n宫(日)：难=木炁，仇=土计，恩=金水，用=火罗"
+    },
+    {
+      "id": "case-44",
+      "positions": {
+        "Asc": [
+          204.69000000000005,
+          325.6899999999998
+        ],
+        "LifeMasterDeg74": [
+          65.35000000000002,
+          146.31000000000006
+        ],
+        "Moon": [
+          188.41000000000008,
+          278.66999999999996
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "戊申",
+      "params": {
+        "date": "1990/07/15",
+        "time": "12:00:00",
+        "guolaoLifeMode": "申",
+        "guolaoBodyMode": "午"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 65.35,
+          "degreeText": "5度21分",
+          "sign": "Gemini",
+          "signName": "双子",
+          "zi": "申",
+          "area": "实沉",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 120,
+          "degreeText": "0度0分",
+          "sign": "Leo",
+          "signName": "狮子",
+          "zi": "午",
+          "area": "鹑火",
+          "moiraHouse": "兄弟"
+        },
+        "lifeSignIndex": 2,
+        "lifeSignName": "双子",
+        "lifeZi": "申",
+        "lifeMode": "申",
+        "lifeModeName": "自定命宫·申"
+      },
+      "lifeModeName": "自定命宫·申",
+      "anchorLines": [
+        "命度：双子 5度21分（申 · 实沉 · 命宫 · 自定命宫·申）",
+        "身度：狮子 0度0分（午 · 鹑火 · 兄弟）",
+        "命度宿主：昴 6度2分；身度宿主：井 24度49分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：日\n命宫宫主：水\n命度度主(宿主曜)：日\n身主(身宫宫主)：日\n命宫配干(五虎遁)：庚申\n生年化曜(A诀)：土\n◆ 难仇恩用（主星五行四役）\n度(日)：难=木炁，仇=土计，恩=金水，用=火罗\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-45",
+      "positions": {
+        "Asc": [
+          233.87999999999988,
+          349.26
+        ],
+        "LifeMasterDeg74": [
+          83.06000000000006,
+          165.54000000000008
+        ],
+        "Moon": [
+          199.72000000000003,
+          291.88
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "己酉",
+      "params": {
+        "date": "1990/07/15",
+        "time": "15:00:00",
+        "guolaoLifeMode": "酉",
+        "guolaoBodyMode": "午"
+      },
+      "masterMode": "gong",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 165.54,
+          "degreeText": "15度32分",
+          "sign": "Virgo",
+          "signName": "处女",
+          "zi": "巳",
+          "area": "鹑尾",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 120,
+          "degreeText": "0度0分",
+          "sign": "Leo",
+          "signName": "狮子",
+          "zi": "午",
+          "area": "鹑火",
+          "moiraHouse": "相貌"
+        },
+        "lifeSignIndex": 5,
+        "lifeSignName": "处女",
+        "lifeZi": "巳",
+        "lifeMode": "酉",
+        "lifeModeName": "自定命宫·酉"
+      },
+      "lifeModeName": "自定命宫·酉",
+      "anchorLines": [
+        "命度：处女 15度32分（巳 · 鹑尾 · 命宫 · 自定命宫·酉）",
+        "身度：狮子 0度0分（午 · 鹑火 · 相貌）",
+        "命度宿主：张 12度0分；身度宿主：井 24度49分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（主宫主）\n命主(宫主)：水\n命宫宫主：水\n命度度主(宿主曜)：月\n身主(身宫宫主)：日\n命宫配干(五虎遁)：己巳\n生年化曜(A诀)：太阴\n◆ 难仇恩用（主星五行四役）\n度(月)：难=土计，仇=火罗，恩=金水，用=木炁\n宫(水)：难=土计，仇=火罗，恩=金，用=木炁"
+    },
+    {
+      "id": "case-46",
+      "positions": {
+        "Asc": [
+          263.06999999999994,
+          12.829999999999927
+        ],
+        "LifeMasterDeg74": [
+          100.7700000000001,
+          184.7700000000001
+        ],
+        "Moon": [
+          211.02999999999997,
+          305.09000000000003
+        ]
+      },
+      "coord": "ecliptic",
+      "yearPole": "庚戌",
+      "params": {
+        "date": "1990/07/15",
+        "time": "18:00:00",
+        "guolaoLifeMode": "戌",
+        "guolaoBodyMode": "未"
+      },
+      "masterMode": "du",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 100.77,
+          "degreeText": "10度46分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 90,
+          "degreeText": "0度0分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "命宫"
+        },
+        "lifeSignIndex": 3,
+        "lifeSignName": "巨蟹",
+        "lifeZi": "未",
+        "lifeMode": "戌",
+        "lifeModeName": "自定命宫·戌"
+      },
+      "lifeModeName": "自定命宫·戌",
+      "anchorLines": [
+        "命度：巨蟹 10度46分（未 · 鹑首 · 命宫 · 自定命宫·戌）",
+        "身度：巨蟹 0度0分（未 · 鹑首 · 命宫）",
+        "命度宿主：井 5度36分；身度宿主：参 5度27分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：木\n命宫宫主：月\n命度度主(宿主曜)：木\n身主(身宫宫主)：月\n命宫配干(五虎遁)：癸未\n生年化曜(A诀)：水\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(月)：难=土计，仇=火罗，恩=金水，用=木炁"
+    },
+    {
+      "id": "case-47",
+      "positions": {
+        "Asc": [
+          292.26,
+          36.399999999999864
+        ],
+        "LifeMasterDeg74": [
+          118.48000000000002,
+          204.0000000000001
+        ],
+        "Moon": [
+          222.34000000000003,
+          318.29999999999995
+        ]
+      },
+      "coord": "equatorial",
+      "yearPole": "辛亥",
+      "params": {
+        "date": "1990/07/15",
+        "time": "21:00:00",
+        "guolaoLifeMode": "亥",
+        "guolaoBodyMode": "未"
+      },
+      "masterMode": "dudegrade",
+      "anchors": {
+        "life": {
+          "label": "命度",
+          "sourceId": "LifeMasterDeg74",
+          "longitude": 204,
+          "degreeText": "24度0分",
+          "sign": "Libra",
+          "signName": "天秤",
+          "zi": "辰",
+          "area": "寿星",
+          "moiraHouse": "命宫"
+        },
+        "self": {
+          "label": "身度",
+          "sourceId": "Moon",
+          "longitude": 90,
+          "degreeText": "0度0分",
+          "sign": "Cancer",
+          "signName": "巨蟹",
+          "zi": "未",
+          "area": "鹑首",
+          "moiraHouse": "官禄"
+        },
+        "lifeSignIndex": 6,
+        "lifeSignName": "天秤",
+        "lifeZi": "辰",
+        "lifeMode": "亥",
+        "lifeModeName": "自定命宫·亥"
+      },
+      "lifeModeName": "自定命宫·亥",
+      "anchorLines": [
+        "命度：天秤 24度0分（辰 · 寿星 · 命宫 · 自定命宫·亥）",
+        "身度：巨蟹 0度0分（未 · 鹑首 · 官禄）",
+        "命度宿主：角 0度17分；身度宿主：参 5度27分"
+      ],
+      "masterSection": "◆ 三主 · 命宫配干 · 化曜（专度主）\n命主(度主)：木\n命宫宫主：金\n命度度主(宿主曜)：木\n身主(身宫宫主)：月\n命宫配干(五虎遁)：壬辰\n生年化曜(A诀)：紫炁\n◆ 难仇恩用（主星五行四役）\n度(木)：难=金，仇=土计，恩=水孛，用=火罗\n宫(金)：难=火罗，仇=木炁，恩=土计，用=水孛"
+    }
+  ]
+}

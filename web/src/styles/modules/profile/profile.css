@@ -1,0 +1,1339 @@
+@reference "tailwindcss";
+
+/* ==========================================================================
+   HOROSA · 我的板块与档案管理中心样式
+   Profile Center & Comprehensive Archive Hub
+   ========================================================================== */
+
+.profile-center-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* 1. 用户身份与存储模式概览卡片 */
+.profile-user-overview-card {
+  position: relative;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: var(--radius-lg, 16px);
+  padding: 24px;
+  box-shadow: var(--shadow-card, 0 10px 30px rgba(0, 0, 0, 0.45));
+  overflow: hidden;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.profile-logged-in-view,
+.profile-guest-view {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.profile-logged-in-view .avatar,
+.profile-guest-view .avatar {
+  flex-shrink: 0;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-deep) 100%);
+  color: var(--xy-accent-contrast);
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  margin: 0;
+  box-shadow: 0 0 20px var(--gold-glow, rgba(212, 175, 55, 0.35));
+  border: 2px solid var(--xy-border-strong);
+}
+
+.profile-guest-view .avatar.guest-avatar {
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.8) 0%, #15803d 100%);
+  color: #ffffff;
+  box-shadow: 0 0 20px rgba(34, 197, 94, 0.3);
+}
+
+.profile-info-col {
+  @apply flex-auto min-w-0 flex flex-col;
+  gap: 6px;
+}
+
+.profile-guest-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-display-name {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.local-mode-tag {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+  color: #4ade80;
+}
+
+.profile-user-email {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.profile-guest-desc {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.profile-badge-strip {
+  @apply flex flex-wrap items-center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.profile-status-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11.5px;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  white-space: nowrap;
+}
+
+.profile-status-pill.local-active-pill {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  color: #4ade80;
+}
+
+.profile-status-pill.cloud-active-pill {
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: var(--starlight-cyan);
+}
+
+.profile-status-pill.cloud-optional-pill {
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+  color: var(--gold-light);
+}
+
+.profile-status-pill.privacy-pill,
+.profile-status-pill.role-pill {
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  color: var(--text-secondary);
+}
+
+.profile-action-col {
+  @apply shrink-0 flex items-center justify-end;
+}
+
+.profile-login-prompt-btn {
+  padding: 10px 18px !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+  border-radius: 9999px !important;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px var(--gold-glow, rgba(212, 175, 55, 0.3)) !important;
+}
+
+.profile-logout-btn {
+  padding: 8px 16px !important;
+  font-size: 13px !important;
+  border-radius: 9999px !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.15)) !important;
+  color: var(--text-secondary) !important;
+  white-space: nowrap;
+}
+
+.profile-logout-btn:hover {
+  color: #f87171 !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+}
+
+/* 2. 核心模块：档案管理中心切换导航 */
+.profile-archive-section-header {
+  @apply flex items-center justify-between flex-wrap;
+  gap: 14px;
+  margin-top: 8px;
+  padding: 0 4px;
+}
+
+.profile-archive-heading-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.profile-archive-main-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.profile-tab-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+  background: var(--bg-surface, rgba(16, 24, 38, 0.8));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  border-radius: 9999px;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.profile-tab-pill {
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.profile-tab-pill:hover {
+  color: var(--text-primary);
+  background: var(--xy-accent-soft);
+}
+
+.profile-tab-pill.active {
+  background: var(--gold-gradient, linear-gradient(135deg, var(--gold-light) 0%, var(--gold-deep) 100%));
+  color: #0c1017;
+  font-weight: 700;
+  box-shadow: 0 2px 10px var(--gold-glow, rgba(212, 175, 55, 0.25));
+}
+
+/* 3. 常用生辰档案管理列表 */
+.profile-birth-management-card {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: var(--radius-lg, 16px);
+  padding: 24px;
+  box-shadow: var(--shadow-card);
+}
+
+.profile-birth-header-row {
+  @apply flex items-start justify-between flex-wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.profile-birth-header-row h3 {
+  margin: 0 0 4px;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.profile-add-birth-btn {
+  padding: 8px 16px !important;
+  font-size: 13px !important;
+  border-radius: 9999px !important;
+  white-space: nowrap;
+}
+
+.profile-birth-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 14px;
+}
+
+.profile-birth-card-item {
+  background: var(--bg-surface, rgba(16, 24, 38, 0.6));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: var(--radius-md, 12px);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: all 0.2s ease;
+}
+
+.profile-birth-card-item:hover {
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.35));
+  background: var(--bg-surface-hover, rgba(24, 36, 56, 0.7));
+  transform: translateY(-1px);
+}
+
+.profile-birth-card-item.is-current-active {
+  border-color: var(--gold-primary);
+  background: var(--xy-accent-soft);
+  box-shadow: 0 0 16px var(--gold-glow, rgba(212, 175, 55, 0.15));
+}
+
+.birth-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.birth-card-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.3));
+  color: var(--gold-primary);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.birth-card-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.birth-card-name-row {
+  @apply flex items-center flex-wrap;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.birth-card-name {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.birth-category-badge {
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--xy-surface-sunken);
+  color: var(--text-secondary);
+}
+
+.birth-active-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--gold-glow, rgba(212, 175, 55, 0.15));
+  border: 1px solid var(--border-gold);
+  color: var(--gold-light);
+}
+
+.birth-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.birth-sub-tag {
+  white-space: nowrap;
+}
+
+.birth-card-datetime {
+  @apply flex items-center flex-wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-primary);
+  padding: 6px 10px;
+  background: var(--xy-surface);
+  border-radius: 6px;
+}
+
+.dst-tag {
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(239, 68, 68, 0.15);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.birth-card-notes {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.birth-card-actions {
+  @apply flex flex-wrap items-center;
+  gap: 8px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-hairline, rgba(255, 255, 255, 0.06));
+}
+
+.birth-act-btn {
+  padding: 4px 10px;
+  font-size: 11.5px;
+  border-radius: 6px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: var(--bg-surface, rgba(16, 24, 38, 0.5));
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.birth-act-btn:hover {
+  background: var(--bg-surface-hover, rgba(30, 42, 62, 0.8));
+  color: var(--text-primary);
+  border-color: var(--border-gold);
+}
+
+.birth-act-btn.set-active {
+  background: var(--xy-accent-soft);
+  border-color: var(--border-gold);
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+.birth-act-btn.use-chart {
+  color: var(--gold-primary);
+  font-weight: 600;
+}
+
+/* 移动端响应式 */
+@media (max-width: 640px) {
+  .profile-logged-in-view,
+  .profile-guest-view {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .profile-action-col {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .profile-login-prompt-btn,
+  .profile-logout-btn {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .profile-archive-section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .profile-tab-switcher {
+    width: 100%;
+    max-width: 100%;
+    justify-content: stretch;
+    /* 360–430px 实测：4 枚页签 nowrap 时整块右溢 195px，「名人数据库」完全不可见。
+       窄屏改为可换行 + 等分，保证四枚全部可见可点。 */
+    flex-wrap: wrap;
+    border-radius: 18px;
+  }
+
+  .profile-tab-pill {
+    flex: 1 1 40%;
+    min-width: 0;
+    text-align: center;
+    padding: 8px 10px;
+    white-space: normal;
+  }
+
+  .profile-birth-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 彻底隐藏历史别名兼容按钮，保证移动端底栏胶囊与桌面端侧边栏严格只呈现 5 个核心主板块 */
+.sidebar nav button.nav-btn-history-alias,
+.sidebar nav .nav-btn.nav-btn-history-alias {
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  border: 0 !important;
+  background: transparent !important;
+  opacity: 0 !important;
+  flex: 0 0 0px !important;
+  font-size: 0 !important;
+  line-height: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   时间选择器高级时空微调栏 (Picker Advanced Telemetry Bar & GanZhi Grid)
+   ========================================================================== */
+.picker-advanced-telemetry-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 16px 8px 16px;
+  background: var(--xy-surface);
+}
+
+.dst-alert-tag {
+  @apply flex justify-between items-center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+  color: #fbbf24;
+  font-size: 11px;
+}
+
+.dst-quick-action-btn {
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+  color: var(--xy-text);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.solar-time-status-pill {
+  @apply flex justify-between items-center;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.08);
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  font-size: 11px;
+}
+
+.solar-time-status-pill .solar-apply-btn {
+  background: rgba(56, 189, 248, 0.2);
+  border: 1px solid var(--starlight-cyan);
+  color: var(--xy-text);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.picker-ganzhi-interactive-board {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px 16px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.ganzhi-pillars-display {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.ganzhi-pillars-display .pillar-box {
+  @apply flex flex-col items-center;
+  padding: 8px 4px;
+  background: var(--bg-surface, rgba(255, 255, 255, 0.03));
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.2));
+  border-radius: 10px;
+}
+
+.pillar-box .p-label {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.pillar-box .p-val {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  margin: 2px 0;
+}
+
+.pillar-box .p-sub {
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+.shichen-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.shichen-btn {
+  @apply flex flex-col items-center;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  background: var(--bg-surface, rgba(255, 255, 255, 0.02));
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.shichen-btn span {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.shichen-btn small {
+  font-size: 9px;
+  color: var(--text-muted);
+}
+
+.shichen-btn.active {
+  background: var(--gold-primary);
+  color: #0b0f19;
+  border-color: var(--gold-primary);
+}
+
+.shichen-btn.active small {
+  color: #1e293b;
+}
+
+
+/* ==========================================================================
+   先贤经典案例库 & 档案管理双板块联动样式
+   Classic Sage Cases Hub & Cross-Section Synergy (Apple HIG & iOS 26)
+   ========================================================================== */
+
+/* 1. 用户档案中的先贤案例探索引导条 */
+.profile-sage-guide-banner {
+  @apply flex items-center justify-between;
+  gap: 16px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  background: var(--xy-surface-raised);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.28));
+  border-radius: var(--radius-md, 12px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: all 0.25s ease;
+}
+
+.profile-sage-guide-banner:hover {
+  border-color: var(--gold-primary);
+  box-shadow: 0 4px 16px rgba(212, 175, 55, 0.15);
+}
+
+.sage-guide-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sage-guide-icon {
+  font-size: 24px;
+  @apply shrink-0 grid place-items-center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.sage-guide-text strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.sage-guide-text p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.sage-guide-switch-btn {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.35));
+  background: var(--bg-surface-elevated);
+  color: var(--gold-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.sage-guide-switch-btn:hover {
+  background: var(--gold-primary);
+  color: #0b0f19;
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.3);
+}
+
+/* 2. 先贤案例专属板块容器 */
+.sage-cases-section-container {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: var(--radius-lg, 16px);
+  padding: 24px;
+  box-shadow: var(--shadow-card, 0 10px 30px rgba(0, 0, 0, 0.45));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.sage-cases-header-row {
+  @apply flex items-start justify-between flex-wrap;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.sage-cases-title-group {
+  flex: 1 1 auto;
+  max-width: 680px;
+}
+
+.sage-cases-badge-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--gold-primary);
+  margin-bottom: 6px;
+}
+
+.sage-rodden-seal {
+  font-size: 10.5px;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.15);
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  color: var(--starlight-cyan);
+}
+
+.sage-cases-heading {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.sage-cases-subtext {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.sage-switch-to-user-btn {
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.15));
+  background: var(--bg-surface, rgba(255, 255, 255, 0.05));
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.sage-switch-to-user-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+
+.sage-goto-database-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-accent-soft);
+  color: var(--gold-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+
+.sage-goto-database-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-text);
+  box-shadow: 0 4px 16px rgba(231, 198, 107, 0.25);
+}
+
+.profile-database-pill {
+  color: var(--gold-primary) !important;
+  border-color: var(--xy-border-strong) !important;
+  background: var(--xy-accent-soft) !important;
+}
+
+.profile-database-pill:hover {
+  background: var(--xy-accent-soft) !important;
+  border-color: var(--xy-accent) !important;
+  transform: translateY(-1px);
+}
+
+/* 3. 筛选胶囊栏与搜索工具栏 */
+.sage-cases-toolbar {
+  @apply flex items-center justify-between flex-wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  background: var(--bg-surface, rgba(16, 24, 38, 0.6));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  border-radius: 12px;
+}
+
+.sage-category-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sage-category-pill {
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.sage-category-pill:hover {
+  color: var(--text-primary);
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+}
+
+.sage-category-pill.active {
+  background: var(--gold-gradient, linear-gradient(135deg, var(--gold-light) 0%, var(--gold-deep) 100%));
+  color: #0c1017;
+  font-weight: 700;
+  border-color: transparent;
+  box-shadow: 0 2px 8px var(--gold-glow, rgba(212, 175, 55, 0.3));
+}
+
+.sage-search-box {
+  @apply relative flex items-center;
+  flex: 1 1 280px;
+  max-width: 380px;
+  min-width: 220px;
+}
+
+.sage-search-icon {
+  position: absolute;
+  left: 12px;
+  font-size: 13px;
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.sage-search-input {
+  width: 100%;
+  padding: 8px 32px 8px 34px !important;
+  font-size: 12.5px !important;
+  border-radius: 9999px !important;
+  background: var(--bg-surface-elevated, rgba(11, 15, 25, 0.8)) !important;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12)) !important;
+  color: var(--text-primary) !important;
+  box-sizing: border-box;
+  transition: all 0.2s ease;
+}
+
+.sage-search-input:focus {
+  border-color: var(--gold-primary) !important;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.2) !important;
+  outline: none;
+}
+
+.sage-search-clear-btn {
+  position: absolute;
+  right: 10px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px;
+}
+
+/* 4. 统计指示栏 */
+.sage-cases-count-bar {
+  @apply flex items-center justify-between;
+  margin-bottom: 16px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.sage-cases-count-bar strong {
+  color: var(--gold-primary);
+}
+
+/* 5. 先贤卡片网格系统 */
+.sage-cases-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 18px;
+}
+
+.sage-card-item {
+  @apply relative flex flex-col;
+  background: var(--bg-surface, rgba(16, 24, 38, 0.75));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  border-radius: 14px;
+  padding: 18px;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+}
+
+.sage-card-item:hover {
+  transform: translateY(-2px);
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.45));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 15px rgba(212, 175, 55, 0.1);
+}
+
+.sage-card-item.is-current-active {
+  border-color: var(--gold-primary);
+  background: linear-gradient(180deg, rgba(212, 175, 55, 0.08) 0%, var(--bg-surface, rgba(16, 24, 38, 0.8)) 100%);
+  box-shadow: 0 0 20px var(--gold-glow, rgba(212, 175, 55, 0.25));
+}
+
+/* 顶部朝代与标签栏 */
+.sage-card-header-bar {
+  @apply flex items-center justify-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.sage-era-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  color: var(--text-secondary);
+}
+
+.sage-source-tag-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sage-category-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+  color: var(--gold-light);
+}
+
+.sage-rodden-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: var(--starlight-cyan);
+}
+
+.sage-active-marker {
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 9999px;
+  background: var(--gold-primary);
+  color: #0b0f19;
+}
+
+/* 核心身份栏 */
+.sage-card-identity-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sage-avatar-seal {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-deep) 100%);
+  color: var(--xy-accent-contrast);
+  border: 1.5px solid var(--xy-border-strong);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+  font-family: var(--font-classical, serif);
+}
+
+.sage-card-item[data-school="western"] .sage-avatar-seal {
+  background: linear-gradient(135deg, var(--starlight-cyan) 0%, #1e40af 100%);
+  color: #ffffff;
+}
+
+.sage-title-block {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.sage-name-line {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sage-name-zh {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+}
+
+.sage-title-honoric {
+  font-size: 12px;
+  color: var(--gold-light);
+  font-weight: 500;
+}
+
+.sage-name-en {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-top: 1px;
+}
+
+/* 八字四柱高亮盒子 */
+.sage-bazi-highlight-box {
+  @apply flex items-center justify-between;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: var(--xy-accent-soft);
+  border: 1px dashed var(--border-gold, rgba(212, 175, 55, 0.35));
+}
+
+.sage-bazi-label {
+  font-size: 11.5px;
+  color: var(--gold-primary);
+  font-weight: 600;
+}
+
+.sage-bazi-pillars {
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--gold-light);
+  font-family: var(--font-classical, serif);
+}
+
+/* 天象时空经纬信息 2x2 网格 */
+.sage-celestial-meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 10px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: var(--xy-surface);
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.05));
+}
+
+.sage-meta-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sage-meta-cell .cell-label {
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.sage-meta-cell .cell-value {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 典籍出处 */
+.sage-source-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 12px;
+  margin-bottom: 10px;
+  line-height: 1.4;
+}
+
+.sage-source-label {
+  color: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.sage-source-text {
+  color: var(--gold-light);
+  font-weight: 500;
+}
+
+/* 格局解析与典故文案 */
+.sage-description-text {
+  margin: 0 0 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1 1 auto;
+}
+
+/* 推荐技法标签 */
+.sage-tech-tags-strip {
+  @apply flex items-center flex-wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.tech-tags-label {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.sage-tech-tag {
+  font-size: 10.5px;
+  font-weight: 500;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  color: var(--text-secondary);
+}
+
+/* 底部操作工具栏 */
+.sage-actions-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+}
+
+.sage-act-btn {
+  flex: 1;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: var(--bg-surface, rgba(255, 255, 255, 0.04));
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+
+.sage-act-btn:hover {
+  background: var(--xy-accent-soft);
+  color: var(--text-primary);
+  border-color: var(--xy-accent);
+}
+
+.sage-act-btn.primary.use-chart-btn {
+  background: var(--gold-gradient, linear-gradient(135deg, var(--gold-light) 0%, var(--gold-deep) 100%));
+  color: #0c1017;
+  font-weight: 700;
+  border-color: transparent;
+  box-shadow: 0 2px 8px var(--gold-glow, rgba(212, 175, 55, 0.25));
+  flex: 1.3;
+}
+
+.sage-act-btn.primary.use-chart-btn:hover {
+  filter: brightness(1.1);
+  box-shadow: 0 4px 14px var(--gold-glow, rgba(212, 175, 55, 0.4));
+}
+
+.sage-act-btn.import-btn.imported {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.3);
+  background: rgba(74, 222, 128, 0.08);
+  cursor: default;
+}
+
+/* 空状态 */
+.sage-empty-state {
+  @apply flex flex-col items-center justify-center;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.sage-empty-icon {
+  font-size: 40px;
+  margin-bottom: 12px;
+  opacity: 0.6;
+}
+
+.sage-empty-state h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  color: var(--text-primary);
+}
+
+.sage-empty-state p {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.sage-reset-filter-btn {
+  padding: 8px 18px;
+  font-size: 12.5px;
+  font-weight: 600;
+  border-radius: 9999px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.3));
+  background: transparent;
+  color: var(--gold-primary);
+  cursor: pointer;
+}
+
+.sage-reset-filter-btn:hover {
+  background: var(--xy-accent-soft);
+}
+
+/* 6. 主题深度适配 (素雪 SuXue / 秘色青瓷 Celadon / 月光石 Moonlit) */
+
+/* 7. 移动端响应式布局优化 */
+@media (max-width: 768px) {
+  .sage-cases-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .profile-sage-guide-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sage-guide-switch-btn {
+    text-align: center;
+  }
+
+  .sage-cases-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .sage-category-pills {
+    overflow-x: auto;
+    padding-bottom: 4px;
+    flex-wrap: nowrap;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sage-search-box {
+    max-width: none;
+    width: 100%;
+  }
+
+  .sage-actions-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .sage-act-btn.primary.use-chart-btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Sage cases on phones: the category pill strip scrolls inside the card instead
+   of widening the mobile layout viewport. */
+@media (max-width: 768px) {
+  .sage-cases-section-container {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  .sage-cases-toolbar,
+  .sage-category-pills,
+  .sage-search-box {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .sage-celestial-meta-grid {
+    min-width: 0;
+  }
+
+  .sage-celestial-meta-grid > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .sage-card-item {
+    min-width: 0;
+  }
+}

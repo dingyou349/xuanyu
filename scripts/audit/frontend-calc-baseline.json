@@ -1,0 +1,892 @@
+{
+  "version": 1,
+  "note": "前端算法模块棘轮基线：实际 importer 必须为其子集（删可、增不可）。--prune 收缩，--update 登记新 importer，--add 声明新模块。",
+  "modules": {
+    "web/src/direction/AstroAgePointOriginalPanel.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx",
+      "web/src/direction/panels/progressionPanels.tsx"
+    ],
+    "web/src/direction/AstroClassicalDerivedOriginalPanels.tsx": [
+      "web/src/ModuleResults.tsx",
+      "web/src/components/result/AstroResultStudio.tsx",
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/AstroClassicalTimeLordsOriginalPanels.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/AstroDecennialsOriginalPanel.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/AstroDeclinationOriginalPanel.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx",
+      "web/src/direction/panels/progressionPanels.tsx"
+    ],
+    "web/src/direction/AstroExtraReturnsOriginalPanel.tsx": [
+      "web/src/direction/AstroPredictiveOriginalPanels.tsx"
+    ],
+    "web/src/direction/AstroLunationPhasePanel.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/AstroOriginalCyclesAuditPanel.tsx": [
+      "web/src/direction/AstroSwissOriginalPanels.tsx"
+    ],
+    "web/src/direction/AstroOriginalDerivedPanel.tsx": [
+      "web/src/ModuleResults.tsx",
+      "web/src/direction/AstroSwissOriginalPanels.tsx",
+      "web/src/renderers/AuxiliaryChartBoard.tsx"
+    ],
+    "web/src/direction/AstroOriginalPrimaryEvent3DSphere.tsx": [
+      "web/src/direction/AstroPrimaryDirectedEventPanel.tsx"
+    ],
+    "web/src/direction/AstroOriginalPrimaryEventSky.tsx": [
+      "web/src/direction/AstroPrimaryDirectedEventPanel.tsx"
+    ],
+    "web/src/direction/AstroPersianOriginalPanel.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/AstroPlanetaryArcNativePanel.tsx": [
+      "web/src/ModuleResults.tsx",
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/AstroPredictiveOriginalPanels.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/AstroPrimaryDirectedEventPanel.tsx": [
+      "web/src/direction/AstroOriginalPrimaryEvent3DSphere.tsx",
+      "web/src/direction/AstroOriginalPrimaryEventSky.tsx",
+      "web/src/direction/AstroPrimaryDirectionTable.tsx",
+      "web/src/direction/AstroPrimarySkyOriginalPanels.tsx"
+    ],
+    "web/src/direction/AstroPrimarySkyOriginalPanels.tsx": [
+      "web/src/direction/techniquePanels.tsx"
+    ],
+    "web/src/direction/AstroReturnTimelineOriginalPanel.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/AstroSiderealProgressionPanel.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx",
+      "web/src/direction/panels/progressionPanels.tsx"
+    ],
+    "web/src/direction/AstroSolarLunarReturnOriginalPanel.tsx": [
+      "web/src/ModuleResults.tsx",
+      "web/src/components/result/AstroResultStudio.tsx",
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/AstroSwissEventTimelinePanel.tsx": [
+      "web/src/direction/AstroSwissOriginalPanels.tsx",
+      "web/src/direction/AstroTrueSolarArcTransitPanel.tsx"
+    ],
+    "web/src/direction/AstroSwissObservationPanel.tsx": [
+      "web/src/direction/AstroSwissOriginalPanels.tsx"
+    ],
+    "web/src/direction/AstroSwissOriginalPanels.tsx": [
+      "web/src/ModuleResults.tsx",
+      "web/src/direction/panels/ephemerisReturnPanels.tsx",
+      "web/src/direction/panels/progressionPanels.tsx"
+    ],
+    "web/src/direction/AstroTermDistributionsPanel.tsx": [
+      "web/src/direction/AstroDirectBoard.tsx",
+      "web/src/direction/panels/progressionPanels.tsx"
+    ],
+    "web/src/direction/AstroTrueSolarArcTransitPanel.tsx": [
+      "web/src/ModuleResults.tsx",
+      "web/src/components/result/AstroResultStudio.tsx",
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/direction/astroClassicalDerivedOriginal.ts": [
+      "web/src/direction/AstroClassicalDerivedOriginalPanels.tsx"
+    ],
+    "web/src/direction/astroClassicalTimeLordsOriginal.ts": [
+      "web/src/direction/AstroClassicalDerivedOriginalPanels.tsx",
+      "web/src/direction/AstroClassicalTimeLordsOriginalPanels.tsx",
+      "web/src/direction/astroClassicalDerivedOriginal.ts"
+    ],
+    "web/src/direction/astroDerivedLabOriginal.ts": [
+      "web/src/direction/AstroOriginalDerivedPanel.tsx"
+    ],
+    "web/src/direction/astroPrimaryLayerVisibilityOriginal.ts": [
+      "web/src/direction/AstroOriginalPrimaryEvent3DSphere.tsx"
+    ],
+    "web/src/direction/astroPrimaryOriginalPicking.ts": [
+      "web/src/direction/AstroOriginalPrimaryEvent3DSphere.tsx",
+      "web/src/direction/AstroPrimaryDirectionTable.tsx"
+    ],
+    "web/src/direction/astroPrimaryPointVisualsOriginal.ts": [
+      "web/src/direction/AstroOriginalPrimaryEvent3DSphere.tsx"
+    ],
+    "web/src/direction/astroProgressionAspectsOriginal.ts": [
+      "web/src/direction/AstroSiderealProgressionPanel.tsx",
+      "web/src/direction/AstroSwissOriginalPanels.tsx",
+      "web/src/direction/AstroTrueSolarArcTransitPanel.tsx"
+    ],
+    "web/src/direction/astroReturnOriginalData.ts": [
+      "web/src/direction/AstroSolarLunarReturnOriginalPanel.tsx"
+    ],
+    "web/src/direction/decennialsOriginalSource.ts": [
+      "web/src/ai/original/predictive/decennialsSnapshot.ts",
+      "web/src/direction/AstroDecennialsOriginalPanel.tsx"
+    ],
+    "web/src/direction/directionConstants.ts": [
+      "web/src/direction/AstroDeclinationLadder.tsx",
+      "web/src/direction/AstroDeclinationOriginalPanel.tsx",
+      "web/src/direction/AstroDirectBoard.tsx",
+      "web/src/direction/AstroPlanetaryArcNativePanel.tsx",
+      "web/src/direction/AstroPrimaryDirectionTable.tsx",
+      "web/src/direction/AstroTermDistributionsPanel.tsx",
+      "web/src/direction/astroPrimaryPointVisualsOriginal.ts",
+      "web/src/direction/components/PdCardsView.tsx",
+      "web/src/direction/components/PdModals.tsx",
+      "web/src/direction/components/PdTableView.tsx",
+      "web/src/direction/components/PdToolbar.tsx",
+      "web/src/direction/pdOriginalSettings.ts",
+      "web/src/direction/primaryDirectionEngine.ts"
+    ],
+    "web/src/direction/lunationPhaseOriginal.ts": [
+      "web/src/direction/AstroLunationPhasePanel.tsx"
+    ],
+    "web/src/direction/panels/ephemerisReturnPanels.tsx": [
+      "web/src/direction/techniquePanels.tsx"
+    ],
+    "web/src/direction/panels/progressionPanels.tsx": [
+      "web/src/direction/techniquePanels.tsx"
+    ],
+    "web/src/direction/pdHouseCuspsOriginal.js": [
+      "web/src/direction/AstroOriginalPrimaryEvent3DSphere.tsx"
+    ],
+    "web/src/direction/pdOriginalCustomTerms.ts": [
+      "web/src/direction/AstroPrimaryDirectionTable.tsx",
+      "web/src/direction/AstroTermDistributionsPanel.tsx"
+    ],
+    "web/src/direction/pdOriginalSettings.ts": [
+      "web/src/direction/AstroPrimaryDirectionTable.tsx"
+    ],
+    "web/src/direction/persianSymbolicOriginal.ts": [
+      "web/src/direction/AstroPersianOriginalPanel.tsx"
+    ],
+    "web/src/direction/primaryDirectionEngine.ts": [
+      "web/src/direction/AstroPrimaryDirectionTable.tsx",
+      "web/src/direction/AstroPrimaryEventTimeline.tsx",
+      "web/src/direction/AstroPrimaryTimelineTrack.tsx",
+      "web/src/direction/astroPrimaryTimelineLayout.ts",
+      "web/src/direction/components/PdCardsView.tsx",
+      "web/src/direction/components/PdModals.tsx",
+      "web/src/direction/components/PdTableView.tsx"
+    ],
+    "web/src/direction/techniquePanels.tsx": [
+      "web/src/components/result/AstroResultStudio.tsx",
+      "web/src/direction/AstroDirectBoard.tsx"
+    ],
+    "web/src/platform/acg/AcgPointPanel.jsx": [
+      "web/src/platform/acg/AstroAcg.jsx",
+      "web/src/platform/acg/index.ts"
+    ],
+    "web/src/platform/acg/AcgReferencePanel.jsx": [
+      "web/src/platform/acg/AstroAcg.jsx",
+      "web/src/platform/acg/index.ts"
+    ],
+    "web/src/platform/acg/acgPanelModel.ts": [
+      "web/src/platform/acg/index.ts"
+    ],
+    "web/src/platform/acg/constants.js": [
+      "web/src/platform/acg/AstroAcg.jsx"
+    ],
+    "web/src/platform/acg/interpretations.zh.js": [
+      "web/src/platform/acg/AcgPointPanel.jsx",
+      "web/src/platform/acg/AcgReferencePanel.jsx",
+      "web/src/platform/acg/acgPanelModel.ts",
+      "web/src/platform/acg/index.ts"
+    ],
+    "web/src/platform/acg/pageSettingsStore.js": [
+      "web/src/platform/acg/AstroAcg.jsx",
+      "web/src/platform/sanshi/sanshiUnitedCore.js"
+    ],
+    "web/src/platform/admintools/constants.ts": [
+      "web/src/platform/admintools/index.ts",
+      "web/src/platform/admintools/request.ts"
+    ],
+    "web/src/platform/admintools/unportedPanels.jsx": [
+      "web/src/platform/admintools/AdminToolsMain.jsx",
+      "web/src/platform/admintools/index.ts"
+    ],
+    "web/src/platform/babylon/babylonianData.js": [
+      "web/src/platform/babylon/babylonSnapshot.js",
+      "web/src/platform/babylon/horoscope.js",
+      "web/src/platform/babylon/index.ts",
+      "web/src/platform/babylon/mathAstro.js"
+    ],
+    "web/src/platform/babylon/babylonianData.json": [
+      "web/src/platform/babylon/babylonianData.js"
+    ],
+    "web/src/platform/babylon/shims/constants.js": [
+      "web/src/platform/babylon/babylonSnapshot.js"
+    ],
+    "web/src/platform/bazi/baziLocalDerived.ts": [
+      "web/src/hooks/useTechniqueCalculation.ts"
+    ],
+    "web/src/platform/baziOfflineBeijingJieqiSource.ts": [
+      "web/src/platform/baziOfflineFlowOnDemandOriginal.ts",
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineCivilOriginal.ts": [
+      "web/src/platform/baziOfflineBeijingJieqiSource.ts",
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineFenYeOriginal.ts": [
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineFlowOnDemandOriginal.ts": [
+      "web/src/renderers/baziNativeFlowBridge.ts"
+    ],
+    "web/src/platform/baziOfflineFlowPeriodsOriginal.ts": [
+      "web/src/platform/baziOfflineFlowOnDemandOriginal.ts",
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineGejuYongShenOriginal.ts": [
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineGuaOriginal.ts": [
+      "web/src/platform/baziOfflineFlowOnDemandOriginal.ts",
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineMangPaiOriginal.ts": [
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineNongliOriginal.ts": [
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineRelationsOriginal.ts": [
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineShenShaOriginal.ts": [
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineTiaoHouOriginal.ts": [
+      "web/src/platform/baziOfflineGejuYongShenOriginal.ts"
+    ],
+    "web/src/platform/baziOfflineWuxingOriginal.ts": [
+      "web/src/platform/offline/offlineBazi.ts"
+    ],
+    "web/src/platform/baziOfflineZaGeOriginal.ts": [
+      "web/src/platform/baziOfflineGejuYongShenOriginal.ts"
+    ],
+    "web/src/platform/calendar/riziEngine.js": [
+      "web/src/platform/calendar/riziSnapshot.js",
+      "web/src/renderers/calendar/RiziDayPanel.tsx"
+    ],
+    "web/src/platform/calendar/tongshu/donggongData.js": [
+      "web/src/platform/calendar/tongshu/donggong.js"
+    ],
+    "web/src/platform/calendar/tongshu/qimenData.js": [
+      "web/src/platform/calendar/tongshu/qimenDieShu.js"
+    ],
+    "web/src/platform/calendar/tongshu/sanyuanData.js": [
+      "web/src/platform/calendar/tongshu/sanyuanLiexiu.js"
+    ],
+    "web/src/platform/calendar/tongshu/xuankongData.js": [
+      "web/src/platform/calendar/tongshu/xuankong.js"
+    ],
+    "web/src/platform/calendar/tongshuData.js": [
+      "web/src/ai/original/misc/tongshuSnapshot.ts",
+      "web/src/platform/calendar/huangliSnapshot.js",
+      "web/src/platform/calendar/riziEngine.js",
+      "web/src/platform/calendar/riziSnapshot.js",
+      "web/src/platform/calendar/yearAuspicious.js",
+      "web/src/platform/zeri/huangliZeriConditionTypes.js",
+      "web/src/renderers/calendar/CalendarAlmanacBoard.tsx",
+      "web/src/renderers/calendar/RiziDayPanel.tsx"
+    ],
+    "web/src/platform/dice/diceCore.js": [
+      "web/src/ai/original/misc/jieqiSnapshot.ts",
+      "web/src/ai/original/misc/relativeSnapshot.ts",
+      "web/src/platform/dice/index.ts",
+      "web/src/renderers/dice/DicePanel.tsx"
+    ],
+    "web/src/platform/election/aspectsEngine.js": [
+      "web/src/platform/election/accidentalDignity.js",
+      "web/src/platform/election/considerations.js",
+      "web/src/platform/election/dignityReport.js",
+      "web/src/platform/election/electionEngine.js",
+      "web/src/platform/election/hardFlags.js",
+      "web/src/platform/election/index.ts",
+      "web/src/platform/election/modules.js",
+      "web/src/platform/election/moon.js",
+      "web/src/platform/election/radicality.js",
+      "web/src/platform/election/rulePacks.js"
+    ],
+    "web/src/platform/election/conditions.js": [
+      "web/src/platform/election/accidentalDignity.js",
+      "web/src/platform/election/considerations.js",
+      "web/src/platform/election/dignityReport.js",
+      "web/src/platform/election/modules.js",
+      "web/src/platform/election/radicality.js"
+    ],
+    "web/src/platform/election/electionEngine.js": [
+      "web/src/platform/election/index.ts"
+    ],
+    "web/src/platform/election/fixedStars.js": [
+      "web/src/platform/election/accidentalDignity.js",
+      "web/src/platform/election/index.ts",
+      "web/src/platform/election/modules.js",
+      "web/src/platform/election/radicality.js",
+      "web/src/renderers/astroEgypt/egyptianParans.js"
+    ],
+    "web/src/platform/election/lotsEngine.js": [
+      "web/src/platform/election/electionEngine.js",
+      "web/src/platform/election/index.ts"
+    ],
+    "web/src/platform/election/lunarMansions.js": [
+      "web/src/platform/election/index.ts",
+      "web/src/platform/election/modules.js"
+    ],
+    "web/src/platform/election/paransLocal.js": [
+      "web/src/platform/election/modules.js"
+    ],
+    "web/src/platform/fengshui/baguaCore.js": [
+      "web/src/platform/fengshui/fengshuiEngine.js"
+    ],
+    "web/src/platform/fengshui/baguaData.js": [
+      "web/src/platform/fengshui/baguaCore.js"
+    ],
+    "web/src/platform/fengshui/charts/LuopanDial.jsx": [
+      "web/src/platform/fengshui/LiqiWorkspace.jsx"
+    ],
+    "web/src/platform/fengshui/fengshuiDaguaDeepData.js": [
+      "web/src/platform/fengshui/dagua.js"
+    ],
+    "web/src/platform/fengshui/fengshuiData.js": [
+      "web/src/platform/calendar/riziEngine.js",
+      "web/src/platform/calendar/tongshu/donggong.js",
+      "web/src/platform/fengshui/LiqiWorkspace.jsx",
+      "web/src/platform/fengshui/bazhai.js",
+      "web/src/platform/fengshui/charts/LuopanDial.jsx",
+      "web/src/platform/fengshui/charts/SixtyFourGuaCircle.jsx",
+      "web/src/platform/fengshui/charts/TwentyFourShanRing.jsx",
+      "web/src/platform/fengshui/charts/XianfaRing.jsx",
+      "web/src/platform/fengshui/charts/XingshiFormGallery.jsx",
+      "web/src/platform/fengshui/daxuankong.js",
+      "web/src/platform/fengshui/fengshuiDaguaDeepData.js",
+      "web/src/platform/fengshui/fengshuiLuopanData.js",
+      "web/src/platform/fengshui/fuxing.js",
+      "web/src/platform/fengshui/huasha.js",
+      "web/src/platform/fengshui/jingyin.js",
+      "web/src/platform/fengshui/jinsuo.js",
+      "web/src/platform/fengshui/liqi/daxuankongSchool.jsx",
+      "web/src/platform/fengshui/liqi/huashaSchool.jsx",
+      "web/src/platform/fengshui/liqi/zhaiduanSchool.jsx",
+      "web/src/platform/fengshui/liqiCore.js",
+      "web/src/platform/fengshui/luopanTools.js",
+      "web/src/platform/fengshui/mingli.js",
+      "web/src/platform/fengshui/qiankun.js",
+      "web/src/platform/fengshui/sanhe.js",
+      "web/src/platform/fengshui/xingshi.js",
+      "web/src/platform/fengshui/xuankong.js",
+      "web/src/platform/fengshui/xuankongLiufa.js",
+      "web/src/platform/fengshui/zeri.js",
+      "web/src/platform/fengshui/zeriDeep.js",
+      "web/src/platform/fengshui/zhaiduan.js",
+      "web/src/platform/fengshui/zibai.js",
+      "web/src/renderers/calendar/CalendarAlmanacBoard.tsx"
+    ],
+    "web/src/platform/fengshui/fengshuiDeclinationData.js": [
+      "web/src/platform/fengshui/LiqiWorkspace.jsx",
+      "web/src/platform/fengshui/luopanTools.js"
+    ],
+    "web/src/platform/fengshui/fengshuiDuanyuData.js": [
+      "web/src/platform/fengshui/LiqiWorkspace.jsx",
+      "web/src/platform/fengshui/liqi/zhaiduanSchool.jsx"
+    ],
+    "web/src/platform/fengshui/fengshuiEngine.js": [
+      "web/src/renderers/FengshuiEngineWorkspacePanel.tsx"
+    ],
+    "web/src/platform/fengshui/fengshuiHuashaData.js": [
+      "web/src/platform/fengshui/huasha.js",
+      "web/src/platform/fengshui/liqi/huashaSchool.jsx"
+    ],
+    "web/src/platform/fengshui/fengshuiLiqiDeepData.js": [
+      "web/src/platform/fengshui/daxuankong.js",
+      "web/src/platform/fengshui/liqi/daxuankongSchool.jsx",
+      "web/src/platform/fengshui/sanhe.js"
+    ],
+    "web/src/platform/fengshui/fengshuiLuopanData.js": [
+      "web/src/platform/fengshui/LiqiWorkspace.jsx"
+    ],
+    "web/src/platform/fengshui/fengshuiShuilongData.js": [
+      "web/src/platform/fengshui/liqi/shuilongSchool.jsx",
+      "web/src/platform/fengshui/shuilong.js"
+    ],
+    "web/src/platform/fengshui/fengshuiStanceData.js": [
+      "web/src/renderers/help/FengshuiHelpDoc.tsx"
+    ],
+    "web/src/platform/fengshui/fengshuiXingshiData.js": [
+      "web/src/platform/fengshui/xingshi.js"
+    ],
+    "web/src/platform/fengshui/fengshuiZeriDeepData.js": [
+      "web/src/platform/fengshui/zeriDeep.js"
+    ],
+    "web/src/platform/fengshui/fengshuiZhaiduanData.js": [
+      "web/src/platform/fengshui/liqi/zhaiduanSchool.jsx",
+      "web/src/platform/fengshui/neijuGeometry.js",
+      "web/src/platform/fengshui/zhaiduan.js"
+    ],
+    "web/src/platform/fengshui/liqiCore.js": [
+      "web/src/platform/fengshui/LiqiWorkspace.jsx",
+      "web/src/platform/fengshui/bazhai.js",
+      "web/src/platform/fengshui/dagua.js",
+      "web/src/platform/fengshui/jingyin.js",
+      "web/src/platform/fengshui/jinsuo.js",
+      "web/src/platform/fengshui/luopanTools.js",
+      "web/src/platform/fengshui/mingli.js",
+      "web/src/platform/fengshui/qiankun.js",
+      "web/src/platform/fengshui/sanhe.js",
+      "web/src/platform/fengshui/xuankong.js",
+      "web/src/platform/fengshui/xuankongLiufa.js",
+      "web/src/platform/fengshui/zeri.js",
+      "web/src/platform/fengshui/zhaiduan.js",
+      "web/src/platform/fengshui/zibai.js"
+    ],
+    "web/src/platform/fengshui/luopanTools.js": [
+      "web/src/platform/fengshui/LiqiWorkspace.jsx",
+      "web/src/renderers/FengshuiRemainderSchoolsPanel.tsx"
+    ],
+    "web/src/platform/fengshui/naqiRules.js": [
+      "web/src/platform/fengshui/fengshuiEngine.js"
+    ],
+    "web/src/platform/horary/aspectsEngine.js": [
+      "web/src/platform/horary/accidentalDignity.js",
+      "web/src/platform/horary/horaryEngine.js",
+      "web/src/platform/horary/moon.js",
+      "web/src/platform/horary/perfection.js",
+      "web/src/platform/horary/radicality.js",
+      "web/src/platform/horary/theftModule.js",
+      "web/src/platform/horary/topicModule.js"
+    ],
+    "web/src/platform/horary/conditions.js": [
+      "web/src/platform/horary/accidentalDignity.js",
+      "web/src/platform/horary/horaryEngine.js",
+      "web/src/platform/horary/radicality.js"
+    ],
+    "web/src/platform/horary/fixedStars.js": [
+      "web/src/platform/horary/accidentalDignity.js",
+      "web/src/platform/horary/horaryEngine.js",
+      "web/src/platform/horary/radicality.js"
+    ],
+    "web/src/platform/horary/horaryCore.js": [
+      "web/src/platform/horary/index.ts",
+      "web/src/renderers/horary/HoraryPanel.tsx"
+    ],
+    "web/src/platform/horary/horaryEngine.js": [
+      "web/src/platform/horary/horaryOverlayData.js",
+      "web/src/platform/horary/index.ts",
+      "web/src/renderers/horary/HoraryPanel.tsx"
+    ],
+    "web/src/platform/horary/horaryOverlayData.js": [
+      "web/src/platform/horary/index.ts"
+    ],
+    "web/src/platform/liureng/LRPanStyle.js": [
+      "web/src/platform/liureng/liurenReference.js",
+      "web/src/platform/sanshi/liuRengSnapshotSlice.js",
+      "web/src/platform/zeri/liurengMainCore.js"
+    ],
+    "web/src/platform/liureng/liurenCore.js": [
+      "web/src/platform/liureng/compute.ts"
+    ],
+    "web/src/platform/liureng/panels.ts": [
+      "web/src/renderers/liureng/LiuRenNativeBoard.tsx",
+      "web/src/renderers/liureng/LiuRenRightDeck.tsx"
+    ],
+    "web/src/platform/liuyao/LiuYaoEngine.js": [
+      "web/src/platform/liuyao/liuyaoDongBian.js",
+      "web/src/platform/liuyao/liuyaoDuanJue.js",
+      "web/src/platform/liuyao/liuyaoFacade.js",
+      "web/src/platform/liuyao/liuyaoGuFa.js"
+    ],
+    "web/src/platform/liuyao/data/tianjiZhanleiCore.js": [
+      "web/src/renderers/liuyao/LiuYaoZhanLeiPanel.tsx"
+    ],
+    "web/src/platform/media/constants.ts": [
+      "web/src/platform/admintools/BackupTool.jsx",
+      "web/src/platform/admintools/constants.ts",
+      "web/src/platform/media/LiveMgmt.jsx",
+      "web/src/platform/media/LivePlayer.jsx",
+      "web/src/platform/media/LiveStreamsModal.jsx",
+      "web/src/platform/media/MediaMain.jsx",
+      "web/src/platform/media/RtspPlayer.jsx",
+      "web/src/platform/media/index.ts",
+      "web/src/platform/media/mediaBackend.ts",
+      "web/src/platform/media/request.ts",
+      "web/src/platform/media/streamSource.ts"
+    ],
+    "web/src/platform/media/streamSource.ts": [
+      "web/src/platform/media/index.ts",
+      "web/src/renderers/media/MediaBoard.tsx"
+    ],
+    "web/src/platform/mundane/nativeConstants.ts": [
+      "web/src/platform/mundane/index.ts",
+      "web/src/platform/mundane/momentPipeline.js",
+      "web/src/platform/mundane/nativeRequest.ts"
+    ],
+    "web/src/platform/mundane/patterns.js": [
+      "web/src/platform/mundane/index.ts"
+    ],
+    "web/src/platform/mundane/ruleset.js": [
+      "web/src/platform/mundane/describe.js",
+      "web/src/platform/mundane/index.ts"
+    ],
+    "web/src/platform/mundane/solunar.js": [
+      "web/src/platform/mundane/index.ts"
+    ],
+    "web/src/platform/offlineCalculationEngine.ts": [
+      "web/src/api.ts",
+      "web/src/platform/pythonBackendHub.ts"
+    ],
+    "web/src/platform/planetarium/planetariumStarSearch.js": [
+      "web/src/platform/planetarium/index.ts"
+    ],
+    "web/src/platform/qimen/DunJiaBaGongRules.js": [
+      "web/src/platform/qimen/DunJiaCalc.js",
+      "web/src/platform/sanshi/sanshiUnitedCore.js",
+      "web/src/platform/zeri/qimenConditionTypes.js",
+      "web/src/renderers/qimen/QiMenLensSidebar.tsx"
+    ],
+    "web/src/platform/qimen/DunJiaCalc.js": [
+      "web/src/ai/original/mantic/index.ts",
+      "web/src/platform/qimen/qimenAdapter.ts",
+      "web/src/platform/sanshi/compute.ts",
+      "web/src/platform/sanshi/sanshiUnitedCore.js",
+      "web/src/platform/zeri/qimenConditionTypes.js",
+      "web/src/platform/zeri/qimenScanEngine.js",
+      "web/src/platform/zeri/qimenZeriSnapshot.js",
+      "web/src/renderers/QiMenNinePalaceBoard.tsx",
+      "web/src/renderers/qimen/QiMenCustomSettingsModal.tsx",
+      "web/src/renderers/qimen/QiMenJinhanNativeBoard.tsx",
+      "web/src/renderers/qimen/QiMenSettingsSidebar.tsx",
+      "web/src/renderers/zeri/QimenZeriPanel.tsx",
+      "web/src/renderers/zeri/SanshiZeriPanel.tsx"
+    ],
+    "web/src/platform/qimen/DunJiaFaCalc.js": [
+      "web/src/platform/qimen/DunJiaCalc.js",
+      "web/src/platform/zeri/qimenConditionTypes.js"
+    ],
+    "web/src/platform/qimen/corePan.ts": [
+      "web/src/renderers/QiMenNinePalaceBoard.tsx",
+      "web/src/renderers/qimen/QiMenJinhanNativeBoard.tsx",
+      "web/src/renderers/qimen/QimenCoreFamiliesPanel.tsx",
+      "web/src/renderers/qimen/QimenCoreSectionsPanel.tsx"
+    ],
+    "web/src/platform/reader/bookReaderCore.jsx": [
+      "web/src/platform/reader/index.ts"
+    ],
+    "web/src/platform/reader/idbCacheStore.js": [
+      "web/src/platform/reader/bookReaderCore.jsx",
+      "web/src/platform/reader/index.ts"
+    ],
+    "web/src/platform/sanshi/core/TaiYiCore.js": [
+      "web/src/platform/sanshi/index.ts",
+      "web/src/platform/sanshi/sanshiUnitedCore.js",
+      "web/src/platform/sanshi/taiyiSnapshotSlice.js"
+    ],
+    "web/src/platform/sanshi/sanshiUnitedCore.js": [
+      "web/src/ai/original/mantic/index.ts",
+      "web/src/platform/sanshi/compute.ts",
+      "web/src/platform/sanshi/index.ts"
+    ],
+    "web/src/platform/suzhan/guolaoData.js": [
+      "web/src/platform/suzhan/suzhanCore.js",
+      "web/src/platform/zeri/qizhengZeriConditionTypes.js",
+      "web/src/renderers/SuZhanPanel.tsx"
+    ],
+    "web/src/platform/suzhan/suzhanCore.js": [
+      "web/src/platform/suzhan/adapters.ts",
+      "web/src/renderers/SuZhanPanel.tsx"
+    ],
+    "web/src/platform/taiyi/TaiYiCore.js": [
+      "web/src/platform/sanshi/core/TaiYiCore.js",
+      "web/src/platform/taiyi/compute.ts",
+      "web/src/platform/zeri/TaiYiCalc.js",
+      "web/src/platform/zeri/taiyiZeriScanEngine.js",
+      "web/src/renderers/taiyi/TaiYiNativeBoard.tsx"
+    ],
+    "web/src/platform/xiaochengtu/xiaochengtuPan.js": [
+      "web/src/ai/original/mantic/xiaochengtuSnapshot.ts",
+      "web/src/platform/xiaochengtu/adapter.ts"
+    ],
+    "web/src/platform/yanqin/chaiziEngine.js": [
+      "web/src/platform/yanqin/index.ts",
+      "web/src/renderers/xianqin/XianQinPanel.tsx"
+    ],
+    "web/src/platform/yanqin/lunarDomainGuard.js": [
+      "web/src/platform/yanqin/yanqinSnapshot.js",
+      "web/src/renderers/xianqin/XianQinPanel.tsx"
+    ],
+    "web/src/platform/yanqin/xiuyaoEngine.js": [
+      "web/src/platform/yanqin/index.ts",
+      "web/src/renderers/xianqin/XianQinPanel.tsx"
+    ],
+    "web/src/platform/yanqin/yanqinData.js": [
+      "web/src/platform/yanqin/index.ts",
+      "web/src/platform/yanqin/yanqinSnapshot.js",
+      "web/src/renderers/xianqin/XianQinPanel.tsx"
+    ],
+    "web/src/platform/yanqin/yanqinEngine.js": [
+      "web/src/platform/yanqin/index.ts",
+      "web/src/platform/yanqin/yanqinSnapshot.js",
+      "web/src/renderers/xianqin/XianQinPanel.tsx"
+    ],
+    "web/src/platform/yanqin/yanqinStore.js": [
+      "web/src/platform/yanqin/index.ts",
+      "web/src/platform/yanqin/yanqinSnapshot.js",
+      "web/src/renderers/xianqin/XianQinPanel.tsx"
+    ],
+    "web/src/platform/yizhangjing/data/yizhangjingData.json": [
+      "web/src/platform/yizhangjing/index.ts",
+      "web/src/platform/yizhangjing/yizhangjingLocal.js",
+      "web/src/platform/yizhangjing/yizhangjingReport.js"
+    ],
+    "web/src/platform/yizhangjing/yizhangjingLocal.js": [
+      "web/src/platform/yizhangjing/index.ts",
+      "web/src/platform/yizhangjing/yizhangjingReport.js"
+    ],
+    "web/src/platform/zeri/TaiYiCalc.js": [
+      "web/src/platform/zeri/taiyiZeriScanEngine.js"
+    ],
+    "web/src/platform/zeri/ZiweiCalc.js": [
+      "web/src/platform/zeri/ziweiZeriScanEngine.js"
+    ],
+    "web/src/platform/zeri/baziLunarLocal.js": [
+      "web/src/platform/zeri/TaiYiCalc.js",
+      "web/src/platform/zeri/ZiweiCalc.js",
+      "web/src/platform/zeri/baziZeriConditionTypes.js",
+      "web/src/platform/zeri/baziZeriScanEngine.js",
+      "web/src/platform/zeri/liurengLocal.js",
+      "web/src/platform/zeri/liurengZeriConditionTypes.js",
+      "web/src/platform/zeri/qimenScanEngine.js",
+      "web/src/platform/zeri/taiyiZeriScanEngine.js"
+    ],
+    "web/src/platform/zeri/baziShenShaLocal.js": [
+      "web/src/platform/zeri/baziLunarLocal.js",
+      "web/src/platform/zeri/baziZeriConditionTypes.js"
+    ],
+    "web/src/platform/zeri/baziZeriConditionTypes.js": [
+      "web/src/platform/zeri/baziZeriScanEngine.js",
+      "web/src/platform/zeri/baziZeriSnapshot.js",
+      "web/src/platform/zeri/index.ts",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/baziZeriScanEngine.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/renderers/zeri/BaziZeriPanel.tsx"
+    ],
+    "web/src/platform/zeri/conditionTypes.js": [
+      "web/src/platform/zeri/baziZeriConditionTypes.js",
+      "web/src/platform/zeri/baziZeriSnapshot.js",
+      "web/src/platform/zeri/conditionGlyph.js",
+      "web/src/platform/zeri/huangliZeriConditionTypes.js",
+      "web/src/platform/zeri/huangliZeriSnapshot.js",
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/indiaZeriConditionTypes.js",
+      "web/src/platform/zeri/indiaZeriSnapshot.js",
+      "web/src/platform/zeri/liurengZeriConditionTypes.js",
+      "web/src/platform/zeri/liurengZeriSnapshot.js",
+      "web/src/platform/zeri/qimenConditionTypes.js",
+      "web/src/platform/zeri/qimenZeriSnapshot.js",
+      "web/src/platform/zeri/qizhengZeriConditionTypes.js",
+      "web/src/platform/zeri/qizhengZeriSnapshot.js",
+      "web/src/platform/zeri/sanshiZeriConditionTypes.js",
+      "web/src/platform/zeri/sanshiZeriSnapshot.js",
+      "web/src/platform/zeri/taiyiZeriConditionTypes.js",
+      "web/src/platform/zeri/taiyiZeriSnapshot.js",
+      "web/src/platform/zeri/tianxingSnapshot.js",
+      "web/src/platform/zeri/ziweiZeriConditionTypes.js",
+      "web/src/platform/zeri/ziweiZeriSnapshot.js",
+      "web/src/renderers/zeri/ZeriScanWorkbench.tsx",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/constants.js": [
+      "web/src/platform/zeri/TaiYiCalc.js"
+    ],
+    "web/src/platform/zeri/egyptianGods.js": [
+      "web/src/renderers/astroEgypt/AstroEgyptDecanPanel.tsx",
+      "web/src/renderers/astroEgypt/egyptianSchools.js"
+    ],
+    "web/src/platform/zeri/hourlyScanEngine.js": [
+      "web/src/platform/zeri/baziZeriScanEngine.js",
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/liurengLocal.js",
+      "web/src/platform/zeri/liurengZeriScanEngine.js",
+      "web/src/platform/zeri/qimenScanEngine.js",
+      "web/src/platform/zeri/sanshiZeriScanEngine.js",
+      "web/src/platform/zeri/taiyiZeriScanEngine.js",
+      "web/src/platform/zeri/ziweiZeriScanEngine.js"
+    ],
+    "web/src/platform/zeri/huangliZeriConditionTypes.js": [
+      "web/src/platform/zeri/huangliZeriScanEngine.js",
+      "web/src/platform/zeri/huangliZeriSnapshot.js",
+      "web/src/platform/zeri/index.ts",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/huangliZeriScanEngine.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/renderers/zeri/HuangliZeriPanel.tsx"
+    ],
+    "web/src/platform/zeri/indiaZeriConditionTypes.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/indiaZeriSnapshot.js",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/liurengGodsData.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/liurengLocal.js"
+    ],
+    "web/src/platform/zeri/liurengLocal.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/liurengZeriScanEngine.js"
+    ],
+    "web/src/platform/zeri/liurengMainCore.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/liurengZeriConditionTypes.js",
+      "web/src/platform/zeri/liurengZeriScanEngine.js"
+    ],
+    "web/src/platform/zeri/liurengZeriConditionTypes.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/liurengZeriScanEngine.js",
+      "web/src/platform/zeri/liurengZeriSnapshot.js",
+      "web/src/platform/zeri/sanshiZeriConditionTypes.js",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/liurengZeriScanEngine.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/sanshiZeriScanEngine.js",
+      "web/src/renderers/zeri/LiurengZeriPanel.tsx"
+    ],
+    "web/src/platform/zeri/localNongliAdapter.js": [
+      "web/src/platform/zeri/qimenScanEngine.js"
+    ],
+    "web/src/platform/zeri/lunarDomainGuard.js": [
+      "web/src/platform/zeri/baziLunarLocal.js",
+      "web/src/platform/zeri/localNongliAdapter.js"
+    ],
+    "web/src/platform/zeri/qimenConditionTypes.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/qimenScanEngine.js",
+      "web/src/platform/zeri/qimenZeriSnapshot.js",
+      "web/src/platform/zeri/sanshiZeriConditionTypes.js",
+      "web/src/renderers/zeri/QimenZeriPanel.tsx",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/qimenScanEngine.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/sanshiZeriScanEngine.js",
+      "web/src/renderers/zeri/QimenZeriPanel.tsx",
+      "web/src/renderers/zeri/SanshiZeriPanel.tsx"
+    ],
+    "web/src/platform/zeri/qizhengZeriConditionTypes.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/qizhengZeriSnapshot.js",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/sanshiZeriConditionTypes.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/sanshiZeriScanEngine.js",
+      "web/src/platform/zeri/sanshiZeriSnapshot.js",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/sanshiZeriScanEngine.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/renderers/zeri/SanshiZeriPanel.tsx"
+    ],
+    "web/src/platform/zeri/schemeStore.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/renderers/zeri/BaziZeriPanel.tsx",
+      "web/src/renderers/zeri/HuangliZeriPanel.tsx",
+      "web/src/renderers/zeri/LiurengZeriPanel.tsx",
+      "web/src/renderers/zeri/QimenZeriPanel.tsx",
+      "web/src/renderers/zeri/SanshiZeriPanel.tsx",
+      "web/src/renderers/zeri/TaiyiZeriPanel.tsx",
+      "web/src/renderers/zeri/TianxingZeriPanel.tsx",
+      "web/src/renderers/zeri/ZiweiZeriPanel.tsx"
+    ],
+    "web/src/platform/zeri/tables/ziweismallstars.json": [
+      "web/src/platform/zeri/ziweiTables.js"
+    ],
+    "web/src/platform/zeri/tables/ziweistarsmain.json": [
+      "web/src/platform/zeri/ziweiTables.js"
+    ],
+    "web/src/platform/zeri/taiyiZeriConditionTypes.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/sanshiZeriConditionTypes.js",
+      "web/src/platform/zeri/taiyiZeriScanEngine.js",
+      "web/src/platform/zeri/taiyiZeriSnapshot.js",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/taiyiZeriScanEngine.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/sanshiZeriScanEngine.js",
+      "web/src/renderers/zeri/TaiyiZeriPanel.tsx"
+    ],
+    "web/src/platform/zeri/ziweiCore.js": [
+      "web/src/platform/zeri/ZiweiCalc.js"
+    ],
+    "web/src/platform/zeri/ziweiPatterns.js": [
+      "web/src/platform/zeri/ziweiZeriConditionTypes.js"
+    ],
+    "web/src/platform/zeri/ziweiTables.js": [
+      "web/src/platform/zeri/ZiweiCalc.js",
+      "web/src/platform/zeri/ziweiOptions.js",
+      "web/src/platform/zeri/ziweiPatterns.js",
+      "web/src/platform/zeri/ziweiZeriConditionTypes.js"
+    ],
+    "web/src/platform/zeri/ziweiZeriConditionTypes.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/platform/zeri/ziweiZeriScanEngine.js",
+      "web/src/platform/zeri/ziweiZeriSnapshot.js",
+      "web/src/renderers/zeri/zeriRegistries.ts"
+    ],
+    "web/src/platform/zeri/ziweiZeriScanEngine.js": [
+      "web/src/platform/zeri/index.ts",
+      "web/src/renderers/zeri/ZiweiZeriPanel.tsx"
+    ],
+    "web/src/platform/ziwei/tables/ziweismallstars.json": [
+      "web/src/ai/original/eastern/ziweiVerbatim/ziweiTables.ts"
+    ],
+    "web/src/platform/ziwei/tables/ziweistarsmain.json": [
+      "web/src/ai/original/eastern/ziweiVerbatim/ziweiTables.ts",
+      "web/src/platform/ziwei/ziweiCalculation.ts"
+    ],
+    "web/src/platform/ziwei/ziweiCalculation.ts": [
+      "web/src/platform/offline/offlineDivination.ts"
+    ],
+    "web/src/renderers/astroClassical/lifespanEngine.js": [
+      "web/src/ai/original/astro/astroAiSnapshot.ts",
+      "web/src/platform/mundane/describe.js",
+      "web/src/renderers/astroClassical/AstroLifespanPanel.tsx"
+    ],
+    "web/src/renderers/fenZhiEngine.ts": [
+      "web/src/renderers/FenZhiJieQiBoard.tsx"
+    ],
+    "web/src/xuanshi/dataService.ts": [
+      "web/src/xuanshi/XuanShiCelestial.tsx",
+      "web/src/xuanshi/XuanShiDesk.tsx",
+      "web/src/xuanshi/XuanShiEncyclopedia.tsx",
+      "web/src/xuanshi/XuanShiEvents.tsx",
+      "web/src/xuanshi/XuanShiFacetSearch.tsx",
+      "web/src/xuanshi/XuanShiFigures.tsx",
+      "web/src/xuanshi/XuanShiMap.tsx",
+      "web/src/xuanshi/XuanShiMicro.tsx",
+      "web/src/xuanshi/XuanShiPersons.tsx",
+      "web/src/xuanshi/XuanShiSearch.tsx",
+      "web/src/xuanshi/XuanShiStories.tsx",
+      "web/src/xuanshi/XuanShiTimeline.tsx",
+      "web/src/xuanshi/XuanShiView.tsx",
+      "web/src/xuanshi/xuanshiBackendEngine.ts",
+      "web/src/xuanshi/xuanshiSqliteWasm.ts"
+    ],
+    "web/src/xuanshi/echartsCore.ts": [
+      "web/src/xuanshi/XuanShiCelestial.tsx",
+      "web/src/xuanshi/XuanShiMap.tsx"
+    ],
+    "web/src/xuanshi/xuanshiBackendEngine.ts": [
+      "web/src/platform/pythonBackendHub.ts",
+      "web/src/xuanshi/dataService.ts"
+    ]
+  }
+}

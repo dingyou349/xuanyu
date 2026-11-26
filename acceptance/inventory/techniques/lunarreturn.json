@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "technique": "lunarreturn",
+  "displayName": "西洋月亮返照",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T08:02:31.205Z",
+  "generatedBy": "acceptance/inventory/tools/build-predict-family.mjs",
+  "sourceRoots": [
+    "astropy/websrv/webpredictsrv.py",
+    "astropy/astrostudy/perpredict.py"
+  ],
+  "items": [
+    {
+      "id": "HB.DESTINY.LUNARRETURN.INPUT.DATE",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生日期",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:104",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-date-2000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.INPUT.TIME",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时刻",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:104",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.INPUT.ZONE",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时区",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:104",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#input",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-zone-0545"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.INPUT.LAT",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生纬度",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:104",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.INPUT.LON",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生经度",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:104",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.INPUT.TARGET_DATE",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "目标日期（targetDate）",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:104",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.OUTPUT.DATE",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "返照时刻回显",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:147",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#output",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.date"
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.OUTPUT.CHART",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "返照盘 chart",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:140",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-input-baseline",
+        "lr-date-2000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.chart"
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.OUTPUT.LOTS",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "返照盘阿拉伯点",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:140",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.lots"
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.OUTPUT.DIR_CHART",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "定向盘 dirChart",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:140",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.dirChart"
+    },
+    {
+      "id": "HB.DESTINY.LUNARRETURN.BRANCH.TARGET_SOUTH",
+      "domain": "DESTINY",
+      "technique": "lunarreturn",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "目标地点换南纬",
+      "sourceRef": "astropy/websrv/webpredictsrv.py:137",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/lunarreturn.contract.json#branch",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "lr-target-south"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=targetLatHemisphere; value=south"
+    }
+  ]
+}

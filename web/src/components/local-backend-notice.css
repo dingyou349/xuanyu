@@ -1,0 +1,26 @@
+.xy-local-backend-notice {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: var(--xy-space-2);
+  padding: var(--xy-space-2) var(--xy-gutter);
+  border-bottom: 1px solid var(--xy-border);
+  color: var(--xy-text);
+  background: var(--xy-surface);
+  font-size: var(--xy-text-sm);
+}
+
+.xy-local-backend-notice > svg {
+  flex-shrink: 0;
+  color: var(--xy-accent);
+}
+
+.xy-local-backend-notice > p {
+  flex: 1;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.xy-local-backend-notice > button {
+  min-height: var(--xy-touch);
+}

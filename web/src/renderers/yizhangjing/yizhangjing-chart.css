@@ -1,0 +1,223 @@
+@reference "tailwindcss";
+
+.yizhangjing-chart {
+  @apply flex min-w-0 flex-col gap-2 text-xs leading-tight;
+  --yizhangjing-gold-wash: color-mix(in srgb, var(--xy-gold) 16%, var(--xy-surface-raised));
+  --yizhangjing-danger-wash: color-mix(in srgb, var(--xy-danger) 14%, var(--xy-surface-raised));
+  flex: 1 1 460px;
+  container-type: inline-size;
+  color: var(--xy-text);
+  overflow-wrap: anywhere;
+}
+
+/* Grade belongs to the surface and label. Star names use the same gold on every grade. */
+.yizhangjing-chart [data-grade="上品"] {
+  --yizhangjing-grade: var(--xy-gold);
+  --yizhangjing-grade-fill: var(--yizhangjing-gold-wash);
+}
+
+.yizhangjing-chart [data-grade="下品"] {
+  --yizhangjing-grade: var(--xy-danger);
+  --yizhangjing-grade-fill: var(--yizhangjing-danger-wash);
+}
+
+.yizhangjing-board,
+.yizhangjing-readings {
+  @apply min-w-0 rounded-(--xy-radius-md) border;
+  background: var(--xy-surface-raised);
+  border-color: var(--xy-border);
+}
+
+.yizhangjing-board { @apply flex flex-col overflow-hidden; }
+
+.yizhangjing-board-header {
+  @apply border-b px-3 py-2;
+  border-color: var(--xy-border);
+}
+
+.yizhangjing-board-header .yizhangjing-board-title {
+  @apply text-lg font-semibold leading-tight;
+  font-family: var(--xy-font-display);
+}
+
+.yizhangjing-board-header .yizhangjing-zoom { @apply hidden; }
+
+.yizhangjing-chart-viewport { @apply min-w-0; }
+
+.yizhangjing-chart-viewport:focus-visible {
+  outline: 2px solid var(--xy-accent);
+  outline-offset: -2px;
+}
+
+.yizhangjing-palace-grid {
+  @apply grid min-w-0;
+  container-type: inline-size;
+  grid-template: repeat(4, minmax(min-content, 1fr)) / repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--xy-border);
+}
+
+.yizhangjing-palace {
+  @apply flex min-w-0 flex-col justify-between gap-1 py-2;
+  padding-inline: clamp(5px, 1.65cqi, 12px);
+  background: var(--yizhangjing-grade-fill, var(--xy-surface-raised));
+}
+
+.yizhangjing-palace[data-ming-palace] {
+  background: var(--xy-surface-raised);
+  outline: 2px solid var(--xy-gold);
+  outline-offset: -2px;
+}
+
+.yizhangjing-palace-meta {
+  @apply flex flex-wrap items-start justify-between gap-x-1 gap-y-0.5 text-xs;
+  color: var(--xy-text-secondary);
+}
+
+.yizhangjing-palace-marks {
+  @apply rounded-sm px-1 font-medium;
+  color: var(--xy-text);
+  background: var(--xy-surface-sunken);
+}
+
+.yizhangjing-palace-grade {
+  @apply whitespace-nowrap font-medium;
+  color: var(--yizhangjing-grade, var(--xy-text-secondary));
+}
+
+.yizhangjing-palace-name { @apply font-medium; }
+.yizhangjing-palace[data-ming-palace] .yizhangjing-palace-name { color: var(--xy-gold); font-weight: 700; }
+
+.yizhangjing-palace-star {
+  @apply font-bold leading-tight;
+  font-size: clamp(0.9375rem, 3.4cqi, 1.3125rem);
+  color: var(--xy-gold);
+}
+
+.yizhangjing-chart-core {
+  @apply grid min-w-0 content-center justify-items-center gap-2 px-2 py-3 text-center;
+  grid-area: 2 / 2 / 4 / 4;
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--xy-gold) 9%, transparent), transparent 72%),
+    color-mix(in srgb, var(--xy-surface-sunken) 60%, var(--xy-surface-raised));
+}
+
+.yizhangjing-core-star {
+  @apply grid gap-1;
+  color: var(--xy-text-secondary);
+}
+
+.yizhangjing-core-star > strong {
+  font-family: var(--xy-font-display);
+  font-size: clamp(1.5rem, 6cqi, 2.5rem);
+  line-height: 1.15;
+  color: var(--xy-gold);
+}
+
+.yizhangjing-core-rank {
+  @apply flex flex-wrap justify-center gap-x-2 gap-y-1 border-t pt-2;
+  color: var(--xy-text-secondary);
+  border-color: var(--xy-border);
+}
+
+.yizhangjing-reading {
+  @apply grid min-w-0 items-center gap-2 px-3 py-1.5;
+  grid-template-columns: 4rem minmax(0, 1fr);
+}
+
+.yizhangjing-reading + .yizhangjing-reading { border-top: 1px solid var(--xy-border); }
+.yizhangjing-reading > h3 { @apply text-sm font-semibold; }
+
+.yizhangjing-weights,
+.yizhangjing-pillars { @apply grid grid-cols-4 gap-1; }
+
+.yizhangjing-weight,
+.yizhangjing-pillar {
+  @apply grid min-w-0 content-start gap-0.5 rounded-(--xy-radius-sm) border px-2 py-1;
+  border-color: var(--xy-border);
+}
+
+.yizhangjing-weight {
+  background: var(--yizhangjing-grade-fill, var(--xy-surface));
+}
+
+.yizhangjing-weight-meter {
+  @apply mt-0.5 h-0.5 overflow-hidden rounded-full;
+  background: var(--xy-border);
+}
+
+.yizhangjing-weight-meter::before {
+  content: "";
+  @apply block h-full rounded-full;
+  inline-size: calc(var(--yizhangjing-weight) * 1%);
+  background: var(--yizhangjing-grade, var(--xy-gold));
+}
+
+.yizhangjing-pillar-title { @apply flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5; }
+
+.yizhangjing-weight > strong,
+.yizhangjing-pillar-title > strong {
+  @apply text-sm font-bold leading-tight;
+  color: var(--xy-gold);
+}
+
+.yizhangjing-pillar {
+  background: var(--xy-surface);
+  border-color: color-mix(in srgb, var(--yizhangjing-grade, var(--xy-border)) 28%, var(--xy-border));
+}
+
+.yizhangjing-pillar[data-hour-pillar] {
+  background: var(--yizhangjing-gold-wash);
+  border-color: var(--xy-gold);
+}
+
+.yizhangjing-pillar-grade {
+  @apply rounded-full px-1.5 text-[0.6875rem] font-medium;
+  color: var(--yizhangjing-grade, var(--xy-text-secondary));
+  background: var(--yizhangjing-grade-fill, var(--xy-surface));
+}
+
+.yizhangjing-dao {
+  @apply inline-flex items-center gap-1 rounded-full border px-2 py-0.5;
+  color: var(--xy-text-secondary);
+  border-color: var(--xy-border);
+}
+
+.yizhangjing-dao[data-present] {
+  background: var(--yizhangjing-gold-wash);
+  border-color: color-mix(in srgb, var(--xy-gold) 42%, var(--xy-border));
+  color: var(--xy-gold);
+}
+
+.yizhangjing-dao[data-present] > strong {
+  @apply min-w-4 rounded-full px-1 text-center;
+  color: var(--xy-accent-contrast);
+  background: var(--xy-gold);
+}
+
+@container (max-width: 440px) {
+  .yizhangjing-reading { @apply grid-cols-1 gap-1; }
+  .yizhangjing-pillars { @apply grid-cols-2; }
+}
+
+@media (min-width: 1024px) {
+  /* The chart takes the remaining height after the surrounding readings. */
+  .yizhangjing-chart-stage { @apply flex flex-col; }
+  .yizhangjing-chart-stage > .yizhangjing-chart { @apply flex-1; }
+  .yizhangjing-chart-stage .yizhangjing-board { flex: 1 0 auto; }
+  .yizhangjing-chart-stage .yizhangjing-chart-viewport { @apply grid flex-1; }
+}
+
+@media (max-width: 767px) {
+  .yizhangjing-board-header .yizhangjing-zoom { @apply inline-flex; }
+  .yizhangjing-chart-viewport { @apply overflow-x-auto overscroll-x-contain; }
+  .yizhangjing-chart-viewport.is-zoomed .yizhangjing-palace-grid {
+    min-width: max(520px, 125%);
+  }
+}
+
+@media (forced-colors: active) {
+  .yizhangjing-palace,
+  .yizhangjing-chart-core { outline: 1px solid CanvasText; outline-offset: -1px; }
+  .yizhangjing-palace[data-ming-palace] { outline: 2px solid Highlight; }
+}

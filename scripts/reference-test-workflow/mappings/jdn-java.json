@@ -1,0 +1,15 @@
+[
+  {"suite":"jdn","id":"D1","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/date","candidateEndpoint":"/api/v1/jdn/date"},
+  {"suite":"jdn","id":"D2","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/date","candidateEndpoint":"/api/v1/jdn/date"},
+  {"suite":"jdn","id":"D3","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/date","candidateEndpoint":"/api/v1/jdn/date"},
+  {"suite":"jdn","id":"D4","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/date","candidateEndpoint":"/api/v1/jdn/date"},
+  {"suite":"jdn","id":"D5","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/date","candidateEndpoint":"/api/v1/jdn/date"},
+  {"suite":"jdn","id":"D6","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/date?JDN=2451545&ZONE=%2B00%3A00","candidateEndpoint":"/api/v1/jdn/date?JDN=2451545&ZONE=%2B00%3A00"},
+  {"suite":"jdn","id":"N1","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/num","candidateEndpoint":"/api/v1/jdn/num"},
+  {"suite":"jdn","id":"N2","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/num","candidateEndpoint":"/api/v1/jdn/num"},
+  {"suite":"jdn","id":"N3","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/num","candidateEndpoint":"/api/v1/jdn/num"},
+  {"suite":"jdn","id":"N4","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/num","candidateEndpoint":"/api/v1/jdn/num"},
+  {"suite":"jdn","id":"N5","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/num","candidateEndpoint":"/api/v1/jdn/num"},
+  {"suite":"jdn","id":"N6","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/num","candidateEndpoint":"/api/v1/jdn/num"},
+  {"suite":"jdn","id":"N7","sourceKind":"java-direct","method":"POST","endpoint":"/jdn/num","candidateEndpoint":"/api/v1/jdn/num"}
+]

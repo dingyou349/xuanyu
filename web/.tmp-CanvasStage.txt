@@ -1,0 +1,37 @@
+function CanvasStage({ engine, vm, canvasRef, isNaqi, phone }) {
+  const [tab, setTab] = reactExports.useState("canvas");
+  const dis = !vm?.imgLoaded;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "fengshui-canvas-desktop-tabs", role: "tablist", "aria-label": "风水画布页签", style: { display: phone ? "none" : "flex", gap: 6, marginBottom: 6, flexWrap: "wrap" }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", role: "tab", "aria-selected": tab === "canvas", onClick: () => setTab("canvas"), children: "完整画布" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", role: "tab", "aria-selected": tab === "analysis", onClick: () => setTab("analysis"), children: isNaqi ? "完整判定" : "完整卦象" })
+    ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: phone || tab === "canvas" ? void 0 : { display: "none" }, "aria-hidden": !phone && tab !== "canvas", children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap", marginBottom: 4 }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { fontSize: 12 }, children: isNaqi ? "气位（红） / 水位（蓝）" : "八卦阳宅 · 8 卦方位盘（盘心＝太极点）" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { flex: 1 } }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", "aria-pressed": !!vm?.panMode, disabled: dis, onClick: () => engine?.togglePan(), children: "平移" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", "aria-pressed": !!vm?.snapEnabled, disabled: dis, onClick: () => engine?.toggleSnap(), children: "吸附" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.zoomOut(), children: "−" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { style: { fontSize: 12 }, children: [
+          vm?.zoomPct ?? 100,
+          "%"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.zoomIn(), children: "＋" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", disabled: dis, onClick: () => engine?.resetView(), children: "重置视图" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "horosa-fengshui-canvas-host", children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "canvas",
+          {
+            ref: canvasRef,
+            "aria-label": "风水户型图画布",
+            style: { display: "block", width: "100%", height: "100%", touchAction: "none" }
+          }
+        ),
+        dis && /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "horosa-fengshui-canvas-hint", children: "上传户型图后开始操作" })
+      ] })
+    ] }),
+    !phone && tab === "analysis" && (isNaqi ? /* @__PURE__ */ jsxRuntimeExports.jsx(NaqiJudgePanel, { engine, vm }) : /* @__PURE__ */ jsxRuntimeExports.jsx(BaguaPanel, { engine, vm }))
+  ] });
+}

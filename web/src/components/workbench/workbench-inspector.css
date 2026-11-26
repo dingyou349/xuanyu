@@ -1,0 +1,160 @@
+@reference "tailwindcss";
+
+.xy-workbench-fit-deck {
+  @apply flex min-h-0 min-w-0 flex-col gap-2;
+}
+
+@media (min-width: 1024px) {
+  [data-workbench-height="fill"] .xy-workbench-fit-deck > [data-workbench-inspector="pane"] {
+    @apply min-h-0 flex-1;
+    block-size: auto;
+    max-block-size: none;
+  }
+}
+
+/* Composite, portaled and custom grid inspectors keep their existing DOM and
+   scroll owners. New inspectors can declare their role on the actual pane. */
+:is([data-workbench-inspector], .xy-workbench-inspector-overlay,
+  :is(.xy-workbench, .xy-mobile-workbench-overlay) :where(
+    .timed-predictive-content, .direction-return-details,
+    .decennials-periods, .zr-periods, .planetary-ages-details, .triplicity-details,
+    .directed-figure-results, .michon-results, .prenatal-details, .pdchart-side-body,
+    .pc-bazi-info-stage, .pc-ziwei-info-stage, .qizheng-deck-pane,
+    .horosa-dunjia-info-stage, .xy-qimen-lens, .xy-liuyao-deck, .xy-liuren-deck, .lr-workbench-deck,
+    .jinkou-deck,
+    .aux-six-house-table, .aux-lab-side,
+    .quant-midpoint-result-pane, .relative-compare-info, .relative-ashtakoota-details, .uranian-readings,
+    .horary-reference-output, .xy-geomancy-info, .election-reference-judgment, .tianxing-inspector,
+    .liureng-zeri-deck, .cetian-info, .arts-results, .suzhan-inspector, .wangji-information,
+    .fengshui-three-details, .space-detail-tabs, .xy-chart-side-results, .xy-triple-results
+  ):not(.is-drawer-mode, .is-drawer-panel)
+) {
+  --xy-inspector-card: var(--xy-surface-raised);
+  --xy-inspector-wash: color-mix(in srgb, var(--xy-surface-sunken) 34%, var(--xy-inspector-card));
+  --xy-inspector-divider: color-mix(in srgb, var(--xy-border) 66%, transparent);
+  --xy-tab-selected-text: var(--xy-accent);
+  min-inline-size: 0;
+
+  &:not([data-workbench-inspector="sheet"], .xy-workbench-inspector-overlay) {
+    background-color: var(--xy-surface);
+    background-image: none;
+    border-color: var(--xy-border);
+    color: var(--xy-text);
+  }
+
+  & :where([data-inspector-title], .xy-overlay-head h2),
+  &:where(.cetian-info, .jinkou-deck, .lr-workbench-deck, .wangji-information, .xy-geomancy-info) > h3,
+  &:where(.shusuan-inspector-container) > header > h2 {
+    @apply m-0 flex items-center gap-2 text-base font-semibold leading-snug;
+    color: var(--xy-text);
+
+    &::before {
+      content: "";
+      @apply h-0.5 w-3.5 shrink-0 rounded-full;
+      background: var(--xy-seal);
+    }
+  }
+
+  /* Name the legacy reading groups explicitly so diagrams, controls and status
+     tiles keep their semantic colors and domain-specific geometry. */
+  & :where(
+    [data-inspector-section], [data-slot="card"]:has(> [data-slot="section-header"]),
+    .horosa-bazi-info-card, .side-card, .horosa-info-card, .horosa-india-d60-card,
+    .horosa-guolao-moira-section, .qizheng-pattern-card, .dunjia-inspector-card,
+    .progression-card, .directed-figure-card,
+    .relative-compare-aspect-group, .relative-compare-midpoint-group, .relative-score-card,
+    .horosa-huangji-info-card, .nanji-info-card, .tarot-integrated-report-card,
+    .overview-hero-card, .active-pos-card, .xy-geomancy-info-card
+  ):not(:where([data-tone], .xy-tone-accent, [aria-selected="true"])) {
+    min-inline-size: 0;
+    border-color: var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    background-color: var(--xy-inspector-card);
+    box-shadow: none;
+
+    & > :where(
+      [data-inspector-heading], [data-slot="section-header"],
+      .card-header-line, .horosa-bazi-info-name, .side-card-header, .horosa-guolao-moira-section-title,
+      .horosa-india-d60-head, .horosa-huangji-info-heading, .qizheng-pattern-head,
+      .progression-card-title, .relative-score-card-title, h3, h4, h5
+    ) {
+      @apply rounded-t-(--xy-radius-sm) border-b px-2.5 py-2 text-[13px] font-semibold leading-snug tracking-normal;
+      border-color: var(--xy-inspector-divider);
+      background: var(--xy-inspector-wash);
+      color: var(--xy-text);
+      overflow-wrap: anywhere;
+    }
+
+    & > :where(.card-header-line, .side-card-header) > :where(h3, h4) { color: inherit; }
+
+    & > :where([data-inspector-heading], .horosa-bazi-info-name, .horosa-guolao-moira-section-title,
+      .horosa-huangji-info-heading, .progression-card-title, .relative-score-card-title, h3, h4, h5)::before,
+    & > :where(.card-header-line, .side-card-header) > :where(h3, h4)::before,
+    & > :where([data-slot="section-header"] > div:first-child > :first-child)::before {
+      content: "";
+      @apply me-1.5 inline-block h-0.5 w-2.5 rounded-full align-middle;
+      background: var(--xy-seal);
+    }
+
+    & > :where(p) { line-height: 1.6; }
+  }
+
+  /* Adjacent fields read as one group. Wide rows are still set by each technique. */
+  & :where(.horosa-bazi-info-grid, .horosa-guolao-moira-kv-grid) {
+    @apply grid-cols-2 gap-x-2.5 gap-y-0;
+  }
+
+  & :where(.horosa-bazi-info-pair, .horosa-guolao-moira-kv) {
+    @apply min-w-0 border-b py-1.5;
+    border-radius: 0;
+    border-color: var(--xy-inspector-divider);
+    background: transparent;
+    overflow-wrap: anywhere;
+
+    & > :where(span, dt) { color: var(--xy-text-secondary); }
+    & > :where(strong, dd):not(:where(.is-missing, [data-tone])) {
+      color: var(--xy-text);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  & :where(.horosa-bazi-info-pair, .horosa-guolao-moira-kv):last-child { border-block-end: 0; }
+
+  & :where(.xy-key-value-row, .horosa-india-data-row) {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  & :where(.xy-key-value-row + .xy-key-value-row, .horosa-india-data-row + .horosa-india-data-row) {
+    border-block-start: 1px solid var(--xy-inspector-divider);
+  }
+
+  & :where([data-table-scroll]) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    border-color: var(--xy-inspector-divider);
+    box-shadow: none;
+  }
+
+  & :where([data-table-scroll] thead th) {
+    background-color: var(--xy-inspector-wash);
+    border-color: var(--xy-inspector-divider);
+  }
+
+  & :where([data-table-scroll] tbody td) { font-variant-numeric: tabular-nums; }
+
+  & :where([data-inspector-status], .horosa-guolao-moira-empty) {
+    @apply rounded-(--xy-radius-md) border px-2.5 py-2 text-xs leading-relaxed;
+    --xy-inspector-status: var(--xy-text-secondary);
+    color: var(--xy-inspector-status);
+    border-color: color-mix(in srgb, var(--xy-inspector-status) 35%, var(--xy-border));
+    background: color-mix(in srgb, var(--xy-inspector-status) 9%, var(--xy-inspector-card));
+  }
+
+  & :where([data-inspector-status="warning"]) { --xy-inspector-status: var(--xy-warning); }
+  & :where([data-inspector-status="error"]) { --xy-inspector-status: var(--xy-danger); }
+}
+
+.xy-mobile-workbench-overlay.xy-workbench-inspector-overlay .xy-overlay-body {
+  padding: var(--xy-space-3) var(--xy-space-3) calc(var(--xy-space-3) + var(--xy-safe-bottom));
+}

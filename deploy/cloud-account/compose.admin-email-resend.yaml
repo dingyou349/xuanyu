@@ -1,0 +1,20 @@
+# Apply with compose.admin.yaml after the management database migration.
+services:
+  console:
+    environment:
+      HOROSA_EMAIL_OTP_ENABLED: "1"
+      HOROSA_EMAIL_PROVIDER: resend
+      HOROSA_EMAIL_SENDER: verification@auth.xuanyu.app
+    volumes:
+      - type: bind
+        source: ./secrets/email-resend-token
+        target: /run/horosa-secrets/email-resend-token
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./secrets/email-otp-hmac
+        target: /run/horosa-secrets/email-otp-hmac
+        read_only: true
+        bind:
+          create_host_path: false

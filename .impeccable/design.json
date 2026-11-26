@@ -1,0 +1,532 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-07T06:14:09.206942Z",
+  "title": "Design System: Horosa Mobile",
+  "extensions": {
+    "colorMeta": {
+      "paper-canvas": {
+        "role": "neutral",
+        "displayName": "paper-canvas",
+        "canonical": "#FAF6EC",
+        "tonalRamp": [
+          "#262523",
+          "#585653",
+          "#96948E",
+          "#C8C5BD",
+          "#FAF6EC",
+          "#FBF8F1",
+          "#FDFBF7",
+          "#FEFEFD"
+        ]
+      },
+      "paper-canvas-deep": {
+        "role": "neutral",
+        "displayName": "paper-canvas-deep",
+        "canonical": "#F3ECDC",
+        "tonalRamp": [
+          "#242321",
+          "#55534D",
+          "#928E84",
+          "#C2BDB0",
+          "#F3ECDC",
+          "#F6F1E5",
+          "#FAF7F1",
+          "#FEFDFC"
+        ]
+      },
+      "paper-surface": {
+        "role": "neutral",
+        "displayName": "paper-surface",
+        "canonical": "#FFFCF3",
+        "tonalRamp": [
+          "#262624",
+          "#595855",
+          "#999792",
+          "#CCCAC2",
+          "#FFFCF3",
+          "#FFFDF6",
+          "#FFFEFA",
+          "#FFFFFE"
+        ]
+      },
+      "paper-raised": {
+        "role": "neutral",
+        "displayName": "paper-raised",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#262626",
+          "#595959",
+          "#999999",
+          "#CCCCCC",
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FFFFFF",
+          "#FFFFFF"
+        ]
+      },
+      "paper-border": {
+        "role": "neutral",
+        "displayName": "paper-border",
+        "canonical": "#DDD2B9",
+        "tonalRamp": [
+          "#21201C",
+          "#4D4A41",
+          "#857E6F",
+          "#B1A894",
+          "#DDD2B9",
+          "#E6DDCA",
+          "#F1EDE3",
+          "#FCFAF8"
+        ]
+      },
+      "paper-border-strong": {
+        "role": "neutral",
+        "displayName": "paper-border-strong",
+        "canonical": "#C8B99A",
+        "tonalRamp": [
+          "#1E1C17",
+          "#464136",
+          "#786F5C",
+          "#A0947B",
+          "#C8B99A",
+          "#D6CAB3",
+          "#E9E3D7",
+          "#FAF8F5"
+        ]
+      },
+      "paper-text": {
+        "role": "neutral",
+        "displayName": "paper-text",
+        "canonical": "#1C1611",
+        "tonalRamp": [
+          "#040303",
+          "#0A0806",
+          "#110D0A",
+          "#16120E",
+          "#1C1611",
+          "#55504C",
+          "#A4A2A0",
+          "#E8E8E7"
+        ]
+      },
+      "paper-text-secondary": {
+        "role": "neutral",
+        "displayName": "paper-text-secondary",
+        "canonical": "#4A4036",
+        "tonalRamp": [
+          "#0B0A08",
+          "#1A1613",
+          "#2C2620",
+          "#3B332B",
+          "#4A4036",
+          "#777068",
+          "#B7B3AF",
+          "#EDECEB"
+        ]
+      },
+      "paper-text-muted": {
+        "role": "neutral",
+        "displayName": "paper-text-muted",
+        "canonical": "#6E6354",
+        "tonalRamp": [
+          "#110F0D",
+          "#26231D",
+          "#423B32",
+          "#584F43",
+          "#6E6354",
+          "#928A7F",
+          "#C5C1BB",
+          "#F0EFEE"
+        ]
+      },
+      "primary": {
+        "role": "primary",
+        "displayName": "primary",
+        "canonical": "#A63D2A",
+        "tonalRamp": [
+          "#190906",
+          "#3A150F",
+          "#642519",
+          "#853122",
+          "#A63D2A",
+          "#BC6E5F",
+          "#DBB1AA",
+          "#F6ECEA"
+        ]
+      },
+      "paper-gold": {
+        "role": "tertiary",
+        "displayName": "paper-gold",
+        "canonical": "#B48A3C",
+        "tonalRamp": [
+          "#1B1509",
+          "#3F3015",
+          "#6C5324",
+          "#906E30",
+          "#B48A3C",
+          "#C7A76D",
+          "#E1D0B1",
+          "#F8F3EC"
+        ]
+      },
+      "paper-success": {
+        "role": "neutral",
+        "displayName": "paper-success",
+        "canonical": "#3F6B52",
+        "tonalRamp": [
+          "#09100C",
+          "#16251D",
+          "#264031",
+          "#325642",
+          "#3F6B52",
+          "#6F907D",
+          "#B2C4BA",
+          "#ECF0EE"
+        ]
+      },
+      "paper-warning": {
+        "role": "neutral",
+        "displayName": "paper-warning",
+        "canonical": "#8A6524",
+        "tonalRamp": [
+          "#150F05",
+          "#30230D",
+          "#533D16",
+          "#6E511D",
+          "#8A6524",
+          "#A78C5B",
+          "#D0C1A7",
+          "#F3F0E9"
+        ]
+      },
+      "ink-canvas": {
+        "role": "neutral",
+        "displayName": "ink-canvas",
+        "canonical": "#0E0E0F",
+        "tonalRamp": [
+          "#020202",
+          "#050505",
+          "#080809",
+          "#0B0B0C",
+          "#0E0E0F",
+          "#4A4A4B",
+          "#9F9F9F",
+          "#E7E7E7"
+        ]
+      },
+      "ink-canvas-deep": {
+        "role": "neutral",
+        "displayName": "ink-canvas-deep",
+        "canonical": "#09090A",
+        "tonalRamp": [
+          "#010102",
+          "#030304",
+          "#050506",
+          "#070708",
+          "#09090A",
+          "#464647",
+          "#9D9D9D",
+          "#E6E6E6"
+        ]
+      },
+      "ink-surface": {
+        "role": "neutral",
+        "displayName": "ink-surface",
+        "canonical": "#161615",
+        "tonalRamp": [
+          "#030303",
+          "#080807",
+          "#0D0D0D",
+          "#121211",
+          "#161615",
+          "#505050",
+          "#A2A2A1",
+          "#E8E8E8"
+        ]
+      },
+      "ink-raised": {
+        "role": "neutral",
+        "displayName": "ink-raised",
+        "canonical": "#1D1D1B",
+        "tonalRamp": [
+          "#040404",
+          "#0A0A09",
+          "#111110",
+          "#171716",
+          "#1D1D1B",
+          "#565654",
+          "#A5A5A4",
+          "#E8E8E8"
+        ]
+      },
+      "ink-text": {
+        "role": "neutral",
+        "displayName": "ink-text",
+        "canonical": "#EFEAE0",
+        "tonalRamp": [
+          "#242322",
+          "#54524E",
+          "#8F8C86",
+          "#BFBBB3",
+          "#EFEAE0",
+          "#F3EFE8",
+          "#F9F7F3",
+          "#FDFDFC"
+        ]
+      },
+      "ink-text-secondary": {
+        "role": "neutral",
+        "displayName": "ink-text-secondary",
+        "canonical": "#C9C2B4",
+        "tonalRamp": [
+          "#1E1D1B",
+          "#46443F",
+          "#79746C",
+          "#A19B90",
+          "#C9C2B4",
+          "#D6D1C7",
+          "#E9E7E1",
+          "#FAF9F8"
+        ]
+      },
+      "ink-text-muted": {
+        "role": "neutral",
+        "displayName": "ink-text-muted",
+        "canonical": "#8F8879",
+        "tonalRamp": [
+          "#151412",
+          "#32302A",
+          "#565249",
+          "#726D61",
+          "#8F8879",
+          "#ABA69A",
+          "#D2CFC9",
+          "#F4F3F2"
+        ]
+      },
+      "ink-accent": {
+        "role": "primary",
+        "displayName": "ink-accent",
+        "canonical": "#E06A52",
+        "tonalRamp": [
+          "#22100C",
+          "#4E251D",
+          "#864031",
+          "#B35542",
+          "#E06A52",
+          "#E88F7D",
+          "#F3C3BA",
+          "#FCF0EE"
+        ]
+      },
+      "ink-accent-fill": {
+        "role": "primary",
+        "displayName": "ink-accent-fill",
+        "canonical": "#A63D2A",
+        "tonalRamp": [
+          "#190906",
+          "#3A150F",
+          "#642519",
+          "#853122",
+          "#A63D2A",
+          "#BC6E5F",
+          "#DBB1AA",
+          "#F6ECEA"
+        ]
+      },
+      "on-primary": {
+        "role": "neutral",
+        "displayName": "on-primary",
+        "canonical": "#FBF7EE",
+        "tonalRamp": [
+          "#262524",
+          "#585653",
+          "#97948F",
+          "#C9C6BE",
+          "#FBF7EE",
+          "#FCF9F2",
+          "#FDFCF8",
+          "#FFFEFD"
+        ]
+      },
+      "ink-gold": {
+        "role": "tertiary",
+        "displayName": "ink-gold",
+        "canonical": "#B08A4A",
+        "tonalRamp": [
+          "#1A150B",
+          "#3E301A",
+          "#6A532C",
+          "#8D6E3B",
+          "#B08A4A",
+          "#C4A777",
+          "#DFD0B7",
+          "#F7F3ED"
+        ]
+      },
+      "ink-success": {
+        "role": "neutral",
+        "displayName": "ink-success",
+        "canonical": "#6FA98A",
+        "tonalRamp": [
+          "#111915",
+          "#273B30",
+          "#436553",
+          "#59876E",
+          "#6FA98A",
+          "#93BEA7",
+          "#C5DDD0",
+          "#F1F6F3"
+        ]
+      },
+      "ink-warning": {
+        "role": "neutral",
+        "displayName": "ink-warning",
+        "canonical": "#C99A4A",
+        "tonalRamp": [
+          "#1E170B",
+          "#46361A",
+          "#795C2C",
+          "#A17B3B",
+          "#C99A4A",
+          "#D6B377",
+          "#E9D7B7",
+          "#FAF5ED"
+        ]
+      },
+      "ink-danger": {
+        "role": "neutral",
+        "displayName": "ink-danger",
+        "canonical": "#D4553F",
+        "tonalRamp": [
+          "#200D09",
+          "#4A1E16",
+          "#7F3326",
+          "#AA4432",
+          "#D4553F",
+          "#DF806F",
+          "#EEBBB2",
+          "#FBEEEC"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "headline": {
+        "displayName": "中文衬线标题",
+        "purpose": "一级标题按视口缩放。"
+      },
+      "body": {
+        "displayName": "系统无衬线正文",
+        "purpose": "密集工作台和中文内容。"
+      },
+      "mono": {
+        "displayName": "等宽数字",
+        "purpose": "需要数字对齐的场景。"
+      }
+    },
+    "shadows": [
+      {
+        "name": "paper-dialog",
+        "value": "0 24px 64px rgba(28,22,17,0.16)",
+        "purpose": "宣纸主题中的对话框。"
+      },
+      {
+        "name": "ink-dialog",
+        "value": "0 24px 64px rgba(0,0,0,0.55)",
+        "purpose": "墨夜主题中的对话框。"
+      }
+    ],
+    "motion": [
+      {
+        "name": "standard-ease",
+        "value": "cubic-bezier(0.22,1,0.36,1)",
+        "purpose": "现有界面状态变化。"
+      },
+      {
+        "name": "fast",
+        "value": "160ms",
+        "purpose": "控件状态变化。"
+      },
+      {
+        "name": "base",
+        "value": "240ms",
+        "purpose": "现有弹层变化。"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "tablet",
+        "value": "768px"
+      },
+      {
+        "name": "desktop",
+        "value": "1024px"
+      },
+      {
+        "name": "wide",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "主要按钮",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "主要动作，色值随主题切换。",
+      "html": "<button class=\"ds-primary\">确定</button>",
+      "css": ".ds-primary {font-family:var(--xy-font-ui,system-ui,sans-serif);border-radius:var(--xy-radius-md,8px);min-height:40px;padding:0 18px;border:1px solid transparent;background:var(--xy-accent-fill,#A63D2A);color:var(--xy-accent-contrast,#FBF7EE);font-size:15px;font-weight:600;cursor:pointer}.ds-primary:hover {background:var(--xy-accent,#A63D2A)}.ds-primary:focus-visible {outline:2px solid var(--xy-focus,#A63D2A);outline-offset:2px}.ds-primary:disabled {opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "次要按钮",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "常规次要操作。",
+      "html": "<button class=\"ds-secondary\">取消</button>",
+      "css": ".ds-secondary {font-family:var(--xy-font-ui,system-ui,sans-serif);border-radius:var(--xy-radius-md,8px);min-height:40px;padding:0 18px;border:1px solid var(--xy-border-strong,#C8B99A);background:var(--xy-surface,#FFFCF3);color:var(--xy-text,#1C1611);font-size:15px;font-weight:600;cursor:pointer}.ds-secondary:hover {border-color:var(--xy-accent,#A63D2A);color:var(--xy-accent,#A63D2A)}.ds-secondary:focus-visible {outline:2px solid var(--xy-focus,#A63D2A);outline-offset:2px}.ds-secondary:disabled {opacity:.5;cursor:not-allowed}"
+    },
+    {
+      "name": "输入字段",
+      "kind": "input",
+      "refersTo": "field",
+      "description": "带标签的常规字段。",
+      "html": "<label class=\"ds-label\">事件名称<input class=\"ds-input\" placeholder=\"输入名称\"></label>",
+      "css": ".ds-label {font-family:var(--xy-font-ui,system-ui,sans-serif);border-radius:var(--xy-radius-md,8px);display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;color:var(--xy-text-secondary,#4A4036)}.ds-input {font-family:var(--xy-font-ui,system-ui,sans-serif);border-radius:var(--xy-radius-md,8px);min-height:42px;padding:0 12px;border:1px solid var(--xy-border-strong,#C8B99A);background:var(--xy-surface-sunken,#F3ECDC);color:var(--xy-text,#1C1611);font-size:15px}.ds-input:focus {outline:2px solid var(--xy-focus,#A63D2A);outline-offset:2px}.ds-input:disabled {opacity:.5}"
+    },
+    {
+      "name": "技法页签",
+      "kind": "nav",
+      "description": "以文本与选中状态区分导航。",
+      "html": "<nav class=\"ds-nav\" aria-label=\"示例技法\"><button class=\"ds-tab\" aria-selected=\"true\">盘面</button><button class=\"ds-tab\" aria-selected=\"false\">信息</button></nav>",
+      "css": ".ds-nav {display:flex;gap:8px}.ds-tab {font-family:var(--xy-font-ui,system-ui,sans-serif);border-radius:var(--xy-radius-md,8px);min-height:40px;padding:0 12px;border:1px solid var(--xy-border,#DDD2B9);background:var(--xy-surface,#FFFCF3);color:var(--xy-text-secondary,#4A4036);cursor:pointer}.ds-tab[aria-selected=true] {border-color:var(--xy-accent,#A63D2A);color:var(--xy-accent,#A63D2A)}.ds-tab:focus-visible {outline:2px solid var(--xy-focus,#A63D2A);outline-offset:2px}"
+    },
+    {
+      "name": "内容面板",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "以表面和细边框区分结果区域。",
+      "html": "<section class=\"ds-card\"><strong>盘面信息</strong><p>结果、状态与说明保持清晰。</p></section>",
+      "css": ".ds-card {font-family:var(--xy-font-ui,system-ui,sans-serif);border-radius:var(--xy-radius-md,8px);padding:20px;border:1px solid var(--xy-border,#DDD2B9);border-radius:var(--xy-radius-lg,14px);background:var(--xy-surface,#FFFCF3);color:var(--xy-text,#1C1611)}.ds-card p {margin:8px 0 0;color:var(--xy-text-secondary,#4A4036)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "清晰的纸上工作台",
+    "overview": "排盘是长时间、信息密集的操作：保留星阙参考端的分栏、技法导航和关键选项位置，用暖纸、墨色、细线与少量朱色建立 Horosa 自身的辨识度。盘面、结果和设置优先；东方质感来自文字、比例与克制的细节。",
+    "keyCharacteristics": [
+      "暖纸与墨夜两种主题",
+      "高密度工作台保留参考端操作结构",
+      "清晰不透明表面，使用现有语义令牌"
+    ],
+    "rules": [],
+    "dos": [
+      "对照星阙参考端核查每个模块的布局、名称和选项，再做适配。",
+      "复用主题变量、既有组件和真实业务数据；在宣纸、墨夜与窄屏下验证。",
+      "为长文本、加载、空状态、错误和键盘操作保留清楚的反馈。"
+    ],
+    "donts": [
+      "不引入玻璃拟态、背景模糊或无业务意义的装饰。",
+      "不套用外部品牌的标识、专有字体、配色或营销页结构来替代本项目的工作台设计。",
+      "不因视觉改造而改变计算、存档、状态恢复或输入语义。"
+    ]
+  }
+}

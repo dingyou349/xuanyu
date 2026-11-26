@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "files": {
+    "web/src/renderers/vedic/IndiaSbcChart.jsx": {
+      "source": "components/astro/IndiaSbcChart.js",
+      "originalSha256": "92fd71dbc98e0254abb4d526ca633a1b54b177555789d73edcdfd591944c1ec1",
+      "portedSha256": "1152e5e13e3d03547d81fd8f413c09ac65a309f80654a6e571051884939ffbdd",
+      "operations": [
+        {
+          "from": "import { indiaChartShouldUpdate } from './IndiaSouthChart';",
+          "to": "import { Button as ShadcnButton } from '../../components/ui/button';",
+          "count": 1
+        },
+        {
+          "from": "import './IndiaSbcChart.less';",
+          "to": "import './india-stage.css';",
+          "count": 1
+        },
+        {
+          "from": "\tshouldComponentUpdate(nextProps){\r\n\t\treturn indiaChartShouldUpdate(this, nextProps, INDIA_SBC_SCU_KEYS);\r\n\t}",
+          "to": "\tconstructor(props){ super(props); }",
+          "count": 1
+        },
+        {
+          "from": "style={{ width: size, height: size }}",
+          "to": "role=\"group\" aria-label=\"全吉盘 SBC\" style={{ width: \"100%\", maxWidth: size, aspectRatio: \"1\", height: \"auto\" }}",
+          "count": 1
+        },
+        {
+          "from": "key={x.ringIndex}\r\n",
+          "to": "key={x.ringIndex} tabIndex={0}\r\n",
+          "count": 1
+        },
+        {
+          "from": "'(牛宿 Abhijit)' : ''}`}",
+          "to": "'(牛宿 Abhijit)' : ''} · ${(transitByNak[x.nak28] || []).join('/')}`}",
+          "count": 1
+        },
+        {
+          "from": "className={MALEFIC[pid] ? 'is-mal' : 'is-ben'}",
+          "to": "className={MALEFIC[pid] ? 'is-mal' : 'is-ben'} title={MALEFIC[pid] ? '凶曜' : '吉曜'}",
+          "count": 1
+        }
+      ]
+    },
+    "web/src/renderers/vedic/IndiaTripatakiChart.jsx": {
+      "source": "components/astro/IndiaTripatakiChart.js",
+      "originalSha256": "572a5feed4d3ae515c4deee685b4e1f561f9e5d5317525b55364254174a9a7c4",
+      "portedSha256": "6a451ab24e0ee4921bf2f81234072cadb508e4e39d9e3e6ae938d3e3df8acb86",
+      "operations": [
+        {
+          "from": "import { indiaChartShouldUpdate } from './IndiaSouthChart';",
+          "to": "import { Button as ShadcnButton } from '../../components/ui/button';",
+          "count": 1
+        },
+        {
+          "from": "import './IndiaTripatakiChart.less';",
+          "to": "import './india-stage.css';",
+          "count": 1
+        },
+        {
+          "from": "\tshouldComponentUpdate(nextProps){\r\n\t\treturn indiaChartShouldUpdate(this, nextProps, INDIA_TRIPATAKI_SCU_KEYS);\r\n\t}",
+          "to": "\tconstructor(props){ super(props); }",
+          "count": 1
+        },
+        {
+          "from": "data-clip-strict-text=\"\"",
+          "to": "data-clip-strict-text=\"\" role=\"group\" aria-label=\"三旗盘 Tri-patākī\"",
+          "count": 1
+        },
+        {
+          "from": "<button",
+          "to": "<ShadcnButton unstyled",
+          "count": 2
+        },
+        {
+          "from": "</button>",
+          "to": "</ShadcnButton>",
+          "count": 2
+        },
+        {
+          "from": "key={o.v} type=\"button\"",
+          "to": "key={o.v} type=\"button\" aria-pressed={(this.props.center || \"moon\") === o.v}",
+          "count": 1
+        },
+        {
+          "from": "key={m.month}",
+          "to": "key={m.month} aria-pressed={i === mi} aria-label={`第${m.month}月，净分 ${net}`}",
+          "count": 1
+        },
+        {
+          "from": "title={`${r.planetLabel || r.planet} 第${r.house}宫",
+          "to": "tabIndex={0} title={`${r.planetLabel || r.planet} 第${r.house}宫 · ${r.blocked ? '遮' : r.effective ? '有效吉' : r.good === false ? '凶' : '中'}",
+          "count": 1
+        },
+        {
+          "from": "<span className=\"horosa-india-tripataki-house\">{r.house}</span>",
+          "to": "<span className=\"horosa-india-tripataki-house\">{r.house}</span><small>{r.blocked ? \"遮\" : r.effective ? \"吉\" : r.good === false ? \"凶\" : \"中\"}</small>",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

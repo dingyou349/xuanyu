@@ -1,0 +1,281 @@
+{
+  "analysis": [
+    "result.patterns[0].type",
+    "result.almutem.winner",
+    "result.extraLots[0].sign",
+    "result.fixedStarHits[0].star",
+    "result.fixedStarHits[0].orb"
+  ],
+  "astrology": [
+    "result.chart.objects[0].id",
+    "result.chart.objects[0].lon",
+    "result.chart.objects[0].sign",
+    "result.chart.isDiurnal",
+    "result.lots[0].sign"
+  ],
+  "bazi": [
+    "result.bazi.fourColumns.year.ganzi",
+    "result.bazi.fourColumns.day.ganzi",
+    "result.bazi.fourColumns.time.ganzi",
+    "result.bazi.nongli.dayGanZi",
+    "result.bazi.directAge"
+  ],
+  "beiji": [
+    "result.beiji.yearStem",
+    "result.beiji.keValue",
+    "result.beiji.queries[0].palaceName",
+    "result.beiji.queries[0].verse",
+    "result.beiji.verseCount"
+  ],
+  "calendar": [
+    "result.days[0].dayGanZi",
+    "result.days[0].monthGanZi",
+    "result.days[0].yearNaying",
+    "result.days[4].jieqi",
+    "result.days[0].jdn"
+  ],
+  "chart3d": [
+    "result.jd",
+    "result.bodies[0].id",
+    "result.bodies[0].lon",
+    "result.aspects[0].aspect",
+    "result.aspects[0].orb"
+  ],
+  "chunzi": [
+    "result.chunzi.bazi",
+    "result.chunzi.keValue",
+    "result.chunzi.verses[0].code",
+    "result.chunzi.verses[0].verse",
+    "result.chunzi.verseCount"
+  ],
+  "composite": [
+    "result.chart.objects[0].lon",
+    "result.chart.objects[0].sign",
+    "result.chart.houses[0].sign",
+    "result.lots[0].sign"
+  ],
+  "draconic": [
+    "result.nodeLon",
+    "result.positions[0].lon",
+    "result.positions[0].sign",
+    "result.conjunctions[0].orb"
+  ],
+  "fendjing": [
+    "result.fendjing.twoGanKey",
+    "result.fendjing.judgment",
+    "result.fendjing.minggeName",
+    "result.pillars[0].ganzhi"
+  ],
+  "geomancy": [
+    "result.reading.ascendantFigure.nameZh",
+    "result.reading.judge.nameZh",
+    "result.reading.reconciler.nameZh",
+    "result.reading.rightWitness.nameZh",
+    "result.figures[0].nameZh"
+  ],
+  "germany": [
+    "result.midpoints[0].lon",
+    "result.midpoints[0].sign",
+    "result.houseFrames.asc",
+    "result.tnp[0].lon"
+  ],
+  "harmonic": [
+    "result.harmonic",
+    "result.positions[0].lon",
+    "result.positions[0].sign",
+    "result.positions[0].harmonic"
+  ],
+  "india": [
+    "result.params.varga.name",
+    "result.jyotish.panchanga.nakshatra.name",
+    "result.jyotish.dasha.vimshottari.firstLord.label",
+    "result.jyotish.yogas.summary.total",
+    "result.chart.houses[0].sign"
+  ],
+  "jingjue": [
+    "result.jingjue.method",
+    "result.jingjue.key",
+    "result.jingjue.divider",
+    "result.jingjue.groups[0].label",
+    "result.jingjue.gua"
+  ],
+  "jinkou": [
+    "result.difen",
+    "result.yuejiang",
+    "result.zhanshi",
+    "result.yongYao.label",
+    "result.rows[0].content"
+  ],
+  "liureng-gods": [
+    "result.liureng.nongli.dayGanZi",
+    "result.liureng.xun.旬首",
+    "result.liureng.xun.旬空",
+    "result.liureng.gods.禄勋",
+    "result.liureng.fourColumns.day.ganzi"
+  ],
+  "lunarreturn": [
+    "result.date",
+    "result.chart.objects[0].lon",
+    "result.chart.objects[0].sign",
+    "result.lots[0].sign"
+  ],
+  "nanji": [
+    "result.nanji.mode",
+    "result.nanji.palaceSection",
+    "result.nanji.palaceEntries[0].verse",
+    "result.nanji.verseCount"
+  ],
+  "nongli": [
+    "result.dayGanZi",
+    "result.yearJieqi",
+    "result.yearNaying",
+    "result.chef",
+    "result.direct.directAge"
+  ],
+  "planetaryarc": [
+    "result.arcSource",
+    "result.chart.objects[0].lon",
+    "result.natalChart.chart.objects[0].lon",
+    "result.lots[0].sign"
+  ],
+  "profection": [
+    "result.date",
+    "result.chart.objects[0].lon",
+    "result.chart.objects[0].sign",
+    "result.lots[0].sign"
+  ],
+  "qimen": {
+    "selector": "request.params.options.qimenMode",
+    "default": [
+      "result.selected.排盤方式",
+      "result.selected.旬首",
+      "result.selected.值符值使.值符星宮",
+      "result.selected.值符值使.值使門宮",
+      "result.selected.節氣"
+    ],
+    "groups": {
+      "year": [
+        "result.selected.年家",
+        "result.sections[1].rows[0].value",
+        "result.sections[1].rows[1].value",
+        "result.sections[2].rows[2].value",
+        "result.sections[3].rows[0].value"
+      ],
+      "golden": [
+        "result.selected.局",
+        "result.selected.星.坎",
+        "result.selected.神.子",
+        "result.selected.年家",
+        "result.sections[1].rows[7].value"
+      ]
+    }
+  },
+  "qizhengkin": [
+    "result.qizheng.bazi.year_pillar",
+    "result.qizheng.chart.ascendant",
+    "result.qizheng.planets[0].longitude",
+    "result.qizheng.planets[0].signChinese",
+    "result.qizheng.planets[0].mansionName"
+  ],
+  "relocation": [
+    "result.chart.chart.objects[0].lon",
+    "result.chart.chart.objects[0].sign",
+    "result.chart.chart.houses[0].sign",
+    "result.relocLat",
+    "result.natalLat"
+  ],
+  "secondary": [
+    "result.ageDays",
+    "result.methods[0].progressedDate.datetime",
+    "result.methods[0].positions[0].lon",
+    "result.methods[0].positions[0].sign",
+    "result.methods[0].aspectsToNatal[0].aspect"
+  ],
+  "shaozi": [
+    "result.basic.year_gz",
+    "result.basic.day_gz",
+    "result.basic.gua_name",
+    "result.basic.tiaowen_text",
+    "result.shaozi.tiaowenId"
+  ],
+  "shenyishu": [
+    "result.shenyishu.total",
+    "result.shenyishu.totalFormula",
+    "result.shenyishu.lianshan",
+    "result.shenyishu.guicang",
+    "result.shenyishu.jixiong"
+  ],
+  "solararc": [
+    "result.date",
+    "result.chart.objects[0].lon",
+    "result.chart.objects[0].sign",
+    "result.natalChart.chart.objects[0].lon",
+    "result.lots[0].sign"
+  ],
+  "solarreturn": [
+    "result.date",
+    "result.chart.objects[0].lon",
+    "result.chart.objects[0].sign",
+    "result.lots[0].sign"
+  ],
+  "synastry": [
+    "result.inner.chart.objects[0].id",
+    "result.outer.chart.objects[0].id",
+    "result.outer.chart.objects[0].lon",
+    "result.outer.chart.objects[0].sign"
+  ],
+  "taixuan": [
+    "result.taixuan.guaNumber",
+    "result.taixuan.gua.text",
+    "result.taixuan.xuanHead.judgment",
+    "result.taixuan.starLodge.text",
+    "result.ganzhi.year"
+  ],
+  "taiyi": [
+    "result.raw.太乙",
+    "result.raw.太乙落宮",
+    "result.raw.主算[0]",
+    "result.raw.客算[0]",
+    "result.taiyiPalace"
+  ],
+  "tieban": [
+    "result.tieban.raw.ming_palace",
+    "result.tieban.raw.verse",
+    "result.tieban.raw.verse_data.number",
+    "result.tieban.dayun[0].age"
+  ],
+  "wangji": [
+    "result.raw.干支",
+    "result.raw.正卦",
+    "result.raw.運卦",
+    "result.raw.世卦",
+    "result.raw.會"
+  ],
+  "wuzhao": [
+    "result.number",
+    "result.solarTerm",
+    "result.positions[0].palace",
+    "result.positions[0].beast",
+    "result.classic.positions[0].role"
+  ],
+  "xianqin": [
+    "result.lunar.year",
+    "result.xianqin.basic_info.san_yuan",
+    "result.xianqin.palaces.ming_gong.branch",
+    "result.palaceCards[0].name",
+    "result.palette[0].host"
+  ],
+  "ziwei": [
+    "result.chart.lifeHouseIndex",
+    "result.chart.bodyHouseIndex",
+    "result.chart.wuxingJuText",
+    "result.chart.lifeMaster",
+    "result.patterns[0].name"
+  ],
+  "zodiacalrelease": [
+    "result.zr[0].sign",
+    "result.zr[0].days",
+    "result.zr[0].sublevel[0].sign",
+    "result.zr[0].sublevel[0].days"
+  ]
+}

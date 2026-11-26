@@ -1,0 +1,82 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙择日各册。福州 119e19 / 26n04，2026-11-20 11:58:35 UTC+08:00，男。天星回归黄道整宫制，西占星位取同输入 Java /chart；八字真太阳时；太乙时计统宗直接时间；紫微三合派通用四化直接时间；六壬正时正将；三式事局；七政 Moira 回归今宿；印度 Lahiri 整宫 D1。"
+  },
+  "clock": "2026-11-20T03:58:35.000Z",
+  "profile": {
+    "name": "择日盘面样例",
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:58:35",
+    "zone": "+08:00",
+    "latitude": 26.066666666666666,
+    "longitude": 119.31666666666666,
+    "cityName": "福州"
+  },
+  "cases": {
+    "tianxing": {
+      "root": ".tianxing-wheel",
+      "fields": [
+        { "selector": "svg [data-natal-point='Sun']", "read": "svg-longitude", "expected": "237.84" },
+        { "selector": "svg [data-natal-point='Moon']", "read": "svg-longitude", "expected": "358.96" }
+      ]
+    },
+    "bazizeri": {
+      "root": ".bazi-studio-root[data-bazi-layout]",
+      "fields": [
+        { "selector": "[aria-label='四柱盘面'] .horosa-bazi-fine-stem-row .horosa-bazi-fine-glyph", "read": "text-sequence", "expected": "丙\n己\n戊\n戊" },
+        { "selector": "[aria-label='四柱盘面'] .horosa-bazi-fine-branch-row .horosa-bazi-fine-glyph", "read": "text-sequence", "expected": "午\n亥\n戌\n午" }
+      ]
+    },
+    "taiyizeri": {
+      "root": ".horosa-taiyi-board-svg",
+      "fields": [
+        { "selector": ":scope > text[dominant-baseline='hanging'][text-anchor='end'] > tspan:nth-child(n+3):nth-child(-n+6)", "read": "text-sequence", "expected": "局:陰遁五十五局\n定算:18\n主算:16\n客算:18" }
+      ]
+    },
+    "ziweizeri": {
+      "root": "[aria-label='紫微盘面']",
+      "fields": [
+        { "selector": ".center-gender-ju", "expected": "阳男 · 水二局" },
+        { "selector": ".center-masters-row .master-item strong", "read": "text-sequence", "expected": "破军\n火星" },
+        { "selector": ".center-bazi-capsule strong", "read": "text-sequence", "expected": "丙午\n己亥\n戊戌\n戊午" }
+      ]
+    },
+    "liurengzeri": {
+      "root": ".liureng-zeri-chart",
+      "fields": [
+        { "selector": ".liureng-zeri-caption", "expected": "2026-11-20 11:58:35 · 戊戌日 · 月将卯 · 元首课" },
+        { "selector": ".xy-liuren-sanchuan-cols .chuan-branch", "read": "text-sequence", "expected": "壬寅\n己亥\n丙申" }
+      ]
+    },
+    "sanshizeri": {
+      "root": "[aria-label='三式合一盘面']",
+      "fields": [
+        { "selector": ".sanshi-date-row:nth-child(1) strong", "expected": "十月十二" },
+        { "selector": ".sanshi-date-row:nth-child(1) small", "expected": "直接时间 11:58" },
+        { "selector": ".sanshi-date-row:nth-child(2) small", "expected": "真太阳时 12:10" },
+        { "selector": ".sanshi-bottom-dun strong:first-child", "expected": "阴遁" },
+        { "selector": ".sanshi-bottom-dun strong:last-child", "expected": "五局" }
+      ]
+    },
+    "qizhengzeri": {
+      "scope": "document",
+      "root": ".horosa-guolao-moira-panel",
+      "setup": [{ "selector": "button[aria-label='七政判读']", "mobileOnly": true }],
+      "fields": [
+        { "selector": ".horosa-guolao-moira-anchor-grid:not(.horosa-guolao-moira-su-anchor-grid) strong", "read": "text-sequence", "expected": "水瓶 17度56分\n双鱼 28度57分" }
+      ]
+    },
+    "indiazeri": {
+      "root": ".horosa-india-square-board",
+      "fields": [
+        { "selector": "[title='摩羯座 · 第 1 宫'] .horosa-india-square-object[title^='上升 '] .horosa-india-square-object-degree", "expected": "23°" },
+        { "selector": "[title='双鱼座 · 第 3 宫'] .horosa-india-square-object[title^='月亮 '] .horosa-india-square-object-degree", "expected": "4°" },
+        { "selector": "[title='天蝎座 · 第 11 宫'] .horosa-india-square-object[title^='太阳 '] .horosa-india-square-object-degree", "expected": "3°" }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "dimensions": {
+    "button-height": "40px",
+    "field-height": "42px",
+    "field-height-compact": "32px",
+    "field-radius": "12px",
+    "touch": "44px"
+  },
+  "motion": {
+    "duration-fast": "140ms",
+    "duration-normal": "220ms"
+  },
+  "layers": {
+    "navigation": "80",
+    "dock": "100",
+    "modal": "1000",
+    "modal-menu": "99999",
+    "tooltip": "2600",
+    "notification": "11000"
+  }
+}

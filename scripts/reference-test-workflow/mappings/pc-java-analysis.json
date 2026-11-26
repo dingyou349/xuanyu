@@ -1,0 +1,101 @@
+[
+  {
+    "suite": "pc-analysis-original-params-to-java",
+    "id": "actual-factory-default/egypt-calendar/absent",
+    "sourceKind": "java-direct",
+    "method": "POST",
+    "endpoint": "/astroextra/analysis",
+    "candidateEndpoint": "/api/v1/pc/operations",
+    "adapter": "pc-operation-v1",
+    "operation": "astro.analysis",
+    "coreVersion": "horosa-rust-pc-0.3"
+  },
+  {
+    "suite": "pc-analysis-original-params-to-java",
+    "id": "actual-factory-default/analysis-lab/False",
+    "sourceKind": "java-direct",
+    "method": "POST",
+    "endpoint": "/astroextra/analysis",
+    "candidateEndpoint": "/api/v1/pc/operations",
+    "adapter": "pc-operation-v1",
+    "operation": "astro.analysis",
+    "coreVersion": "horosa-rust-pc-0.3"
+  },
+  {
+    "suite": "pc-analysis-original-params-to-java",
+    "id": "actual-factory-default/analysis-lab/True",
+    "sourceKind": "java-direct",
+    "method": "POST",
+    "endpoint": "/astroextra/analysis",
+    "candidateEndpoint": "/api/v1/pc/operations",
+    "adapter": "pc-operation-v1",
+    "operation": "astro.analysis",
+    "coreVersion": "horosa-rust-pc-0.3"
+  },
+  {
+    "suite": "pc-analysis-original-params-to-java",
+    "id": "actual-factory-nondefault-custom-signed/egypt-calendar/absent",
+    "sourceKind": "java-direct",
+    "method": "POST",
+    "endpoint": "/astroextra/analysis",
+    "candidateEndpoint": "/api/v1/pc/operations",
+    "adapter": "pc-operation-v1",
+    "operation": "astro.analysis",
+    "coreVersion": "horosa-rust-pc-0.3"
+  },
+  {
+    "suite": "pc-analysis-original-params-to-java",
+    "id": "actual-factory-nondefault-custom-signed/analysis-lab/False",
+    "sourceKind": "java-direct",
+    "method": "POST",
+    "endpoint": "/astroextra/analysis",
+    "candidateEndpoint": "/api/v1/pc/operations",
+    "adapter": "pc-operation-v1",
+    "operation": "astro.analysis",
+    "coreVersion": "horosa-rust-pc-0.3"
+  },
+  {
+    "suite": "pc-analysis-original-params-to-java",
+    "id": "actual-factory-nondefault-custom-signed/analysis-lab/True",
+    "sourceKind": "java-direct",
+    "method": "POST",
+    "endpoint": "/astroextra/analysis",
+    "candidateEndpoint": "/api/v1/pc/operations",
+    "adapter": "pc-operation-v1",
+    "operation": "astro.analysis",
+    "coreVersion": "horosa-rust-pc-0.3"
+  },
+  {
+    "suite": "pc-analysis-original-params-to-java",
+    "id": "actual-factory-all-39-backend-registry-choices/egypt-calendar/absent",
+    "sourceKind": "java-direct",
+    "method": "POST",
+    "endpoint": "/astroextra/analysis",
+    "candidateEndpoint": "/api/v1/pc/operations",
+    "adapter": "pc-operation-v1",
+    "operation": "astro.analysis",
+    "coreVersion": "horosa-rust-pc-0.3"
+  },
+  {
+    "suite": "pc-analysis-original-params-to-java",
+    "id": "actual-factory-all-39-backend-registry-choices/analysis-lab/False",
+    "sourceKind": "java-direct",
+    "method": "POST",
+    "endpoint": "/astroextra/analysis",
+    "candidateEndpoint": "/api/v1/pc/operations",
+    "adapter": "pc-operation-v1",
+    "operation": "astro.analysis",
+    "coreVersion": "horosa-rust-pc-0.3"
+  },
+  {
+    "suite": "pc-analysis-original-params-to-java",
+    "id": "actual-factory-all-39-backend-registry-choices/analysis-lab/True",
+    "sourceKind": "java-direct",
+    "method": "POST",
+    "endpoint": "/astroextra/analysis",
+    "candidateEndpoint": "/api/v1/pc/operations",
+    "adapter": "pc-operation-v1",
+    "operation": "astro.analysis",
+    "coreVersion": "horosa-rust-pc-0.3"
+  }
+]

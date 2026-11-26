@@ -1,0 +1,166 @@
+@reference "tailwindcss";
+
+/* Windows BaZiLegacyView.js classic surfaces, using current theme variables. */
+/* PC MainDirectionSimple / MainDirection / SmallDirection source-backed detail panes. */
+.horosa-bazi-legacy-luck-overview {
+  display:grid; grid-template-columns:repeat(8,minmax(76px,1fr)); gap:6px;
+  overflow-x:auto; padding-bottom:8px;
+}
+.horosa-bazi-legacy-luck-overview > .horosa-bazi-legacy-luck-col {
+  min-width:76px; @apply max-w-none overflow-visible relative;
+}
+.horosa-bazi-legacy-luck-overview > .horosa-bazi-legacy-luck-col:nth-child(8n+9) {
+  border-left:2px solid var(--gold-primary,#d4af37);
+}
+.horosa-bazi-legacy-disclosure-trigger {
+  width:100%; border:0; background:transparent; color:inherit; @apply cursor-pointer flex flex-col items-center text-center;
+  gap:4px; padding:7px 4px; font:inherit; border-radius:4px;
+}
+.horosa-bazi-legacy-disclosure-trigger:hover,
+.horosa-bazi-legacy-disclosure-trigger[aria-expanded="true"] {
+  background:color-mix(in srgb,var(--gold-primary,#d4af37) 12%,transparent);
+}
+.horosa-bazi-legacy-disclosure-trigger:focus-visible {
+  outline:2px solid var(--gold-primary,#d4af37);outline-offset:-2px;
+}
+.horosa-bazi-legacy-disclosure-trigger small {font-size:10px;opacity:.75;}
+.horosa-bazi-legacy-luck-direct .horosa-bazi-legacy-disclosure-trigger {
+  min-height:75px;background:color-mix(in srgb,var(--gold-primary,#d4af37) 9%,transparent);
+}
+.horosa-bazi-legacy-year-source {border-top:1px solid var(--border-color,#ddd);}
+.horosa-bazi-legacy-disclosure-content {
+  padding:8px; border:1px solid var(--border-color,#ddd);
+  border-radius:6px; background:var(--bg-secondary,#1c2430);
+  text-align:left; overflow-wrap:anywhere;
+}
+.horosa-bazi-legacy-luck-detail {line-height:1.65;font-size:11px;}
+.horosa-bazi-legacy-luck-detail > strong {display:block;}
+.horosa-bazi-legacy-luck-detail p {margin:4px 0;}
+.horosa-bazi-legacy-star,.horosa-bazi-legacy-gong12 {padding-top:5px;margin-top:5px;
+  border-top:1px solid var(--border-color,#ddd);}
+.horosa-bazi-legacy-luck-periods {
+  display:flex;flex-wrap:wrap;gap:5px;margin:10px 0;
+}
+.horosa-bazi-legacy-luck-periods button {
+  flex:1 0 auto;cursor:pointer;padding:8px 9px;
+  background:transparent;color:inherit;border:1px solid var(--border-color,#ddd);
+  border-radius:5px;font:inherit;
+}
+.horosa-bazi-legacy-luck-periods button.is-active {
+  border-color:var(--gold-primary,#d4af37);
+  background:color-mix(in srgb,var(--gold-primary,#d4af37) 15%,transparent);
+  font-weight:700;
+}
+.horosa-bazi-legacy-main-luck-content {min-width:0;}
+.horosa-bazi-legacy-luck-direct-summary {
+  padding:12px;border:1px solid var(--border-color,#ddd);border-radius:8px;margin-bottom:10px;
+}
+.horosa-bazi-legacy-luck-direct-summary h4 {font-size:15px;margin:0 0 5px;}
+.horosa-bazi-legacy-main-years {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.horosa-bazi-legacy-main-years .horosa-bazi-legacy-year-source {
+  border:1px solid var(--border-color,#ddd);border-radius:5px;
+}
+.horosa-bazi-legacy-small-luck {display:grid;gap:8px;}
+.horosa-bazi-legacy-small-luck-row {
+  border:1px solid var(--border-color,#ddd);border-radius:7px;padding:8px;
+}
+.horosa-bazi-legacy-small-luck-cards {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+}
+.horosa-bazi-legacy-small-luck-cards > .horosa-bazi-legacy-disclosure {
+  min-width:0;border:1px solid var(--border-color,#ddd);border-radius:5px;
+}
+.horosa-bazi-legacy-small-luck-cards strong {font-size:18px;}
+.horosa-bazi-legacy-small-luck-age {
+  display:flex;gap:12px;justify-content:center;margin-top:8px;
+}
+@media(max-width:720px){
+  .horosa-bazi-legacy-luck-overview {grid-template-columns:repeat(8,minmax(80px,1fr));}
+  .horosa-bazi-legacy-main-years {grid-template-columns:minmax(0,1fr);}
+}
+
+/* PC BaZiZhangSheng / FourZhuGuaDesc interactive source-backed surfaces. */
+.horosa-bazi-legacy-form-row {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;}
+.horosa-bazi-legacy-form-row > div {flex:1;min-width:130px;}
+.horosa-bazi-legacy-form-row label {display:flex;flex:1;min-width:130px;flex-direction:column;gap:5px;font-size:12px;}
+.horosa-bazi-legacy-form-row [data-slot="select-trigger"] {width:100%;min-width:0;padding:7px 9px;}
+.horosa-bazi-legacy-form-row select {width:100%;min-width:0;padding:7px 9px;background:var(--bg-secondary,#202530);color:var(--text-primary,#eee);border:1px solid var(--border-color,#666);border-radius:6px;}
+.horosa-bazi-legacy-zhangsheng-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.horosa-bazi-legacy-zhangsheng-cell {@apply flex items-center justify-center flex-wrap;gap:6px;padding:12px 5px;border:1px solid var(--border-color,#666);border-radius:7px;}
+.horosa-bazi-legacy-zhangsheng-cell strong {font-size:16px;}
+.horosa-bazi-legacy-zhangsheng-cell span {font-size:14px;color:var(--gold-primary,#d4af37);}
+.horosa-bazi-legacy-gua-result {@apply flex flex-wrap justify-between items-center;gap:16px;padding:12px;border:1px solid var(--border-color,#666);border-radius:8px;}
+.horosa-bazi-legacy-gua-result h3 {font-size:19px;margin:0 0 8px;}
+.horosa-bazi-legacy-gua-result p {margin:5px 0;overflow-wrap:anywhere;}
+.horosa-bazi-legacy-hexagram {width:90px;display:flex;flex-direction:column;gap:7px;padding:6px;}
+.horosa-bazi-legacy-yao {width:100%;height:8px;display:flex;gap:8px;}
+.horosa-bazi-legacy-yao span {height:100%;flex:1;background:var(--gold-primary,#d4af37);border-radius:1px;}
+.horosa-bazi-legacy-gods-row {line-height:1.8;}
+.horosa-bazi-legacy-gods-row strong {font-weight:600;}
+
+.horosa-bazi-legacy-main,.horosa-bazi-legacy-info {
+  min-width:0; color:var(--text-primary,inherit); font-size:12px;
+}
+.horosa-bazi-legacy-main { padding:12px; background:var(--card-bg,var(--bg-secondary,transparent));border-radius:12px; }
+.horosa-bazi-legacy-header {
+  @apply flex flex-wrap items-center; gap:7px 14px; padding:10px 12px;
+  border-bottom:1px solid var(--border-color,#ddd); margin-bottom:12px;
+}
+.horosa-bazi-legacy-header strong {font-size:18px;}
+.horosa-bazi-legacy-header p {flex-basis:100%;margin:0;opacity:.8;}
+.horosa-bazi-legacy-pillar-grid {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;min-width:0;
+}
+.horosa-bazi-legacy-pillar {
+  min-width:0;padding:10px 6px;border:1px solid var(--border-color,#ddd);
+  border-radius:8px;text-align:center;background:var(--panel-bg,transparent);
+}
+.horosa-bazi-legacy-pillar h3 {font-size:13px;font-weight:600;margin:0 0 8px;}
+.horosa-bazi-legacy-pillar-meta {min-height:18px;white-space:normal;overflow-wrap:anywhere;opacity:.82;}
+.horosa-bazi-legacy-glyphs {
+  display:flex;justify-content:center;gap:10px;margin:8px 0;font-size:clamp(20px,2.5vw,30px);
+  font-weight:700;
+}
+.horosa-bazi-legacy-pillar-body {text-align:left;min-width:0;}
+.horosa-bazi-legacy-line {@apply flex flex-wrap justify-between items-baseline;
+  gap:2px 6px;padding:4px 2px;border-top:1px solid var(--border-color,#ddd);}
+.horosa-bazi-legacy-line span {opacity:.7;white-space:nowrap;}
+.horosa-bazi-legacy-line strong {font-weight:500;overflow-wrap:anywhere;text-align:right;}
+.horosa-bazi-legacy-divider {margin:12px 0;border-top:1px solid var(--border-color,#ddd);}
+.horosa-bazi-legacy-direction-sections {display:grid;gap:10px;}
+.horosa-bazi-legacy-direction-sections>section {border:1px solid var(--border-color,#ddd);border-radius:7px;padding:8px;}
+.horosa-bazi-legacy-direction-title {text-align:center;margin-bottom:6px;font-size:13px;}
+.horosa-bazi-legacy-sub-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.horosa-bazi-legacy-sub-row {display:grid;grid-template-columns:1fr 1fr 2fr;gap:3px;
+  padding:4px;border-bottom:1px solid var(--border-color,#ddd);}
+.horosa-bazi-legacy-tabs {display:flex;flex-wrap:wrap;gap:4px;padding:7px;
+  border-bottom:1px solid var(--border-color,#ddd);}
+.horosa-bazi-legacy-tabs button {cursor:pointer;border:1px solid var(--border-color,#ddd);
+  background:transparent;color:inherit;padding:7px 9px;border-radius:6px;font:inherit;}
+.horosa-bazi-legacy-tabs button.is-active {font-weight:700;
+  border-color:var(--gold-primary,#ae8b3c);background:color-mix(in srgb,var(--gold-primary,#ae8b3c) 12%,transparent);}
+.horosa-bazi-legacy-tabs button:focus-visible,
+.horosa-bazi-legacy-luck-periods button:focus-visible {outline:2px solid var(--xy-focus,var(--gold-primary,#ae8b3c));outline-offset:2px;}
+.horosa-bazi-legacy-tab-content {max-height:700px;overflow:auto;padding:10px;}
+.horosa-bazi-legacy-luck-matrix {display:flex;overflow-x:auto;gap:6px;padding-bottom:6px;}
+.horosa-bazi-legacy-luck-col {min-width:74px;flex:1;max-width:130px;border:1px solid var(--border-color,#ddd);border-radius:7px;}
+.horosa-bazi-legacy-luck-head {@apply flex flex-col items-center;gap:4px;padding:7px;
+  background:color-mix(in srgb,var(--gold-primary,#ae8b3c) 10%,transparent);}
+.horosa-bazi-legacy-year-chip {text-align:center;padding:5px 2px;border-top:1px solid var(--border-color,#ddd);}
+.horosa-bazi-legacy-year-chip small {display:block;opacity:.7;}
+.horosa-bazi-legacy-card-list {display:grid;gap:8px;}
+.horosa-bazi-legacy-card-list section {padding:9px;border:1px solid var(--border-color,#ddd);
+  border-radius:7px;min-width:0;overflow-wrap:anywhere;}
+.horosa-bazi-legacy-card-list h3 {font-size:13px;margin:0 0 5px;}
+.horosa-bazi-legacy-card-list p {margin:5px 0;line-height:1.55;}
+.horosa-bazi-legacy-empty {opacity:.65;padding:10px;}
+@media(max-width:680px){
+  .horosa-bazi-legacy-main {padding:7px;}
+  .horosa-bazi-legacy-pillar-grid {gap:3px;}
+  .horosa-bazi-legacy-pillar {padding:6px 3px;}
+  .horosa-bazi-legacy-glyphs {font-size:21px;gap:3px;}
+  .horosa-bazi-legacy-line {font-size:10px;}
+  .horosa-bazi-legacy-sub-grid {grid-template-columns:1fr;}
+}

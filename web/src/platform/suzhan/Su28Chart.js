@@ -1,0 +1,355 @@
+/* [vendored-suzhan] 星阙原版逐字移植（Windows Horosa-Web）
+ * 原版路径: components/su28/Su28Chart.js
+ * 原版 sha256: 91c6c0f324594344766583bdfe08cf33b5438109a5840547da08386f6440374d
+ * 归一化 34 处声明变更（import 路径 / require→import / JSX 扩展名），逐条见
+ *   web/tests/fixtures/suzhan-original-source-oracle.json（meta.files["Su28Chart.js"].normalizations）
+ * 正文与原版逐字一致；还原校验: web/tests/suzhan-vendored-sha256.test.ts
+ */// ── vendored-body-begin ──
+import * as d3 from 'd3';
+import * as AstroConst from '../../renderers/astroClassical/astroConst.js';
+import * as Su28Helper from './Su28Helper.js';
+import HouseSu0 from './HouseSu0.js';
+import HouseSu1 from './HouseSu1.js';
+import HouseSu2 from './HouseSu2.js';
+import HouseSu3 from './HouseSu3.js';
+import HouseSu4 from './HouseSu4.js';
+import HouseSu5 from './HouseSu5.js';
+import HouseSu6 from './HouseSu6.js';
+import HouseSu7 from './HouseSu7.js';
+import HouseSu8 from './HouseSu8.js';
+import HouseSu9 from './HouseSu9.js';
+import HouseSu10 from './HouseSu10.js';
+import HouseSu11 from './HouseSu11.js';
+import HouseSu12 from './HouseSu12.js';
+import HouseSu13 from './HouseSu13.js';
+import HouseSu14 from './HouseSu14.js';
+import HouseSu15 from './HouseSu15.js';
+import HouseSu16 from './HouseSu16.js';
+import HouseSu17 from './HouseSu17.js';
+import HouseSu18 from './HouseSu18.js';
+import HouseSu19 from './HouseSu19.js';
+import HouseSu20 from './HouseSu20.js';
+import HouseSu21 from './HouseSu21.js';
+import HouseSu22 from './HouseSu22.js';
+import HouseSu23 from './HouseSu23.js';
+import HouseSu24 from './HouseSu24.js';
+import HouseSu25 from './HouseSu25.js';
+import HouseSu26 from './HouseSu26.js';
+import HouseSu27 from './HouseSu27.js';
+import HouseSuCenter from './HouseSuCenter.js';
+import { drawPath, drawTextH, drawTextV} from './GraphHelper.js';
+import {randomStr, setupFloatingTooltip} from './helper.js';
+import * as SZConst from './SZConst.js';
+import {ZiSign,} from './SZConst.js';
+
+class Su28Chart {
+	constructor(option){
+		this.chartId = option.chartId;
+		this.owner = option.owner;
+		this.fields = option.fields;
+		this.chartObj = option.chartObj;
+		this.chartDisp = option.chartDisp;
+		this.planetDisp = option.planetDisp;
+
+		this.x = option.x;
+		this.y = option.y;
+		this.width = option.width;
+		this.height = option.height;
+
+		this.divTooltip = option.divTooltip;
+		this.onTipClick = option.onTipClick;
+
+		this.id = 'chart' + randomStr(8);
+
+		this.dirIndex = null;
+
+		this.houses = [];
+		this.svg = null;
+		this.flyHouse = null;
+		this.houseMap = new Map();
+
+		this.setupSuHouses();
+		this.setupToolTip();
+	}
+
+	get suhouses(){
+		return this.houses;
+	}
+
+
+	setupToolTip(){
+		if(this.divTooltip){
+			setupFloatingTooltip(this.divTooltip, {
+				width: '180px',
+				padding: '2px',
+				'padding-left': '10px',
+				font: '13px sans-serif',
+				background: 'var(--horosa-surface-solid, lightsteelblue)',  // 悬浮层铁律:绝对不透明(raised 带 0.97 透明)
+				color: 'var(--horosa-text, #1f1f1f)',
+				border: '0px',
+				'border-radius': '8px',
+			});
+		}
+	}
+
+	setupSuHouses(){
+		if(this.chartObj === null || this.chartObj === undefined){
+			return;
+		}
+
+		let suhouses = this.chartObj.fixedStarSu28;
+		for(let i=0; i<suhouses.length; i++){
+			let suh = suhouses[i];
+			suh.planets = [];
+			this.houseMap.set(suh.name, suh);
+		}	
+
+		for(let i=0; i<this.chartObj.objects.length; i++){
+			let obj = this.chartObj.objects[i];
+			if(this.planetDisp){
+				if(this.planetDisp.has(obj.id)){
+					let house = this.houseMap.get(obj.su28);
+					house.planets.push(obj);
+				}	
+			}else{
+				if(AstroConst.isTraditionPlanet(obj.id)){
+					let house = this.houseMap.get(obj.su28);
+					house.planets.push(obj);
+				}
+			}
+		}
+
+		for(let su of suhouses){
+			let house = this.houseMap.get(su.name);
+			house.planets.sort((a, b)=>{
+				if(a.ra > 300 && b.ra < 30){
+					return -1;
+				}
+				// 环形序须对称全序:跨 0°RA 两向都判,单侧判 = 非对称比较器,sort 行为未定义。
+				if(b.ra > 300 && a.ra < 30){
+					return 1;
+				}
+				return a.ra - b.ra;
+			});
+		}
+
+	}
+
+	clickHouse(house){
+		if(this.flyHouse){
+			if(this.flyHouse.name === house.name){
+				this.flyHouse = null;
+			}else{
+				this.flyHouse = house;
+			}
+		}else{
+			this.flyHouse = house;
+		}
+
+		this.draw();
+	}
+
+	draw(){
+		this.owner.select('#' + this.id).remove();
+		let container = this.owner.append('g').attr('id', this.id);
+		this.svg = container;
+		this.svg.append('rect')
+			.attr('fill', AstroConst.AstroColor.ChartBackgroud)
+			.attr('x', this.x).attr('y', this.y)
+			.attr('width', this.width).attr('height', this.height);
+		
+		this.genHouses();
+		this.drawHouses();
+	}
+
+	getHouseXY(){
+		let realW = this.width;
+		let realH = this.height;
+		let houseW = realW / 3;
+		let houseH = realH / 3;
+
+		let x = this.x;
+		let y = this.y;
+		let aryXY = [];
+		aryXY[0] = {x:x, y:y, w:houseW/2, h:houseH/2};
+		aryXY[1] = {x:x, y:y + houseH/2, w:houseW, h:houseH/2};
+		aryXY[2] = {x:x, y:y + houseH, w:houseW, h:houseH/3};
+		aryXY[3] = {x:x, y:y + houseH + houseH/3, w:houseW, h:houseH/3};
+		aryXY[4] = {x:x, y:y + houseH + 2*houseH/3, w:houseW, h:houseH/3};
+		aryXY[5] = {x:x, y:y + 2*houseH, w:houseW, h:houseH/2};
+		aryXY[6] = {x:x, y:y + 2*houseH + houseH/2, w:houseW/2, h:houseH/2};
+
+		aryXY[7] = {x:x, y:y + 3*houseH, w:houseW/2, h:houseH/2};
+		aryXY[8] = {x:x + houseW/2, y:y + 2*houseH + houseH/2, w:houseW/2, h:houseH};
+		aryXY[9] = {x:x + houseW, y:y + 2*houseH, w:houseW/3, h:houseH};
+		aryXY[10] = {x:x + houseW + houseW/3, y:y + 2*houseH, w:houseW/3, h:houseH};
+		aryXY[11] = {x:x + houseW + 2*houseW/3, y:y + 2*houseH, w:houseW/3, h:houseH};
+		aryXY[12] = {x:x + 2*houseW, y:y + 2*houseH, w:houseW/2, h:houseH};
+		aryXY[13] = {x:x + 2*houseW + houseW/2, y:y + 2*houseH + houseH/2, w:houseW/2, h:houseH/2};
+
+		aryXY[14] = {x:x + 2*houseW + houseW/2, y:y + 2*houseH + houseH/2, w:houseW/2, h:houseH/2};
+		aryXY[15] = {x:x + 2*houseW, y:y + 2*houseH, w:houseW, h:houseH/2};
+		aryXY[16] = {x:x + 2*houseW, y:y + houseH + 2*houseH/3, w:houseW, h:houseH/3};
+		aryXY[17] = {x:x + 2*houseW, y:y + houseH + houseH/3, w:houseW, h:houseH/3};
+		aryXY[18] = {x:x + 2*houseW, y:y + houseH, w:houseW, h:houseH/3};
+		aryXY[19] = {x:x + 2*houseW + houseW/2, y:y + houseH/2, w:houseW, h:houseH/2};
+		aryXY[20] = {x:x + 3*houseW, y:y, w:houseW/2, h:houseH/2};
+		
+		aryXY[21] = {x:x + 2*houseW + houseW/2, y:y, w:houseW/2, h:houseH/2};
+		aryXY[22] = {x:x + 2*houseW, y:y, w:houseW/2, h:houseH};
+		aryXY[23] = {x:x + houseW + 2*houseW/3, y:y, w:houseW/3, h:houseH};
+		aryXY[24] = {x:x + houseW + houseW/3, y:y, w:houseW/3, h:houseH};
+		aryXY[25] = {x:x + houseW, y:y, w:houseW/3, h:houseH};
+		aryXY[26] = {x:x + houseW/2, y:y, w:houseW/2, h:houseH};
+		aryXY[27] = {x:x, y:y, w:houseW/2, h:houseH/2};
+		aryXY[28] = {x:x + houseW, y:y + houseH, w:houseW, h:houseH };
+		
+		return aryXY;
+	}
+
+	genHouses(){
+		let aryXY = this.getHouseXY();
+		let options = [];
+		for(let i=0; i<aryXY.length; i++){
+			let xy = aryXY[i];
+			let name = Su28Helper.Su28[i];
+			let color = Su28Helper.getSu28Color(i);
+			options[i] = {
+				x: xy.x,
+				y: xy.y,
+				width: xy.w,
+				height: xy.h,
+				owner: this.svg,
+				su28chart: this,
+				houseObj: this.houseMap.get(name),
+				fields: this.fields,
+				color: color,
+				onTipClick: this.onTipClick,
+			};
+		}
+
+		this.houses[0] = new HouseSu0(options[0]);
+		this.houses[1] = new HouseSu1(options[1]);
+		this.houses[2] = new HouseSu2(options[2]);
+		this.houses[3] = new HouseSu3(options[3]);
+		this.houses[4] = new HouseSu4(options[4]);
+		this.houses[5] = new HouseSu5(options[5]);
+		this.houses[6] = new HouseSu6(options[6]);
+		this.houses[7] = new HouseSu7(options[7]);
+		this.houses[8] = new HouseSu8(options[8]);
+		this.houses[9] = new HouseSu9(options[9]);
+		this.houses[10] = new HouseSu10(options[10]);
+		this.houses[11] = new HouseSu11(options[11]);
+		this.houses[12] = new HouseSu12(options[12]);
+		this.houses[13] = new HouseSu13(options[13]);
+		this.houses[14] = new HouseSu14(options[14]);
+		this.houses[15] = new HouseSu15(options[15]);
+		this.houses[16] = new HouseSu16(options[16]);
+		this.houses[17] = new HouseSu17(options[17]);
+		this.houses[18] = new HouseSu18(options[18]);
+		this.houses[19] = new HouseSu19(options[19]);
+		this.houses[20] = new HouseSu20(options[20]);
+		this.houses[21] = new HouseSu21(options[21]);
+		this.houses[22] = new HouseSu22(options[22]);
+		this.houses[23] = new HouseSu23(options[23]);
+		this.houses[24] = new HouseSu24(options[24]);
+		this.houses[25] = new HouseSu25(options[25]);
+		this.houses[26] = new HouseSu26(options[26]);
+		this.houses[27] = new HouseSu27(options[27]);
+		this.houses[28] = new HouseSuCenter(options[28]);
+	}
+
+	drawHouses(){
+		for(let i=0; i<this.houses.length; i++){
+			let house = this.houses[i];
+			house.draw();
+		}
+	}
+
+	getPlanet(objid){
+		if(this.chartObj === undefined || this.chartObj === null){
+			return null;
+		}
+		if(this.chartObj.objectMap){
+			return this.chartObj.objectMap[objid];
+		}
+		this.chartObj.objectMap = {};
+		for(let i=0; i<this.chartObj.objects.length; i++ ){
+			let obj = this.chartObj.objects[i];
+			this.chartObj.objectMap[obj.id] = obj;
+		}
+		return this.chartObj.objectMap[objid];
+	
+	}
+
+	getAscSign(){
+		let asc = this.getPlanet(AstroConst.ASC);
+		let sun = this.getPlanet(AstroConst.SUN);
+		if(asc){
+			const houseStartMode = this.getHouseStartMode();
+			const useAscMode = houseStartMode === SZConst.SZHouseStart_ASC;
+			if(!useAscMode && this.chartObj && this.chartObj.nongli && this.chartObj.nongli.bazi && sun){
+				let timezi = this.chartObj.nongli.bazi.time.branch.cell;
+				let timesig = ZiSign[timezi];
+				let tmsigidx = AstroConst.LIST_SIGNS.indexOf(timesig);
+				let sunidx = Math.floor(sun.ra / 30);
+				let idx = (sunidx - tmsigidx - 5 + 24) % 12;
+				return AstroConst.LIST_SIGNS[idx];
+			}
+			return AstroConst.LIST_SIGNS[Math.floor(asc.ra / 30)];
+		}
+		return null;
+	}
+
+	getHouseStartMode(){
+		let mode = SZConst.SZHouseStart_Bazi;
+		if(this.fields && this.fields.houseStartMode &&
+			this.fields.houseStartMode.value !== undefined && this.fields.houseStartMode.value !== null){
+			mode = parseInt(this.fields.houseStartMode.value, 10);
+		}else{
+			let localMode = localStorage.getItem('suzhanHouseStartMode');
+			if(localMode !== undefined && localMode !== null){
+				mode = parseInt(localMode, 10);
+			}
+		}
+		if(mode !== SZConst.SZHouseStart_ASC){
+			mode = SZConst.SZHouseStart_Bazi;
+		}
+		return mode;
+	}
+
+	getAscSign0(){
+		let asc = null;
+		for(let i=0; i<this.chartObj.objects.length; i++){
+			let obj = this.chartObj.objects[i];
+			if(obj.id === AstroConst.ASC){
+				asc = obj;
+				break;
+			}
+		}
+		if(asc){
+			let idx = -1;
+			let ra = asc.ra;
+			let prev = this.chartObj.signsRA[0];
+			for(let i=1; i<this.chartObj.signsRA.length; i++){
+				let nxt = this.chartObj.signsRA[i];
+				if(prev.ra <= ra && ra < nxt.ra){
+					idx = i;
+					break;
+				}
+				prev = nxt;
+			}
+			if(idx === -1){
+				idx = 11;
+			}else{
+				idx = idx - 1;
+			}
+			let sigra = this.chartObj.signsRA[idx];
+			return sigra.id;
+		}
+		return null;
+	}
+
+}
+
+export default Su28Chart;

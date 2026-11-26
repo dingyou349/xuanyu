@@ -1,0 +1,209 @@
+/* ==========================================================================
+   HOROSA · 核心格局与天象印记速览条 (Cosmic Essence Ribbon)
+   Inspired by Co-Star & WenZhen BaZi Best Practices
+   ========================================================================== */
+
+.cosmic-essence-ribbon {
+  margin: 14px 0 18px 0;
+  padding: 16px 18px;
+  background: var(--bg-surface-elevated, rgba(13, 21, 34, 0.75));
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.22));
+  border-radius: var(--radius-lg, 16px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cosmic-essence-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.cosmic-essence-badge-eyebrow {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-primary);
+  background: var(--xy-accent-soft);
+  padding: 2px 7px;
+  border-radius: 9999px;
+  border: 1px solid var(--xy-border-strong);
+}
+
+.cosmic-essence-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: 0.02em;
+}
+
+.cosmic-essence-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 10px;
+}
+
+.essence-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 12px;
+  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
+}
+
+.essence-card:hover {
+  background: var(--xy-accent-soft);
+  border-color: var(--xy-accent);
+  transform: translateY(-1px);
+}
+
+.essence-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: var(--xy-surface-sunken);
+}
+
+.essence-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.essence-label {
+  font-size: 10.5px;
+  color: var(--text-tertiary, rgba(255, 255, 255, 0.55));
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.essence-val {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 占星专色微光 */
+.essence-card.sun .essence-icon {
+  background: var(--xy-accent-soft);
+  color: #ffb300;
+}
+.essence-card.moon .essence-icon {
+  background: rgba(147, 197, 253, 0.12);
+  color: #93c5fd;
+}
+.essence-card.asc .essence-icon {
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--aurora-teal);
+}
+.essence-card.ruler .essence-icon {
+  background: rgba(192, 132, 252, 0.12);
+  color: var(--nebula-violet);
+}
+
+/* 八字专色微光 */
+.essence-card.day-master .essence-icon {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+.essence-card.geju .essence-icon {
+  background: var(--xy-accent-soft);
+  color: #f59e0b;
+}
+.essence-card.yongshen .essence-icon {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--aurora-teal);
+}
+.essence-card.nobles .essence-icon {
+  background: rgba(168, 85, 247, 0.12);
+  color: var(--nebula-violet);
+}
+
+/* 4 套主题自适应微调 */
+
+/* 移动端紧凑排布 */
+@media (max-width: 768px) {
+  .cosmic-essence-ribbon {
+    margin: 10px 0 14px 0;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .cosmic-essence-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .essence-card {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  .essence-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 16px;
+  }
+  .essence-label {
+    font-size: 9.5px;
+  }
+  .essence-val {
+    font-size: 11.5px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cosmic-essence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .cosmic-essence-header {
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+
+  .cosmic-essence-ribbon {
+    padding: 10px;
+  }
+
+  .essence-card {
+    min-width: 0;
+    padding: 8px;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .essence-icon {
+    width: 22px;
+    height: 22px;
+    font-size: 14px;
+  }
+
+  .essence-label,
+  .essence-val {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .essence-meta {
+    flex: 1 1 0;
+  }
+}

@@ -1,0 +1,4811 @@
+{
+  "source": "Installed Starque reference Java /ziwei/birth; synthetic inputs",
+  "cases": [
+    {
+      "id": "ordinary",
+      "request": {
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 1,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "1990-05-18",
+        "time": "10:00:00"
+      },
+      "expected": {
+        "nongli": {
+          "birth": "1990-05-18 10:00:00",
+          "year": "庚午",
+          "yearJieqi": "庚午",
+          "month": "四月",
+          "day": "廿四",
+          "dayInt": 24,
+          "monthInt": 4,
+          "time": "丁巳",
+          "leap": false,
+          "monthGanZi": "辛巳",
+          "dayGanZi": "癸未",
+          "yearNaying": "路旁土",
+          "yearNayingElement": "土",
+          "jieqiYearNaying": "路旁土",
+          "jieqiYearNayingElement": "土",
+          "ad": 1,
+          "dayOfWeek": 5,
+          "jdn": 2448029.5833333335,
+          "jieqi": null,
+          "jieqiTime": null,
+          "jieqiJdn": 0,
+          "moonTime": null,
+          "moonJdn": 0,
+          "date": "1990-05-18",
+          "chef": "庚金用事",
+          "jiedelta": "立夏后第13天",
+          "jieord": 6,
+          "qimengYearGua": null
+        },
+        "lifeHouseIndex": 0,
+        "bodyHouseIndex": 10,
+        "ziweiIndex": 5,
+        "wuxingJu": 6,
+        "pillars": {
+          "year": "庚午",
+          "month": "辛巳",
+          "day": "癸未",
+          "time": "丁巳"
+        },
+        "patterns": [
+          {
+            "name": "机月同梁",
+            "broken": false
+          },
+          {
+            "name": "日月并明",
+            "broken": false
+          },
+          {
+            "name": "禄逢冲破",
+            "broken": false
+          },
+          {
+            "name": "火铃照命",
+            "broken": false
+          }
+        ],
+        "houses": [
+          {
+            "name": "命宫",
+            "ganzi": "戊子",
+            "starsMain": [
+              "天同",
+              "太阴"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "天同",
+                "sihua": "忌"
+              },
+              {
+                "name": "太阴",
+                "sihua": "科"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天同",
+                "sihuaGan": {
+                  "权": [
+                    "丁"
+                  ],
+                  "禄": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "庚"
+                  ]
+                }
+              },
+              {
+                "name": "太阴",
+                "sihuaGan": {
+                  "科": [
+                    "癸",
+                    "庚"
+                  ],
+                  "权": [
+                    "戊"
+                  ],
+                  "禄": [
+                    "丁"
+                  ],
+                  "忌": [
+                    "乙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "天哭",
+              "天虚"
+            ]
+          },
+          {
+            "name": "父母宫",
+            "ganzi": "己丑",
+            "starsMain": [
+              "武曲",
+              "贪狼"
+            ],
+            "starsAssist": [
+              "天魁"
+            ],
+            "yearSihua": [
+              {
+                "name": "武曲",
+                "sihua": "权"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "武曲",
+                "sihuaGan": {
+                  "科": [
+                    "甲"
+                  ],
+                  "权": [
+                    "庚"
+                  ],
+                  "禄": [
+                    "己"
+                  ],
+                  "忌": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "贪狼",
+                "sihuaGan": {
+                  "权": [
+                    "己"
+                  ],
+                  "禄": [
+                    "戊"
+                  ],
+                  "忌": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "大耗"
+            ]
+          },
+          {
+            "name": "福德宫",
+            "ganzi": "戊寅",
+            "starsMain": [
+              "太阳",
+              "巨门"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "太阳",
+                "sihua": "禄"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "太阳",
+                "sihuaGan": {
+                  "权": [
+                    "辛"
+                  ],
+                  "禄": [
+                    "庚"
+                  ],
+                  "忌": [
+                    "甲"
+                  ]
+                }
+              },
+              {
+                "name": "巨门",
+                "sihuaGan": {
+                  "权": [
+                    "癸"
+                  ],
+                  "禄": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "丁"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天厨",
+              "天月"
+            ],
+            "starsOthersBad": [
+              "蜚廉"
+            ]
+          },
+          {
+            "name": "田宅宫",
+            "ganzi": "己卯",
+            "starsMain": [
+              "天相"
+            ],
+            "starsAssist": [
+              "天喜"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天德",
+              "恩光"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "官禄宫",
+            "ganzi": "庚辰",
+            "starsMain": [
+              "天机",
+              "天梁"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天机",
+                "sihuaGan": {
+                  "科": [
+                    "丁"
+                  ],
+                  "权": [
+                    "丙"
+                  ],
+                  "禄": [
+                    "乙"
+                  ],
+                  "忌": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "天梁",
+                "sihuaGan": {
+                  "科": [
+                    "己"
+                  ],
+                  "权": [
+                    "乙"
+                  ],
+                  "禄": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "凤阁",
+              "天寿"
+            ],
+            "starsOthersBad": [
+              "年解",
+              "寡宿"
+            ]
+          },
+          {
+            "name": "交友宫",
+            "ganzi": "辛巳",
+            "starsMain": [
+              "紫微",
+              "七杀"
+            ],
+            "starsAssist": [
+              "文昌"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "紫微",
+                "sihuaGan": {
+                  "科": [
+                    "乙"
+                  ],
+                  "权": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "文昌",
+                "sihuaGan": {
+                  "科": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "辛"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "破碎",
+              "天伤"
+            ]
+          },
+          {
+            "name": "迁移宫",
+            "ganzi": "壬午",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天福",
+              "天才",
+              "三台"
+            ],
+            "starsOthersBad": [
+              "截空"
+            ]
+          },
+          {
+            "name": "疾厄宫",
+            "ganzi": "癸未",
+            "starsMain": [],
+            "starsAssist": [
+              "天钺",
+              "右弼",
+              "左辅"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "右弼",
+                "sihuaGan": {
+                  "科": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "左辅",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "封诰",
+              "天贵"
+            ],
+            "starsOthersBad": [
+              "副截空",
+              "天空",
+              "天使"
+            ]
+          },
+          {
+            "name": "财帛宫",
+            "ganzi": "甲申",
+            "starsMain": [],
+            "starsAssist": [
+              "禄存",
+              "年马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "八座"
+            ],
+            "starsOthersBad": [
+              "孤辰",
+              "阴煞"
+            ]
+          },
+          {
+            "name": "子女宫",
+            "ganzi": "乙酉",
+            "starsMain": [
+              "廉贞",
+              "破军"
+            ],
+            "starsAssist": [
+              "红鸾",
+              "文曲"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "廉贞",
+                "sihuaGan": {
+                  "禄": [
+                    "甲"
+                  ],
+                  "忌": [
+                    "丙"
+                  ]
+                }
+              },
+              {
+                "name": "破军",
+                "sihuaGan": {
+                  "权": [
+                    "甲"
+                  ],
+                  "禄": [
+                    "癸"
+                  ]
+                }
+              },
+              {
+                "name": "文曲",
+                "sihuaGan": {
+                  "科": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "己"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": []
+          },
+          {
+            "name": "夫妻宫",
+            "ganzi": "丙戌",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "华盖",
+              "龙池",
+              "解神"
+            ],
+            "starsOthersBad": [
+              "旬空"
+            ]
+          },
+          {
+            "name": "兄弟宫",
+            "ganzi": "丁亥",
+            "starsMain": [
+              "天府"
+            ],
+            "starsAssist": [
+              "天马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天官",
+              "月德",
+              "天巫",
+              "台辅"
+            ],
+            "starsOthersBad": [
+              "劫煞",
+              "副旬空"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "late-next",
+      "request": {
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 0,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "1988-05-20",
+        "time": "23:30:00"
+      },
+      "expected": {
+        "nongli": {
+          "birth": "1988-05-20 23:30:00",
+          "year": "戊辰",
+          "yearJieqi": "戊辰",
+          "month": "四月",
+          "day": "初五",
+          "dayInt": 5,
+          "monthInt": 4,
+          "time": "戊子",
+          "leap": false,
+          "monthGanZi": "丁巳",
+          "dayGanZi": "丙子",
+          "yearNaying": "大林木",
+          "yearNayingElement": "木",
+          "jieqiYearNaying": "大林木",
+          "jieqiYearNayingElement": "木",
+          "ad": 1,
+          "dayOfWeek": 6,
+          "jdn": 2447302.1458333335,
+          "jieqi": null,
+          "jieqiTime": null,
+          "jieqiJdn": 0,
+          "moonTime": null,
+          "moonJdn": 0,
+          "date": "1988-05-20",
+          "chef": "丙火用事",
+          "jiedelta": "立夏后第16天",
+          "jieord": 6,
+          "qimengYearGua": null
+        },
+        "lifeHouseIndex": 5,
+        "bodyHouseIndex": 5,
+        "ziweiIndex": 2,
+        "wuxingJu": 5,
+        "pillars": {
+          "year": "戊辰",
+          "month": "丁巳",
+          "day": "丙子",
+          "time": "戊子"
+        },
+        "patterns": [
+          {
+            "name": "羊陀夹命",
+            "broken": false
+          },
+          {
+            "name": "刑囚夹印",
+            "broken": false
+          },
+          {
+            "name": "日月藏辉",
+            "broken": false
+          }
+        ],
+        "houses": [
+          {
+            "name": "疾厄宫",
+            "ganzi": "甲子",
+            "starsMain": [
+              "破军"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "破军",
+                "sihuaGan": {
+                  "权": [
+                    "甲"
+                  ],
+                  "禄": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "截空",
+              "天使"
+            ]
+          },
+          {
+            "name": "财帛宫",
+            "ganzi": "乙丑",
+            "starsMain": [
+              "天机"
+            ],
+            "starsAssist": [
+              "天魁"
+            ],
+            "yearSihua": [
+              {
+                "name": "天机",
+                "sihua": "忌"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天机",
+                "sihuaGan": {
+                  "科": [
+                    "丁"
+                  ],
+                  "权": [
+                    "丙"
+                  ],
+                  "禄": [
+                    "乙"
+                  ],
+                  "忌": [
+                    "戊"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天德",
+              "恩光"
+            ],
+            "starsOthersBad": [
+              "副截空",
+              "寡宿",
+              "破碎"
+            ]
+          },
+          {
+            "name": "子女宫",
+            "ganzi": "甲寅",
+            "starsMain": [
+              "紫微",
+              "天府"
+            ],
+            "starsAssist": [
+              "年马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "紫微",
+                "sihuaGan": {
+                  "科": [
+                    "乙"
+                  ],
+                  "权": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天月",
+              "封诰"
+            ],
+            "starsOthersBad": [
+              "天哭"
+            ]
+          },
+          {
+            "name": "夫妻宫",
+            "ganzi": "乙卯",
+            "starsMain": [
+              "太阴"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "太阴",
+                "sihua": "权"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "太阴",
+                "sihuaGan": {
+                  "科": [
+                    "癸",
+                    "庚"
+                  ],
+                  "权": [
+                    "戊"
+                  ],
+                  "禄": [
+                    "丁"
+                  ],
+                  "忌": [
+                    "乙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天官",
+              "天福",
+              "八座"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "兄弟宫",
+            "ganzi": "丙辰",
+            "starsMain": [
+              "贪狼"
+            ],
+            "starsAssist": [
+              "文曲"
+            ],
+            "yearSihua": [
+              {
+                "name": "贪狼",
+                "sihua": "禄"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "贪狼",
+                "sihuaGan": {
+                  "权": [
+                    "己"
+                  ],
+                  "禄": [
+                    "戊"
+                  ],
+                  "忌": [
+                    "癸"
+                  ]
+                }
+              },
+              {
+                "name": "文曲",
+                "sihuaGan": {
+                  "科": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "己"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "华盖"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "命宫",
+            "ganzi": "丁巳",
+            "starsMain": [
+              "巨门"
+            ],
+            "starsAssist": [
+              "禄存",
+              "天喜"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "巨门",
+                "sihuaGan": {
+                  "权": [
+                    "癸"
+                  ],
+                  "禄": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "丁"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "孤辰",
+              "劫煞",
+              "天空"
+            ]
+          },
+          {
+            "name": "父母宫",
+            "ganzi": "戊午",
+            "starsMain": [
+              "廉贞",
+              "天相"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "廉贞",
+                "sihuaGan": {
+                  "禄": [
+                    "甲"
+                  ],
+                  "忌": [
+                    "丙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天厨",
+              "凤阁",
+              "台辅"
+            ],
+            "starsOthersBad": [
+              "年解",
+              "蜚廉"
+            ]
+          },
+          {
+            "name": "福德宫",
+            "ganzi": "己未",
+            "starsMain": [
+              "天梁"
+            ],
+            "starsAssist": [
+              "天钺",
+              "右弼",
+              "左辅"
+            ],
+            "yearSihua": [
+              {
+                "name": "右弼",
+                "sihua": "科"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天梁",
+                "sihuaGan": {
+                  "科": [
+                    "己"
+                  ],
+                  "权": [
+                    "乙"
+                  ],
+                  "禄": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "右弼",
+                "sihuaGan": {
+                  "科": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "左辅",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天贵"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "田宅宫",
+            "ganzi": "庚申",
+            "starsMain": [
+              "七杀"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "龙池"
+            ],
+            "starsOthersBad": [
+              "阴煞"
+            ]
+          },
+          {
+            "name": "官禄宫",
+            "ganzi": "辛酉",
+            "starsMain": [
+              "天同"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天同",
+                "sihuaGan": {
+                  "权": [
+                    "丁"
+                  ],
+                  "禄": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "庚"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "月德",
+              "天才",
+              "天寿"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "交友宫",
+            "ganzi": "壬戌",
+            "starsMain": [
+              "武曲"
+            ],
+            "starsAssist": [
+              "文昌"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "武曲",
+                "sihuaGan": {
+                  "科": [
+                    "甲"
+                  ],
+                  "权": [
+                    "庚"
+                  ],
+                  "禄": [
+                    "己"
+                  ],
+                  "忌": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "文昌",
+                "sihuaGan": {
+                  "科": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "辛"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "解神"
+            ],
+            "starsOthersBad": [
+              "天虚",
+              "旬空",
+              "天伤"
+            ]
+          },
+          {
+            "name": "迁移宫",
+            "ganzi": "癸亥",
+            "starsMain": [
+              "太阳"
+            ],
+            "starsAssist": [
+              "红鸾",
+              "天马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "太阳",
+                "sihuaGan": {
+                  "权": [
+                    "辛"
+                  ],
+                  "禄": [
+                    "庚"
+                  ],
+                  "忌": [
+                    "甲"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天巫",
+              "三台"
+            ],
+            "starsOthersBad": [
+              "大耗",
+              "副旬空"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "late-today",
+      "request": {
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 0,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 0,
+        "lateZiHourUseNextDay": 0,
+        "date": "1988-05-20",
+        "time": "23:30:00"
+      },
+      "expected": {
+        "nongli": {
+          "birth": "1988-05-20 23:30:00",
+          "year": "戊辰",
+          "yearJieqi": "戊辰",
+          "month": "四月",
+          "day": "初五",
+          "dayInt": 5,
+          "monthInt": 4,
+          "time": "丙子",
+          "leap": false,
+          "monthGanZi": "丁巳",
+          "dayGanZi": "乙亥",
+          "yearNaying": "大林木",
+          "yearNayingElement": "木",
+          "jieqiYearNaying": "大林木",
+          "jieqiYearNayingElement": "木",
+          "ad": 1,
+          "dayOfWeek": 6,
+          "jdn": 2447302.1458333335,
+          "jieqi": null,
+          "jieqiTime": null,
+          "jieqiJdn": 0,
+          "moonTime": null,
+          "moonJdn": 0,
+          "date": "1988-05-20",
+          "chef": "丙火用事",
+          "jiedelta": "立夏后第16天",
+          "jieord": 6,
+          "qimengYearGua": null
+        },
+        "lifeHouseIndex": 5,
+        "bodyHouseIndex": 5,
+        "ziweiIndex": 2,
+        "wuxingJu": 5,
+        "pillars": {
+          "year": "戊辰",
+          "month": "丁巳",
+          "day": "乙亥",
+          "time": "丙子"
+        },
+        "patterns": [
+          {
+            "name": "羊陀夹命",
+            "broken": false
+          },
+          {
+            "name": "刑囚夹印",
+            "broken": false
+          },
+          {
+            "name": "日月藏辉",
+            "broken": false
+          }
+        ],
+        "houses": [
+          {
+            "name": "疾厄宫",
+            "ganzi": "甲子",
+            "starsMain": [
+              "破军"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "破军",
+                "sihuaGan": {
+                  "权": [
+                    "甲"
+                  ],
+                  "禄": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "截空",
+              "天使"
+            ]
+          },
+          {
+            "name": "财帛宫",
+            "ganzi": "乙丑",
+            "starsMain": [
+              "天机"
+            ],
+            "starsAssist": [
+              "天魁"
+            ],
+            "yearSihua": [
+              {
+                "name": "天机",
+                "sihua": "忌"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天机",
+                "sihuaGan": {
+                  "科": [
+                    "丁"
+                  ],
+                  "权": [
+                    "丙"
+                  ],
+                  "禄": [
+                    "乙"
+                  ],
+                  "忌": [
+                    "戊"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天德",
+              "恩光"
+            ],
+            "starsOthersBad": [
+              "副截空",
+              "寡宿",
+              "破碎"
+            ]
+          },
+          {
+            "name": "子女宫",
+            "ganzi": "甲寅",
+            "starsMain": [
+              "紫微",
+              "天府"
+            ],
+            "starsAssist": [
+              "年马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "紫微",
+                "sihuaGan": {
+                  "科": [
+                    "乙"
+                  ],
+                  "权": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天月",
+              "封诰"
+            ],
+            "starsOthersBad": [
+              "天哭"
+            ]
+          },
+          {
+            "name": "夫妻宫",
+            "ganzi": "乙卯",
+            "starsMain": [
+              "太阴"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "太阴",
+                "sihua": "权"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "太阴",
+                "sihuaGan": {
+                  "科": [
+                    "癸",
+                    "庚"
+                  ],
+                  "权": [
+                    "戊"
+                  ],
+                  "禄": [
+                    "丁"
+                  ],
+                  "忌": [
+                    "乙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天官",
+              "天福",
+              "八座"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "兄弟宫",
+            "ganzi": "丙辰",
+            "starsMain": [
+              "贪狼"
+            ],
+            "starsAssist": [
+              "文曲"
+            ],
+            "yearSihua": [
+              {
+                "name": "贪狼",
+                "sihua": "禄"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "贪狼",
+                "sihuaGan": {
+                  "权": [
+                    "己"
+                  ],
+                  "禄": [
+                    "戊"
+                  ],
+                  "忌": [
+                    "癸"
+                  ]
+                }
+              },
+              {
+                "name": "文曲",
+                "sihuaGan": {
+                  "科": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "己"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "华盖"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "命宫",
+            "ganzi": "丁巳",
+            "starsMain": [
+              "巨门"
+            ],
+            "starsAssist": [
+              "禄存",
+              "天喜"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "巨门",
+                "sihuaGan": {
+                  "权": [
+                    "癸"
+                  ],
+                  "禄": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "丁"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "孤辰",
+              "劫煞",
+              "天空"
+            ]
+          },
+          {
+            "name": "父母宫",
+            "ganzi": "戊午",
+            "starsMain": [
+              "廉贞",
+              "天相"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "廉贞",
+                "sihuaGan": {
+                  "禄": [
+                    "甲"
+                  ],
+                  "忌": [
+                    "丙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天厨",
+              "凤阁",
+              "台辅"
+            ],
+            "starsOthersBad": [
+              "年解",
+              "蜚廉"
+            ]
+          },
+          {
+            "name": "福德宫",
+            "ganzi": "己未",
+            "starsMain": [
+              "天梁"
+            ],
+            "starsAssist": [
+              "天钺",
+              "右弼",
+              "左辅"
+            ],
+            "yearSihua": [
+              {
+                "name": "右弼",
+                "sihua": "科"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天梁",
+                "sihuaGan": {
+                  "科": [
+                    "己"
+                  ],
+                  "权": [
+                    "乙"
+                  ],
+                  "禄": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "右弼",
+                "sihuaGan": {
+                  "科": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "左辅",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天贵"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "田宅宫",
+            "ganzi": "庚申",
+            "starsMain": [
+              "七杀"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "龙池"
+            ],
+            "starsOthersBad": [
+              "阴煞"
+            ]
+          },
+          {
+            "name": "官禄宫",
+            "ganzi": "辛酉",
+            "starsMain": [
+              "天同"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天同",
+                "sihuaGan": {
+                  "权": [
+                    "丁"
+                  ],
+                  "禄": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "庚"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "月德",
+              "天才",
+              "天寿"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "交友宫",
+            "ganzi": "壬戌",
+            "starsMain": [
+              "武曲"
+            ],
+            "starsAssist": [
+              "文昌"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "武曲",
+                "sihuaGan": {
+                  "科": [
+                    "甲"
+                  ],
+                  "权": [
+                    "庚"
+                  ],
+                  "禄": [
+                    "己"
+                  ],
+                  "忌": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "文昌",
+                "sihuaGan": {
+                  "科": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "辛"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "解神"
+            ],
+            "starsOthersBad": [
+              "天虚",
+              "旬空",
+              "天伤"
+            ]
+          },
+          {
+            "name": "迁移宫",
+            "ganzi": "癸亥",
+            "starsMain": [
+              "太阳"
+            ],
+            "starsAssist": [
+              "红鸾",
+              "天马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "太阳",
+                "sihuaGan": {
+                  "权": [
+                    "辛"
+                  ],
+                  "禄": [
+                    "庚"
+                  ],
+                  "忌": [
+                    "甲"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天巫",
+              "三台"
+            ],
+            "starsOthersBad": [
+              "大耗",
+              "副旬空"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "late-custom-pattern",
+      "request": {
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 0,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "1988-05-20",
+        "time": "23:30:00",
+        "sihua": {
+          "甲": [
+            "廉贞",
+            "破军",
+            "武曲",
+            "太阳"
+          ],
+          "乙": [
+            "天机",
+            "天梁",
+            "紫微",
+            "太阴"
+          ],
+          "丙": [
+            "天同",
+            "天机",
+            "文昌",
+            "廉贞"
+          ],
+          "丁": [
+            "太阴",
+            "天同",
+            "天机",
+            "巨门"
+          ],
+          "戊": [
+            "贪狼",
+            "太阴",
+            "右弼",
+            "巨门"
+          ],
+          "己": [
+            "武曲",
+            "贪狼",
+            "天梁",
+            "文曲"
+          ],
+          "庚": [
+            "太阳",
+            "武曲",
+            "太阴",
+            "天同"
+          ],
+          "辛": [
+            "巨门",
+            "太阳",
+            "文曲",
+            "文昌"
+          ],
+          "壬": [
+            "天梁",
+            "紫微",
+            "左辅",
+            "武曲"
+          ],
+          "癸": [
+            "破军",
+            "巨门",
+            "太阴",
+            "贪狼"
+          ]
+        }
+      },
+      "expected": {
+        "nongli": {
+          "birth": "1988-05-20 23:30:00",
+          "year": "戊辰",
+          "yearJieqi": "戊辰",
+          "month": "四月",
+          "day": "初五",
+          "dayInt": 5,
+          "monthInt": 4,
+          "time": "戊子",
+          "leap": false,
+          "monthGanZi": "丁巳",
+          "dayGanZi": "丙子",
+          "yearNaying": "大林木",
+          "yearNayingElement": "木",
+          "jieqiYearNaying": "大林木",
+          "jieqiYearNayingElement": "木",
+          "ad": 1,
+          "dayOfWeek": 6,
+          "jdn": 2447302.1458333335,
+          "jieqi": null,
+          "jieqiTime": null,
+          "jieqiJdn": 0,
+          "moonTime": null,
+          "moonJdn": 0,
+          "date": "1988-05-20",
+          "chef": "丙火用事",
+          "jiedelta": "立夏后第16天",
+          "jieord": 6,
+          "qimengYearGua": null
+        },
+        "lifeHouseIndex": 5,
+        "bodyHouseIndex": 5,
+        "ziweiIndex": 2,
+        "wuxingJu": 5,
+        "pillars": {
+          "year": "戊辰",
+          "month": "丁巳",
+          "day": "丙子",
+          "time": "戊子"
+        },
+        "patterns": [
+          {
+            "name": "羊陀夹命",
+            "broken": false
+          },
+          {
+            "name": "刑囚夹印",
+            "broken": false
+          },
+          {
+            "name": "羊陀夹忌",
+            "broken": false
+          },
+          {
+            "name": "日月藏辉",
+            "broken": false
+          }
+        ],
+        "houses": [
+          {
+            "name": "疾厄宫",
+            "ganzi": "甲子",
+            "starsMain": [
+              "破军"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "破军",
+                "sihuaGan": {
+                  "权": [
+                    "甲"
+                  ],
+                  "禄": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "截空",
+              "天使"
+            ]
+          },
+          {
+            "name": "财帛宫",
+            "ganzi": "乙丑",
+            "starsMain": [
+              "天机"
+            ],
+            "starsAssist": [
+              "天魁"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天机",
+                "sihuaGan": {
+                  "科": [
+                    "丁"
+                  ],
+                  "权": [
+                    "丙"
+                  ],
+                  "禄": [
+                    "乙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天德",
+              "恩光"
+            ],
+            "starsOthersBad": [
+              "副截空",
+              "寡宿",
+              "破碎"
+            ]
+          },
+          {
+            "name": "子女宫",
+            "ganzi": "甲寅",
+            "starsMain": [
+              "紫微",
+              "天府"
+            ],
+            "starsAssist": [
+              "年马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "紫微",
+                "sihuaGan": {
+                  "科": [
+                    "乙"
+                  ],
+                  "权": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天月",
+              "封诰"
+            ],
+            "starsOthersBad": [
+              "天哭"
+            ]
+          },
+          {
+            "name": "夫妻宫",
+            "ganzi": "乙卯",
+            "starsMain": [
+              "太阴"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "太阴",
+                "sihua": "权"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "太阴",
+                "sihuaGan": {
+                  "科": [
+                    "癸",
+                    "庚"
+                  ],
+                  "权": [
+                    "戊"
+                  ],
+                  "禄": [
+                    "丁"
+                  ],
+                  "忌": [
+                    "乙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天官",
+              "天福",
+              "八座"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "兄弟宫",
+            "ganzi": "丙辰",
+            "starsMain": [
+              "贪狼"
+            ],
+            "starsAssist": [
+              "文曲"
+            ],
+            "yearSihua": [
+              {
+                "name": "贪狼",
+                "sihua": "禄"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "贪狼",
+                "sihuaGan": {
+                  "权": [
+                    "己"
+                  ],
+                  "禄": [
+                    "戊"
+                  ],
+                  "忌": [
+                    "癸"
+                  ]
+                }
+              },
+              {
+                "name": "文曲",
+                "sihuaGan": {
+                  "科": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "己"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "华盖"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "命宫",
+            "ganzi": "丁巳",
+            "starsMain": [
+              "巨门"
+            ],
+            "starsAssist": [
+              "禄存",
+              "天喜"
+            ],
+            "yearSihua": [
+              {
+                "name": "巨门",
+                "sihua": "忌"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "巨门",
+                "sihuaGan": {
+                  "权": [
+                    "癸"
+                  ],
+                  "禄": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "丁",
+                    "戊"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "孤辰",
+              "劫煞",
+              "天空"
+            ]
+          },
+          {
+            "name": "父母宫",
+            "ganzi": "戊午",
+            "starsMain": [
+              "廉贞",
+              "天相"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "廉贞",
+                "sihuaGan": {
+                  "禄": [
+                    "甲"
+                  ],
+                  "忌": [
+                    "丙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天厨",
+              "凤阁",
+              "台辅"
+            ],
+            "starsOthersBad": [
+              "年解",
+              "蜚廉"
+            ]
+          },
+          {
+            "name": "福德宫",
+            "ganzi": "己未",
+            "starsMain": [
+              "天梁"
+            ],
+            "starsAssist": [
+              "天钺",
+              "右弼",
+              "左辅"
+            ],
+            "yearSihua": [
+              {
+                "name": "右弼",
+                "sihua": "科"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天梁",
+                "sihuaGan": {
+                  "科": [
+                    "己"
+                  ],
+                  "权": [
+                    "乙"
+                  ],
+                  "禄": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "右弼",
+                "sihuaGan": {
+                  "科": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "左辅",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天贵"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "田宅宫",
+            "ganzi": "庚申",
+            "starsMain": [
+              "七杀"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "龙池"
+            ],
+            "starsOthersBad": [
+              "阴煞"
+            ]
+          },
+          {
+            "name": "官禄宫",
+            "ganzi": "辛酉",
+            "starsMain": [
+              "天同"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天同",
+                "sihuaGan": {
+                  "权": [
+                    "丁"
+                  ],
+                  "禄": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "庚"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "月德",
+              "天才",
+              "天寿"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "交友宫",
+            "ganzi": "壬戌",
+            "starsMain": [
+              "武曲"
+            ],
+            "starsAssist": [
+              "文昌"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "武曲",
+                "sihuaGan": {
+                  "科": [
+                    "甲"
+                  ],
+                  "权": [
+                    "庚"
+                  ],
+                  "禄": [
+                    "己"
+                  ],
+                  "忌": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "文昌",
+                "sihuaGan": {
+                  "科": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "辛"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "解神"
+            ],
+            "starsOthersBad": [
+              "天虚",
+              "旬空",
+              "天伤"
+            ]
+          },
+          {
+            "name": "迁移宫",
+            "ganzi": "癸亥",
+            "starsMain": [
+              "太阳"
+            ],
+            "starsAssist": [
+              "红鸾",
+              "天马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "太阳",
+                "sihuaGan": {
+                  "权": [
+                    "辛"
+                  ],
+                  "禄": [
+                    "庚"
+                  ],
+                  "忌": [
+                    "甲"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天巫",
+              "三台"
+            ],
+            "starsOthersBad": [
+              "大耗",
+              "副旬空"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "leap-first-half",
+      "request": {
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 1,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2023-03-30",
+        "time": "10:00:00"
+      },
+      "expected": {
+        "nongli": {
+          "birth": "2023-03-30 10:00:00",
+          "year": "癸卯",
+          "yearJieqi": "癸卯",
+          "month": "二月",
+          "day": "初九",
+          "dayInt": 9,
+          "monthInt": 2,
+          "time": "乙巳",
+          "leap": true,
+          "monthGanZi": "乙卯",
+          "dayGanZi": "丁亥",
+          "yearNaying": "金箔金",
+          "yearNayingElement": "金",
+          "jieqiYearNaying": "金箔金",
+          "jieqiYearNayingElement": "金",
+          "ad": 1,
+          "dayOfWeek": 4,
+          "jdn": 2460033.5833333335,
+          "jieqi": null,
+          "jieqiTime": null,
+          "jieqiJdn": 0,
+          "moonTime": null,
+          "moonJdn": 0,
+          "date": "2023-03-30",
+          "chef": "乙木用事",
+          "jiedelta": "惊蛰后第25天",
+          "jieord": 2,
+          "qimengYearGua": null
+        },
+        "lifeHouseIndex": 10,
+        "bodyHouseIndex": 8,
+        "ziweiIndex": 5,
+        "wuxingJu": 2,
+        "pillars": {
+          "year": "癸卯",
+          "month": "乙卯",
+          "day": "丁亥",
+          "time": "乙巳"
+        },
+        "patterns": [
+          {
+            "name": "日月并明",
+            "broken": false
+          },
+          {
+            "name": "命无正曜",
+            "broken": false
+          },
+          {
+            "name": "马落空亡",
+            "broken": false
+          }
+        ],
+        "houses": [
+          {
+            "name": "福德宫",
+            "ganzi": "甲子",
+            "starsMain": [
+              "天同",
+              "太阴"
+            ],
+            "starsAssist": [
+              "禄存",
+              "红鸾"
+            ],
+            "yearSihua": [
+              {
+                "name": "太阴",
+                "sihua": "科"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天同",
+                "sihuaGan": {
+                  "权": [
+                    "丁"
+                  ],
+                  "禄": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "庚"
+                  ]
+                }
+              },
+              {
+                "name": "太阴",
+                "sihuaGan": {
+                  "科": [
+                    "癸",
+                    "庚"
+                  ],
+                  "权": [
+                    "戊"
+                  ],
+                  "禄": [
+                    "丁"
+                  ],
+                  "忌": [
+                    "乙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天德",
+              "恩光"
+            ],
+            "starsOthersBad": [
+              "副截空",
+              "阴煞"
+            ]
+          },
+          {
+            "name": "田宅宫",
+            "ganzi": "乙丑",
+            "starsMain": [
+              "武曲",
+              "贪狼"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "贪狼",
+                "sihua": "忌"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "武曲",
+                "sihuaGan": {
+                  "科": [
+                    "甲"
+                  ],
+                  "权": [
+                    "庚"
+                  ],
+                  "禄": [
+                    "己"
+                  ],
+                  "忌": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "贪狼",
+                "sihuaGan": {
+                  "权": [
+                    "己"
+                  ],
+                  "禄": [
+                    "戊"
+                  ],
+                  "忌": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天才",
+              "三台",
+              "八座"
+            ],
+            "starsOthersBad": [
+              "截空",
+              "寡宿"
+            ]
+          },
+          {
+            "name": "官禄宫",
+            "ganzi": "甲寅",
+            "starsMain": [
+              "太阳",
+              "巨门"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "巨门",
+                "sihua": "权"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "太阳",
+                "sihuaGan": {
+                  "权": [
+                    "辛"
+                  ],
+                  "禄": [
+                    "庚"
+                  ],
+                  "忌": [
+                    "甲"
+                  ]
+                }
+              },
+              {
+                "name": "巨门",
+                "sihuaGan": {
+                  "权": [
+                    "癸"
+                  ],
+                  "禄": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "丁"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": []
+          },
+          {
+            "name": "交友宫",
+            "ganzi": "乙卯",
+            "starsMain": [
+              "天相"
+            ],
+            "starsAssist": [
+              "天魁"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "天哭",
+              "天伤"
+            ]
+          },
+          {
+            "name": "迁移宫",
+            "ganzi": "丙辰",
+            "starsMain": [
+              "天机",
+              "天梁"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天机",
+                "sihuaGan": {
+                  "科": [
+                    "丁"
+                  ],
+                  "权": [
+                    "丙"
+                  ],
+                  "禄": [
+                    "乙"
+                  ],
+                  "忌": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "天梁",
+                "sihuaGan": {
+                  "科": [
+                    "己"
+                  ],
+                  "权": [
+                    "乙"
+                  ],
+                  "禄": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天贵"
+            ],
+            "starsOthersBad": [
+              "天空",
+              "副旬空"
+            ]
+          },
+          {
+            "name": "疾厄宫",
+            "ganzi": "丁巳",
+            "starsMain": [
+              "紫微",
+              "七杀"
+            ],
+            "starsAssist": [
+              "天钺",
+              "年马",
+              "左辅",
+              "天马",
+              "文昌"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "紫微",
+                "sihuaGan": {
+                  "科": [
+                    "乙"
+                  ],
+                  "权": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "左辅",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "文昌",
+                "sihuaGan": {
+                  "科": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "辛"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天福",
+              "天月"
+            ],
+            "starsOthersBad": [
+              "孤辰",
+              "破碎",
+              "蜚廉",
+              "旬空",
+              "天使"
+            ]
+          },
+          {
+            "name": "财帛宫",
+            "ganzi": "戊午",
+            "starsMain": [],
+            "starsAssist": [
+              "天喜"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天官"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "子女宫",
+            "ganzi": "己未",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "华盖",
+              "龙池",
+              "凤阁",
+              "封诰"
+            ],
+            "starsOthersBad": [
+              "年解"
+            ]
+          },
+          {
+            "name": "夫妻宫",
+            "ganzi": "庚申",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "月德",
+              "天巫",
+              "解神"
+            ],
+            "starsOthersBad": [
+              "劫煞",
+              "大耗"
+            ]
+          },
+          {
+            "name": "兄弟宫",
+            "ganzi": "辛酉",
+            "starsMain": [
+              "廉贞",
+              "破军"
+            ],
+            "starsAssist": [
+              "右弼",
+              "文曲"
+            ],
+            "yearSihua": [
+              {
+                "name": "破军",
+                "sihua": "禄"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "廉贞",
+                "sihuaGan": {
+                  "禄": [
+                    "甲"
+                  ],
+                  "忌": [
+                    "丙"
+                  ]
+                }
+              },
+              {
+                "name": "破军",
+                "sihuaGan": {
+                  "权": [
+                    "甲"
+                  ],
+                  "禄": [
+                    "癸"
+                  ]
+                }
+              },
+              {
+                "name": "右弼",
+                "sihuaGan": {
+                  "科": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "文曲",
+                "sihuaGan": {
+                  "科": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "己"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "天虚"
+            ]
+          },
+          {
+            "name": "命宫",
+            "ganzi": "壬戌",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [],
+            "starsOthersBad": []
+          },
+          {
+            "name": "父母宫",
+            "ganzi": "癸亥",
+            "starsMain": [
+              "天府"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天厨",
+              "天寿",
+              "台辅"
+            ],
+            "starsOthersBad": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "leap-second-half",
+      "request": {
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 1,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2023-04-08",
+        "time": "10:00:00"
+      },
+      "expected": {
+        "nongli": {
+          "birth": "2023-04-08 10:00:00",
+          "year": "癸卯",
+          "yearJieqi": "癸卯",
+          "month": "二月",
+          "day": "十八",
+          "dayInt": 18,
+          "monthInt": 2,
+          "time": "癸巳",
+          "leap": true,
+          "monthGanZi": "丙辰",
+          "dayGanZi": "丙申",
+          "yearNaying": "金箔金",
+          "yearNayingElement": "金",
+          "jieqiYearNaying": "金箔金",
+          "jieqiYearNayingElement": "金",
+          "ad": 1,
+          "dayOfWeek": 6,
+          "jdn": 2460042.5833333335,
+          "jieqi": null,
+          "jieqiTime": null,
+          "jieqiJdn": 0,
+          "moonTime": null,
+          "moonJdn": 0,
+          "date": "2023-04-08",
+          "chef": "乙木用事",
+          "jiedelta": "清明后第4天",
+          "jieord": 4,
+          "qimengYearGua": null
+        },
+        "lifeHouseIndex": 11,
+        "bodyHouseIndex": 9,
+        "ziweiIndex": 10,
+        "wuxingJu": 2,
+        "pillars": {
+          "year": "癸卯",
+          "month": "丙辰",
+          "day": "丙申",
+          "time": "癸巳"
+        },
+        "patterns": [
+          {
+            "name": "坐贵向贵",
+            "broken": false
+          },
+          {
+            "name": "马落空亡",
+            "broken": false
+          }
+        ],
+        "houses": [
+          {
+            "name": "父母宫",
+            "ganzi": "甲子",
+            "starsMain": [
+              "七杀"
+            ],
+            "starsAssist": [
+              "禄存",
+              "红鸾"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天德",
+              "天寿"
+            ],
+            "starsOthersBad": [
+              "副截空",
+              "阴煞"
+            ]
+          },
+          {
+            "name": "福德宫",
+            "ganzi": "乙丑",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天贵"
+            ],
+            "starsOthersBad": [
+              "截空",
+              "寡宿"
+            ]
+          },
+          {
+            "name": "田宅宫",
+            "ganzi": "甲寅",
+            "starsMain": [
+              "廉贞"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "廉贞",
+                "sihuaGan": {
+                  "禄": [
+                    "甲"
+                  ],
+                  "忌": [
+                    "丙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天才"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "官禄宫",
+            "ganzi": "乙卯",
+            "starsMain": [],
+            "starsAssist": [
+              "天魁"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "天哭"
+            ]
+          },
+          {
+            "name": "交友宫",
+            "ganzi": "丙辰",
+            "starsMain": [
+              "破军"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "破军",
+                "sihua": "禄"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "破军",
+                "sihuaGan": {
+                  "权": [
+                    "甲"
+                  ],
+                  "禄": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "八座"
+            ],
+            "starsOthersBad": [
+              "天空",
+              "副旬空",
+              "天伤"
+            ]
+          },
+          {
+            "name": "迁移宫",
+            "ganzi": "丁巳",
+            "starsMain": [
+              "天同"
+            ],
+            "starsAssist": [
+              "天钺",
+              "年马",
+              "左辅",
+              "天马",
+              "文昌"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天同",
+                "sihuaGan": {
+                  "权": [
+                    "丁"
+                  ],
+                  "禄": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "庚"
+                  ]
+                }
+              },
+              {
+                "name": "左辅",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "文昌",
+                "sihuaGan": {
+                  "科": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "辛"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天福",
+              "天月"
+            ],
+            "starsOthersBad": [
+              "孤辰",
+              "破碎",
+              "蜚廉",
+              "旬空"
+            ]
+          },
+          {
+            "name": "疾厄宫",
+            "ganzi": "戊午",
+            "starsMain": [
+              "武曲",
+              "天府"
+            ],
+            "starsAssist": [
+              "天喜"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "武曲",
+                "sihuaGan": {
+                  "科": [
+                    "甲"
+                  ],
+                  "权": [
+                    "庚"
+                  ],
+                  "禄": [
+                    "己"
+                  ],
+                  "忌": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天官"
+            ],
+            "starsOthersBad": [
+              "天使"
+            ]
+          },
+          {
+            "name": "财帛宫",
+            "ganzi": "己未",
+            "starsMain": [
+              "太阳",
+              "太阴"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "太阴",
+                "sihua": "科"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "太阳",
+                "sihuaGan": {
+                  "权": [
+                    "辛"
+                  ],
+                  "禄": [
+                    "庚"
+                  ],
+                  "忌": [
+                    "甲"
+                  ]
+                }
+              },
+              {
+                "name": "太阴",
+                "sihuaGan": {
+                  "科": [
+                    "癸",
+                    "庚"
+                  ],
+                  "权": [
+                    "戊"
+                  ],
+                  "禄": [
+                    "丁"
+                  ],
+                  "忌": [
+                    "乙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "华盖",
+              "龙池",
+              "凤阁",
+              "封诰"
+            ],
+            "starsOthersBad": [
+              "年解"
+            ]
+          },
+          {
+            "name": "子女宫",
+            "ganzi": "庚申",
+            "starsMain": [
+              "贪狼"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "贪狼",
+                "sihua": "忌"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "贪狼",
+                "sihuaGan": {
+                  "权": [
+                    "己"
+                  ],
+                  "禄": [
+                    "戊"
+                  ],
+                  "忌": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "月德",
+              "天巫",
+              "解神"
+            ],
+            "starsOthersBad": [
+              "劫煞",
+              "大耗"
+            ]
+          },
+          {
+            "name": "夫妻宫",
+            "ganzi": "辛酉",
+            "starsMain": [
+              "天机",
+              "巨门"
+            ],
+            "starsAssist": [
+              "右弼",
+              "文曲"
+            ],
+            "yearSihua": [
+              {
+                "name": "巨门",
+                "sihua": "权"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天机",
+                "sihuaGan": {
+                  "科": [
+                    "丁"
+                  ],
+                  "权": [
+                    "丙"
+                  ],
+                  "禄": [
+                    "乙"
+                  ],
+                  "忌": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "巨门",
+                "sihuaGan": {
+                  "权": [
+                    "癸"
+                  ],
+                  "禄": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "丁"
+                  ]
+                }
+              },
+              {
+                "name": "右弼",
+                "sihuaGan": {
+                  "科": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "文曲",
+                "sihuaGan": {
+                  "科": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "己"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "恩光"
+            ],
+            "starsOthersBad": [
+              "天虚"
+            ]
+          },
+          {
+            "name": "兄弟宫",
+            "ganzi": "壬戌",
+            "starsMain": [
+              "紫微",
+              "天相"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "紫微",
+                "sihuaGan": {
+                  "科": [
+                    "乙"
+                  ],
+                  "权": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "三台"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "命宫",
+            "ganzi": "癸亥",
+            "starsMain": [
+              "天梁"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天梁",
+                "sihuaGan": {
+                  "科": [
+                    "己"
+                  ],
+                  "权": [
+                    "乙"
+                  ],
+                  "禄": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天厨",
+              "台辅"
+            ],
+            "starsOthersBad": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "solar-cross-day",
+      "request": {
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "100e00",
+        "gender": 1,
+        "ad": 1,
+        "timeAlg": 0,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "2023-03-22",
+        "time": "00:10:00"
+      },
+      "expected": {
+        "nongli": {
+          "birth": "2023-03-21 22:42:50",
+          "year": "癸卯",
+          "yearJieqi": "癸卯",
+          "month": "二月",
+          "day": "三十",
+          "dayInt": 30,
+          "monthInt": 2,
+          "time": "癸亥",
+          "leap": false,
+          "monthGanZi": "乙卯",
+          "dayGanZi": "戊寅",
+          "yearNaying": "金箔金",
+          "yearNayingElement": "金",
+          "jieqiYearNaying": "金箔金",
+          "jieqiYearNayingElement": "金",
+          "ad": 1,
+          "dayOfWeek": 3,
+          "jdn": 2460025.1130787036,
+          "jieqi": "春分",
+          "jieqiTime": "2023-03-21 05:24:27",
+          "jieqiJdn": 2460024.3919737386,
+          "moonTime": null,
+          "moonJdn": 0,
+          "date": "2023-03-21",
+          "chef": "乙木用事",
+          "jiedelta": "惊蛰后第16天",
+          "jieord": 2,
+          "qimengYearGua": null
+        },
+        "lifeHouseIndex": 4,
+        "bodyHouseIndex": 2,
+        "ziweiIndex": 7,
+        "wuxingJu": 5,
+        "pillars": {
+          "year": "癸卯",
+          "month": "乙卯",
+          "day": "戊寅",
+          "time": "癸亥"
+        },
+        "patterns": [
+          {
+            "name": "日月并明",
+            "broken": false
+          },
+          {
+            "name": "坐贵向贵",
+            "broken": false
+          },
+          {
+            "name": "马落空亡",
+            "broken": false
+          },
+          {
+            "name": "禄逢冲破",
+            "broken": false
+          }
+        ],
+        "houses": [
+          {
+            "name": "财帛宫",
+            "ganzi": "甲子",
+            "starsMain": [
+              "巨门"
+            ],
+            "starsAssist": [
+              "禄存",
+              "红鸾"
+            ],
+            "yearSihua": [
+              {
+                "name": "巨门",
+                "sihua": "权"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "巨门",
+                "sihuaGan": {
+                  "权": [
+                    "癸"
+                  ],
+                  "禄": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "丁"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天德"
+            ],
+            "starsOthersBad": [
+              "副截空",
+              "阴煞"
+            ]
+          },
+          {
+            "name": "子女宫",
+            "ganzi": "乙丑",
+            "starsMain": [
+              "天相"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "封诰"
+            ],
+            "starsOthersBad": [
+              "截空",
+              "寡宿"
+            ]
+          },
+          {
+            "name": "夫妻宫",
+            "ganzi": "甲寅",
+            "starsMain": [
+              "天同",
+              "天梁"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天同",
+                "sihuaGan": {
+                  "权": [
+                    "丁"
+                  ],
+                  "禄": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "庚"
+                  ]
+                }
+              },
+              {
+                "name": "天梁",
+                "sihuaGan": {
+                  "科": [
+                    "己"
+                  ],
+                  "权": [
+                    "乙"
+                  ],
+                  "禄": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": []
+          },
+          {
+            "name": "兄弟宫",
+            "ganzi": "乙卯",
+            "starsMain": [
+              "武曲",
+              "七杀"
+            ],
+            "starsAssist": [
+              "天魁",
+              "文曲"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "武曲",
+                "sihuaGan": {
+                  "科": [
+                    "甲"
+                  ],
+                  "权": [
+                    "庚"
+                  ],
+                  "禄": [
+                    "己"
+                  ],
+                  "忌": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "文曲",
+                "sihuaGan": {
+                  "科": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "己"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "恩光"
+            ],
+            "starsOthersBad": [
+              "天哭"
+            ]
+          },
+          {
+            "name": "命宫",
+            "ganzi": "丙辰",
+            "starsMain": [
+              "太阳"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "太阳",
+                "sihuaGan": {
+                  "权": [
+                    "辛"
+                  ],
+                  "禄": [
+                    "庚"
+                  ],
+                  "忌": [
+                    "甲"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "八座"
+            ],
+            "starsOthersBad": [
+              "天空",
+              "副旬空"
+            ]
+          },
+          {
+            "name": "父母宫",
+            "ganzi": "丁巳",
+            "starsMain": [],
+            "starsAssist": [
+              "天钺",
+              "年马",
+              "左辅",
+              "天马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "左辅",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天福",
+              "天寿",
+              "天月",
+              "台辅"
+            ],
+            "starsOthersBad": [
+              "孤辰",
+              "破碎",
+              "蜚廉",
+              "旬空"
+            ]
+          },
+          {
+            "name": "福德宫",
+            "ganzi": "戊午",
+            "starsMain": [
+              "天机"
+            ],
+            "starsAssist": [
+              "天喜"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天机",
+                "sihuaGan": {
+                  "科": [
+                    "丁"
+                  ],
+                  "权": [
+                    "丙"
+                  ],
+                  "禄": [
+                    "乙"
+                  ],
+                  "忌": [
+                    "戊"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天官"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "田宅宫",
+            "ganzi": "己未",
+            "starsMain": [
+              "紫微",
+              "破军"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "破军",
+                "sihua": "禄"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "紫微",
+                "sihuaGan": {
+                  "科": [
+                    "乙"
+                  ],
+                  "权": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "破军",
+                "sihuaGan": {
+                  "权": [
+                    "甲"
+                  ],
+                  "禄": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "华盖",
+              "龙池",
+              "凤阁",
+              "天才",
+              "天贵"
+            ],
+            "starsOthersBad": [
+              "年解"
+            ]
+          },
+          {
+            "name": "官禄宫",
+            "ganzi": "庚申",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "月德",
+              "天巫",
+              "解神"
+            ],
+            "starsOthersBad": [
+              "劫煞",
+              "大耗"
+            ]
+          },
+          {
+            "name": "交友宫",
+            "ganzi": "辛酉",
+            "starsMain": [
+              "天府"
+            ],
+            "starsAssist": [
+              "右弼"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "右弼",
+                "sihuaGan": {
+                  "科": [
+                    "戊"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "天虚",
+              "天伤"
+            ]
+          },
+          {
+            "name": "迁移宫",
+            "ganzi": "壬戌",
+            "starsMain": [
+              "太阴"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "太阴",
+                "sihua": "科"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "太阴",
+                "sihuaGan": {
+                  "科": [
+                    "癸",
+                    "庚"
+                  ],
+                  "权": [
+                    "戊"
+                  ],
+                  "禄": [
+                    "丁"
+                  ],
+                  "忌": [
+                    "乙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "三台"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "疾厄宫",
+            "ganzi": "癸亥",
+            "starsMain": [
+              "廉贞",
+              "贪狼"
+            ],
+            "starsAssist": [
+              "文昌"
+            ],
+            "yearSihua": [
+              {
+                "name": "贪狼",
+                "sihua": "忌"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "廉贞",
+                "sihuaGan": {
+                  "禄": [
+                    "甲"
+                  ],
+                  "忌": [
+                    "丙"
+                  ]
+                }
+              },
+              {
+                "name": "贪狼",
+                "sihuaGan": {
+                  "权": [
+                    "己"
+                  ],
+                  "禄": [
+                    "戊"
+                  ],
+                  "忌": [
+                    "癸"
+                  ]
+                }
+              },
+              {
+                "name": "文昌",
+                "sihuaGan": {
+                  "科": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "辛"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天厨"
+            ],
+            "starsOthersBad": [
+              "天使"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "quanshu",
+      "request": {
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 1,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "sihua": {
+          "甲": [
+            "廉贞",
+            "破军",
+            "武曲",
+            "太阳"
+          ],
+          "乙": [
+            "天机",
+            "天梁",
+            "紫微",
+            "太阴"
+          ],
+          "丙": [
+            "天同",
+            "天机",
+            "文昌",
+            "廉贞"
+          ],
+          "丁": [
+            "太阴",
+            "天同",
+            "天机",
+            "巨门"
+          ],
+          "戊": [
+            "贪狼",
+            "太阴",
+            "右弼",
+            "天机"
+          ],
+          "己": [
+            "武曲",
+            "贪狼",
+            "天梁",
+            "文曲"
+          ],
+          "庚": [
+            "太阳",
+            "武曲",
+            "天同",
+            "太阴"
+          ],
+          "辛": [
+            "巨门",
+            "太阳",
+            "文曲",
+            "文昌"
+          ],
+          "壬": [
+            "天梁",
+            "紫微",
+            "天府",
+            "武曲"
+          ],
+          "癸": [
+            "破军",
+            "巨门",
+            "太阴",
+            "贪狼"
+          ]
+        }
+      },
+      "expected": {
+        "nongli": {
+          "birth": "1990-05-18 10:00:00",
+          "year": "庚午",
+          "yearJieqi": "庚午",
+          "month": "四月",
+          "day": "廿四",
+          "dayInt": 24,
+          "monthInt": 4,
+          "time": "丁巳",
+          "leap": false,
+          "monthGanZi": "辛巳",
+          "dayGanZi": "癸未",
+          "yearNaying": "路旁土",
+          "yearNayingElement": "土",
+          "jieqiYearNaying": "路旁土",
+          "jieqiYearNayingElement": "土",
+          "ad": 1,
+          "dayOfWeek": 5,
+          "jdn": 2448029.5833333335,
+          "jieqi": null,
+          "jieqiTime": null,
+          "jieqiJdn": 0,
+          "moonTime": null,
+          "moonJdn": 0,
+          "date": "1990-05-18",
+          "chef": "庚金用事",
+          "jiedelta": "立夏后第13天",
+          "jieord": 6,
+          "qimengYearGua": null
+        },
+        "lifeHouseIndex": 0,
+        "bodyHouseIndex": 10,
+        "ziweiIndex": 5,
+        "wuxingJu": 6,
+        "pillars": {
+          "year": "庚午",
+          "month": "辛巳",
+          "day": "癸未",
+          "time": "丁巳"
+        },
+        "patterns": [
+          {
+            "name": "机月同梁",
+            "broken": false
+          },
+          {
+            "name": "日月并明",
+            "broken": false
+          },
+          {
+            "name": "禄逢冲破",
+            "broken": false
+          },
+          {
+            "name": "火铃照命",
+            "broken": false
+          }
+        ],
+        "houses": [
+          {
+            "name": "命宫",
+            "ganzi": "戊子",
+            "starsMain": [
+              "天同",
+              "太阴"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "天同",
+                "sihua": "科"
+              },
+              {
+                "name": "太阴",
+                "sihua": "忌"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天同",
+                "sihuaGan": {
+                  "科": [
+                    "庚"
+                  ],
+                  "权": [
+                    "丁"
+                  ],
+                  "禄": [
+                    "丙"
+                  ]
+                }
+              },
+              {
+                "name": "太阴",
+                "sihuaGan": {
+                  "科": [
+                    "癸"
+                  ],
+                  "权": [
+                    "戊"
+                  ],
+                  "禄": [
+                    "丁"
+                  ],
+                  "忌": [
+                    "乙",
+                    "庚"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "天哭",
+              "天虚"
+            ]
+          },
+          {
+            "name": "父母宫",
+            "ganzi": "己丑",
+            "starsMain": [
+              "武曲",
+              "贪狼"
+            ],
+            "starsAssist": [
+              "天魁"
+            ],
+            "yearSihua": [
+              {
+                "name": "武曲",
+                "sihua": "权"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "武曲",
+                "sihuaGan": {
+                  "科": [
+                    "甲"
+                  ],
+                  "权": [
+                    "庚"
+                  ],
+                  "禄": [
+                    "己"
+                  ],
+                  "忌": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "贪狼",
+                "sihuaGan": {
+                  "权": [
+                    "己"
+                  ],
+                  "禄": [
+                    "戊"
+                  ],
+                  "忌": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "大耗"
+            ]
+          },
+          {
+            "name": "福德宫",
+            "ganzi": "戊寅",
+            "starsMain": [
+              "太阳",
+              "巨门"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "太阳",
+                "sihua": "禄"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "太阳",
+                "sihuaGan": {
+                  "权": [
+                    "辛"
+                  ],
+                  "禄": [
+                    "庚"
+                  ],
+                  "忌": [
+                    "甲"
+                  ]
+                }
+              },
+              {
+                "name": "巨门",
+                "sihuaGan": {
+                  "权": [
+                    "癸"
+                  ],
+                  "禄": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "丁"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天厨",
+              "天月"
+            ],
+            "starsOthersBad": [
+              "蜚廉"
+            ]
+          },
+          {
+            "name": "田宅宫",
+            "ganzi": "己卯",
+            "starsMain": [
+              "天相"
+            ],
+            "starsAssist": [
+              "天喜"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天德",
+              "恩光"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "官禄宫",
+            "ganzi": "庚辰",
+            "starsMain": [
+              "天机",
+              "天梁"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天机",
+                "sihuaGan": {
+                  "科": [
+                    "丁"
+                  ],
+                  "权": [
+                    "丙"
+                  ],
+                  "禄": [
+                    "乙"
+                  ],
+                  "忌": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "天梁",
+                "sihuaGan": {
+                  "科": [
+                    "己"
+                  ],
+                  "权": [
+                    "乙"
+                  ],
+                  "禄": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "凤阁",
+              "天寿"
+            ],
+            "starsOthersBad": [
+              "年解",
+              "寡宿"
+            ]
+          },
+          {
+            "name": "交友宫",
+            "ganzi": "辛巳",
+            "starsMain": [
+              "紫微",
+              "七杀"
+            ],
+            "starsAssist": [
+              "文昌"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "紫微",
+                "sihuaGan": {
+                  "科": [
+                    "乙"
+                  ],
+                  "权": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "文昌",
+                "sihuaGan": {
+                  "科": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "辛"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "破碎",
+              "天伤"
+            ]
+          },
+          {
+            "name": "迁移宫",
+            "ganzi": "壬午",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天福",
+              "天才",
+              "三台"
+            ],
+            "starsOthersBad": [
+              "截空"
+            ]
+          },
+          {
+            "name": "疾厄宫",
+            "ganzi": "癸未",
+            "starsMain": [],
+            "starsAssist": [
+              "天钺",
+              "右弼",
+              "左辅"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "右弼",
+                "sihuaGan": {
+                  "科": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "左辅",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "封诰",
+              "天贵"
+            ],
+            "starsOthersBad": [
+              "副截空",
+              "天空",
+              "天使"
+            ]
+          },
+          {
+            "name": "财帛宫",
+            "ganzi": "甲申",
+            "starsMain": [],
+            "starsAssist": [
+              "禄存",
+              "年马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "八座"
+            ],
+            "starsOthersBad": [
+              "孤辰",
+              "阴煞"
+            ]
+          },
+          {
+            "name": "子女宫",
+            "ganzi": "乙酉",
+            "starsMain": [
+              "廉贞",
+              "破军"
+            ],
+            "starsAssist": [
+              "红鸾",
+              "文曲"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "廉贞",
+                "sihuaGan": {
+                  "禄": [
+                    "甲"
+                  ],
+                  "忌": [
+                    "丙"
+                  ]
+                }
+              },
+              {
+                "name": "破军",
+                "sihuaGan": {
+                  "权": [
+                    "甲"
+                  ],
+                  "禄": [
+                    "癸"
+                  ]
+                }
+              },
+              {
+                "name": "文曲",
+                "sihuaGan": {
+                  "科": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "己"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": []
+          },
+          {
+            "name": "夫妻宫",
+            "ganzi": "丙戌",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "华盖",
+              "龙池",
+              "解神"
+            ],
+            "starsOthersBad": [
+              "旬空"
+            ]
+          },
+          {
+            "name": "兄弟宫",
+            "ganzi": "丁亥",
+            "starsMain": [
+              "天府"
+            ],
+            "starsAssist": [
+              "天马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天府",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天官",
+              "月德",
+              "天巫",
+              "台辅"
+            ],
+            "starsOthersBad": [
+              "劫煞",
+              "副旬空"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "custom",
+      "request": {
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 1,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "sihua": {
+          "甲": [
+            "廉贞",
+            "破军",
+            "武曲",
+            "太阳"
+          ],
+          "乙": [
+            "天机",
+            "天梁",
+            "紫微",
+            "太阴"
+          ],
+          "丙": [
+            "天同",
+            "天机",
+            "文昌",
+            "廉贞"
+          ],
+          "丁": [
+            "太阴",
+            "天同",
+            "天机",
+            "巨门"
+          ],
+          "戊": [
+            "贪狼",
+            "太阴",
+            "右弼",
+            "天机"
+          ],
+          "己": [
+            "武曲",
+            "贪狼",
+            "天梁",
+            "文曲"
+          ],
+          "庚": [
+            "紫微",
+            "武曲",
+            "天府",
+            "天同"
+          ],
+          "辛": [
+            "巨门",
+            "太阳",
+            "文曲",
+            "文昌"
+          ],
+          "壬": [
+            "天梁",
+            "紫微",
+            "左辅",
+            "武曲"
+          ],
+          "癸": [
+            "破军",
+            "巨门",
+            "太阴",
+            "贪狼"
+          ]
+        }
+      },
+      "expected": {
+        "nongli": {
+          "birth": "1990-05-18 10:00:00",
+          "year": "庚午",
+          "yearJieqi": "庚午",
+          "month": "四月",
+          "day": "廿四",
+          "dayInt": 24,
+          "monthInt": 4,
+          "time": "丁巳",
+          "leap": false,
+          "monthGanZi": "辛巳",
+          "dayGanZi": "癸未",
+          "yearNaying": "路旁土",
+          "yearNayingElement": "土",
+          "jieqiYearNaying": "路旁土",
+          "jieqiYearNayingElement": "土",
+          "ad": 1,
+          "dayOfWeek": 5,
+          "jdn": 2448029.5833333335,
+          "jieqi": null,
+          "jieqiTime": null,
+          "jieqiJdn": 0,
+          "moonTime": null,
+          "moonJdn": 0,
+          "date": "1990-05-18",
+          "chef": "庚金用事",
+          "jiedelta": "立夏后第13天",
+          "jieord": 6,
+          "qimengYearGua": null
+        },
+        "lifeHouseIndex": 0,
+        "bodyHouseIndex": 10,
+        "ziweiIndex": 5,
+        "wuxingJu": 6,
+        "pillars": {
+          "year": "庚午",
+          "month": "辛巳",
+          "day": "癸未",
+          "time": "丁巳"
+        },
+        "patterns": [
+          {
+            "name": "机月同梁",
+            "broken": false
+          },
+          {
+            "name": "日月并明",
+            "broken": false
+          },
+          {
+            "name": "禄逢冲破",
+            "broken": false
+          },
+          {
+            "name": "火铃照命",
+            "broken": false
+          }
+        ],
+        "houses": [
+          {
+            "name": "命宫",
+            "ganzi": "戊子",
+            "starsMain": [
+              "天同",
+              "太阴"
+            ],
+            "starsAssist": [],
+            "yearSihua": [
+              {
+                "name": "天同",
+                "sihua": "忌"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天同",
+                "sihuaGan": {
+                  "权": [
+                    "丁"
+                  ],
+                  "禄": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "庚"
+                  ]
+                }
+              },
+              {
+                "name": "太阴",
+                "sihuaGan": {
+                  "科": [
+                    "癸"
+                  ],
+                  "权": [
+                    "戊"
+                  ],
+                  "禄": [
+                    "丁"
+                  ],
+                  "忌": [
+                    "乙"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "天哭",
+              "天虚"
+            ]
+          },
+          {
+            "name": "父母宫",
+            "ganzi": "己丑",
+            "starsMain": [
+              "武曲",
+              "贪狼"
+            ],
+            "starsAssist": [
+              "天魁"
+            ],
+            "yearSihua": [
+              {
+                "name": "武曲",
+                "sihua": "权"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "武曲",
+                "sihuaGan": {
+                  "科": [
+                    "甲"
+                  ],
+                  "权": [
+                    "庚"
+                  ],
+                  "禄": [
+                    "己"
+                  ],
+                  "忌": [
+                    "壬"
+                  ]
+                }
+              },
+              {
+                "name": "贪狼",
+                "sihuaGan": {
+                  "权": [
+                    "己"
+                  ],
+                  "禄": [
+                    "戊"
+                  ],
+                  "忌": [
+                    "癸"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "大耗"
+            ]
+          },
+          {
+            "name": "福德宫",
+            "ganzi": "戊寅",
+            "starsMain": [
+              "太阳",
+              "巨门"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "太阳",
+                "sihuaGan": {
+                  "权": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "甲"
+                  ]
+                }
+              },
+              {
+                "name": "巨门",
+                "sihuaGan": {
+                  "权": [
+                    "癸"
+                  ],
+                  "禄": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "丁"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天厨",
+              "天月"
+            ],
+            "starsOthersBad": [
+              "蜚廉"
+            ]
+          },
+          {
+            "name": "田宅宫",
+            "ganzi": "己卯",
+            "starsMain": [
+              "天相"
+            ],
+            "starsAssist": [
+              "天喜"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天德",
+              "恩光"
+            ],
+            "starsOthersBad": []
+          },
+          {
+            "name": "官禄宫",
+            "ganzi": "庚辰",
+            "starsMain": [
+              "天机",
+              "天梁"
+            ],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "天机",
+                "sihuaGan": {
+                  "科": [
+                    "丁"
+                  ],
+                  "权": [
+                    "丙"
+                  ],
+                  "禄": [
+                    "乙"
+                  ],
+                  "忌": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "天梁",
+                "sihuaGan": {
+                  "科": [
+                    "己"
+                  ],
+                  "权": [
+                    "乙"
+                  ],
+                  "禄": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "凤阁",
+              "天寿"
+            ],
+            "starsOthersBad": [
+              "年解",
+              "寡宿"
+            ]
+          },
+          {
+            "name": "交友宫",
+            "ganzi": "辛巳",
+            "starsMain": [
+              "紫微",
+              "七杀"
+            ],
+            "starsAssist": [
+              "文昌"
+            ],
+            "yearSihua": [
+              {
+                "name": "紫微",
+                "sihua": "禄"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "紫微",
+                "sihuaGan": {
+                  "科": [
+                    "乙"
+                  ],
+                  "权": [
+                    "壬"
+                  ],
+                  "禄": [
+                    "庚"
+                  ]
+                }
+              },
+              {
+                "name": "文昌",
+                "sihuaGan": {
+                  "科": [
+                    "丙"
+                  ],
+                  "忌": [
+                    "辛"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": [
+              "破碎",
+              "天伤"
+            ]
+          },
+          {
+            "name": "迁移宫",
+            "ganzi": "壬午",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "天福",
+              "天才",
+              "三台"
+            ],
+            "starsOthersBad": [
+              "截空"
+            ]
+          },
+          {
+            "name": "疾厄宫",
+            "ganzi": "癸未",
+            "starsMain": [],
+            "starsAssist": [
+              "天钺",
+              "右弼",
+              "左辅"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "右弼",
+                "sihuaGan": {
+                  "科": [
+                    "戊"
+                  ]
+                }
+              },
+              {
+                "name": "左辅",
+                "sihuaGan": {
+                  "科": [
+                    "壬"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "封诰",
+              "天贵"
+            ],
+            "starsOthersBad": [
+              "副截空",
+              "天空",
+              "天使"
+            ]
+          },
+          {
+            "name": "财帛宫",
+            "ganzi": "甲申",
+            "starsMain": [],
+            "starsAssist": [
+              "禄存",
+              "年马"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "八座"
+            ],
+            "starsOthersBad": [
+              "孤辰",
+              "阴煞"
+            ]
+          },
+          {
+            "name": "子女宫",
+            "ganzi": "乙酉",
+            "starsMain": [
+              "廉贞",
+              "破军"
+            ],
+            "starsAssist": [
+              "红鸾",
+              "文曲"
+            ],
+            "yearSihua": [],
+            "reverseSihua": [
+              {
+                "name": "廉贞",
+                "sihuaGan": {
+                  "禄": [
+                    "甲"
+                  ],
+                  "忌": [
+                    "丙"
+                  ]
+                }
+              },
+              {
+                "name": "破军",
+                "sihuaGan": {
+                  "权": [
+                    "甲"
+                  ],
+                  "禄": [
+                    "癸"
+                  ]
+                }
+              },
+              {
+                "name": "文曲",
+                "sihuaGan": {
+                  "科": [
+                    "辛"
+                  ],
+                  "忌": [
+                    "己"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [],
+            "starsOthersBad": []
+          },
+          {
+            "name": "夫妻宫",
+            "ganzi": "丙戌",
+            "starsMain": [],
+            "starsAssist": [],
+            "yearSihua": [],
+            "reverseSihua": [],
+            "starsOthersGood": [
+              "华盖",
+              "龙池",
+              "解神"
+            ],
+            "starsOthersBad": [
+              "旬空"
+            ]
+          },
+          {
+            "name": "兄弟宫",
+            "ganzi": "丁亥",
+            "starsMain": [
+              "天府"
+            ],
+            "starsAssist": [
+              "天马"
+            ],
+            "yearSihua": [
+              {
+                "name": "天府",
+                "sihua": "科"
+              }
+            ],
+            "reverseSihua": [
+              {
+                "name": "天府",
+                "sihuaGan": {
+                  "科": [
+                    "庚"
+                  ]
+                }
+              }
+            ],
+            "starsOthersGood": [
+              "天官",
+              "月德",
+              "天巫",
+              "台辅"
+            ],
+            "starsOthersBad": [
+              "劫煞",
+              "副旬空"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

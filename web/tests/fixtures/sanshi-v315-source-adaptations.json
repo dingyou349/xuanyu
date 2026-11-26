@@ -1,0 +1,73 @@
+{
+  "referenceCommit": "b4c252f0d8aa7844c2983baf4bc727f72e2670fc",
+  "referenceSources": {
+    "components/sanshi/main/outerRing.js": "d31917b26ecfe59de146241c95c819a2c05ffe2aa217f4f9158873085e777e0d",
+    "components/sanshi/main/snapshot.js": "407e7fbc4de327dc6c69b2233507824832f8193636aaed76532392eee02caa6d",
+    "components/sanshi/SanShiZiWeiSihua.js": "9b9d1a451c5369cd7a1c5017783fdc6641b6b1286ca692a23f4a6bf94d0f3e05"
+  },
+  "beforeSha256": "82fff20db6eba3e75da3c878a5fe0d3b63b5713a80f21d075089667d9ab60b6f",
+  "afterSha256": "02de64e5166bd4a99010f2d728902794383869296d7e8144e5ac06eeb90e800e",
+  "operations": [
+    {
+      "start": 413,
+      "from": " * 正文与原版逐字一致；还原校验: web/tests/sanshi-original-source-parity.test.ts\n",
+      "to": " * 3.15 合参编排适配记录: web/tests/fixtures/sanshi-v315-source-adaptations.json\n * 原版区间还原校验: web/tests/sanshi-original-source-parity.test.ts\n"
+    },
+    {
+      "start": 2583,
+      "from": "",
+      "to": "import { ascRaModeSnapshotLine, normalizeAscRaMode, withAscRaMode } from '../suzhan/ascRaMode';\nimport { jiGanLines, tuiYanLines } from '../qimen/qimenOverlays.js';\nimport { formatJianChuLines } from '../calendar/jianChu';\n"
+    },
+    {
+      "start": 42846,
+      "from": "export function buildOuterData(chartObj, coord){\r\n",
+      "to": "export function buildOuterData(rawChartObj, coord, ascRaMode){\r\n\tconst equatorial = coord === 'equatorial';\r\n\tconst mode = normalizeAscRaMode(ascRaMode);\r\n\tconst chartObj = equatorial ? withAscRaMode(rawChartObj, mode) : rawChartObj;\r\n"
+    },
+    {
+      "start": 46003,
+      "from": "\treturn { housesByBranch, starsByBranch, starsByBranchFull, starsByBranchMeta };\r\n",
+      "to": "\treturn {\r\n\t\thousesByBranch, starsByBranch, starsByBranchFull, starsByBranchMeta,\r\n\t\t...(equatorial && ascRaMode ? { ascRaLine: ascRaModeSnapshotLine(mode, rawChartObj) } : {}),\r\n\t};\r\n"
+    },
+    {
+      "start": 47150,
+      "from": "",
+      "to": "}\r\n\r\n// 3.15 main/outerRing.js：工作台、AI 即时起课复用同一逐宫内容。\r\nexport function buildSanshiPalaceSections({ dunjia, lrLayout, outerData }){\r\n\tif(!dunjia){ return []; }\r\n\tconst qimenMap = {};\r\n\tif(Array.isArray(dunjia.cells)){\r\n\t\tdunjia.cells.forEach((cell)=>{\r\n\t\t\tqimenMap[cell.palaceNum] = cell;\r\n\t\t});\r\n\t}\r\n\tconst lrBranchMap = buildLiuRengBranchMap(lrLayout);\r\n\t// [Q-451/T-414] 与盘面同源:外圈虚实点按 buildSanshiWeakSolid(四柱地支定实 / 四柱旬空推虚)\r\n\tconst weakSolidMap = (()=>{ try{ return buildSanshiWeakSolid(dunjia); }catch(e){ return null; } })();\r\n\tconst starsByBranch = outerData && outerData.starsByBranchFull ? outerData.starsByBranchFull\r\n\t\t: (outerData && outerData.starsByBranch ? outerData.starsByBranch : {});\r\n\treturn SANSHI_PALACE_EXPORT_ORDER.map((palace)=>{\r\n\t\tconst qimenCell = qimenMap[palace.palaceNum] || {};\r\n\t\tconst body = [\r\n\t\t\t`遁甲：天盘干：${safe(qimenCell.tianGan, '—')}；八神：${safe(qimenCell.god, '—')}；九星：${safe(qimenCell.tianXing, '—')}；地盘干：${safe(qimenCell.diGan, '—')}`,\r\n\t\t\t'',\r\n\t\t];\r\n\t\tpalace.branches.forEach((branch, idx)=>{\r\n\t\t\tconst lr = lrBranchMap[branch] || {};\r\n\t\t\tconst stars = Array.isArray(starsByBranch[branch]) ? starsByBranch[branch] : [];\r\n\t\t\tbody.push(`「${branch}-${safe(BRANCH_ZODIAC_MAP[branch], '未知星座')}」`);\r\n\t\t\t// [Q-451/T-414] 盘面外圈画了「人事宫位号」与「虚实红绿点」(四柱地支定实 / 旬空推虚),快照此前两样都没有 →\r\n\t\t\t//   AI 看不到盘上最显眼的两层标注。此处逐支补齐(无数据不产行,缺省字节零变化)。\r\n\t\t\tconst houseNos = outerData && outerData.housesByBranch && Array.isArray(outerData.housesByBranch[branch]) ? outerData.housesByBranch[branch] : [];\r\n\t\t\tif(houseNos.length){ body.push(`人事宫位：第 ${houseNos.join('、')} 宫`); }\r\n\t\t\tif(houseNos.includes('1') && outerData?.ascRaLine){ body.push(outerData.ascRaLine); }\r\n\t\t\tconst ws = weakSolidMap ? weakSolidMap[branch] : null;\r\n\t\t\tif(ws && (ws.solid || ws.weak)){\r\n\t\t\t\tconst parts = [];\r\n\t\t\t\tif(ws.solid){ parts.push(`实（${(ws.solidPillars || []).join('') || '四柱'}柱地支）`); }\r\n\t\t\t\tif(ws.weak){ parts.push(`虚（${(ws.weakPillars || []).join('') || '旬空'}旬空）`); }\r\n\t\t\t\tbody.push(`虚实：${parts.join('；')}`);\r\n\t\t\t}\r\n\t\t\tbody.push(`六壬：天盘：${safe(lr.up, '—')}；神将：${safe(lr.god, '—')}`);\r\n\t\t\tbody.push(`星盘：${stars.length ? stars.join('；') : '无'}`);\r\n\t\t\tif(idx < palace.branches.length - 1){\r\n\t\t\t\tbody.push('');\r\n\t\t\t}\r\n\t\t});\r\n\t\treturn { title: palace.title, body };\r\n\t});\r\n"
+    },
+    {
+      "start": 53804,
+      "from": "",
+      "to": "\t\t...jiGanLines(dunjia.jiGan),\r\n\t\t...tuiYanLines(dunjia.tuiYan),\r\n\t\t...formatJianChuLines(dunjia.jianChu),\r\n"
+    },
+    {
+      "start": 59081,
+      "from": "\tconst qimenMap = {};\r\n\tif(Array.isArray(dunjia.cells)){\r\n\t\tdunjia.cells.forEach((cell)=>{\r\n\t\t\tqimenMap[cell.palaceNum] = cell;\r\n\t\t});\r\n",
+      "to": "\tfor(const section of buildSanshiPalaceSections({ dunjia, lrLayout, outerData })){\r\n\t\tappendSection(lines, section.title, section.body);\r\n"
+    },
+    {
+      "start": 59223,
+      "from": "\tconst lrBranchMap = buildLiuRengBranchMap(lrLayout);\r\n\t// [Q-451/T-414] 与盘面同源:外圈虚实点按 buildSanshiWeakSolid(四柱地支定实 / 四柱旬空推虚)\r\n\tconst weakSolidMap = (()=>{ try{ return buildSanshiWeakSolid(dunjia); }catch(e){ return null; } })();\r\n\tconst starsByBranch = outerData && outerData.starsByBranchFull ? outerData.starsByBranchFull\r\n\t\t: (outerData && outerData.starsByBranch ? outerData.starsByBranch : {});\r\n\tSANSHI_PALACE_EXPORT_ORDER.forEach((palace)=>{\r\n\t\tconst qimenCell = qimenMap[palace.palaceNum] || {};\r\n\t\tconst body = [\r\n\t\t\t`遁甲：天盘干：${safe(qimenCell.tianGan, '—')}；八神：${safe(qimenCell.god, '—')}；九星：${safe(qimenCell.tianXing, '—')}；地盘干：${safe(qimenCell.diGan, '—')}`,\r\n\t\t\t'',\r\n\t\t];\r\n\t\tpalace.branches.forEach((branch, idx)=>{\r\n\t\t\tconst lr = lrBranchMap[branch] || {};\r\n\t\t\tconst stars = Array.isArray(starsByBranch[branch]) ? starsByBranch[branch] : [];\r\n\t\t\tbody.push(`「${branch}-${safe(BRANCH_ZODIAC_MAP[branch], '未知星座')}」`);\r\n\t\t\t// [Q-451/T-414] 盘面外圈画了「人事宫位号」与「虚实红绿点」(四柱地支定实 / 旬空推虚),快照此前两样都没有 →\r\n\t\t\t//   AI 看不到盘上最显眼的两层标注。此处逐支补齐(无数据不产行,缺省字节零变化)。\r\n\t\t\tconst houseNos = outerData && outerData.housesByBranch && Array.isArray(outerData.housesByBranch[branch]) ? outerData.housesByBranch[branch] : [];\r\n\t\t\tif(houseNos.length){ body.push(`人事宫位：第 ${houseNos.join('、')} 宫`); }\r\n\t\t\tconst ws = weakSolidMap ? weakSolidMap[branch] : null;\r\n\t\t\tif(ws && (ws.solid || ws.weak)){\r\n\t\t\t\tconst parts = [];\r\n\t\t\t\tif(ws.solid){ parts.push(`实（${(ws.solidPillars || []).join('') || '四柱'}柱地支）`); }\r\n\t\t\t\tif(ws.weak){ parts.push(`虚（${(ws.weakPillars || []).join('') || '旬空'}旬空）`); }\r\n\t\t\t\tbody.push(`虚实：${parts.join('；')}`);\r\n\t\t\t}\r\n\t\t\tbody.push(`六壬：天盘：${safe(lr.up, '—')}；神将：${safe(lr.god, '—')}`);\r\n\t\t\tbody.push(`星盘：${stars.length ? stars.join('；') : '无'}`);\r\n\t\t\tif(idx < palace.branches.length - 1){\r\n\t\t\t\tbody.push('');\r\n\t\t\t}\r\n\t\t});\r\n\t\tappendSection(lines, palace.title, body);\r\n\t});\r\n",
+      "to": ""
+    }
+  ],
+  "sihuaLabel": {
+    "beforeSha256": "ac34eada4514237e69d0c24a4bf5cf75ad802fb8eddc863a95a8c3f4812f1aa8",
+    "afterSha256": "69386d194c71d04ed77e3a7535543a842a36fb2cd9d73896e332829d2de6e861",
+    "operations": [
+      {
+        "start": 518,
+        "from": " *///",
+        "to": " * 3.15 中文流派名的适配记录见 web/tests/fixtures/sanshi-v315-source-adaptations.json\n *///"
+      },
+      {
+        "start": 811,
+        "from": "import * as ZWConst from './zwConstSihuaSlice.js';\n",
+        "to": "import * as ZWConst from './zwConstSihuaSlice.js';\nimport { zwSihuaSchoolLabel } from '../ziwei/sihuaSchoolLabel';\n"
+      },
+      {
+        "start": 2751,
+        "from": "ZWConst.ZWSchool ? ZWConst.ZWSchool.school : 'beipai'",
+        "to": "zwSihuaSchoolLabel(ZWConst.ZWSchool ? ZWConst.ZWSchool.school : 'beipai')"
+      }
+    ]
+  }
+}

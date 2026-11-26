@@ -1,0 +1,171 @@
+param([switch]$SkipBuild, [string]$NodeExecutable = '')
+$ErrorActionPreference = 'Stop'
+. (Join-Path $PSScriptRoot 'local-processes.ps1')
+. (Join-Path $PSScriptRoot 'ai-config.ps1')
+. (Join-Path $PSScriptRoot 'ai-history-config.ps1')
+function Get-HorosaStatePath { param([string]$Workspace) return Join-Path $Workspace '.data\owned-ai-node.json' }
+function Assert-HorosaNodeDatabaseEnvironment([hashtable]$Database) {
+    # Reject unsupported settings before replacing a currently running service.
+    try {
+        $url = [string]$Database.HOROSA_AI_DATABASE_URL
+        $uri = $null
+        if ([string]::IsNullOrWhiteSpace([string]$Database.HOROSA_AI_DATABASE_USER) -or
+            [string]::IsNullOrWhiteSpace([string]$Database.HOROSA_AI_DATABASE_PASSWORD) -or
+            -not [Uri]::TryCreate($url, [UriKind]::Absolute, [ref]$uri)) { throw 'invalid settings' }
+        $databaseName = [Uri]::UnescapeDataString($uri.AbsolutePath.TrimStart('/'))
+        if (@('postgres', 'postgresql') -cnotcontains $uri.Scheme -or [string]::IsNullOrWhiteSpace($uri.Host) -or
+            $uri.UserInfo -or $uri.Fragment -or $uri.AbsolutePath -cnotmatch '^/[^/]+$' -or
+            $databaseName -match '[\x00/]' -or $uri.Query -cnotin @('', '?sslmode=verify-full') -or $uri.Port -eq 0) { throw 'invalid settings' }
+        if ($Database.ContainsKey('HOROSA_AI_DATABASE_CA_FILE') -and $Database.HOROSA_AI_DATABASE_CA_FILE) {
+            $certificate = [IO.File]::ReadAllText([string]$Database.HOROSA_AI_DATABASE_CA_FILE)
+            if (-not $certificate.Contains('BEGIN CERTIFICATE')) { throw 'invalid certificate' }
+        }
+    } catch { throw 'AI_DATABASE_CONFIG_INVALID: PostgreSQL 地址或证书配置无效。' }
+}
+
+# Optional local integration with the admin's persistent business database.
+# This is literal data, not PowerShell, and is validated before replacing a service.
+function Get-HorosaSharedNodeEnvironment([string]$Workspace) {
+    $directory = Join-Path $Workspace '.runtime'
+    $file = Join-Path $directory 'ai-node-shared.json'
+    if (-not (Test-Path -LiteralPath $file)) { return @{} }
+    $document = $null
+    try {
+        $dir = Get-Item -LiteralPath $directory -Force
+        $item = Get-Item -LiteralPath $file -Force
+        if (-not $dir.PSIsContainer -or ($dir.Attributes -band [IO.FileAttributes]::ReparsePoint) -or
+            $item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Length -gt 16384) { throw 'invalid file' }
+        $names = @('HOROSA_AI_DATABASE_URL','HOROSA_AI_DATABASE_USER','HOROSA_AI_DATABASE_PASSWORD','HOROSA_JWT_SECRET',
+            'HOROSA_AI_INTERNAL_PORT','HOROSA_AI_INTERNAL_SECRET','HOROSA_AI_POLICY_HMAC_SECRET')
+        $document = [Text.Json.JsonDocument]::Parse([IO.File]::ReadAllText($file, [Text.UTF8Encoding]::new($false, $true)))
+        if ($document.RootElement.ValueKind -ne [Text.Json.JsonValueKind]::Object) { throw 'invalid settings' }
+        $values = @{}
+        foreach ($property in $document.RootElement.EnumerateObject()) {
+            if ($names -cnotcontains $property.Name -or $values.ContainsKey($property.Name) -or
+                $property.Value.ValueKind -ne [Text.Json.JsonValueKind]::String) { throw 'invalid entry' }
+            $value = $property.Value.GetString()
+            if ([string]::IsNullOrWhiteSpace($value) -or $value.Length -gt 4096) { throw 'invalid value' }
+            $values[$property.Name] = $value
+        }
+        if ($values.Count -ne $names.Count) { throw 'incomplete settings' }
+        $db = @{ HOROSA_AI_DATABASE_URL=$values.HOROSA_AI_DATABASE_URL; HOROSA_AI_DATABASE_USER=$values.HOROSA_AI_DATABASE_USER;
+            HOROSA_AI_DATABASE_PASSWORD=$values.HOROSA_AI_DATABASE_PASSWORD }
+        Assert-HorosaNodeDatabaseEnvironment $db
+        $uri = [Uri]$values.HOROSA_AI_DATABASE_URL
+        if ($uri.Host -cnotin @('127.0.0.1','localhost','::1') -or $uri.Query) { throw 'nonlocal database' }
+        $port = [int]0
+        if ($values.HOROSA_AI_INTERNAL_PORT -cnotmatch '^\d{1,5}$' -or
+            -not [int]::TryParse($values.HOROSA_AI_INTERNAL_PORT, [ref]$port) -or $port -lt 1024 -or $port -gt 65535) { throw 'invalid port' }
+        foreach ($name in @('HOROSA_JWT_SECRET','HOROSA_AI_INTERNAL_SECRET','HOROSA_AI_POLICY_HMAC_SECRET')) {
+            if ([Text.Encoding]::UTF8.GetByteCount($values[$name]) -lt 32) { throw 'invalid secret' }
+        }
+        return $values
+    } catch { throw 'AI_NODE_SHARED_CONFIG_INVALID: 本地共享业务数据库或模型通道配置无效。' }
+    finally { if ($document) { $document.Dispose() } }
+}
+
+$workspace = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$data = Join-Path $workspace '.data'
+$runtime = Join-Path $workspace '.runtime'
+$entry = Join-Path $workspace 'backend\cloud-node\dist\main.js'
+$privateNames = @('HOROSA_AI_BASE_URL','HOROSA_AI_API_KEY','HOROSA_AI_MODEL','HOROSA_AI_PROVIDER_LABEL',
+    'HOROSA_AI_ALLOW_LOOPBACK_HTTP','HOROSA_AI_ALLOWED_HTTP_BASE_URL','HOROSA_AI_TOKEN_LIMIT_FIELD','HOROSA_AI_HISTORY_JDBC_URL',
+    'HOROSA_AI_HISTORY_USERNAME','HOROSA_AI_HISTORY_PASSWORD','HOROSA_AI_DATABASE_URL',
+    'HOROSA_AI_DATABASE_USER','HOROSA_AI_DATABASE_PASSWORD','HOROSA_AI_DATABASE_CA_FILE','HOROSA_JWT_SECRET',
+    'HOROSA_AI_INTERNAL_PORT','HOROSA_AI_INTERNAL_SECRET','HOROSA_AI_POLICY_HMAC_SECRET')
+$previous = @{}
+foreach ($name in $privateNames) { $previous[$name] = [Environment]::GetEnvironmentVariable($name, 'Process') }
+$effective = @{}
+foreach ($name in $privateNames) { $effective[$name] = $previous[$name] }
+$lock = Enter-HorosaLocalLock $workspace
+try {
+    $provider = Get-HorosaAiEnvironment -Workspace $workspace
+    $shared = Get-HorosaSharedNodeEnvironment $workspace
+    if ($shared.Count -gt 0) {
+        foreach ($name in $shared.Keys) {
+            if (-not [string]::IsNullOrWhiteSpace($effective[$name]) -and $effective[$name] -cne $shared[$name]) {
+                throw 'AI_NODE_SHARED_CONFIG_CONFLICT: 显式环境配置与本地共享配置不一致。'
+            }
+        }
+        foreach ($name in @('HOROSA_AI_HISTORY_JDBC_URL','HOROSA_AI_HISTORY_USERNAME','HOROSA_AI_HISTORY_PASSWORD','HOROSA_AI_DATABASE_CA_FILE')) {
+            if (-not [string]::IsNullOrWhiteSpace($effective[$name])) { throw 'AI_NODE_SHARED_CONFIG_CONFLICT: 显式环境配置与本地共享配置不一致。' }
+        }
+        foreach ($name in $shared.Keys) { $effective[$name] = $shared[$name] }
+    }
+    $database = @{}
+    foreach ($name in @('HOROSA_AI_DATABASE_URL','HOROSA_AI_DATABASE_USER','HOROSA_AI_DATABASE_PASSWORD')) {
+        if (-not [string]::IsNullOrWhiteSpace($effective[$name])) { $database[$name] = $effective[$name] }
+    }
+    if ($database.Count -gt 0 -and $database.Count -ne 3) { throw 'AI_DATABASE_CONFIG_INVALID: PostgreSQL 配置不完整。' }
+    if ($database.Count -eq 0) {
+        $history = Get-HorosaAiHistoryEnvironment -Workspace $workspace
+        if ($history.Count -eq 0) { throw 'AI_DATABASE_CONFIG_INVALID: 请先启动并初始化本地 AI PostgreSQL。' }
+        $database.HOROSA_AI_DATABASE_URL = $history.HOROSA_AI_HISTORY_JDBC_URL.Substring(5)
+        $database.HOROSA_AI_DATABASE_USER = $history.HOROSA_AI_HISTORY_USERNAME
+        $database.HOROSA_AI_DATABASE_PASSWORD = $history.HOROSA_AI_HISTORY_PASSWORD
+    }
+    if ($effective.HOROSA_AI_DATABASE_CA_FILE) { $database.HOROSA_AI_DATABASE_CA_FILE = $effective.HOROSA_AI_DATABASE_CA_FILE }
+    Assert-HorosaNodeDatabaseEnvironment $database
+    $jwt = $effective.HOROSA_JWT_SECRET
+    if ([string]::IsNullOrWhiteSpace($jwt)) {
+        if (Test-Path -LiteralPath $runtime) {
+            if ((Get-Item -LiteralPath $runtime -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Linked runtime directory is not supported.' }
+        } else { New-Item -ItemType Directory -Path $runtime | Out-Null }
+        $secretFile = Join-Path $runtime 'ai-node.env'
+        if (-not (Test-Path -LiteralPath $secretFile)) {
+            $bytes = New-Object byte[] 48
+            $random = [Security.Cryptography.RandomNumberGenerator]::Create()
+            try { $random.GetBytes($bytes) } finally { $random.Dispose() }
+            $generated = [Convert]::ToBase64String($bytes).TrimEnd('=').Replace('+','-').Replace('/','_')
+            $stream = [IO.File]::Open($secretFile, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
+            try { $writer = [IO.StreamWriter]::new($stream, [Text.UTF8Encoding]::new($false)); $writer.Write("HOROSA_JWT_SECRET=$generated`n"); $writer.Flush() }
+            finally { if ($writer) { $writer.Dispose() } else { $stream.Dispose() } }
+        }
+        $item = Get-Item -LiteralPath $secretFile -Force
+        if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Length -gt 1024) { throw 'Invalid Node service settings.' }
+        $value = [IO.File]::ReadAllText($secretFile, [Text.UTF8Encoding]::new($false, $true)).Trim()
+        if ($value -cnotmatch '^HOROSA_JWT_SECRET=([A-Za-z0-9_-]{32,256})$') { throw 'Invalid Node service settings.' }
+        $jwt = $Matches[1]
+    }
+    foreach ($name in $privateNames) { Remove-Item -LiteralPath ('Env:' + $name) -ErrorAction SilentlyContinue }
+    if (-not $NodeExecutable) { $NodeExecutable = (Get-Command node -ErrorAction Stop).Source }
+    if (-not (Test-Path -LiteralPath $NodeExecutable -PathType Leaf)) { throw 'Node executable is missing.' }
+    New-Item -ItemType Directory -Force -Path $data | Out-Null
+    $records = @(Get-HorosaProcessRecords $workspace)
+    foreach ($record in $records) {
+        $live = Get-CimInstance Win32_Process -Filter ('ProcessId = ' + [int]$record.pid) -ErrorAction SilentlyContinue
+        if ($live -and -not (Test-ProcessOwnership $record $live $workspace)) { throw 'Saved Node service ownership changed; refusing to replace it.' }
+    }
+    if ($records.Count -gt 0) {
+        Stop-HorosaOwnedProcesses $workspace
+        if (@(Get-HorosaProcessRecords $workspace).Count -gt 0) { throw 'The previous Node service could not be safely stopped.' }
+    }
+    Wait-HorosaPortsReleased @(8091) -TimeoutSeconds $(if ($records.Count -gt 0) { 5 } else { 0 })
+    if (-not $SkipBuild) {
+        & pnpm --filter '@horosa/cloud-node' run build
+        if ($LASTEXITCODE -ne 0) { throw 'Node service build failed.' }
+    }
+    if (-not (Test-Path -LiteralPath $entry -PathType Leaf)) { throw 'Node service has not been built.' }
+    $environment = @{ NODE_ENV = 'development'; HOST = '127.0.0.1'; PORT = '8091'; HOROSA_JWT_SECRET = $jwt;
+        HOROSA_CORS_ALLOWED_ORIGINS = 'http://127.0.0.1:5173,http://localhost:5173,tauri://localhost,http://tauri.localhost,https://tauri.localhost' }
+    foreach ($name in $provider.Keys) { $environment[$name] = $provider[$name] }
+    foreach ($name in $database.Keys) { $environment[$name] = $database[$name] }
+    foreach ($name in @('HOROSA_AI_INTERNAL_PORT','HOROSA_AI_INTERNAL_SECRET','HOROSA_AI_POLICY_HMAC_SECRET')) {
+        if (-not [string]::IsNullOrWhiteSpace($effective[$name])) { $environment[$name] = $effective[$name] }
+    }
+    $python = (Get-Command python -ErrorAction Stop).Source
+    try {
+        $null = Start-HorosaOwnedProcess $workspace 'api-node' $NodeExecutable @($entry) $workspace -Environment $environment -Supervisor $python -Port 8091
+        Wait-HorosaHttp 'http://127.0.0.1:8091/healthz' 60
+        Complete-HorosaLocalHandoffs
+        Write-Host 'Node account and AI service ready at http://127.0.0.1:8091/'
+    } catch { Stop-HorosaOwnedProcesses $workspace; throw }
+} finally {
+    try {
+        Close-HorosaLocalHandoffs
+        foreach ($name in $privateNames) {
+            if ($null -eq $previous[$name]) { Remove-Item -LiteralPath ('Env:' + $name) -ErrorAction SilentlyContinue }
+            else { [Environment]::SetEnvironmentVariable($name, $previous[$name], 'Process') }
+        }
+    } finally { Exit-HorosaLocalLock $lock }
+}

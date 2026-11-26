@@ -1,0 +1,111 @@
+/* Shared styled buttons own their variants and spacing; these defaults serve
+   unstyled and retained controls. :where keeps the original specificity. */
+
+/* ==========================================================================
+   Buttons & Interactive Controls
+   ========================================================================== */
+
+button:where(:not([data-solid-glass="button"], [data-solid-glass="card"])), input, select, textarea {
+  font: inherit;
+}
+
+button, a, input, select, textarea {
+  touch-action: manipulation;
+}
+
+button:where(:not([data-solid-glass="button"], [data-solid-glass="card"])) {
+  cursor: pointer;
+  border: 1px solid var(--border-hairline);
+  background: var(--bg-surface-elevated);
+  border-radius: var(--radius-sm);
+  padding: 9px 18px;
+  color: var(--text-primary);
+  font-weight: 500;
+  font-size: 13px;
+  transition:
+    background-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+    color 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  /* Compatibility defaults. Styled Button owns its Solid Glass recipe. */
+  box-shadow: none;
+}
+
+button:where(:not([data-solid-glass="button"], [data-solid-glass="card"])):hover:not(:disabled) {
+  background: var(--bg-surface-hover);
+  border-color: var(--border-hairline);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+
+button:where(:not([data-solid-glass="button"], [data-solid-glass="card"])):active:not(:disabled) {
+  transform: none;
+}
+
+button:where(:not([data-solid-glass="button"], [data-solid-glass="card"])):disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* 焦点环用墨色，不用金色：金色在本项目只承担业务强调（会员 / 命书 / 吉时），
+   焦点是交互可达性，属于「正文可读」范畴。 */
+button:where(:not([data-solid-glass="button"], [data-solid-glass="card"])):focus-visible,
+a:focus-visible,
+summary:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--xy-text);
+  outline-offset: 2px;
+}
+
+/* .primary 是旧的金色渐变实心按钮。三色分工里金色不做填充面，
+   改为朱砂描边 + 墨色字：与印章、宜忌同一条语言。 */
+.primary {
+  background: var(--xy-surface-raised) !important;
+  color: var(--xy-text) !important;
+  font-weight: 600 !important;
+  border: 1px solid var(--xy-seal, var(--xy-accent-fill)) !important;
+  box-shadow: none;
+  letter-spacing: 0.03em;
+  text-shadow: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.primary:hover:not(:disabled) {
+  background: var(--xy-term-wash, var(--xy-accent-soft)) !important;
+  border-color: var(--xy-seal, var(--xy-accent-fill)) !important;
+  box-shadow: none;
+  transform: none;
+  color: var(--xy-text) !important;
+}
+
+.primary:active:not(:disabled) {
+  transform: none;
+}
+
+.quiet {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--text-tertiary) !important;
+  box-shadow: none !important;
+  padding: 6px 12px;
+}
+.quiet:hover:not(:disabled) {
+  background: var(--xy-surface-sunken) !important;
+  color: var(--text-primary) !important;
+}
+
+.wide {
+  width: 100%;
+}
+
+.danger {
+  color: var(--xy-danger) !important;
+}
+

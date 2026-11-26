@@ -1,0 +1,108 @@
+@reference "tailwindcss";
+
+.xy-holographic-slot {
+  @apply min-w-0;
+}
+
+.xy-holographic-slot[data-holographic-motion] {
+  @apply relative z-1;
+  perspective: 1600px;
+}
+
+.xy-holographic-slot[data-holographic-motion="tracking"] {
+  @apply z-2;
+}
+
+.xy-holographic-card {
+  @apply relative isolate;
+  --xy-holographic-opacity: 0.028;
+  --xy-holographic-tint: var(--xy-accent);
+  --xy-holographic-glint: color-mix(in srgb, var(--xy-accent) 35%, white);
+}
+
+:root[data-horosa-appearance="light"] .xy-holographic-card {
+  --xy-holographic-tint: var(--xy-gold);
+  --xy-holographic-glint: var(--xy-accent-ink);
+}
+
+:root[data-theme="paper"]:not([data-horosa-tone="snow"]) .xy-holographic-card {
+  --xy-holographic-tint: color-mix(in srgb, var(--xy-accent) 48%, var(--xy-border-strong));
+}
+
+.xy-holographic-effect {
+  @apply pointer-events-none absolute inset-0 -z-1 hidden overflow-hidden;
+  border-radius: inherit;
+}
+
+/* The foil, glow and rim share the same clipped light position. */
+@supports (color: color-mix(in srgb, red, white)) and (mask-image: radial-gradient(black, transparent)) {
+  .xy-holographic-effect {
+    @apply block;
+  }
+
+  .xy-holographic-foil,
+  .xy-holographic-glare,
+  .xy-holographic-rim > span {
+    @apply absolute;
+    inset: -50%;
+    transform: translate3d(-8%, -14%, 0);
+  }
+
+  .xy-holographic-foil,
+  .xy-holographic-glare {
+    opacity: var(--xy-holographic-opacity);
+  }
+
+  .xy-holographic-foil {
+    background: repeating-linear-gradient(127deg, var(--xy-holographic-tint) 0 1px, transparent 1px 6px);
+    mask-image: radial-gradient(ellipse 21% 33% at center, black, transparent);
+  }
+
+  .xy-holographic-glare {
+    background:
+      radial-gradient(ellipse 18% 24% at 49% 48%, var(--xy-holographic-glint), transparent),
+      radial-gradient(ellipse 26% 36% at 53% 53%, var(--xy-holographic-reflection, var(--xy-holographic-tint)), transparent);
+  }
+
+  @supports (mask-composite: exclude) {
+    .xy-holographic-rim {
+      @apply absolute inset-0;
+      border-radius: inherit;
+      opacity: 0.5;
+      padding: 1px;
+      mask: linear-gradient(black 0 0) content-box, linear-gradient(black 0 0);
+      mask-composite: exclude;
+    }
+
+    .xy-holographic-rim > span {
+      background: radial-gradient(ellipse 23% 28% at center,
+        color-mix(in srgb, var(--xy-holographic-tint) 48%, transparent), transparent);
+    }
+  }
+}
+
+.xy-holographic-card::after {
+  content: "";
+  @apply pointer-events-none absolute inset-0;
+  border-radius: inherit;
+  box-shadow: var(--sg-shadow-pane);
+  opacity: 0;
+  transition: opacity var(--xy-fast) var(--xy-ease);
+}
+
+[data-holographic-motion="tracking"] > .xy-holographic-card::after {
+  opacity: var(--xy-holographic-lift-opacity, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-holographic-card::after {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active), (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .xy-holographic-effect,
+  .xy-holographic-card::after {
+    @apply hidden;
+  }
+}

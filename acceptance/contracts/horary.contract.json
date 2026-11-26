@@ -1,0 +1,89 @@
+{
+  "contractVersion": 1,
+  "technique": "horary",
+  "displayName": "卜卦盘",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-horary.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-horary-local-js"
+  },
+  "inputs": {
+    "result": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "category": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "school": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "classical",
+        "renaissance",
+        "strict",
+        "sequence",
+        "hellenistic",
+        "medieval",
+        "modern"
+      ]
+    },
+    "overrides": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "assessments": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "questionText": {
+      "type": "string",
+      "precision": "C3"
+    },
+    "castingCamp": {
+      "type": "string",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "judgment": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "snapshot": {
+      "type": "string",
+      "precision": "C3"
+    },
+    "overlay": {
+      "type": "object",
+      "precision": "C3"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.HORARY.SCHOOL",
+      "option": "school",
+      "values": [
+        "classical",
+        "renaissance",
+        "strict",
+        "sequence",
+        "hellenistic",
+        "medieval",
+        "modern"
+      ],
+      "precision": "C0"
+    }
+  ],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

@@ -1,0 +1,3997 @@
+{
+  "schemaVersion": 1,
+  "technique": "qimen",
+  "displayName": "奇门遁甲",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": null
+  },
+  "generatedAt": "2026-10-24T01:30:12.031Z",
+  "generatedBy": "acceptance/inventory/tools/build-seed.mjs",
+  "sourceRoots": [
+    "astrostudyui/src/components/dunjia/DunJiaMain.js",
+    "astrostudyui/src/components/dunjia/DunJiaCalc.js"
+  ],
+  "items": [
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.DATE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "公历/农历日期",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:2490",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.date",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "3 date cases (Lichun/leap/solstice)"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.TIME",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "起局时间",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:2490",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.time",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-time-2330",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.ZONE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "时区",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:2490",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.zone",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-field-zone"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "deferred: frontend resolves local datetime; Python core does not consume zone"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.LAT",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "纬度",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:2490",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.lat",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-field-lat"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "deferred: frontend real-solar-time/jieqi only; Python core does not consume lat"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.LON",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "经度",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:2490",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.lon",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-field-lon"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "deferred: frontend real-solar-time/jieqi only; Python core does not consume lon"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.GENDER",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "性别（男/女）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:13",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.gender",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-sex-0",
+        "qimen-local-pan-sex-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "deferred: frontend/UI only"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.DATE_TYPE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "公历/农历",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:18",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.dateType",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-01"
+      ],
+      "notes": "原版仅用于日期选择器显示与缓存键（DunJiaCalc 只产出 dateTypeLabel/leapLabel）；计算始终接收已换算的公历 DateTime，参考核心未消费该值 → UI_ONLY。; EXC-QIMEN-01 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.LEAP_MONTH",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "闰月",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:23",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.leapMonth",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-02"
+      ],
+      "notes": "原版仅用于日期选择器显示与缓存键（DunJiaCalc 只产出 dateTypeLabel/leapLabel）；计算始终接收已换算的公历 DateTime，参考核心未消费该值 → UI_ONLY。; EXC-QIMEN-02 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.PAIPAN_TYPE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "排盘体例（年/月/日/时/刻/金函）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:40",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.paiPanType",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-paipan-year",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-golden"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "month/day are frontend-only; corresponding branch items remain unverified"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.QIJU_METHOD",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "起局法（置闰/拆补/茅山/无闰/阴盘）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:102",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.qijuMethod",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "maoshan/wurun/shuzi are frontend-only; corresponding branch items remain unverified"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.SCHOOL",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "盘式（转盘/飞盘/混合）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:279",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.school",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-school-zhuanpan",
+        "qimen-input-school-feipan"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "混合 is frontend-only; corresponding branch item remains unverified"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.ZHISHI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "值使/值符规则",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:66",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.zhiShiType",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-zhiShiType-0",
+        "qimen-local-pan-zhiShiType-1",
+        "qimen-local-pan-zhiShiType-2"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.YUEJIA_QIJU",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "月家起局",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:72",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.yueJiaQiJuType",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yueJiaQiJuType-0",
+        "qimen-local-pan-yueJiaQiJuType-1",
+        "qimen-local-pan-yueJiaQiJuType-2"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.YEAR_GZ",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "年干支口径",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:78",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.yearGanZhiType",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yearGanZhiType-0",
+        "qimen-local-pan-yearGanZhiType-1",
+        "qimen-local-pan-yearGanZhiType-2"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.MONTH_GZ",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "月干支口径",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:84",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.monthGanZhiType",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-monthGanZhiType-0",
+        "qimen-local-pan-monthGanZhiType-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.DAY_GZ",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "日干支口径",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:89",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.dayGanZhiType",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-dayGanZhiType-0",
+        "qimen-local-pan-dayGanZhiType-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.DAY_SWITCH",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "日界（23点/24点换日）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:97",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.after23NewDay",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-dayswitch-23",
+        "qimen-input-dayswitch-24"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.TIME_ALG",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "时间算法（真太阳时/直接时间）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:307",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.timeAlg",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-timeAlg-1",
+        "qimen-local-pan-timeAlg-3"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.ZHIRUN_LEAP_DAYS",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "置闰阈值",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:139",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.zhirunLeapDays",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-zhirunLeapDays-10",
+        "qimen-local-pan-zhirunLeapDays-8",
+        "qimen-local-pan-zhirunLeapDays-9"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.GODS_PRESET",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "八神预设",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:220",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.godsPreset",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-gods-baihu_xuanwu",
+        "qimen-local-gods-gouchen_zhuque",
+        "qimen-local-gods-system"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.JIGONG_MODE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "中宫寄宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:237",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.jiGongMode",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-jigong-bajie-yang-lichun",
+        "qimen-local-jigong-bajie-yang-xiazhi",
+        "qimen-local-jigong-bajie-yin-lichun",
+        "qimen-local-jigong-bajie-yin-xiazhi",
+        "qimen-local-jigong-gen-yang-lichun",
+        "qimen-local-jigong-gen-yang-xiazhi",
+        "qimen-local-jigong-gen-yin-lichun",
+        "qimen-local-jigong-gen-yin-xiazhi",
+        "qimen-local-jigong-kun-yang-lichun",
+        "qimen-local-jigong-kun-yang-xiazhi",
+        "qimen-local-jigong-kun-yin-lichun",
+        "qimen-local-jigong-kun-yin-xiazhi",
+        "qimen-local-jigong-siwei-yang-lichun",
+        "qimen-local-jigong-siwei-yang-xiazhi",
+        "qimen-local-jigong-siwei-yin-lichun",
+        "qimen-local-jigong-siwei-yin-xiazhi",
+        "qimen-local-jigong-yang_gen_yin_kun-yang-lichun",
+        "qimen-local-jigong-yang_gen_yin_kun-yang-xiazhi",
+        "qimen-local-jigong-yang_gen_yin_kun-yin-lichun",
+        "qimen-local-jigong-yang_gen_yin_kun-yin-xiazhi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.ANGAN_MODE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "暗干法",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:150",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.anGanMode",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-angan-dipan",
+        "qimen-local-angan-manpan_fei",
+        "qimen-local-angan-off",
+        "qimen-local-angan-zhishi_fei",
+        "qimen-local-angan-zhishi_zhuan"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.SHIFT_ZHIFU",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "移星换宫标记",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:261",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.shiftZhiFuMode",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-shiftZhiFuMode-follow",
+        "qimen-local-pan-shiftZhiFuMode-recalc"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.KONG_MODE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "空亡（日空/时空）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:297",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.kongMode",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-kongMode-day",
+        "qimen-local-pan-kongMode-time"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.MA_MODE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "驿马（日马/时马）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:302",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.yimaMode",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yimaMode-day",
+        "qimen-local-pan-yimaMode-time"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.YIXING",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "移星宫数",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:312",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.yiXing",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yiXing-0",
+        "qimen-local-pan-yiXing-1",
+        "qimen-local-pan-yiXing-2",
+        "qimen-local-pan-yiXing-3",
+        "qimen-local-pan-yiXing-4",
+        "qimen-local-pan-yiXing-5",
+        "qimen-local-pan-yiXing-6",
+        "qimen-local-pan-yiXing-7"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.JINHAN_MENPAI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "金函日家八门",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:51",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.jinhanMenPai",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-jinhanMenPai-book",
+        "qimen-local-pan-jinhanMenPai-shun"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.KEJIA_FENDUN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "刻家分遁",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:55",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.keJiaFenDun",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-keJiaFenDun-jieqi",
+        "qimen-local-pan-keJiaFenDun-zihou"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.DAYJIA_JU",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "日家定局粒度",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:60",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.dayJiaJu",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-dayJiaJu-shitian",
+        "qimen-local-pan-dayJiaJu-yitian",
+        "qimen-local-pan-dayJiaJu-yiyuan"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.CHART_CATEGORY",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "命盘/事盘",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:324",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.chartCategory",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-chartCategory-ming",
+        "qimen-local-pan-chartCategory-shi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.FENGJU",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "封局（未封/已封）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:113",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.fengju",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-fengju-0",
+        "qimen-local-pan-fengju-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.FEI_XING_SHUN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "飞盘九星顺逆",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:193",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.feiXingShun",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiXingShun-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.FEI_MEN_SHUN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "飞盘八门顺逆",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:194",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.feiMenShun",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiMenShun-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.FEI_SHEN_SHUN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "飞盘九神顺逆",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:195",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.feiShenShun",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiShenShun-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.FEI_MEN_ZHONG_CAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "飞门中宫参",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:196",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.feiMenZhongCan",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiMenZhongCan-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.FEI_MEN_ZHONG_SHOW",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "飞门中宫显",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:197",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.feiMenZhongShow",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiMenZhongShow-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.KONG_MARK_BOTH",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "空亡双标",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:198",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.kongMarkBoth",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-kongMarkBoth-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.SHOW_ALL_KONG",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "显示全部空亡",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:199",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.showAllKong",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-showAllKong-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.KE_ZI_ZHENG_HUAN_SHI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "刻家子正换时",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:200",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.keZiZhengHuanShi",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-keZiZhengHuanShi-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.SHOW_AN_ZHI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "显示暗支",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:201",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.showAnZhi",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-showAnZhi-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "calcDunJia 本地排盘对拍（选项矩阵 76/76 PASS）"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.FULL_NAME_TIPS",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "全名提示",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:202",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.fullNameTips",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-fullNameTips-true",
+        "qimen-local-pan-fullNameTips-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "deferred: UI rendering only"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.SHOW_PATTERN_INTERPRETATION",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "显示格局解读",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:209",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.showPatternInterpretation",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-03"
+      ],
+      "notes": "deferred: UI rendering only; EXC-QIMEN-03 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.INPUT.ASK_TOPIC",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "法奇门占问主题",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:392",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#inputs.askTopic",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-04"
+      ],
+      "notes": "deferred: frontend-local interpretation; EXC-QIMEN-04 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.SELECTED",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "主盘 selected（17 个字段）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.selected",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21",
+        "qimen-input-paipan-golden",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-year",
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun",
+        "qimen-input-school-feipan",
+        "qimen-input-school-zhuanpan",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.selected"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.SECTIONS",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "八宫 sections[0..7]",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.sections",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21",
+        "qimen-input-paipan-golden",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-year",
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun",
+        "qimen-input-school-feipan",
+        "qimen-input-school-zhuanpan",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.sections"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.RAW",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "原始盘面 raw",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.raw",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21",
+        "qimen-input-paipan-golden",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-year",
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun",
+        "qimen-input-school-feipan",
+        "qimen-input-school-zhuanpan",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.raw"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.ALL_RAW",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "全量盘面 allRaw",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.allRaw",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21",
+        "qimen-input-paipan-golden",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-year",
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun",
+        "qimen-input-school-feipan",
+        "qimen-input-school-zhuanpan",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.allRaw"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.CAPABILITIES",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "能力/支持项",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.capabilities",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21",
+        "qimen-input-paipan-golden",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-year",
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun",
+        "qimen-input-school-feipan",
+        "qimen-input-school-zhuanpan",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.capabilities"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.META",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "source/engine/mode/modeLabel/dateStr/timeStr",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.meta",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21",
+        "qimen-input-paipan-golden",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-year",
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun",
+        "qimen-input-school-feipan",
+        "qimen-input-school-zhuanpan",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "source/engine/mode/dateStr/timeStr"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.REAL_SUN_TIME",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "真太阳时",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.realSunTime",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21",
+        "qimen-input-paipan-golden",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-year",
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun",
+        "qimen-input-school-feipan",
+        "qimen-input-school-zhuanpan",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.realSunTime echo"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.JIE_DELTA",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "节气差",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.jiedelta",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21",
+        "qimen-input-paipan-golden",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-year",
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun",
+        "qimen-input-school-feipan",
+        "qimen-input-school-zhuanpan",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.jiedelta echo"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.SHENSHA",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "神煞",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.shensha",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-paipan-hour"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "calcDunJia 的 shenSha 字段随 76 例选项矩阵逐字节对拍; derived by frontend; source case linked, renderer oracle still needed"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.BAGONG",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "八宫解读",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.bagong",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-paipan-hour"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "本地纯函数对拍 PASS; derived by frontend; source case linked, renderer oracle still needed"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.JIEHUA",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "化解",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.jiehua",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-paipan-hour"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "derived by frontend; source case linked, renderer oracle still needed"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.YONGSHEN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "用神",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.yongshen",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-paipan-hour"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "derived by frontend; source case linked, renderer oracle still needed"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.AI_SNAPSHOT",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "AI 挂载快照",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.snapshot",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-snapshot-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "本地纯函数对拍 PASS"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.OUTPUT.PARAMS_ECHO",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "请求参数回显",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:3124",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#outputs.Result.params",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-date-1984-02-04",
+        "qimen-input-date-2000-02-29",
+        "qimen-input-date-2024-12-21",
+        "qimen-input-paipan-golden",
+        "qimen-input-paipan-hour",
+        "qimen-input-paipan-minute",
+        "qimen-input-paipan-year",
+        "qimen-input-qiju-chaibu",
+        "qimen-input-qiju-zhirun",
+        "qimen-input-school-feipan",
+        "qimen-input-school-zhuanpan",
+        "qimen-input-time-0000"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "request/response params"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.PAI_PAN_TYPE.YEAR",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "paiPanType = 年家奇门",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:40",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-paiPanType-0"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=paiPanType; value=YEAR"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.PAI_PAN_TYPE.MONTH",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "paiPanType = 月家奇门",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:40",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-paiPanType-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=paiPanType; value=MONTH"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.PAI_PAN_TYPE.DAY",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "paiPanType = 日家奇门",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:40",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-paiPanType-2"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=paiPanType; value=DAY"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.PAI_PAN_TYPE.HOUR",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "paiPanType = 时家奇门",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:40",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-paipan-hour"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=paiPanType; value=HOUR"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.PAI_PAN_TYPE.MINUTE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "paiPanType = 刻家奇门",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:40",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-paipan-minute"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=paiPanType; value=MINUTE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.PAI_PAN_TYPE.JINHAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "paiPanType = 日家·古籍金函系",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:40",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-paipan-golden"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=paiPanType; value=JINHAN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.QIJU_METHOD.ZHIRUN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "qijuMethod = 置闰",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:102",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-qiju-zhirun"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=qijuMethod; value=ZHIRUN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.QIJU_METHOD.CHAIBU",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "qijuMethod = 拆补",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:102",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-qijuMethod-chaibu"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=qijuMethod; value=CHAIBU"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.QIJU_METHOD.MAOSHAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "qijuMethod = 茅山",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:102",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-qijuMethod-maoshan"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=qijuMethod; value=MAOSHAN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.QIJU_METHOD.WURUN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "qijuMethod = 无闰",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:102",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-qijuMethod-wurun"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=qijuMethod; value=WURUN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.QIJU_METHOD.SHUZI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "qijuMethod = 阴盘（数字起局）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:102",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-shuzi-0",
+        "qimen-local-shuzi-000",
+        "qimen-local-shuzi-1",
+        "qimen-local-shuzi-10",
+        "qimen-local-shuzi-12",
+        "qimen-local-shuzi-123",
+        "qimen-local-shuzi-2",
+        "qimen-local-shuzi-5",
+        "qimen-local-shuzi-9",
+        "qimen-local-shuzi-99",
+        "qimen-local-shuzi-999",
+        "qimen-local-shuzi-empty"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-shuzi-parity.json"
+      ],
+      "notes": "option=qijuMethod; value=SHUZI"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.QIJU_METHOD_NON_SHI.BENJIA",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "qijuMethodNonShi = 本家默认",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:113",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-qijuMethodNonShi-benjia"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=qijuMethodNonShi; value=BENJIA"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.QIJU_METHOD_NON_SHI.SHUZI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "qijuMethodNonShi = 阴盘（数字起局）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:113",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-qijuMethodNonShi-shuzi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=qijuMethodNonShi; value=SHUZI"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SCHOOL.ZHUANPAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "school = 转盘（排宫）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:279",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-school-zhuanpan"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=school; value=ZHUANPAN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SCHOOL.FEIPAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "school = 飞盘（飞宫）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:279",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-school-feipan"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=school; value=FEIPAN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SCHOOL.HUNHE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "school = 飞转（混合）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:279",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-school-hunhe"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=school; value=HUNHE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ZHI_SHI_TYPE.TIANQIN_SIMEN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "zhiShiType = 天禽值符-死门",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:66",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-zhiShiType-0"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=zhiShiType; value=TIANQIN_SIMEN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ZHI_SHI_TYPE.TIANQIN_YINYANG",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "zhiShiType = 天禽值符-阴阳遁",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:66",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-zhiShiType-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=zhiShiType; value=TIANQIN_YINYANG"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ZHI_SHI_TYPE.TIANQIN_JIEQI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "zhiShiType = 天禽值符-节气",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:66",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-zhiShiType-2"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=zhiShiType; value=TIANQIN_JIEQI"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YUE_JIA_QI_JU_TYPE.YEAR_FUTOU",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yueJiaQiJuType = 年符头",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:72",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yueJiaQiJuType-0"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yueJiaQiJuType; value=YEAR_FUTOU"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YUE_JIA_QI_JU_TYPE.YEAR_BRANCH",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yueJiaQiJuType = 年支",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:72",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yueJiaQiJuType-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yueJiaQiJuType; value=YEAR_BRANCH"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YUE_JIA_QI_JU_TYPE.MONTHLY",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yueJiaQiJuType = 逐月换局（一月一局）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:72",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yueJiaQiJuType-2"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yueJiaQiJuType; value=MONTHLY"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YEAR_GAN_ZHI_TYPE.LUNAR_NEW_YEAR",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yearGanZhiType = 年干支-正月初一",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:78",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yearGanZhiType-0"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yearGanZhiType; value=LUNAR_NEW_YEAR"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YEAR_GAN_ZHI_TYPE.LICHUN_DAY",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yearGanZhiType = 年干支-立春当天",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:78",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yearGanZhiType-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yearGanZhiType; value=LICHUN_DAY"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YEAR_GAN_ZHI_TYPE.LICHUN_MOMENT",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yearGanZhiType = 年干支-立春交接",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:78",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yearGanZhiType-2"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yearGanZhiType; value=LICHUN_MOMENT"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.MONTH_GAN_ZHI_TYPE.JIE_DAY",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "monthGanZhiType = 月干支-节交接当天",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:84",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-monthGanZhiType-0"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=monthGanZhiType; value=JIE_DAY"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.MONTH_GAN_ZHI_TYPE.JIE_MOMENT",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "monthGanZhiType = 月干支-节交接时刻",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:84",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-monthGanZhiType-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=monthGanZhiType; value=JIE_MOMENT"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.DAY_GAN_ZHI_TYPE.LATE_ZI_TODAY",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "dayGanZhiType = 日干支-晚子时按当天",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:89",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-dayGanZhiType-0"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=dayGanZhiType; value=LATE_ZI_TODAY"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.DAY_GAN_ZHI_TYPE.LATE_ZI_TOMORROW",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "dayGanZhiType = 日干支-晚子时按明天",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:89",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-dayGanZhiType-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=dayGanZhiType; value=LATE_ZI_TOMORROW"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.AFTER23_NEW_DAY.23",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "after23NewDay = 23点算第二天",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:97",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-dayswitch-23"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=after23NewDay; value=23"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.AFTER23_NEW_DAY.24",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "after23NewDay = 24点算第二天",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:97",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-input-dayswitch-24"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=after23NewDay; value=24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.TIME_ALG.REAL_SOLAR",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "timeAlg = 真太阳时",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:307",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-timeAlg-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=timeAlg; value=REAL_SOLAR"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.TIME_ALG.DIRECT",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "timeAlg = 直接时间",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:307",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-timeAlg-3"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=timeAlg; value=DIRECT"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ZHIRUN_LEAP_DAYS.9",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "zhirunLeapDays = 超神满9天即闰（默认·主流）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:139",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-zhirunLeapDays-9"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=zhirunLeapDays; value=9"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ZHIRUN_LEAP_DAYS.8",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "zhirunLeapDays = 超神满8天即闰（从宽）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:139",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-zhirunLeapDays-8"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=zhirunLeapDays; value=8"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ZHIRUN_LEAP_DAYS.10",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "zhirunLeapDays = 超神满10天才闰（从严）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:139",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-zhirunLeapDays-10"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=zhirunLeapDays; value=10"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.GODS_PRESET.BAIHU_XUANWU",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "godsPreset = 两遁恒白虎玄武（默认）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:220",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-gods-baihu_xuanwu"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=godsPreset; value=BAIHU_XUANWU; pure-function parity vs port; renderer integration pending"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.GODS_PRESET.SYSTEM",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "godsPreset = 按遁取神（阳勾陈朱雀·阴白虎玄武）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:220",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-gods-system"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=godsPreset; value=SYSTEM; pure-function parity vs port; renderer integration pending"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.GODS_PRESET.GOUCHEN_ZHUQUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "godsPreset = 两遁恒勾陈朱雀",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:220",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-gods-gouchen_zhuque"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=godsPreset; value=GOUCHEN_ZHUQUE; pure-function parity vs port; renderer integration pending"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.JI_GONG_MODE.KUN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "jiGongMode = 恒寄坤二宫（默认）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:237",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-jigong-kun-yang-lichun",
+        "qimen-local-jigong-kun-yang-xiazhi",
+        "qimen-local-jigong-kun-yin-lichun",
+        "qimen-local-jigong-kun-yin-xiazhi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=jiGongMode; value=KUN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.JI_GONG_MODE.YANG_GEN_YIN_KUN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "jiGongMode = 阳遁寄艮·阴遁寄坤",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:237",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-jigong-yang_gen_yin_kun-yang-lichun",
+        "qimen-local-jigong-yang_gen_yin_kun-yang-xiazhi",
+        "qimen-local-jigong-yang_gen_yin_kun-yin-lichun",
+        "qimen-local-jigong-yang_gen_yin_kun-yin-xiazhi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=jiGongMode; value=YANG_GEN_YIN_KUN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.JI_GONG_MODE.GEN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "jiGongMode = 恒寄艮八宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:237",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-jigong-gen-yang-lichun",
+        "qimen-local-jigong-gen-yang-xiazhi",
+        "qimen-local-jigong-gen-yin-lichun",
+        "qimen-local-jigong-gen-yin-xiazhi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=jiGongMode; value=GEN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.JI_GONG_MODE.SIWEI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "jiGongMode = 按季寄四维（四立分界）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:237",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-jigong-siwei-yang-lichun",
+        "qimen-local-jigong-siwei-yang-xiazhi",
+        "qimen-local-jigong-siwei-yin-lichun",
+        "qimen-local-jigong-siwei-yin-xiazhi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=jiGongMode; value=SIWEI"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.JI_GONG_MODE.BAJIE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "jiGongMode = 按八节寄八宫（一节三气）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:237",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-jigong-bajie-yang-lichun",
+        "qimen-local-jigong-bajie-yang-xiazhi",
+        "qimen-local-jigong-bajie-yin-lichun",
+        "qimen-local-jigong-bajie-yin-xiazhi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=jiGongMode; value=BAJIE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.AN_GAN_MODE.OFF",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "anGanMode = 不用暗干（默认）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:150",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-angan-off"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=anGanMode; value=OFF"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.AN_GAN_MODE.DIPAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "anGanMode = 八门对应地盘干",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:150",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-angan-dipan"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=anGanMode; value=DIPAN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.AN_GAN_MODE.ZHISHI_FEI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "anGanMode = 时干加值使·飞布",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:150",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-angan-zhishi_fei"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=anGanMode; value=ZHISHI_FEI"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.AN_GAN_MODE.ZHISHI_ZHUAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "anGanMode = 时干加值使·转布",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:150",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-angan-zhishi_zhuan"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=anGanMode; value=ZHISHI_ZHUAN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.AN_GAN_MODE.MANPAN_FEI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "anGanMode = 满盘旋转飞",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:150",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-angan-manpan_fei"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts"
+      ],
+      "notes": "option=anGanMode; value=MANPAN_FEI"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SHIFT_ZHI_FU_MODE.FOLLOW",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "shiftZhiFuMode = 随盘平移（默认）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:261",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-shiftZhiFuMode-follow"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=shiftZhiFuMode; value=FOLLOW"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SHIFT_ZHI_FU_MODE.RECALC",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "shiftZhiFuMode = 移后重定值符值使",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:261",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-shiftZhiFuMode-recalc"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=shiftZhiFuMode; value=RECALC"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.KONG_MODE.DAY",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "kongMode = 日空",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:297",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-kongMode-day"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=kongMode; value=DAY"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.KONG_MODE.TIME",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "kongMode = 时空",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:297",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-kongMode-time"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=kongMode; value=TIME"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YIMA_MODE.DAY",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yimaMode = 日马",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:302",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yimaMode-day"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yimaMode; value=DAY"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YIMA_MODE.TIME",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yimaMode = 时马",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:302",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yimaMode-time"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yimaMode; value=TIME"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YI_XING.0",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yiXing = 原宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:312",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yiXing-0"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yiXing; value=0"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YI_XING.1",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yiXing = 顺转一宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:312",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yiXing-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yiXing; value=1"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YI_XING.2",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yiXing = 顺转二宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:312",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yiXing-2"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yiXing; value=2"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YI_XING.3",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yiXing = 顺转三宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:312",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yiXing-3"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yiXing; value=3"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YI_XING.4",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yiXing = 顺转四宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:312",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yiXing-4"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yiXing; value=4"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YI_XING.5",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yiXing = 顺转五宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:312",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yiXing-5"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yiXing; value=5"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YI_XING.6",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yiXing = 顺转六宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:312",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yiXing-6"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yiXing; value=6"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.YI_XING.7",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "yiXing = 顺转七宫",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:312",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-yiXing-7"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=yiXing; value=7"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.JINHAN_MEN_PAI.BOOK",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "jinhanMenPai = 书表直录（默认）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:51",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-jinhanMenPai-book"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=jinhanMenPai; value=BOOK"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.JINHAN_MEN_PAI.SHUN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "jinhanMenPai = 全顺变体（休门北起顺布）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:51",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-jinhanMenPai-shun"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=jinhanMenPai; value=SHUN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.KE_JIA_FEN_DUN.ZIHOU",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "keJiaFenDun = 子后阳·午后阴（默认）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:55",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-keJiaFenDun-zihou"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=keJiaFenDun; value=ZIHOU"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.KE_JIA_FEN_DUN.JIEQI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "keJiaFenDun = 按节气分遁（冬至后阳）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:55",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-keJiaFenDun-jieqi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=keJiaFenDun; value=JIEQI"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.DAY_JIA_JU.YIYUAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "dayJiaJu = 六十日一局（默认）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:60",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-dayJiaJu-yiyuan"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=dayJiaJu; value=YIYUAN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.DAY_JIA_JU.SHITIAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "dayJiaJu = 十日一局（逐旬换元）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:60",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-dayJiaJu-shitian"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=dayJiaJu; value=SHITIAN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.DAY_JIA_JU.YITIAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "dayJiaJu = 一日一局（逐日推移）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:60",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-dayJiaJu-yitian"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=dayJiaJu; value=YITIAN"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.CHART_CATEGORY.SHI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "chartCategory = 事盘",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:324",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-chartCategory-shi"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=chartCategory; value=SHI"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.CHART_CATEGORY.MING",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "chartCategory = 命盘",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaCalc.js:324",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-chartCategory-ming"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=chartCategory; value=MING"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FENGJU.0",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "fengju = 未封局",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:113",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-fengju-0"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=fengju; value=0"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FENGJU.1",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "fengju = 已封局",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:113",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-fengju-1"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=fengju; value=1"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_XING_SHUN.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiXingShun = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:193",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiXingShun-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiXingShun; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_XING_SHUN.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiXingShun = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:193",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiXingShun-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiXingShun; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_MEN_SHUN.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiMenShun = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:194",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiMenShun-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiMenShun; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_MEN_SHUN.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiMenShun = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:194",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiMenShun-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiMenShun; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_SHEN_SHUN.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiShenShun = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:195",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiShenShun-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiShenShun; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_SHEN_SHUN.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiShenShun = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:195",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiShenShun-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiShenShun; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_MEN_ZHONG_CAN.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiMenZhongCan = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:196",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiMenZhongCan-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiMenZhongCan; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_MEN_ZHONG_CAN.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiMenZhongCan = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:196",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiMenZhongCan-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiMenZhongCan; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_MEN_ZHONG_SHOW.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiMenZhongShow = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:197",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiMenZhongShow-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiMenZhongShow; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FEI_MEN_ZHONG_SHOW.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "feiMenZhongShow = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:197",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-feiMenZhongShow-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=feiMenZhongShow; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.KONG_MARK_BOTH.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "kongMarkBoth = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:198",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-kongMarkBoth-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=kongMarkBoth; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.KONG_MARK_BOTH.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "kongMarkBoth = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:198",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-kongMarkBoth-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=kongMarkBoth; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SHOW_ALL_KONG.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "showAllKong = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:199",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-showAllKong-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=showAllKong; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SHOW_ALL_KONG.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "showAllKong = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:199",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-showAllKong-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=showAllKong; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.KE_ZI_ZHENG_HUAN_SHI.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "keZiZhengHuanShi = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:200",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-keZiZhengHuanShi-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=keZiZhengHuanShi; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.KE_ZI_ZHENG_HUAN_SHI.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "keZiZhengHuanShi = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:200",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-keZiZhengHuanShi-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=keZiZhengHuanShi; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SHOW_AN_ZHI.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "showAnZhi = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:201",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-showAnZhi-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=showAnZhi; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SHOW_AN_ZHI.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "showAnZhi = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:201",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-showAnZhi-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=showAnZhi; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FULL_NAME_TIPS.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "fullNameTips = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:202",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-fullNameTips-true"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=fullNameTips; value=TRUE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.FULL_NAME_TIPS.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "fullNameTips = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:202",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-local-pan-fullNameTips-false"
+      ],
+      "evidence": [
+        "oracle:horosa-web-3.11.3-qimen-local-ts",
+        "diff:acceptance/reports/qimen-local-pan-parity.json"
+      ],
+      "notes": "option=fullNameTips; value=FALSE"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SHOW_PATTERN_INTERPRETATION.TRUE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "showPatternInterpretation = 开",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:209",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-05"
+      ],
+      "notes": "option=showPatternInterpretation; value=TRUE; EXC-QIMEN-05 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.SHOW_PATTERN_INTERPRETATION.FALSE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "showPatternInterpretation = 关",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:209",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-06"
+      ],
+      "notes": "option=showPatternInterpretation; value=FALSE; EXC-QIMEN-06 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ASK_TOPIC.SHEXIN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "askTopic = 识破人心",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:392",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-07"
+      ],
+      "notes": "option=askTopic; value=SHEXIN; EXC-QIMEN-07 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ASK_TOPIC.WEALTH",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "askTopic = 财富",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:392",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-08"
+      ],
+      "notes": "option=askTopic; value=WEALTH; EXC-QIMEN-08 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ASK_TOPIC.CAREER",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "askTopic = 事业",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:392",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-09"
+      ],
+      "notes": "option=askTopic; value=CAREER; EXC-QIMEN-09 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.BRANCH.ASK_TOPIC.ROMANCE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "askTopic = 婚恋",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:392",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#branches",
+      "precisionClass": "C0",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-10"
+      ],
+      "notes": "option=askTopic; value=ROMANCE; EXC-QIMEN-10 已批准例外（UI_RENDER）：参考核心不消费该选项，仅影响前端渲染/标签；需渲染层 Oracle（截图/DOM）才能对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.ERROR.MISSING_DATE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "ERROR",
+      "description": "缺 year/month/day 时参考侧按 0 缺省继续计算（非错误）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:214",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#errors",
+      "precisionClass": "C6",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-11"
+      ],
+      "notes": "契约层 year 由 date 派生，参考侧「绕过 date 只发 year=0」不可表达 → 契约面缺口; EXC-QIMEN-11 已批准例外（CONTRACT_SURFACE）：参考侧宽松/超域行为在当前 HTTP 契约下不可表达（超域年份、绕过 date、非法枚举回落）；扩域后才能录例。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.ERROR.INVALID_PAIPAN",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "ERROR",
+      "description": "非法 qimenMode 参考侧回落 hour（非错误）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:214",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#errors",
+      "precisionClass": "C6",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-12"
+      ],
+      "notes": "契约 select 会直接 400，「非法值回落」路径不可表达 → 参考侧宽松、契约侧严格; EXC-QIMEN-12 已批准例外（CONTRACT_SURFACE）：参考侧宽松/超域行为在当前 HTTP 契约下不可表达（超域年份、绕过 date、非法枚举回落）；扩域后才能录例。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.ERROR.UNSUPPORTED_QIJU_FOR_NONSHI",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "ERROR",
+      "description": "年家 + 拆补定局参考侧正常返回（非错误）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:214",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#errors",
+      "precisionClass": "C6",
+      "status": "not-applicable",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [],
+      "notes": "参考侧「年家+拆补」实测 ResultCode 0（非错误路径），不存在可验收的错误行为；该项为错误假设，不适用。"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.ERROR.ENGINE_UNAVAILABLE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "ERROR",
+      "description": "Python 引擎不可用/返回异常",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:214",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#errors",
+      "precisionClass": "C6",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-13"
+      ],
+      "notes": "基础设施故障注入（引擎不可用），不属于可复现的业务输入 → 不纳入 Oracle 差分; EXC-QIMEN-13 已批准例外（INFRA）：故障注入类（引擎不可用），不属于可复现业务输入。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.ERROR.INVALID_OPTION",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "ERROR",
+      "description": "未实现选项/非法选项",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:214",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#errors",
+      "precisionClass": "C6",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "qimen-error-invalid-option"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=99 + 非法体例 → 参考 ResultCode -1；端口 400，同一 fail-closed 语义"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.PERSISTENCE.PATTERN_INTERPRETATION",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "PERSISTENCE",
+      "description": "格局解读显示持久化",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:372",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#sideEffects",
+      "precisionClass": "C3",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-14"
+      ],
+      "notes": "EXC-QIMEN-14 已批准例外（STORAGE）：属存储/存档链路（localStorage、事盘/命盘存档、AI 快照落盘、缓存），不改变纯计算输出；需存储层对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.PERSISTENCE.ASK_TOPIC",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "PERSISTENCE",
+      "description": "法奇门占问主题持久化",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:372",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#sideEffects",
+      "precisionClass": "C3",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-15"
+      ],
+      "notes": "EXC-QIMEN-15 已批准例外（STORAGE）：属存储/存档链路（localStorage、事盘/命盘存档、AI 快照落盘、缓存），不改变纯计算输出；需存储层对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.PERSISTENCE.CASE_SAVE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "PERSISTENCE",
+      "description": "事盘保存/恢复",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:372",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#sideEffects",
+      "precisionClass": "C3",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-16"
+      ],
+      "notes": "EXC-QIMEN-16 已批准例外（STORAGE）：属存储/存档链路（localStorage、事盘/命盘存档、AI 快照落盘、缓存），不改变纯计算输出；需存储层对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.PERSISTENCE.CHART_SAVE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "PERSISTENCE",
+      "description": "命盘保存/恢复",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:372",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#sideEffects",
+      "precisionClass": "C3",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-17"
+      ],
+      "notes": "EXC-QIMEN-17 已批准例外（STORAGE）：属存储/存档链路（localStorage、事盘/命盘存档、AI 快照落盘、缓存），不改变纯计算输出；需存储层对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.PERSISTENCE.AI_SNAPSHOT",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "PERSISTENCE",
+      "description": "AI 快照写入/导出",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:372",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#sideEffects",
+      "precisionClass": "C3",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-18"
+      ],
+      "notes": "EXC-QIMEN-18 已批准例外（STORAGE）：属存储/存档链路（localStorage、事盘/命盘存档、AI 快照落盘、缓存），不改变纯计算输出；需存储层对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    },
+    {
+      "id": "HB.DIVINATION.QIMEN.PERSISTENCE.CACHE",
+      "domain": "DIVINATION",
+      "technique": "qimen",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "PERSISTENCE",
+      "description": "kentang 结果缓存（L1/L2/L3）",
+      "sourceRef": "astrostudyui/src/components/dunjia/DunJiaMain.js:372",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/qimen.contract.json#sideEffects",
+      "precisionClass": "C3",
+      "status": "excepted",
+      "owner": "TBD",
+      "oracleCaseIds": [],
+      "evidence": [
+        "exception:EXC-QIMEN-19"
+      ],
+      "notes": "EXC-QIMEN-19 已批准例外（STORAGE）：属存储/存档链路（localStorage、事盘/命盘存档、AI 快照落盘、缓存），不改变纯计算输出；需存储层对拍。 批准人=user；批准日=2026-10-24；复审日=2027-04-24"
+    }
+  ]
+}

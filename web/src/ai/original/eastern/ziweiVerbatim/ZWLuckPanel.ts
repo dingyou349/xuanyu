@@ -1,0 +1,254 @@
+/**
+ * 东方命理/数术族 AI 快照构建器 · 逐字提取自星阙原版（task-23）
+ *
+ * 来源（相对 astrostudyui/src）：components/ziwei/ZWLuckPanel.js
+ * 源文件 sha256：b2e441379e6037f4a08358beb7251945e1cf0734c0e05100ed9b067a869f28ef
+ * 提取符号：DIZI, GANS, LUNAR_MONTH, SHICHEN, yearGanzi, monthGan, ZI_HOUR_START, hourGan, DAY_ANCHOR_JDI, DAY_ANCHOR_IDX, dayGanziByDate, houseIdxByBranch, houseName, birthYearOf, buildDaxianItems, buildLiunianItems, buildXiaoxianItems, buildLiuyueItems, buildLiuriItems, buildLiushiItems
+ * 生成命令：node scripts/ai-oracle/extract-eastern-snapshots.mjs zwluckpanel
+ *
+ * 严禁造假：本文件只做「原版文本排版」的机械移植，不新造字段、不补默认值。
+ * 输入必须是本仓真实计算结果（result 与后端/原生结果同构）；无结果时由调用方不保存快照。
+ */
+// @ts-nocheck —— 提取自原版 JS（保留原缩进与宽松比较），不引入类型噪声。
+/*
+ * UNRESOLVED：以下标识符来自原版跨模块导入，需在 web/src/ai/original/eastern/index.ts
+ * 注入等价实现（本仓同构 helper），或证明该分支在本仓不可达后裁剪：
+ *   - Lunar ← lunar-javascript
+ *   - LunarMonth ← lunar-javascript
+ *   - XIAOXIAN_START ← ./data/ziweiTables
+ *   - ZWConst ← ../../constants/ZWConst
+ *   - ZWEngineOptions ← ./ziweiOptions
+ *   - ZiWeiHelper ← ./ZiWeiHelper
+ *   - ganzhiYearBase ← ../../utils/ganzhiYearBase
+ *   - julianDayIndex ← ../../utils/julianDayIndex
+ *   - parseYearFromDateStr ← ../../utils/dateStrSafe
+ */
+
+import { Lunar, LunarMonth } from "lunar-javascript";
+import * as ZWConst from "./ZWConst";
+import * as ZiWeiHelper from "./ZiWeiHelper";
+import { parseYearFromDateStr } from "../dateStrSafe";
+import { childLimits, zhongxianOf } from "./ziweiCore";
+import { XIAOXIAN_START } from "./ziweiTables";
+import { ZWEngineOptions } from "./ziweiOptions";
+import { ganzhiYearBase } from "./ganzhiYearBase";
+import { julianDayIndex } from "./julianDayIndex";
+
+const DIZI = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+
+const GANS = ['甲', '乙', '丙', '丁', '戊', '己', '庚', '辛', '壬', '癸'];
+
+const LUNAR_MONTH = ['正月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '冬月', '腊月'];
+
+const SHICHEN = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+
+function yearGanzi(year) {
+	if (!Number.isFinite(year)) return '';
+	const gi = (((year - 4) % 10) + 10) % 10;
+	const zi = (((year - 4) % 12) + 12) % 12;
+	return GANS[gi] + DIZI[zi];
+}
+
+function monthGan(yearGan, monthIdx /*0=正月*/) {
+	const start = ZWConst.WuHuDun ? ZWConst.WuHuDun[yearGan] : null;
+	const si = GANS.indexOf(start);
+	if (si < 0) return '';
+	return GANS[(si + monthIdx) % 10];
+}
+
+const ZI_HOUR_START = { '甲': '甲', '己': '甲', '乙': '丙', '庚': '丙', '丙': '戊', '辛': '戊', '丁': '庚', '壬': '庚', '戊': '壬', '癸': '壬' };
+
+function hourGan(dayGan, hourIdx /*0=子*/) {
+	const si = GANS.indexOf(ZI_HOUR_START[dayGan]);
+	if (si < 0) return '';
+	return GANS[(si + hourIdx) % 10];
+}
+
+const DAY_ANCHOR_JDI = julianDayIndex(2026, 5, 18);
+
+const DAY_ANCHOR_IDX = 28;
+
+function dayGanziByDate(date) {
+	const jdi = julianDayIndex(date.getFullYear(), date.getMonth() + 1, date.getDate());
+	const idx = (((jdi - DAY_ANCHOR_JDI + DAY_ANCHOR_IDX) % 60) + 60) % 60;
+	return GANS[idx % 10] + DIZI[idx % 12];
+}
+
+function houseIdxByBranch(chart, zhi) {
+	if (!chart || !chart.houses || !zhi) return -1;
+	return chart.houses.findIndex((h) => h && h.ganzi && h.ganzi.charAt(1) === zhi);
+}
+
+function houseName(chart, idx, short) {
+	if (!chart || !chart.houses || idx === undefined || idx === null || idx < 0) return '—';
+	const h = chart.houses[idx];
+	const name = h && h.name ? h.name : '—';
+	return short ? name.replace(/[宫宮]$/, '') : name;
+}
+
+function birthYearOf(chart) {
+	if (chart && chart.birth) {
+		const y = parseYearFromDateStr(`${chart.birth}`);
+		if (!Number.isNaN(y)) {
+			const gz = `${(chart.yearGan || '')}${(chart.yearZi || '')}`.trim();
+			return gz.length >= 2 ? ganzhiYearBase(y, gz) : y;
+		}
+	}
+	return 2000;
+}
+
+function buildDaxianItems(chart) {
+	if (!chart || !chart.houses) return [];
+	const arr = [];
+	for (let i = 0; i < 12; i++) {
+		const d = chart.houses[i] && chart.houses[i].direction;
+		if (d) arr.push({ i, start: d[0], end: d[1], ganzi: chart.houses[i].ganzi });
+	}
+	arr.sort((a, b) => a.start - b.start);
+	return arr.map((x) => ({
+		id: `dx-${x.i}`, level: 'daxian', mingIndex: x.i, ganzi: x.ganzi,
+		gan: x.ganzi.charAt(0), zhi: x.ganzi.charAt(1), start: x.start, end: x.end,
+		top: `${x.start}~${x.end}`, sub: `${x.ganzi}限`,
+	}));
+}
+
+function buildLiunianItems(chart, daxian) {
+	if (!chart || !daxian) return [];
+	const birthY = birthYearOf(chart);
+	const startYear = birthY + daxian.start - 1;
+	const out = [];
+	for (let k = 0; k < (daxian.end - daxian.start + 1); k++) {
+		const year = startYear + k;
+		const gz = yearGanzi(year);
+		if (!gz || gz.length < 2) continue;
+		const zhi = gz.charAt(1);
+		const mingIndex = houseIdxByBranch(chart, zhi);
+		const item = {
+			id: `ln-${year}`, level: 'liunian', year, age: daxian.start + k, ganzi: gz,
+			gan: gz.charAt(0), zhi, mingIndex,
+			top: `${year}`, sub: `${gz}`,
+		};
+		// [B10] 流年四化取干两法:ming_gong_gan=以流年命宫宫干起四化(飞星系用法)。
+		// 默认档不加字段(item 形状字节稳);消费点统一 `layer.sihuaGan || layer.gan`。
+		// 流曜恒用 layer.gan(流曜按流年干,不随此档);流月干独立五虎遁不受染。
+		if(ZWEngineOptions.liunianSihuaGan === 'ming_gong_gan' && mingIndex >= 0 && chart.houses[mingIndex] && chart.houses[mingIndex].ganzi){
+			item.sihuaGan = chart.houses[mingIndex].ganzi.charAt(0);
+		}
+		out.push(item);
+	}
+	return out;
+}
+
+function buildXiaoxianItems(chart, daxian) {
+	if (!chart || !chart.houses || !chart.yearZi || !daxian) return [];
+	const startZhi = XIAOXIAN_START[chart.yearZi];
+	if (!startZhi) return [];
+	const startIdx = houseIdxByBranch(chart, startZhi);
+	if (startIdx < 0) return [];
+	// P1-B 小限顺逆：'0'=男顺女逆(现状默认，零回归) / '1'=阳男阴女顺、阴男阳女逆(中州)。
+	// [B15] 迁入 ZWEngineOptions 单例(挂载/导出走 builder set/finally 临时覆盖,不再兜转 localStorage);
+	// LS 键 ziweiXiaoxianYinyang 沿用,由 ZiWeiInput 构造器读入单例。
+	// [B15b] 判定单源化:ZiWeiHelper.xiaoxianClockwise(内核=ziweiCore.xiaoxianClockwiseFor,读同一单例)——
+	// 盘面岁数条/本地引擎与本函数三消费点同口径,金标对拍锁(ziweiXiaoxianSyncWiring)。
+	const clockwise = ZiWeiHelper.xiaoxianClockwise(chart);
+	const birthY = birthYearOf(chart);
+	const out = [];
+	for (let age = daxian.start; age <= daxian.end; age++) {
+		const step = age - 1;
+		const idx = clockwise ? (startIdx + step) % 12 : ((startIdx - step) % 12 + 12) % 12;
+		const house = chart.houses[idx];
+		if (!house) continue;
+		const ganzi = house.ganzi;
+		out.push({
+			id: `xx-${age}`, level: 'xiaoxian', age, year: birthY + age - 1, mingIndex: idx,
+			ganzi, gan: ganzi.charAt(0), zhi: ganzi.charAt(1),
+			top: `${age}岁`, sub: `${ganzi}`,
+		});
+	}
+	return out;
+}
+
+function buildLiuyueItems(chart, year) {
+	if (!chart || !Number.isFinite(year)) return [];
+	const gz = yearGanzi(year);
+	const yearGan = gz.charAt(0);
+	const yearZhi = gz.charAt(1);
+	// [P3c] 流月起法两档:doujun 斗君宫起正月(默认=现状,三合/四化主流) / taisui 太岁宫(流年支所在宫)起正月。
+	// 本函数同时喂 UI 面板与快照 builder(ZiWeiMain import),两处口径自动一致。
+	const anchorZhi = ZWEngineOptions.liuYueBasis === 'taisui'
+		? yearZhi
+		: ZiWeiHelper.getDouJun(chart.zidou, yearZhi);
+	const anchorIdx = houseIdxByBranch(chart, anchorZhi);
+	const out = [];
+	for (let m = 0; m < 12; m++) {
+		const gan = monthGan(yearGan, m);
+		const zhi = DIZI[(2 + m) % 12]; // 正月建寅
+		const mingIndex = anchorIdx < 0 ? -1 : (anchorIdx + m) % 12;
+		out.push({
+			id: `ly-${year}-${m}`, level: 'liuyue', month: m + 1, year,
+			ganzi: gan + zhi, gan, zhi, mingIndex,
+			top: LUNAR_MONTH[m], sub: `${gan}${zhi}`,
+		});
+	}
+	return out;
+}
+
+function buildLiuriItems(chart, year, liuyue) {
+	if (!chart || !liuyue) return [];
+	let days = 30;
+	let firstSolar = null;
+	try {
+		const lm = LunarMonth.fromYm(year, liuyue.month);
+		if (lm && typeof lm.getDayCount === 'function') days = lm.getDayCount();
+	} catch (e) { days = 30; }
+	try {
+		const s = Lunar.fromYmd(year, liuyue.month, 1).getSolar();
+		// AD 1-99 绕开 Date 构造器 0-99→1900+ 映射(流日轴日干支曾整体平移 1900 年)
+		firstSolar = new Date(0);
+		firstSolar.setFullYear(s.getYear(), s.getMonth() - 1, s.getDay());
+		firstSolar.setHours(0, 0, 0, 0);
+	} catch (e) { firstSolar = null; }
+	const out = [];
+	for (let d = 1; d <= days; d++) {
+		let ganzi = '';
+		if (firstSolar) {
+			const dt = new Date(0);
+			dt.setFullYear(firstSolar.getFullYear(), firstSolar.getMonth(), firstSolar.getDate() + (d - 1));
+			dt.setHours(0, 0, 0, 0);
+			ganzi = dayGanziByDate(dt);
+		}
+		const zhi = ganzi ? ganzi.charAt(1) : '';
+		const mingIndex = (liuyue.mingIndex + (d - 1)) % 12;
+		out.push({
+			id: `lr-${year}-${liuyue.month}-${d}`, level: 'liuri', day: d, year,
+			ganzi, gan: ganzi ? ganzi.charAt(0) : '', zhi, mingIndex,
+			top: `${d}`, sub: ganzi || `${d}日`,
+		});
+	}
+	return out;
+}
+
+function buildLiushiItems(chart, liuri) {
+	if (!chart || !liuri || !liuri.gan) return [];
+	const out = [];
+	for (let h = 0; h < 12; h++) {
+		const gan = hourGan(liuri.gan, h);
+		const zhi = DIZI[h];
+		const mingIndex = (liuri.mingIndex + h) % 12;
+		out.push({
+			id: `ls-${liuri.day}-${h}`, level: 'liushi', hourIdx: h,
+			ganzi: gan + zhi, gan, zhi, mingIndex,
+			top: `${SHICHEN[h]}时`, sub: `${gan}${zhi}`,
+		});
+	}
+	return out;
+}
+
+export { buildDaxianItems as buildDaxianItems };
+export { buildLiunianItems as buildLiunianItems };
+export { buildXiaoxianItems as buildXiaoxianItems };
+export { buildLiuyueItems as buildLiuyueItems };
+export { buildLiuriItems as buildLiuriItems };
+export { buildLiushiItems as buildLiushiItems };
+export { houseName as houseName };
+export { houseIdxByBranch as houseIdxByBranch };

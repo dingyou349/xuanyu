@@ -1,0 +1,2049 @@
+{
+  "timestamp": {
+    "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]{1,9})?(?:Z|\\+00:00)$",
+    "semantics": "strict-gregorian-utc",
+    "maxFractionDigits": 9,
+    "leapSeconds": false
+  },
+  "workflows": {
+    "astro.natal": {
+      "version": 1,
+      "primaryOperation": "astro.chart",
+      "supplementalOperation": "astro.analysis",
+      "requiredVariants": [
+        {
+          "ownKey": "voidClassical",
+          "presence": "absent"
+        },
+        {
+          "ownKey": "voidClassical",
+          "presence": "present",
+          "value": false
+        },
+        {
+          "ownKey": "voidClassical",
+          "presence": "present",
+          "value": true
+        }
+      ],
+      "requiredLiteral": {
+        "_v": "cls1"
+      },
+      "primaryEchoPath": [
+        "response",
+        "Result",
+        "params"
+      ],
+      "echoedKeys": [
+        "date",
+        "time",
+        "zone",
+        "lat",
+        "lon"
+      ],
+      "sameCoreVersion": true,
+      "equalVariantsExceptOwnKey": {
+        "variants": [
+          1,
+          2
+        ],
+        "key": "voidClassical"
+      },
+      "duplicateIdentity": [
+        "operation",
+        "semantic-input"
+      ],
+      "restoreValidation": "rerun-owned-source-requiredNatalOperations-against-captured-context",
+      "permittedOtherOperation": "calendar.jdn-date",
+      "echoedDateTimeSourceFallback": {
+        "provenanceId": "ui:src/components/astro/AstroExtraCommon.js",
+        "sha256": "31b864975d8bff4b4ad671bd430da9cb81e0cdb48e956db355c4853ca9508c2b",
+        "lines": [
+          126,
+          136
+        ],
+        "birthParts": "(params.birth || '').split(' ')",
+        "date": "params.date || parts[0]",
+        "time": "params.time || parts[1] || '12:00:00'",
+        "reason": "Actual primary params echo birth without own date/time. Exact copied chartParams precedence; never rewrite raw response."
+      },
+      "restorePreferences": {
+        "requiredKeys": [
+          "horosa.chart.classicalGlobals.v1",
+          "horosa.chart.divinationJudgeGlobals.v1",
+          "horosa.chart.newChartSeeds.v1",
+          "horosa.astro.customTerms.v1",
+          "horosa.astro.customAyanamsa.v1",
+          "globalSetup",
+          "suzhanHouseStartMode"
+        ],
+        "optionalKeys": [
+          "aspects",
+          "horosa.lifespan.method",
+          "horosa.egypt.school.v1",
+          "horosa.tz.cnUnified"
+        ]
+      }
+    }
+  },
+  "status": "Owned literal operation contract; common-source/archive evidence only, renderer/native parity pending",
+  "version": 1,
+  "maxParamsBytes": 524288,
+  "maxRestoreBytes": 2097152,
+  "maxRestoreDepth": 32,
+  "maxRestoreNodes": 100000,
+  "sources": [
+    {
+      "sha256": "9f04e058ca92808ccb0cb5a1564c0e0b78ec769d665d45c88639efb689af9cce",
+      "provenanceId": "ui:src/models/astro.js"
+    },
+    {
+      "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+      "provenanceId": "ui:src/utils/classicalParamSpec.js"
+    },
+    {
+      "sha256": "22c2d61474690ae17c7b13e16f9bb10fa3d2799b7f484dd7bc2bea46dd35a210",
+      "provenanceId": "ui:src/utils/primaryDirectionSync.js"
+    },
+    {
+      "sha256": "4b0853cf684491ee9967debf9a616d6202e3ef9cf7a9c6472ea830bd6ce4df69",
+      "provenanceId": "ui:src/utils/localcharts.js"
+    },
+    {
+      "sha256": "e91dd8cf28d750403f0eee8cb5aa4edba0f58fe29512f9e057d725acca07ec8e",
+      "provenanceId": "registry-java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/model/AstroChart.java"
+    },
+    {
+      "sha256": "2e383807c33c09bafebb88dfeb4eddb6c4659445522d5be37ab9bb189ac09a44",
+      "provenanceId": "registry-java:astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/controller/UserChartsController.java"
+    }
+  ],
+  "operations": {
+    "astro.chart": {
+      "path": "/chart",
+      "required": [
+        "date",
+        "time",
+        "zone",
+        "lat",
+        "lon"
+      ],
+      "additionalProperties": false,
+      "fields": {
+        "ad": {
+          "rule": "number-or-decimal-integer-string-enum",
+          "values": [
+            -1,
+            1
+          ],
+          "agreeWithDateSign": true,
+          "preserveRepresentation": true
+        },
+        "after23NewDay": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1"
+          ],
+          "preserveRepresentation": true
+        },
+        "almutenTripMode": {
+          "rule": "literal-enum",
+          "values": [
+            "all",
+            "sectRulerOnly"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "almutenTripMode"
+        },
+        "antisciaOrb": {
+          "rule": "literal-enum",
+          "values": [
+            0.5,
+            1,
+            1.5,
+            2,
+            3
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "antisciaOrb"
+        },
+        "aspectIncludeCusps": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "aspectIncludeCusps"
+        },
+        "aspectIncludeLots": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "aspectIncludeLots"
+        },
+        "aspectIncludeMidpoints": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "aspectIncludeMidpoints"
+        },
+        "cazimiOrb": {
+          "rule": "literal-enum",
+          "values": [
+            0.2833333333333333,
+            0.26666666666666666,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "cazimiOrb"
+        },
+        "cid": {
+          "rule": "nullable-text",
+          "maxCodepoints": 20000,
+          "minCodepoints": 0,
+          "preserveRepresentation": true
+        },
+        "combustOrb": {
+          "rule": "literal-enum",
+          "values": [
+            8.5,
+            8,
+            15
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "combustOrb"
+        },
+        "combustOwnChariotExempt": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "combustOwnChariotExempt"
+        },
+        "customTermsDay": {
+          "rule": "source-terms-table",
+          "rows": 12,
+          "cellsPerRow": 5,
+          "tupleSize": 2,
+          "planetIds": [
+            "saturn",
+            "jupiter",
+            "mars",
+            "venus",
+            "mercury"
+          ],
+          "widthExclusiveMin": 0,
+          "widthMax": 30,
+          "rowSum": 30,
+          "tolerance": 1e-09,
+          "uniquePlanetIdsRequired": false,
+          "preserveOrder": true
+        },
+        "customTermsNight": {
+          "rule": "source-terms-table",
+          "rows": 12,
+          "cellsPerRow": 5,
+          "tupleSize": 2,
+          "planetIds": [
+            "saturn",
+            "jupiter",
+            "mars",
+            "venus",
+            "mercury"
+          ],
+          "widthExclusiveMin": 0,
+          "widthMax": 30,
+          "rowSum": 30,
+          "tolerance": 1e-09,
+          "uniquePlanetIdsRequired": false,
+          "preserveOrder": true
+        },
+        "date": {
+          "rule": "source-date",
+          "maxBytes": 40,
+          "separatorByOperation": {
+            "astro.chart": "/",
+            "astro.analysis": "-"
+          },
+          "positiveYearDigits": [
+            1,
+            5
+          ],
+          "month": [
+            1,
+            12
+          ],
+          "day": [
+            1,
+            31
+          ],
+          "calendarValidation": "preserve-source-typed-date-and-cutover-semantics"
+        },
+        "dignityDebilities": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "dignityDebilities"
+        },
+        "doubingSu28": {
+          "rule": "number-or-decimal-integer-string-enum",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8
+          ],
+          "preserveRepresentation": true
+        },
+        "erosConstruction": {
+          "rule": "literal-enum",
+          "values": [
+            "paulus",
+            "valens"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "erosConstruction"
+        },
+        "geminiBoundEmended": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "geminiBoundEmended"
+        },
+        "gpsLat": {
+          "rule": "finite-number",
+          "min": -90,
+          "max": 90
+        },
+        "gpsLon": {
+          "rule": "finite-number",
+          "min": -180,
+          "max": 180
+        },
+        "group": {
+          "rule": "nullable-text-or-text-array",
+          "maxCodepoints": 20000,
+          "maxItems": 1000,
+          "preserveRepresentation": true
+        },
+        "guolaoEqTropicalAnchor": {
+          "rule": "literal-enum",
+          "values": [
+            "chunfen"
+          ]
+        },
+        "guolaoGufaPrecess": {
+          "rule": "literal-enum",
+          "values": [
+            1
+          ]
+        },
+        "guolaoLifeMode": {
+          "rule": "literal-enum",
+          "values": [
+            "asc",
+            "yumao",
+            "cotrans",
+            "gumao",
+            "子",
+            "丑",
+            "寅",
+            "卯",
+            "辰",
+            "巳",
+            "午",
+            "未",
+            "申",
+            "酉",
+            "戌",
+            "亥"
+          ]
+        },
+        "guolaoLilithType": {
+          "rule": "literal-enum",
+          "values": [
+            "true"
+          ]
+        },
+        "guolaoNodeType": {
+          "rule": "literal-enum",
+          "values": [
+            "true"
+          ]
+        },
+        "guolaoTuibianMethod": {
+          "rule": "literal-enum",
+          "values": [
+            "jintui",
+            "huiyuan"
+          ]
+        },
+        "hermeticLotsReversal": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "hermeticLotsReversal"
+        },
+        "houseCuspAdvance": {
+          "rule": "literal-enum",
+          "values": [
+            5,
+            3,
+            1,
+            0
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "houseCuspAdvance"
+        },
+        "hsys": {
+          "rule": "number-or-decimal-integer-string-enum",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "preserveRepresentation": true
+        },
+        "includePrimaryDirection": {
+          "rule": "boolean"
+        },
+        "lat": {
+          "rule": "source-coordinate",
+          "axis": "latitude",
+          "maxBytes": 80,
+          "maxAbsDegrees": 90,
+          "directions": [
+            "N",
+            "S"
+          ],
+          "shapes": [
+            "signed-decimal",
+            "unsigned-decimal-trailing-direction",
+            "integer-direction-DMS",
+            "signed-integer-colon-DMS"
+          ],
+          "preserveString": true,
+          "minuteSecondRange": [
+            0,
+            59
+          ]
+        },
+        "lateZiHourUseNextDay": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1"
+          ],
+          "preserveRepresentation": true
+        },
+        "leoBoundFirst": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "leoBoundFirst"
+        },
+        "lon": {
+          "rule": "source-coordinate",
+          "axis": "longitude",
+          "maxBytes": 80,
+          "maxAbsDegrees": 180,
+          "directions": [
+            "E",
+            "W"
+          ],
+          "shapes": [
+            "signed-decimal",
+            "unsigned-decimal-trailing-direction",
+            "integer-direction-DMS",
+            "signed-integer-colon-DMS"
+          ],
+          "preserveString": true,
+          "minuteSecondRange": [
+            0,
+            59
+          ]
+        },
+        "lotFatherCombustAlt": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotFatherCombustAlt"
+        },
+        "lotFortuneVariant": {
+          "rule": "literal-enum",
+          "values": [
+            "standard",
+            "moonAboveNight"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotFortuneVariant"
+        },
+        "lotProjection": {
+          "rule": "literal-enum",
+          "values": [
+            "portion",
+            "sign"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotProjection"
+        },
+        "lotReversal": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotReversal"
+        },
+        "lotsDocReverse": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotsDocReverse"
+        },
+        "luminaryOrbBonus": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            10,
+            20,
+            30
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "luminaryOrbBonus"
+        },
+        "name": {
+          "rule": "nullable-text",
+          "maxCodepoints": 20000,
+          "minCodepoints": 0,
+          "preserveRepresentation": true
+        },
+        "nodeExaltation": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "nodeExaltation"
+        },
+        "orbScale": {
+          "rule": "finite-number",
+          "exclusiveMin": 0
+        },
+        "orbSystem": {
+          "rule": "literal-enum",
+          "values": [
+            "perObject",
+            "byAspect",
+            "wholeSign",
+            "wholeSignMoiety"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "orbSystem"
+        },
+        "orbs": {
+          "rule": "closed-finite-number-object",
+          "allowedKeys": [
+            "Sun",
+            "Moon",
+            "Mercury",
+            "Venus",
+            "Mars",
+            "Jupiter",
+            "Saturn",
+            "Uranus",
+            "Neptune",
+            "Pluto",
+            "North Node"
+          ],
+          "min": 0,
+          "preserveKeys": true
+        },
+        "pdFrame": {
+          "rule": "literal-enum",
+          "values": [
+            "alcabitius",
+            "placidus",
+            "regiomontanus",
+            "campanus",
+            "topocentric",
+            "meridian",
+            "porphyry",
+            "equal",
+            "wholesign",
+            "morinus",
+            "koch",
+            "equal_hour_circle"
+          ]
+        },
+        "pdFramework": {
+          "rule": "literal-enum",
+          "values": [
+            "aspect",
+            "bounds",
+            "release"
+          ]
+        },
+        "pdMethod": {
+          "rule": "literal-enum",
+          "values": [
+            "core_alchabitius",
+            "horosa_legacy",
+            "placidus",
+            "regiomontanus",
+            "campanus",
+            "topocentric",
+            "meridian",
+            "porphyry",
+            "equal_ecliptic",
+            "equal_hour_circle",
+            "morinus",
+            "in_zodiaco_lon",
+            "in_zodiaco_abs"
+          ]
+        },
+        "pdParallel": {
+          "rule": "literal-enum",
+          "values": [
+            1
+          ]
+        },
+        "pdProjection": {
+          "rule": "literal-enum",
+          "values": [
+            "ptolemy",
+            "placidus",
+            "regiomontanus",
+            "campanus",
+            "topocentric",
+            "zodiacal",
+            "ra_direct",
+            "in_zodiaco_lon",
+            "in_zodiaco_abs",
+            "horosa_legacy",
+            "placidus_under_pole"
+          ]
+        },
+        "pdPromissorTypes": {
+          "rule": "enum-array",
+          "maxItems": 3,
+          "values": [
+            "cusps",
+            "stars",
+            "lots"
+          ],
+          "preserveOrder": true
+        },
+        "pdRaptParallel": {
+          "rule": "literal-enum",
+          "values": [
+            1
+          ]
+        },
+        "pdSignificators": {
+          "rule": "enum-array",
+          "maxItems": 7,
+          "values": [
+            "Desc",
+            "IC",
+            "Syzygy",
+            "Spirit",
+            "Cusps",
+            "Stars",
+            "Lots"
+          ],
+          "preserveOrder": true
+        },
+        "pdTimeKey": {
+          "rule": "text",
+          "maxCodepoints": 40,
+          "minCodepoints": 0
+        },
+        "pdTimeKeyCustom": {
+          "rule": "finite-number-or-decimal-string",
+          "exclusiveMin": 0,
+          "maxBytes": 80,
+          "preserveRepresentation": true
+        },
+        "pdaspects": {
+          "rule": "finite-angle-array",
+          "maxItems": 100,
+          "min": 0,
+          "max": 360,
+          "preserveOrder": true
+        },
+        "pdtype": {
+          "rule": "number-or-decimal-integer-string-enum",
+          "values": [
+            0,
+            1
+          ],
+          "preserveRepresentation": true
+        },
+        "planetaryHourMethod": {
+          "rule": "literal-enum",
+          "values": [
+            "sunrise",
+            "unequal",
+            "equal24"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "planetaryHourMethod"
+        },
+        "pos": {
+          "rule": "nullable-text",
+          "maxCodepoints": 20000,
+          "minCodepoints": 0,
+          "preserveRepresentation": true
+        },
+        "predictive": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1",
+            false,
+            true
+          ],
+          "preserveRepresentation": true
+        },
+        "returnLatitudeMode": {
+          "rule": "literal-enum",
+          "values": [
+            "ecliptic",
+            "withLatitude"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "returnLatitudeMode"
+        },
+        "sectBuffer": {
+          "rule": "literal-enum",
+          "values": [
+            "geo",
+            "ptolemy5",
+            "apparent"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "sectBuffer"
+        },
+        "showPdBounds": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1"
+          ],
+          "preserveRepresentation": true
+        },
+        "siderealAyanamsa": {
+          "rule": "text",
+          "maxCodepoints": 40,
+          "minCodepoints": 0
+        },
+        "simpleAsp": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1"
+          ],
+          "preserveRepresentation": true
+        },
+        "solarReturnVariant": {
+          "rule": "literal-enum",
+          "values": [
+            "precise",
+            "hellenistic"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "solarReturnVariant"
+        },
+        "southchart": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1"
+          ],
+          "preserveRepresentation": true
+        },
+        "starOrb": {
+          "rule": "literal-enum",
+          "values": [
+            1,
+            1.5,
+            2,
+            3,
+            5
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "fixedStarOrb"
+        },
+        "starOrbMode": {
+          "rule": "literal-enum",
+          "values": [
+            "school",
+            "byMagnitude"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "fixedStarOrbMode"
+        },
+        "stationMarking": {
+          "rule": "literal-enum",
+          "values": [
+            "off",
+            "exactWindow",
+            "distance",
+            "absSpeed",
+            "relSpeed"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "stationMarking"
+        },
+        "strongRecption": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1"
+          ],
+          "preserveRepresentation": true
+        },
+        "termsVariant": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "termsVariant"
+        },
+        "time": {
+          "rule": "source-clock",
+          "maxBytes": 8,
+          "hour": [
+            0,
+            23
+          ],
+          "minute": [
+            0,
+            59
+          ],
+          "second": [
+            0,
+            59
+          ]
+        },
+        "topocentricMoon": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "topocentricMoon"
+        },
+        "tradition": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1",
+            false,
+            true
+          ],
+          "preserveRepresentation": true
+        },
+        "triplicity": {
+          "rule": "text",
+          "maxCodepoints": 40,
+          "minCodepoints": 1,
+          "source": {
+            "provenanceId": "ui:src/models/astro.js",
+            "sha256": "9f04e058ca92808ccb0cb5a1564c0e0b78ec769d665d45c88639efb689af9cce",
+            "reference": "src/models/astro.js:519"
+          },
+          "reason": "Explicit field spread follows generic option filtering"
+        },
+        "trueSolarTime": {
+          "rule": "literal-enum",
+          "values": [
+            "mean",
+            "off"
+          ]
+        },
+        "underBeamsOrb": {
+          "rule": "literal-enum",
+          "values": [
+            17,
+            15
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "underBeamsOrb"
+        },
+        "userAyanDeg": {
+          "rule": "finite-number"
+        },
+        "userAyanT0": {
+          "rule": "finite-number",
+          "exclusiveMin": 0
+        },
+        "viaCombustaVariant": {
+          "rule": "literal-enum",
+          "values": [
+            "standard",
+            "narrow",
+            "scorpioFull",
+            "bothFull"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "viaCombustaVariant"
+        },
+        "virtualPointReceiveAsp": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1"
+          ],
+          "preserveRepresentation": true
+        },
+        "vocIncludeOuter": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "vocIncludeOuter"
+        },
+        "vocMode": {
+          "rule": "literal-enum",
+          "values": [
+            "classic",
+            "by_orb",
+            "by_sign_perfect",
+            "by_sign_orb",
+            "kenodromia",
+            "exempt4"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "vocMode"
+        },
+        "vulcanCalc": {
+          "rule": "literal-enum",
+          "values": [
+            "off",
+            "weston",
+            "baker"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "vulcanCalc"
+        },
+        "westLilithType": {
+          "rule": "literal-enum",
+          "values": [
+            "mean",
+            "true"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "westLilithType"
+        },
+        "westNodeType": {
+          "rule": "literal-enum",
+          "values": [
+            "mean",
+            "true"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "westNodeType"
+        },
+        "zodiacal": {
+          "rule": "number-or-decimal-integer-string-enum",
+          "values": [
+            0,
+            1
+          ],
+          "preserveRepresentation": true
+        },
+        "zone": {
+          "rule": "source-offset",
+          "maxBytes": 6,
+          "shape": "^[+-][0-9]{2}:[0-9]{2}$",
+          "minute": [
+            0,
+            59
+          ],
+          "preserveString": true
+        }
+      }
+    },
+    "astro.analysis": {
+      "path": "/astroextra/analysis",
+      "required": [
+        "date",
+        "time",
+        "zone",
+        "lat",
+        "lon"
+      ],
+      "additionalProperties": false,
+      "fields": {
+        "_v": {
+          "rule": "literal-enum",
+          "values": [
+            "cls1"
+          ]
+        },
+        "ad": {
+          "rule": "number-or-decimal-integer-string-enum",
+          "values": [
+            -1,
+            1
+          ],
+          "agreeWithDateSign": true,
+          "preserveRepresentation": true
+        },
+        "almutenTripMode": {
+          "rule": "literal-enum",
+          "values": [
+            "all",
+            "sectRulerOnly"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "almutenTripMode"
+        },
+        "antisciaOrb": {
+          "rule": "literal-enum",
+          "values": [
+            0.5,
+            1,
+            1.5,
+            2,
+            3
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "antisciaOrb"
+        },
+        "aspectIncludeCusps": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "aspectIncludeCusps"
+        },
+        "aspectIncludeLots": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "aspectIncludeLots"
+        },
+        "aspectIncludeMidpoints": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "aspectIncludeMidpoints"
+        },
+        "cazimiOrb": {
+          "rule": "literal-enum",
+          "values": [
+            0.2833333333333333,
+            0.26666666666666666,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "cazimiOrb"
+        },
+        "combustOrb": {
+          "rule": "literal-enum",
+          "values": [
+            8.5,
+            8,
+            15
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "combustOrb"
+        },
+        "combustOwnChariotExempt": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "combustOwnChariotExempt"
+        },
+        "customTermsDay": {
+          "rule": "source-terms-table",
+          "rows": 12,
+          "cellsPerRow": 5,
+          "tupleSize": 2,
+          "planetIds": [
+            "saturn",
+            "jupiter",
+            "mars",
+            "venus",
+            "mercury"
+          ],
+          "widthExclusiveMin": 0,
+          "widthMax": 30,
+          "rowSum": 30,
+          "tolerance": 1e-09,
+          "uniquePlanetIdsRequired": false,
+          "preserveOrder": true
+        },
+        "customTermsNight": {
+          "rule": "source-terms-table",
+          "rows": 12,
+          "cellsPerRow": 5,
+          "tupleSize": 2,
+          "planetIds": [
+            "saturn",
+            "jupiter",
+            "mars",
+            "venus",
+            "mercury"
+          ],
+          "widthExclusiveMin": 0,
+          "widthMax": 30,
+          "rowSum": 30,
+          "tolerance": 1e-09,
+          "uniquePlanetIdsRequired": false,
+          "preserveOrder": true
+        },
+        "date": {
+          "rule": "source-date",
+          "maxBytes": 40,
+          "separatorByOperation": {
+            "astro.chart": "/",
+            "astro.analysis": "-"
+          },
+          "positiveYearDigits": [
+            1,
+            5
+          ],
+          "month": [
+            1,
+            12
+          ],
+          "day": [
+            1,
+            31
+          ],
+          "calendarValidation": "preserve-source-typed-date-and-cutover-semantics"
+        },
+        "dignityDebilities": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "dignityDebilities"
+        },
+        "erosConstruction": {
+          "rule": "literal-enum",
+          "values": [
+            "paulus",
+            "valens"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "erosConstruction"
+        },
+        "fixedStarOrb": {
+          "rule": "finite-number",
+          "exclusiveMin": 0
+        },
+        "fixedStarOrbMode": {
+          "rule": "literal-enum",
+          "values": [
+            "school",
+            "byMagnitude"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "fixedStarOrbMode"
+        },
+        "geminiBoundEmended": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "geminiBoundEmended"
+        },
+        "hermeticLotsReversal": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "hermeticLotsReversal"
+        },
+        "houseCuspAdvance": {
+          "rule": "literal-enum",
+          "values": [
+            5,
+            3,
+            1,
+            0
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "houseCuspAdvance"
+        },
+        "hsys": {
+          "rule": "number-or-decimal-integer-string-enum",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7,
+            8,
+            9,
+            10,
+            11,
+            12,
+            13,
+            14,
+            15,
+            16,
+            17,
+            18,
+            19,
+            20,
+            21,
+            22,
+            23,
+            24
+          ],
+          "preserveRepresentation": true
+        },
+        "lat": {
+          "rule": "source-coordinate",
+          "axis": "latitude",
+          "maxBytes": 80,
+          "maxAbsDegrees": 90,
+          "directions": [
+            "N",
+            "S"
+          ],
+          "shapes": [
+            "signed-decimal",
+            "unsigned-decimal-trailing-direction",
+            "integer-direction-DMS",
+            "signed-integer-colon-DMS"
+          ],
+          "preserveString": true,
+          "minuteSecondRange": [
+            0,
+            59
+          ]
+        },
+        "leoBoundFirst": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "leoBoundFirst"
+        },
+        "lon": {
+          "rule": "source-coordinate",
+          "axis": "longitude",
+          "maxBytes": 80,
+          "maxAbsDegrees": 180,
+          "directions": [
+            "E",
+            "W"
+          ],
+          "shapes": [
+            "signed-decimal",
+            "unsigned-decimal-trailing-direction",
+            "integer-direction-DMS",
+            "signed-integer-colon-DMS"
+          ],
+          "preserveString": true,
+          "minuteSecondRange": [
+            0,
+            59
+          ]
+        },
+        "lotFatherCombustAlt": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotFatherCombustAlt"
+        },
+        "lotFortuneVariant": {
+          "rule": "literal-enum",
+          "values": [
+            "standard",
+            "moonAboveNight"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotFortuneVariant"
+        },
+        "lotProjection": {
+          "rule": "literal-enum",
+          "values": [
+            "portion",
+            "sign"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotProjection"
+        },
+        "lotReversal": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotReversal"
+        },
+        "lotsDocReverse": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "lotsDocReverse"
+        },
+        "luminaryOrbBonus": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            10,
+            20,
+            30
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "luminaryOrbBonus"
+        },
+        "nodeExaltation": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "nodeExaltation"
+        },
+        "orbScale": {
+          "rule": "finite-number",
+          "exclusiveMin": 0
+        },
+        "orbSystem": {
+          "rule": "literal-enum",
+          "values": [
+            "perObject",
+            "byAspect",
+            "wholeSign",
+            "wholeSignMoiety"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "orbSystem"
+        },
+        "orbs": {
+          "rule": "closed-finite-number-object",
+          "allowedKeys": [
+            "Sun",
+            "Moon",
+            "Mercury",
+            "Venus",
+            "Mars",
+            "Jupiter",
+            "Saturn",
+            "Uranus",
+            "Neptune",
+            "Pluto",
+            "North Node"
+          ],
+          "min": 0,
+          "preserveKeys": true
+        },
+        "planetaryHourMethod": {
+          "rule": "literal-enum",
+          "values": [
+            "sunrise",
+            "unequal",
+            "equal24"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "planetaryHourMethod"
+        },
+        "predictive": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1",
+            false,
+            true
+          ],
+          "preserveRepresentation": true
+        },
+        "returnLatitudeMode": {
+          "rule": "literal-enum",
+          "values": [
+            "ecliptic",
+            "withLatitude"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "returnLatitudeMode"
+        },
+        "sectBuffer": {
+          "rule": "literal-enum",
+          "values": [
+            "geo",
+            "ptolemy5",
+            "apparent"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "sectBuffer"
+        },
+        "siderealAyanamsa": {
+          "rule": "text",
+          "maxCodepoints": 40,
+          "minCodepoints": 0
+        },
+        "solarReturnVariant": {
+          "rule": "literal-enum",
+          "values": [
+            "precise",
+            "hellenistic"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "solarReturnVariant"
+        },
+        "starOrb": {
+          "rule": "literal-enum",
+          "values": [
+            1,
+            1.5,
+            2,
+            3,
+            5
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "fixedStarOrb"
+        },
+        "starOrbMode": {
+          "rule": "literal-enum",
+          "values": [
+            "school",
+            "byMagnitude"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "fixedStarOrbMode"
+        },
+        "stationMarking": {
+          "rule": "literal-enum",
+          "values": [
+            "off",
+            "exactWindow",
+            "distance",
+            "absSpeed",
+            "relSpeed"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "stationMarking"
+        },
+        "termsVariant": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1,
+            2,
+            3,
+            4
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "termsVariant"
+        },
+        "time": {
+          "rule": "source-clock",
+          "maxBytes": 8,
+          "hour": [
+            0,
+            23
+          ],
+          "minute": [
+            0,
+            59
+          ],
+          "second": [
+            0,
+            59
+          ]
+        },
+        "topocentricMoon": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "topocentricMoon"
+        },
+        "tradition": {
+          "rule": "source-binary-flag",
+          "values": [
+            0,
+            1,
+            "0",
+            "1",
+            false,
+            true
+          ],
+          "preserveRepresentation": true
+        },
+        "triplicity": {
+          "rule": "text",
+          "maxCodepoints": 40,
+          "minCodepoints": 1,
+          "source": {
+            "provenanceId": "ui:src/models/astro.js",
+            "sha256": "9f04e058ca92808ccb0cb5a1564c0e0b78ec769d665d45c88639efb689af9cce",
+            "reference": "src/models/astro.js:519"
+          },
+          "reason": "Explicit field spread follows generic option filtering"
+        },
+        "underBeamsOrb": {
+          "rule": "literal-enum",
+          "values": [
+            17,
+            15
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "underBeamsOrb"
+        },
+        "userAyanDeg": {
+          "rule": "finite-number"
+        },
+        "userAyanT0": {
+          "rule": "finite-number",
+          "exclusiveMin": 0
+        },
+        "viaCombustaVariant": {
+          "rule": "literal-enum",
+          "values": [
+            "standard",
+            "narrow",
+            "scorpioFull",
+            "bothFull"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "viaCombustaVariant"
+        },
+        "vocIncludeOuter": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "vocIncludeOuter"
+        },
+        "vocMode": {
+          "rule": "literal-enum",
+          "values": [
+            "classic",
+            "by_orb",
+            "by_sign_perfect",
+            "by_sign_orb",
+            "kenodromia",
+            "exempt4"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "vocMode"
+        },
+        "voidClassical": {
+          "rule": "boolean"
+        },
+        "vulcanCalc": {
+          "rule": "literal-enum",
+          "values": [
+            "off",
+            "weston",
+            "baker"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "vulcanCalc"
+        },
+        "westLilithType": {
+          "rule": "literal-enum",
+          "values": [
+            "mean",
+            "true"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "westLilithType"
+        },
+        "westNodeType": {
+          "rule": "literal-enum",
+          "values": [
+            "mean",
+            "true"
+          ],
+          "source": {
+            "provenanceId": "ui:src/utils/classicalParamSpec.js",
+            "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02",
+            "reference": "src/utils/classicalParamSpec.js"
+          },
+          "sourceKey": "westNodeType"
+        },
+        "zodiacal": {
+          "rule": "literal-enum",
+          "values": [
+            0,
+            1,
+            "0",
+            "1",
+            "Tropical",
+            "Sidereal"
+          ],
+          "source": {
+            "provenanceId": "ui:src/constants/AstroConst.js",
+            "sha256": "9dd868b6f8400847a956785ec398b8d0d0810ccdcb7ce9c933b78fe535b48105",
+            "reference": "src/constants/AstroConst.js:84 and source-derived core-response chartParams fixtures"
+          },
+          "preserveRepresentation": true
+        },
+        "zone": {
+          "rule": "source-offset",
+          "maxBytes": 6,
+          "shape": "^[+-][0-9]{2}:[0-9]{2}$",
+          "minute": [
+            0,
+            59
+          ],
+          "preserveString": true
+        }
+      }
+    },
+    "calendar.jdn-date": {
+      "path": "/jdn/date",
+      "required": [
+        "jdn",
+        "zone"
+      ],
+      "additionalProperties": false,
+      "fields": {
+        "jdn": {
+          "rule": "finite-number"
+        },
+        "zone": {
+          "rule": "source-offset",
+          "maxBytes": 6,
+          "shape": "^[+-][0-9]{2}:[0-9]{2}$",
+          "minute": [
+            0,
+            59
+          ],
+          "preserveString": true
+        }
+      }
+    }
+  },
+  "sourceIdentity": {
+    "pcGitHead": "daab60ce05c8f0e78cc51b5e7974120f81aed79c",
+    "uiFingerprint": "45c104622683f9e162b023df310cd3341542dc68c8aa3ece5c52a066f092111a",
+    "installedRuntimeGitHead": "728c297ea833e233dd9940945cba07001f1cb9e1",
+    "coreFingerprint": "90269b7e14cece298898d9c408e8f687feba5ae0a9a0bc04cb055cc1936dbc30"
+  }
+}

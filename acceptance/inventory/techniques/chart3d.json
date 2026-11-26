@@ -1,0 +1,273 @@
+{
+  "schemaVersion": 1,
+  "technique": "chart3d",
+  "displayName": "三维星盘天球",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T08:08:48.335Z",
+  "generatedBy": "acceptance/inventory/tools/build-astro-misc.mjs",
+  "sourceRoots": [
+    "astropy/websrv/webchart3dsrv.py",
+    "astropy/astrostudy/chart3d.py"
+  ],
+  "items": [
+    {
+      "id": "HB.DESTINY.CHART3D.INPUT.DATE",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生日期",
+      "sourceRef": "astropy/websrv/webchart3dsrv.py:37",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-date-1984"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.INPUT.TIME",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时刻",
+      "sourceRef": "astropy/websrv/webchart3dsrv.py:38",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.INPUT.ZONE",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时区",
+      "sourceRef": "astropy/websrv/webchart3dsrv.py:39",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#input",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-zone-0545"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.INPUT.LAT",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生纬度",
+      "sourceRef": "astropy/websrv/webchart3dsrv.py:40",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.INPUT.LON",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生经度",
+      "sourceRef": "astropy/websrv/webchart3dsrv.py:41",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.OUTPUT.BODIES",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "天体位置（bodies）",
+      "sourceRef": "astropy/astrostudy/chart3d.py:333",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.bodies"
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.OUTPUT.ASPECTS",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "三维相位（aspects）",
+      "sourceRef": "astropy/astrostudy/chart3d.py:333",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.aspects"
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.OUTPUT.ORBITS",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "轨道采样（orbits）",
+      "sourceRef": "astropy/astrostudy/chart3d.py:333",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-baseline",
+        "c3-helio"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.orbits"
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.BRANCH.CENTER.GEO",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "地心视角",
+      "sourceRef": "astropy/websrv/webchart3dsrv.py:57",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#branch",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=center; value=geo"
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.BRANCH.CENTER.HELIO",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "日心视角",
+      "sourceRef": "astropy/websrv/webchart3dsrv.py:57",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#branch",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-helio"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=center; value=helio"
+    },
+    {
+      "id": "HB.DESTINY.CHART3D.BRANCH.INCLUDE_MOON.OFF",
+      "domain": "DESTINY",
+      "technique": "chart3d",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "BRANCH",
+      "description": "不含月亮",
+      "sourceRef": "astropy/websrv/webchart3dsrv.py:59",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/chart3d.contract.json#branch",
+      "precisionClass": "C0",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "c3-no-moon"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "option=includeMoon; value=false"
+    }
+  ]
+}

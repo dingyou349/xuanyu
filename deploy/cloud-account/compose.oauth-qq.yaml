@@ -1,0 +1,19 @@
+# Enable after the QQ OAuth migration, verified email delivery, and provider credentials are ready.
+services:
+  api:
+    environment:
+      HOROSA_QQ_OAUTH_ENABLED: "1"
+      HOROSA_QQ_OAUTH_CALLBACK_URL: https://api.xuanyu.app/api/v1/auth/oauth/qq/callback
+    volumes:
+      - type: bind
+        source: ./secrets/qq-client-id
+        target: /run/horosa-secrets/qq-client-id
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./secrets/qq-client-secret
+        target: /run/horosa-secrets/qq-client-secret
+        read_only: true
+        bind:
+          create_host_path: false

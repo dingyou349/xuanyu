@@ -1,0 +1,5 @@
+@import "tailwindcss";
+/* 统一动效词汇：提供 animate-in/out、fade-in/out、zoom-in、slide-in-from-* 等工具类。
+   xq-ui 的 XQModal/XQDrawer/XQSelect 早已引用这些类，此前因未安装本库而是空操作。 */
+@import "tw-animate-css";
+@import "./tailwind-theme.css";

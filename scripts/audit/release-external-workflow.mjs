@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+/** Real account HTTP + facade + browser review; all accounts and records are isolated in memory. */
+import assert from 'node:assert/strict';
+import { randomBytes } from 'node:crypto';
+import { mkdir, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { buildServer } from '../../backend/cloud-node/dist/app.js';
+import { loadConfig } from '../../backend/cloud-node/dist/config.js';
+import { createExternalServer } from '../../backend/cloud-node/dist/external/server.js';
+import { BrowserSession, pause } from './lib/browser-session.mjs';
+const args = process.argv.slice(2);
+const option = (name, fallback) => { const index = args.indexOf(`--${name}`); return index < 0 ? fallback : args[index + 1]; };
+const base = option('url', 'http://127.0.0.1:5173');
+const out = path.resolve(option('out', '.artifacts/v312-external-browser'));
+await mkdir(out, { recursive: true });
+process.env.HOROSA_BCRYPT_COST = '4';
+const config = loadConfig({ env: { ...process.env, NODE_ENV: 'test' } });
+const domain = await buildServer({ config });
+await domain.listen({ host: '127.0.0.1', port: 0 });
+const accountBase = `http://127.0.0.1:${domain.server.address().port}`;
+let facade, browser;
+const report = { generatedAt: new Date().toISOString(), base, realAccountHandlers: true, realRustCalculation: true, steps: [], snapshots: [] };
+const check = label => { report.steps.push(label); console.log(label); };
+async function request(url, { token, admin, body, method = body ? 'POST' : 'GET', headers = {} } = {}) {
+  const response = await fetch(url, { method, headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}), ...(admin ? { 'X-Horosa-Admin-Token': admin } : {}), ...headers }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const data = await response.json(); return { status: response.status, data };
+}
+try {
+  const auth = await request(`${accountBase}/api/v1/auth/register`, { body: { email: `v312-${Date.now()}@example.invalid`, password: randomBytes(20).toString('base64url'), displayName: '外部联调临时账号' } });
+  assert.equal(auth.status, 200); const token = auth.data.accessToken; assert(token);
+  const params = { date: '1990-01-01', time: '12:00:00', zone: '+08:00', latitude: 30, longitude: 120, gender: 'male' };
+  const native = await request('http://127.0.0.1:8090/api/v1/charts/calculate', { body: { kind: 'bazi', name: '外部提案联调', params } });
+  assert.equal(native.status, 200); assert(native.data.result);
+  const saved = await request(`${accountBase}/api/v1/charts`, { token, body: { kind: 'bazi', name: '外部提案联调', params, coreVersion: native.data.coreVersion || 'horosa-rust-v312-audit', calculatedAt: new Date().toISOString(), result: native.data.result, recordType: 'chart', notes: '联调原备注', settings: {} } });
+  assert.equal(saved.status, 200); const recordId = saved.data.id; assert(recordId);
+  const admin = randomBytes(32).toString('base64url');
+  facade = await createExternalServer({ upstreamBaseUrl: accountBase, stateFile: path.join(out, 'state.json'), adminToken: admin });
+  await facade.listen({ host: '127.0.0.1', port: 0 });
+  const external = `http://127.0.0.1:${facade.server.address().port}`;
+  const proposed = await request(`${external}/api/v1/tools/propose_record_edit`, { token, body: { recordId, changes: { name: '外部提案联调（校正）', notes: '联调新备注' }, reason: '验证逐字段采纳和撤销' }, headers: { 'Idempotency-Key': 'browser-proposal-1', 'X-Horosa-Client-Id': 'browser-audit' } });
+  assert.equal(proposed.status, 200); assert.equal((await request(`${accountBase}/api/v1/charts/${recordId}`, { token })).data.name, '外部提案联调');
+  check('真实 Rust 计算保存到真实账号 API；提案生成后原档案未变');
+  const publicApproval = await request(`${external}/api/v1/tools/accept_proposal`, { token, body: {} }); assert.equal(publicApproval.status, 404);
+  const forbidden = await request(`${external}/api/v1/admin/proposals`, { token }); assert.equal(forbidden.status, 403);
+  check('工具目录不能审批；单独账号令牌不能调用人工审批接口');
+  browser = await new BrowserSession().open();
+  const click = async text => browser.evaluate(`(()=>{const e=[...document.querySelectorAll('button')].find(e=>e.getClientRects().length&&e.textContent.trim()===${JSON.stringify(text)});if(!e)throw Error('Missing button: '+${JSON.stringify(text)});e.click();return true})()`);
+  const fill = async (label, value) => browser.evaluate(`(()=>{const e=document.querySelector('input[aria-label='+${JSON.stringify(JSON.stringify(label))}+']');if(!e)throw Error('Missing input');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,${JSON.stringify(value)});e.dispatchEvent(new Event('input',{bubbles:true}));return true})()`);
+  await browser.navigate(`${base}/#ai`);
+  await browser.waitFor(`!![...document.querySelectorAll('[role="tab"]')].find(e=>e.textContent.startsWith('进阶'))`);
+  await browser.evaluate(`(()=>{[...document.querySelectorAll('[role="tab"]')].find(e=>e.textContent.startsWith('进阶')).click();return true})()`);
+  await browser.waitFor(`!!document.querySelector('input[aria-label="外部 REST 地址"]')`);
+  await fill('外部 REST 地址', external); await fill('服务端账号访问令牌', token);
+  await click('测试外部连接'); await browser.waitFor(`document.body.innerText.includes('50 项工具')`);
+  await click('管理提案与撤销'); await fill('本机审批凭据', admin); await click('读取提案与操作记录');
+  await browser.waitFor(`document.body.innerText.includes('验证逐字段采纳和撤销')`);
+  assert((await browser.evaluate('document.body.innerText')).includes('联调新备注'));
+  await browser.evaluate(`document.querySelector('input[aria-label="采纳姓名"]').click();true`);
+  await click('采纳所选字段'); await browser.waitFor(`document.body.innerText.includes('已采纳所选字段')`);
+  const applied = await request(`${accountBase}/api/v1/charts/${recordId}`, { token });
+  assert.equal(applied.data.name, '外部提案联调（校正）'); assert.equal(applied.data.notes, '联调原备注'); assert.equal(applied.data.revision, 1);
+  check('浏览器逐字段选择只修改姓名；未选备注保持原值，真实版本递增');
+  await browser.waitFor(`!![...document.querySelectorAll('button')].find(e=>e.textContent==='撤销这次修改')`);
+  await click('撤销这次修改'); await browser.waitFor(`document.body.innerText.includes('已撤销这次修改')`);
+  const reverted = await request(`${accountBase}/api/v1/charts/${recordId}`, { token });
+  assert.equal(reverted.data.name, '外部提案联调'); assert.equal(reverted.data.notes, '联调原备注'); assert.equal(reverted.data.revision, 2);
+  check('浏览器按真实 action 撤销，姓名恢复且版本递增');
+  await request(`${external}/api/v1/tools/propose_record_edit`, { token, body: { recordId, changes: { notes: '冲突提案备注' }, reason: '验证修订冲突保留' } });
+  const concurrent = await request(`${accountBase}/api/v1/charts/${recordId}`, { token, method: 'PATCH', body: { expectedRevision: 2, notes: '并发修改后备注' } }); assert.equal(concurrent.status, 200);
+  await click('读取提案与操作记录'); await browser.waitFor(`document.body.innerText.includes('验证修订冲突保留')`);
+  await browser.evaluate(`(()=>{const article=[...document.querySelectorAll('.ai-external-proposals article')].find(e=>e.innerText.includes('验证修订冲突保留'));article.querySelector('input[aria-label="采纳备注"]').click();[...article.querySelectorAll('button')].find(e=>e.textContent==='采纳所选字段').click();return true})()`);
+  await browser.waitFor(`!!document.querySelector('.ai-external-proposals [role="alert"]')`);
+  assert.equal((await request(`${accountBase}/api/v1/charts/${recordId}`, { token })).data.notes, '并发修改后备注');
+  check('真实档案并发修改后采纳被拒绝，没有覆盖较新备注');
+  const rejected = await request(`${external}/api/v1/tools/propose_record_edit`, { token, body: { recordId, changes: { name: '不应落写的姓名' }, reason: '验证人工拒绝' } }); assert.equal(rejected.status, 200);
+  await click('读取提案与操作记录'); await browser.waitFor(`document.body.innerText.includes('验证人工拒绝')`);
+  await browser.evaluate(`(()=>{const article=[...document.querySelectorAll('.ai-external-proposals article')].find(e=>e.innerText.includes('验证人工拒绝'));[...article.querySelectorAll('button')].find(e=>e.textContent==='拒绝提案').click();return true})()`);
+  await browser.waitFor(`document.body.innerText.includes('已拒绝这份提案')`);
+  assert.equal((await request(`${accountBase}/api/v1/charts/${recordId}`, { token })).data.name, '外部提案联调');
+  check('人工拒绝不修改真实档案');
+  assert.equal(await browser.evaluate(`JSON.stringify(localStorage).includes(${JSON.stringify(token)})||JSON.stringify(localStorage).includes(${JSON.stringify(admin)})`), false);
+  check('账号和审批凭据没有持久化到浏览器存储');
+  for (const width of [1440, 360, 390, 430]) {
+    await browser.resize(width, width < 768 ? 844 : 1000); await pause(120);
+    await browser.evaluate(`document.querySelector('.ai-external-proposals').scrollIntoView({block:'start'});true`);
+    const snapshot = await browser.evaluate(`({width:document.documentElement.clientWidth,overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth+1,alerts:[...document.querySelectorAll('[role="alert"]')].filter(e=>e.getClientRects().length).map(e=>e.innerText)})`);
+    assert.equal(snapshot.overflow, false); report.snapshots.push(snapshot);
+    await browser.screenshot(path.join(out, `proposal-${width}.png`));
+  }
+  const exceptions = browser.events.filter(event => event.method === 'Runtime.exceptionThrown'); assert.equal(exceptions.length, 0); report.runtimeExceptions = exceptions.length;
+  check('1440/360/390/430px 均无全页横向溢出；浏览器运行时异常为零');
+  await writeFile(path.join(out, 'report.json'), JSON.stringify(report, null, 2));
+} finally { await browser?.close(); await facade?.close(); await domain.close(); }

@@ -1,0 +1,35 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙三式合一，福州 119e19 · 26n04、事局、男、整宫制、回归黄道、时家转盘置闰、奇门真太阳时、23点换日、太乙时计统宗直接时间、六壬中气过宫及星占法贵人。四课按盘面从四课到一课，三传按初中末。"
+  },
+  "profile": {
+    "name": "三式合成样例",
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:41:11",
+    "zone": "+08:00",
+    "latitude": 26.066666666666666,
+    "longitude": 119.31666666666666,
+    "cityName": "福州"
+  },
+  "cases": {
+    "sanshi": {
+      "root": "[aria-label='三式合一盘面']",
+      "fields": [
+        { "selector": ".sanshi-date-row:nth-child(1) strong", "expected": "十月十二" },
+        { "selector": ".sanshi-date-row:nth-child(1) small", "expected": "直接时间 11:41" },
+        { "selector": ".sanshi-date-row:nth-child(2) strong", "expected": "2026-11-20" },
+        { "selector": ".sanshi-date-row:nth-child(2) small", "expected": "真太阳时 11:52" },
+        { "selector": ".sanshi-pillar strong", "read": "text-sequence", "expected": "丙午\n己亥\n戊戌\n戊午\n卯\n午" },
+        { "selector": ".sanshi-bottom-dun strong:first-child", "expected": "阴遁" },
+        { "selector": ".sanshi-bottom-dun strong:last-child", "expected": "五局" },
+        { "selector": ".sanshi-bottom-grid strong", "read": "text-sequence", "expected": "甲午丁酉癸卯\n甲寅癸\n辰巳\n子丑" },
+        { "selector": ".sanshi-four-lessons > div", "read": "text-sequence", "expected": "雀辰未\n后未戌\n虎亥寅\n勾寅戊" },
+        { "selector": ".sanshi-three-transmissions > div", "read": "text-sequence", "expected": "壬寅勾\n己亥虎\n丙申阴" }
+      ]
+    }
+  }
+}

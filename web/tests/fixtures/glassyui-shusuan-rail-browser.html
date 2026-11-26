@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数算技法导航视觉检查</title>
+    <style>*, *::before, *::after { transition: none !important; animation: none !important; }</style>
+  </head>
+  <body>
+    <div id="fixture"></div>
+    <output id="result"></output>
+    <script type="module">
+      const url = new URL(location.href);
+      const width = Number(url.searchParams.get("width"));
+      if (Number.isInteger(width) && width >= 240 && width <= 1600) {
+        url.searchParams.delete("width");
+        const frame = document.createElement("iframe");
+        frame.title = "数算技法导航预览";
+        frame.src = url.href;
+        frame.style.cssText = `display:block;border:0;width:${width}px;height:844px`;
+        document.body.replaceChildren(frame);
+      } else {
+        import("./glassyui-shusuan-rail-browser.jsx");
+      }
+    </script>
+  </body>
+</html>

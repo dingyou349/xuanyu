@@ -1,0 +1,626 @@
+{
+  "version": 1,
+  "memoKeys": [
+    "memo74",
+    "memoBaZi",
+    "memoZiWei",
+    "memoAstro",
+    "memoGua",
+    "memoLiuReng",
+    "memoQiMeng",
+    "memoSuZhan"
+  ],
+  "cases": [
+    {
+      "id": "bc-authoritative-sign-rich-memo",
+      "record": {
+        "cid": "local-owned-reference",
+        "name": "原名🙂",
+        "birth": "-1-02-03 04:05:06",
+        "ad": 1,
+        "zone": "+05:45",
+        "lat": "39n54",
+        "lon": "116e23",
+        "gpsLat": 39.9012345,
+        "gpsLon": 116.3912345,
+        "pos": "北京",
+        "memoAstro": "<p><strong>批注🙂</strong></p>",
+        "memo74": "七政原始注",
+        "hsys": 0,
+        "zodiacal": 1
+      },
+      "params": {
+        "cid": "local-owned-reference",
+        "ad": -1,
+        "date": "-1/02/03",
+        "time": "04:05:06",
+        "zone": "+05:45",
+        "lat": "39n54",
+        "lon": "116e23",
+        "gpsLat": 39.9012345,
+        "gpsLon": 116.3912345,
+        "hsys": 0,
+        "southchart": 0,
+        "zodiacal": 1,
+        "siderealAyanamsa": "",
+        "tradition": 0,
+        "doubingSu28": 0,
+        "guolaoLifeMode": "asc",
+        "strongRecption": 0,
+        "simpleAsp": 0,
+        "virtualPointReceiveAsp": 0,
+        "predictive": 1,
+        "showPdBounds": 1,
+        "pdtype": 0,
+        "pdMethod": "core_alchabitius",
+        "pdTimeKey": "Ptolemy",
+        "pdaspects": [
+          0,
+          60,
+          90,
+          120,
+          180
+        ],
+        "name": "原名🙂",
+        "pos": "北京",
+        "group": null,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1
+      },
+      "memo": "<p><strong>批注🙂</strong></p>",
+      "memoType": 0,
+      "date": {
+        "zone": "+05:45",
+        "ad": -1,
+        "year": 1,
+        "month": 2,
+        "date": 3,
+        "hour": 4,
+        "minute": 5,
+        "second": 6,
+        "jdn": 1721090.430625
+      },
+      "optionsOnlyCoreDifferent": true,
+      "memoValues": {
+        "memo74": "七政原始注",
+        "memoBaZi": {
+          "undefined": true
+        },
+        "memoZiWei": {
+          "undefined": true
+        },
+        "memoAstro": "<p><strong>批注🙂</strong></p>",
+        "memoGua": {
+          "undefined": true
+        },
+        "memoLiuReng": {
+          "undefined": true
+        },
+        "memoQiMeng": {
+          "undefined": true
+        },
+        "memoSuZhan": {
+          "undefined": true
+        }
+      }
+    },
+    {
+      "id": "ad-clears-all-memo-slots",
+      "record": {
+        "cid": "source-existing-id",
+        "name": "默认盘",
+        "birth": "2000-01-01 12:34:56",
+        "ad": 1,
+        "zone": "+08:00",
+        "lat": "0n00",
+        "lon": "0e00",
+        "pos": ""
+      },
+      "params": {
+        "cid": "source-existing-id",
+        "ad": 1,
+        "date": "2000/01/01",
+        "time": "12:34:56",
+        "zone": "+08:00",
+        "lat": "0n00",
+        "lon": "0e00",
+        "gpsLat": 26.076417371316914,
+        "gpsLon": 119.31516153077507,
+        "hsys": 1,
+        "southchart": 0,
+        "zodiacal": 0,
+        "siderealAyanamsa": "",
+        "tradition": 0,
+        "doubingSu28": 0,
+        "guolaoLifeMode": "asc",
+        "strongRecption": 0,
+        "simpleAsp": 0,
+        "virtualPointReceiveAsp": 0,
+        "predictive": 1,
+        "showPdBounds": 1,
+        "pdtype": 0,
+        "pdMethod": "core_alchabitius",
+        "pdTimeKey": "Ptolemy",
+        "pdaspects": [
+          0,
+          60,
+          90,
+          120,
+          180
+        ],
+        "name": "默认盘",
+        "pos": "",
+        "group": null,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1
+      },
+      "memoType": 0,
+      "date": {
+        "zone": "+08:00",
+        "ad": 1,
+        "year": 2000,
+        "month": 1,
+        "date": 1,
+        "hour": 12,
+        "minute": 34,
+        "second": 56,
+        "jdn": 2451544.690925926
+      },
+      "optionsOnlyCoreDifferent": false,
+      "memoValues": {
+        "memo74": {
+          "undefined": true
+        },
+        "memoBaZi": {
+          "undefined": true
+        },
+        "memoZiWei": {
+          "undefined": true
+        },
+        "memoAstro": {
+          "undefined": true
+        },
+        "memoGua": {
+          "undefined": true
+        },
+        "memoLiuReng": {
+          "undefined": true
+        },
+        "memoQiMeng": {
+          "undefined": true
+        },
+        "memoSuZhan": {
+          "undefined": true
+        }
+      }
+    },
+    {
+      "id": "explicit-ad-zone-precision",
+      "record": {
+        "cid": null,
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "birth": "1999-12-31 23:59:58",
+        "ad": 1,
+        "zone": "-04:30",
+        "lat": "-12.123456789",
+        "lon": "179e59:59",
+        "group": [
+          "标签甲",
+          "标签乙"
+        ],
+        "memoAstro": "<p><a href=\"https://example.com\">链接</a></p>"
+      },
+      "params": {
+        "cid": null,
+        "ad": 1,
+        "date": "1999/12/31",
+        "time": "23:59:58",
+        "zone": "-04:30",
+        "lat": "-12.123456789",
+        "lon": "179e59:59",
+        "gpsLat": 26.076417371316914,
+        "gpsLon": 119.31516153077507,
+        "hsys": 1,
+        "southchart": 0,
+        "zodiacal": 0,
+        "siderealAyanamsa": "",
+        "tradition": 0,
+        "doubingSu28": 0,
+        "guolaoLifeMode": "asc",
+        "strongRecption": 0,
+        "simpleAsp": 0,
+        "virtualPointReceiveAsp": 0,
+        "predictive": 1,
+        "showPdBounds": 1,
+        "pdtype": 0,
+        "pdMethod": "core_alchabitius",
+        "pdTimeKey": "Ptolemy",
+        "pdaspects": [
+          0,
+          60,
+          90,
+          120,
+          180
+        ],
+        "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "group": [
+          "标签甲",
+          "标签乙"
+        ],
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1
+      },
+      "memo": "<p><a href=\"https://example.com\">链接</a></p>",
+      "memoType": 0,
+      "date": {
+        "zone": "-04:30",
+        "ad": 1,
+        "year": 1999,
+        "month": 12,
+        "date": 31,
+        "hour": 23,
+        "minute": 59,
+        "second": 58,
+        "jdn": 2451544.687476852
+      },
+      "optionsOnlyCoreDifferent": true,
+      "memoValues": {
+        "memo74": {
+          "undefined": true
+        },
+        "memoBaZi": {
+          "undefined": true
+        },
+        "memoZiWei": {
+          "undefined": true
+        },
+        "memoAstro": "<p><a href=\"https://example.com\">链接</a></p>",
+        "memoGua": {
+          "undefined": true
+        },
+        "memoLiuReng": {
+          "undefined": true
+        },
+        "memoQiMeng": {
+          "undefined": true
+        },
+        "memoSuZhan": {
+          "undefined": true
+        }
+      }
+    }
+  ],
+  "seeded": {
+    "preferences": {
+      "horosa.chart.newChartSeeds.v1": "{\"values\":{\"hsys\":3,\"zodiacal\":1,\"siderealAyanamsa\":\"raman\"}}",
+      "horosa.chart.classicalGlobals.v1": "{\"termsVariant\":1,\"fixedStarOrb\":3,\"combustOrb\":15}"
+    },
+    "seeded": {
+      "cid": null,
+      "ad": 1,
+      "date": "2000/01/01",
+      "time": "12:34:56",
+      "zone": "+08:00",
+      "lat": "26n04",
+      "lon": "119e19",
+      "gpsLat": 26.076417371316914,
+      "gpsLon": 119.31516153077507,
+      "hsys": 3,
+      "southchart": 0,
+      "zodiacal": 1,
+      "siderealAyanamsa": "raman",
+      "tradition": 0,
+      "termsVariant": 1,
+      "combustOrb": 15,
+      "starOrb": 3,
+      "doubingSu28": 0,
+      "guolaoLifeMode": "asc",
+      "strongRecption": 0,
+      "simpleAsp": 0,
+      "virtualPointReceiveAsp": 0,
+      "predictive": 1,
+      "showPdBounds": 1,
+      "pdtype": 0,
+      "pdMethod": "core_alchabitius",
+      "pdTimeKey": "Ptolemy",
+      "pdaspects": [
+        0,
+        60,
+        90,
+        120,
+        180
+      ],
+      "name": null,
+      "pos": null,
+      "group": null,
+      "after23NewDay": 1,
+      "lateZiHourUseNextDay": 1
+    },
+    "overridden": {
+      "cid": null,
+      "ad": 1,
+      "date": "2000/01/01",
+      "time": "12:34:56",
+      "zone": "+08:00",
+      "lat": "26n04",
+      "lon": "119e19",
+      "gpsLat": 26.076417371316914,
+      "gpsLon": 119.31516153077507,
+      "hsys": 2,
+      "southchart": 0,
+      "zodiacal": 1,
+      "siderealAyanamsa": "raman",
+      "tradition": 0,
+      "termsVariant": 1,
+      "combustOrb": 15,
+      "starOrb": 2,
+      "doubingSu28": 0,
+      "guolaoLifeMode": "asc",
+      "strongRecption": 0,
+      "simpleAsp": 0,
+      "virtualPointReceiveAsp": 0,
+      "predictive": 1,
+      "showPdBounds": 1,
+      "pdtype": 0,
+      "pdMethod": "core_alchabitius",
+      "pdTimeKey": "Ptolemy",
+      "pdaspects": [
+        0,
+        60,
+        90,
+        120,
+        180
+      ],
+      "name": null,
+      "pos": null,
+      "group": null,
+      "after23NewDay": 1,
+      "lateZiHourUseNextDay": 1
+    },
+    "restored": {
+      "cid": null,
+      "ad": 1,
+      "date": "2000/01/01",
+      "time": "12:34:56",
+      "zone": "+08:00",
+      "lat": "26n04",
+      "lon": "119e19",
+      "gpsLat": 26.076417371316914,
+      "gpsLon": 119.31516153077507,
+      "hsys": 1,
+      "southchart": 0,
+      "zodiacal": 0,
+      "siderealAyanamsa": "",
+      "tradition": 0,
+      "doubingSu28": 0,
+      "guolaoLifeMode": "asc",
+      "strongRecption": 0,
+      "simpleAsp": 0,
+      "virtualPointReceiveAsp": 0,
+      "predictive": 1,
+      "showPdBounds": 1,
+      "pdtype": 0,
+      "pdMethod": "core_alchabitius",
+      "pdTimeKey": "Ptolemy",
+      "pdaspects": [
+        0,
+        60,
+        90,
+        120,
+        180
+      ],
+      "name": null,
+      "pos": null,
+      "group": null,
+      "after23NewDay": 1,
+      "lateZiHourUseNextDay": 1
+    }
+  },
+  "provenance": {
+    "evidenceId": "pc-natal-record-restore-probe.json",
+    "evidenceSha256": "fc328a41d4d2c6e996298f80db9b2c4784471a1c4d2c4e9387ef0bb0ab9324bc",
+    "sources": [
+      {
+        "provenanceId": "ui:src/utils/constants.js",
+        "sha256": "fa2514da9181adeaae2dfba7159e4e77fc92662603c30ec9a13e27d0726ef89b"
+      },
+      {
+        "provenanceId": "ui:src/components/comp/DateTime.js",
+        "sha256": "b948b65746068b7fb7c8a97eb0a725b64d1a2b261436bbc5d0492ca1efc5e267"
+      },
+      {
+        "provenanceId": "ui:src/models/astro.js",
+        "sha256": "9f04e058ca92808ccb0cb5a1564c0e0b78ec769d665d45c88639efb689af9cce"
+      },
+      {
+        "provenanceId": "ui:src/utils/dayBoundary.js",
+        "sha256": "e99a4a1449598ae77e9a65fd27f832540a83c45896e20f5ff66a5e57ce0de836"
+      },
+      {
+        "provenanceId": "ui:src/utils/classicalChartGlobals.js",
+        "sha256": "f09719da2bf840e009803227be4d1ea83ae938665c746bba3b6868f2d3b9d346"
+      },
+      {
+        "provenanceId": "ui:src/utils/classicalParamSpec.js",
+        "sha256": "f921d0e73e71a24ea201416912e306071969aafd4b793ea7bb4558699ddb3f02"
+      },
+      {
+        "provenanceId": "ui:src/utils/newChartSeeds.js",
+        "sha256": "0b5f7eb2bec98ba85c550bef9afafe81e72dd77148d65d26f5be32ebdc777583"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroConst.js",
+        "sha256": "9dd868b6f8400847a956785ec398b8d0d0810ccdcb7ce9c933b78fe535b48105"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroColor0.js",
+        "sha256": "5dee3d58bcee2f7eb6fa1ff86ee480940abd9ddce0c536a84fdeb3144a58c05e"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroColor1.js",
+        "sha256": "0b98eadea10c55c96b21943476845bda4a1e3a658e26a58a6fb44e8a3161b608"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroColor2.js",
+        "sha256": "605a2b8c5e0097a766bc086dbb606e816ebce21966890c99667d92cc409a359b"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroColor3.js",
+        "sha256": "2adee9fde0eb46c934b007dc6e2b1282879882b592cbc5cadc36a105ad5137e3"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroColor4.js",
+        "sha256": "8eee0de2e14d2558de886d2985fc6ea0dbb839508b34422413c9d7b082ba6c01"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroColor5.js",
+        "sha256": "fc29773f1f47cc8c9a144f6f9339aeff9ac9ee9aff2c19bee484656e89718d37"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroColor6.js",
+        "sha256": "3e96739e322806ca87d118d421eaaf123c0795d1291d45b8300e77913e072f89"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroColor7.js",
+        "sha256": "a700ddde6e2627cc3aa60e449c8b62aa6a6da84970192f5ef8f437e41a4eaae1"
+      },
+      {
+        "provenanceId": "ui:src/constants/AstroColor8.js",
+        "sha256": "a84fb366df2536267fbb534c6bda612f94f0a22741c14e81d756daed45796b11"
+      },
+      {
+        "provenanceId": "ui:src/utils/primaryDirectionSync.js",
+        "sha256": "22c2d61474690ae17c7b13e16f9bb10fa3d2799b7f484dd7bc2bea46dd35a210"
+      },
+      {
+        "provenanceId": "ui:src/utils/customCalibreStores.js",
+        "sha256": "7c7d3f7087c1624ef2da156cb5c7b9e94d2f5da0cabda2f6c5f680df77cf739a"
+      },
+      {
+        "provenanceId": "ui:src/utils/recordFieldsRestore.js",
+        "sha256": "9a1429e7c133984a4bcda57fc437ff17021efb01cbf7eaa13955eb92620d9858"
+      }
+    ],
+    "selectedSpans": [
+      {
+        "type": "VariableDeclaration",
+        "start": 49046,
+        "end": 49476,
+        "startLine": 1438,
+        "endLine": 1451
+      },
+      {
+        "type": "VariableDeclaration",
+        "start": 49604,
+        "end": 49628,
+        "startLine": 1455,
+        "endLine": 1455
+      },
+      {
+        "type": "VariableDeclaration",
+        "start": 49912,
+        "end": 50004,
+        "startLine": 1460,
+        "endLine": 1460
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 49633,
+        "end": 49679,
+        "startLine": 1456,
+        "endLine": 1456
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 50009,
+        "end": 50064,
+        "startLine": 1461,
+        "endLine": 1461
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 50069,
+        "end": 50093,
+        "startLine": 1462,
+        "endLine": 1462
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 52549,
+        "end": 52579,
+        "startLine": 1524,
+        "endLine": 1524
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 52584,
+        "end": 52618,
+        "startLine": 1525,
+        "endLine": 1525
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 52623,
+        "end": 52659,
+        "startLine": 1526,
+        "endLine": 1526
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 52664,
+        "end": 52700,
+        "startLine": 1527,
+        "endLine": 1527
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 52705,
+        "end": 52737,
+        "startLine": 1528,
+        "endLine": 1528
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 52742,
+        "end": 52782,
+        "startLine": 1529,
+        "endLine": 1529
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 52787,
+        "end": 52825,
+        "startLine": 1530,
+        "endLine": 1530
+      },
+      {
+        "type": "ExpressionStatement",
+        "start": 52830,
+        "end": 52868,
+        "startLine": 1531,
+        "endLine": 1531
+      },
+      {
+        "type": "VariableDeclaration",
+        "start": 52875,
+        "end": 52901,
+        "startLine": 1533,
+        "endLine": 1533
+      },
+      {
+        "type": "VariableDeclaration",
+        "start": 52906,
+        "end": 52920,
+        "startLine": 1534,
+        "endLine": 1534
+      },
+      {
+        "type": "IfStatement",
+        "start": 52925,
+        "end": 53414,
+        "startLine": 1535,
+        "endLine": 1551
+      }
+    ]
+  }
+}

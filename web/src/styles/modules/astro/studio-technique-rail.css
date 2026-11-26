@@ -1,0 +1,790 @@
+@reference "tailwindcss";
+
+/* ==========================================================================
+   HOROSA · 爱占星同款工作台交互套件
+   1. 技法原地秒切轨 (In-place Technique Rail)
+   2. 动态时间演进步进条 (Dynamic Time Stepping Bar)
+   3. 双人合盘内外盘互换栏 (Synastry Dual Partner Bar)
+   4. 微型多维数据分栏面板 (AstroMobileDataDeck)
+   ========================================================================== */
+
+/* ── 1. 技法原地秒切轨 ── */
+.astro-technique-rail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 12px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: var(--radius-lg, 16px);
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.astro-technique-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.technique-rail-pill {
+  @apply shrink-0 flex items-center;
+  gap: 5px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+  background: var(--bg-surface, rgba(255, 255, 255, 0.04));
+  color: var(--text-secondary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  white-space: nowrap;
+}
+
+.technique-rail-pill:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.08));
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.4));
+  color: var(--text-primary);
+}
+
+.technique-rail-pill.active {
+  background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-primary) 100%);
+  color: #0b0f19;
+  border-color: var(--gold-primary);
+  box-shadow: 0 2px 10px rgba(212, 175, 55, 0.35);
+  font-weight: 700;
+}
+
+/* ── 2. 动态时间演进步进条 ── */
+.dynamic-time-stepping-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.3));
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  box-sizing: border-box;
+}
+
+.time-stepper-label-strip {
+  @apply flex items-center justify-between flex-wrap;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.stepper-mode-tag {
+  font-weight: 700;
+  color: var(--gold-primary);
+}
+
+.current-target-time-chip {
+  font-family: var(--font-mono, monospace);
+  color: var(--text-primary);
+  background: var(--xy-surface);
+  padding: 3px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.1));
+}
+
+.reset-now-btn,
+.time-picker-trigger-btn {
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.35));
+  background: var(--xy-accent-soft);
+  color: var(--gold-primary);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.reset-now-btn:hover,
+.time-picker-trigger-btn:hover {
+  background: var(--gold-primary);
+  color: #0b0f19;
+}
+
+.stepper-controls-row {
+  @apply flex items-center justify-between;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.stepper-controls-row::-webkit-scrollbar {
+  display: none;
+}
+
+.step-btn {
+  flex: 1 1 auto;
+  min-width: 38px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.12));
+  background: var(--bg-surface, rgba(255, 255, 255, 0.04));
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+.step-btn:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.1));
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.35));
+  color: var(--text-primary);
+}
+
+.stepper-center-display {
+  @apply flex-none flex flex-col items-center;
+  padding: 2px 10px;
+  background: var(--xy-surface);
+  border-radius: 8px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+}
+
+.stepper-date-num {
+  font-size: 11px;
+  font-family: var(--font-mono, monospace);
+  color: var(--gold-primary);
+  font-weight: 700;
+}
+
+.stepper-time-num {
+  font-size: 12px;
+  font-family: var(--font-mono, monospace);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+/* ── 3. 双人合盘内外盘互换栏 ── */
+.synastry-dual-partner-bar {
+  @apply flex items-center justify-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.35));
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  box-sizing: border-box;
+}
+
+.partner-chip {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.partner-chip .p-tag {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.partner-chip.partner-a .p-tag {
+  color: #60a5fa;
+}
+
+.partner-chip.partner-b .p-tag {
+  color: #f472b6;
+}
+
+.partner-select-btn {
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.15));
+  background: var(--bg-surface, rgba(255, 255, 255, 0.05));
+  color: var(--text-primary);
+  font-size: 13px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.partner-select-btn:hover {
+  background: var(--bg-hover, rgba(255, 255, 255, 0.1));
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.4));
+}
+
+.partner-swap-btn {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.4));
+  background: var(--xy-accent-soft);
+  color: var(--gold-primary);
+  font-weight: 700;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+.partner-swap-btn:hover {
+  transform: rotate(180deg);
+  background: var(--gold-primary);
+  color: #0b0f19;
+}
+
+/* ── 4. 微型多维数据分栏面板 (AstroMobileDataDeck) ── */
+.astro-mobile-data-deck {
+  @apply flex flex-col w-full;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.25));
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-card, 0 10px 30px rgba(0, 0, 0, 0.35));
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.mobile-deck-tabs-ribbon {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--xy-surface);
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.08));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.mobile-deck-tabs-ribbon::-webkit-scrollbar {
+  display: none;
+}
+
+.deck-tab-btn {
+  @apply flex-auto flex items-center justify-center;
+  gap: 5px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  white-space: nowrap;
+}
+
+.deck-tab-btn:hover {
+  background: var(--xy-accent-soft);
+  color: var(--text-primary);
+}
+
+.deck-tab-btn.active {
+  background: var(--bg-surface, rgba(255, 255, 255, 0.08));
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.35));
+  color: var(--gold-primary);
+  font-weight: 700;
+}
+
+.deck-tab-btn small {
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--xy-surface-sunken);
+  color: var(--text-muted);
+}
+
+.deck-tab-btn.active small {
+  background: var(--xy-accent-soft);
+  color: var(--gold-primary);
+}
+
+.mobile-deck-panel-body {
+  padding: 14px;
+  overflow-y: auto;
+  max-height: 480px;
+}
+
+/* 4.1 行星列表 */
+.deck-panel-planets {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.planets-table-header {
+  display: grid;
+  grid-template-columns: minmax(64px, 1fr) minmax(106px, 1.8fr) minmax(50px, .8fr) minmax(24px, .65fr) 16px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+}
+
+.planets-table-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.planet-table-row {
+  display: grid;
+  grid-template-columns: minmax(64px, 1fr) minmax(106px, 1.8fr) minmax(50px, .8fr) minmax(24px, .65fr) 16px;
+  align-items: center;
+  justify-content: normal;
+  gap: 0;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.05));
+  color: var(--xy-text, var(--text-primary));
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.planet-table-row:focus-visible {
+  outline: 2px solid var(--xy-focus, var(--xy-accent));
+  outline-offset: 2px;
+}
+
+.planet-row-chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--xy-text-secondary, var(--text-secondary));
+  transition: transform .16s ease;
+}
+
+.planet-table-row[aria-expanded="true"] .planet-row-chevron {
+  transform: rotate(180deg);
+}
+
+.planet-aspect-content {
+  margin: 0 4px 4px;
+  padding: 8px;
+  border: 1px solid var(--xy-border, var(--border-subtle));
+  border-top: 0;
+  border-radius: 0 0 10px 10px;
+  background: var(--xy-surface-sunken, var(--bg-surface));
+  color: var(--xy-text, var(--text-primary));
+}
+
+.planet-meaning-content {
+  @apply mt-2 min-w-0 rounded-lg border p-3 text-[14px] leading-[1.75];
+  border-color: var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  overflow-wrap: anywhere;
+}
+.planet-meaning-content[hidden] { display: none; }
+.planet-meaning-content .astro-meaning-title {
+  @apply mb-3 border-0 p-0 text-base leading-snug;
+}
+.planet-meaning-content .astro-meaning-divider {
+  @apply my-3;
+  border-color: var(--xy-border);
+}
+.planet-meaning-content .astro-meaning-subtitle {
+  @apply my-1.5 text-[12px] font-semibold;
+  color: var(--xy-accent);
+}
+.planet-meaning-content .astro-meaning-line { color: var(--xy-text-secondary); }
+.planet-meaning-content .astro-meaning-line strong {
+  @apply font-semibold;
+  color: var(--xy-text);
+}
+
+.planet-aspect-heading {
+  @apply m-0 flex items-center gap-2 border-b pb-2 text-sm font-semibold;
+  border-color: var(--xy-border);
+  color: var(--xy-text);
+}
+.planet-aspect-heading::before {
+  content: "";
+  @apply h-0.5 w-3 shrink-0 rounded-full;
+  background: var(--xy-accent);
+}
+
+.planet-balance-note {
+  margin: 0 0 12px;
+  color: var(--xy-text-secondary, var(--text-secondary));
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.planet-aspect-list {
+  @apply grid gap-0 m-0 p-0;
+  list-style: none;
+}
+
+.planet-aspect-item {
+  @apply grid min-h-9 grid-cols-[minmax(0,1fr)_minmax(0,.75fr)_minmax(0,1.25fr)_2.25rem] items-center gap-1.5 border-b py-1.5 text-[13px] leading-snug tabular-nums;
+  border-color: var(--xy-border);
+  overflow-wrap: anywhere;
+}
+
+.planet-aspect-item:last-child { border-bottom: 0; }
+.planet-aspect-target strong { @apply font-semibold; }
+.planet-aspect-angle {
+  @apply font-semibold;
+  color: var(--xy-accent);
+}
+.planet-aspect-angle.nature-harmonic { color: var(--xy-success); }
+.planet-aspect-angle.nature-tense { color: var(--xy-danger); }
+.planet-aspect-orb {
+  @apply text-[12px];
+  color: var(--xy-text-secondary);
+}
+.planet-aspect-orb strong {
+  @apply font-semibold whitespace-nowrap;
+  color: var(--xy-text);
+}
+.planet-aspect-phase {
+  @apply justify-self-end rounded px-1 py-0.5 text-[12px] whitespace-nowrap;
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text-secondary);
+}
+.planet-aspect-empty {
+  @apply m-0 py-2.5 text-[13px];
+  color: var(--xy-text-secondary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .planet-row-chevron { transition: none; }
+}
+
+.planet-col-name {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.planet-col-name .p-glyph {
+  font-size: 14px;
+  color: var(--gold-primary);
+}
+
+.planet-col-name .p-name {
+  color: var(--text-primary);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.retrograde-badge {
+  font-size: 10px;
+  color: #ef4444;
+  font-weight: 700;
+}
+
+.planet-col-deg {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.planet-col-deg .sign-name,
+.planet-col-deg .deg-num { white-space: nowrap; }
+
+.planet-col-deg .sign-glyph {
+  font-size: 13px;
+}
+
+.planet-col-deg .deg-num {
+  font-family: var(--font-mono, monospace);
+  color: var(--text-primary);
+  margin-left: 2px;
+}
+
+.planet-col-house .house-tag {
+  font-size: 11px;
+  padding: 2px 3px;
+  border-radius: 6px;
+  white-space: nowrap;
+  background: var(--xy-surface-sunken);
+  color: var(--text-secondary);
+}
+
+.dignity-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--xy-accent-soft);
+  color: var(--gold-primary);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.dignity-none {
+  color: var(--text-muted);
+  padding-left: 6px;
+}
+
+@media (max-width: 375px) {
+  .planets-table-header,
+  .planet-table-row {
+    grid-template-columns: minmax(48px, 1fr) minmax(88px, 1.5fr) minmax(42px, .8fr) minmax(20px, .5fr) 14px;
+    padding-inline: 6px;
+  }
+  .planet-col-name .p-glyph,
+  .planet-col-deg .sign-glyph { display: none; }
+  .planet-col-deg { gap: 2px; }
+  .planet-col-house .house-tag { padding-inline: 0; }
+  .planet-aspect-item { gap: 4px 6px; }
+  .planet-aspect-target { min-width: 46px; }
+  .planet-aspect-orb { font-size: 11px; }
+}
+
+/* 4.2 相位列表 */
+.aspects-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 8px;
+}
+
+.aspect-card {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.aspect-card.nature-harmonic {
+  border-left: 3px solid #22c55e;
+}
+
+.aspect-card.nature-tense {
+  border-left: 3px solid #ef4444;
+}
+
+.aspect-card.nature-neutral {
+  border-left: 3px solid var(--gold-primary);
+}
+
+.asp-planets-pair {
+  @apply flex items-center justify-between;
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.asp-symbol-tag {
+  font-weight: 700;
+  font-size: 13px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--xy-surface);
+  color: var(--gold-primary);
+}
+
+.asp-meta-bar {
+  @apply flex items-center justify-between;
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.nature-tag.harmonic { color: #22c55e; }
+.nature-tag.tense { color: #ef4444; }
+.nature-tag.neutral { color: var(--gold-primary); }
+
+/* 4.3 宫位列表 */
+.houses-grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+}
+
+.house-card {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--bg-surface, rgba(255, 255, 255, 0.02));
+  border: 1px solid var(--border-subtle, rgba(255, 255, 255, 0.06));
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.house-card-header {
+  @apply flex items-center justify-between;
+}
+
+.house-number-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--xy-accent-soft);
+  color: var(--gold-primary);
+}
+
+.house-zh-title {
+  font-size: 12px;
+  color: var(--text-primary);
+}
+
+.house-cusp-info {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+.house-occupants-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.occupant-pill {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(59, 130, 246, 0.15);
+  color: #93c5fd;
+}
+
+.empty-occupant {
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* 4.4 元素形态 */
+.deck-panel-elements {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.balance-section h4 {
+  margin: 0 0 10px 0;
+  font-size: 13px;
+  color: var(--gold-primary);
+}
+
+.element-bars-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.elem-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+}
+
+.elem-label {
+  flex: 0 0 130px;
+  color: var(--text-secondary);
+}
+
+.progress-track {
+  flex: 1;
+  height: 8px;
+  background: var(--xy-surface-sunken);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.4s ease;
+}
+
+.progress-fill.fire { background: linear-gradient(90deg, #f97316, #ef4444); }
+.progress-fill.earth { background: linear-gradient(90deg, #84cc16, var(--aurora-teal)); }
+.progress-fill.air { background: linear-gradient(90deg, var(--starlight-cyan), #818cf8); }
+.progress-fill.water { background: linear-gradient(90deg, #06b6d4, #3b82f6); }
+
+.progress-fill.cardinal { background: linear-gradient(90deg, #ec4899, #f43f5e); }
+.progress-fill.fixed { background: linear-gradient(90deg, var(--nebula-violet), #6366f1); }
+.progress-fill.mutable { background: var(--xy-accent-fill); }
+
+.elem-stat {
+  flex: 0 0 75px;
+  text-align: right;
+  color: var(--text-primary);
+  font-size: 11px;
+}
+
+/* 4.5 古典格局 */
+.classical-patterns-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.classical-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.classical-card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.classical-card-header .tag-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--xy-accent-soft);
+  color: var(--gold-primary);
+  font-weight: 700;
+}
+
+.classical-title {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.classical-desc {
+  margin: 0;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .elem-bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "label stat" "track track";
+    gap: 5px 10px;
+  }
+  .elem-label {
+    grid-area: label;
+    font-size: 12px;
+  }
+  .elem-bar-row .progress-track { grid-area: track; width: 100%; background: var(--xy-border); }
+  .elem-stat { grid-area: stat; font-size: 12px; }
+  .aspects-cards-grid,
+  .houses-grid-cards {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Reference quick actions replace the former four-stage rail. */
+.astro-quick-functions { margin-bottom: 0; }

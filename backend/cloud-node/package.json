@@ -1,0 +1,37 @@
+{
+  "name": "@horosa/cloud-node",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=26.13.1 <27"
+  },
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.test.json --incremental --tsBuildInfoFile node_modules/.cache/horosa-cloud-all.tsbuildinfo",
+    "typecheck:unit": "tsc -p tsconfig.unit.json --incremental --tsBuildInfoFile node_modules/.cache/horosa-cloud-unit.tsbuildinfo",
+    "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js",
+    "external": "node dist/external/cli.js",
+    "external:serve": "tsc -p tsconfig.json && node dist/external/cli.js serve",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.1",
+    "bcryptjs": "^3.0.3",
+    "fastify": "^5.12.8",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "@typescript/typescript6": "^6.0.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^8.3.8",
+    "vitest": "^5.1.0"
+  }
+}

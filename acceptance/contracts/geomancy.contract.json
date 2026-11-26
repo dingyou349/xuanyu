@@ -1,0 +1,99 @@
+{
+  "contractVersion": 1,
+  "technique": "geomancy",
+  "displayName": "天文地占",
+  "status": "draft",
+  "generatedBy": "acceptance/contracts/tools/build-contracts.mjs",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "time": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "zone": {
+      "type": "string",
+      "precision": "C1",
+      "required": true
+    },
+    "latitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "longitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "gender": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "male",
+        "female"
+      ],
+      "required": true
+    },
+    "hsys": {
+      "type": "integer",
+      "precision": "C0",
+      "default": 0
+    },
+    "zodiacal": {
+      "type": "integer",
+      "precision": "C0",
+      "values": [
+        0,
+        1
+      ],
+      "default": 0
+    },
+    "seed": {
+      "type": "integer",
+      "precision": "C0",
+      "default": 19900101
+    },
+    "question": {
+      "type": "string",
+      "precision": "C3",
+      "max_length": 1000
+    }
+  },
+  "outputs": {
+    "reading": {
+      "type": "object",
+      "precision": "C2"
+    },
+    "figures": {
+      "type": "array",
+      "precision": "C2"
+    },
+    "squareSvg": {
+      "type": "string",
+      "precision": "C2"
+    },
+    "wheelSvg": {
+      "type": "string",
+      "precision": "C2"
+    }
+  },
+  "branches": [],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

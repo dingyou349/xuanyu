@@ -1,0 +1,112 @@
+{
+  "schemaVersion": 1,
+  "technique": "calendar",
+  "displayName": "黄历月历（calendar/month）",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T08:28:27.636Z",
+  "generatedBy": "acceptance/inventory/tools/build-a-java.mjs",
+  "sourceRoots": [
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/CalendarController.java"
+  ],
+  "items": [
+    {
+      "id": "HB.DESTINY.CALENDAR.INPUT.DATE",
+      "domain": "DESTINY",
+      "technique": "calendar",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "基准日期（决定年月）",
+      "sourceRef": "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/CalendarController.java",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/calendar.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "cal-date-1984-02",
+        "cal-date-2024-12"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.CALENDAR.INPUT.ZONE",
+      "domain": "DESTINY",
+      "technique": "calendar",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "时区（逐日时刻）",
+      "sourceRef": "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/CalendarController.java",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/calendar.contract.json#input",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "cal-zone-0545"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.CALENDAR.OUTPUT.DAYS",
+      "domain": "DESTINY",
+      "technique": "calendar",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "当月 38 天（含农历/节气/干支）",
+      "sourceRef": "astropy/astrostudy/helper/CalendarHelper.java:18",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/calendar.contract.json#output",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "cal-input-baseline",
+        "cal-date-2024-12"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.days"
+    },
+    {
+      "id": "HB.DESTINY.CALENDAR.OUTPUT.PREV_DAYS",
+      "domain": "DESTINY",
+      "technique": "calendar",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "前月 6 天",
+      "sourceRef": "astropy/astrostudy/helper/CalendarHelper.java:18",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/calendar.contract.json#output",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "cal-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.prevDays"
+    }
+  ]
+}

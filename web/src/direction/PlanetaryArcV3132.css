@@ -1,0 +1,65 @@
+/* Calculation controls, chart and aspects share the desktop workbench. */
+.direction-planetary-arc .planetary-arc-controls, .planetary-arc-overlay .planetary-arc-controls {
+  display:flex; flex-direction:column; gap:0; min-width:0; color:var(--text-primary,inherit);
+}
+.direction-planetary-arc .planetary-arc-controls h3, .planetary-arc-overlay .planetary-arc-controls h3 { margin:0 0 8px; font-size:16px; font-weight:600; }
+.planetary-arc-caption { display:flex; align-items:center; gap:8px; margin:9px 0 6px; color:var(--text-muted,#94a3b8); font-size:12px; }
+.planetary-arc-caption::before,.planetary-arc-caption::after { content:''; height:1px; background:var(--border-subtle,#38332a); }
+.planetary-arc-caption::before { width:16px; }
+.planetary-arc-caption::after { flex:1; }
+.planetary-arc-time-controls { display:grid; grid-template-columns:minmax(130px,1fr) 30px minmax(72px,auto) 30px auto auto; gap:4px; align-items:center; }
+.planetary-arc-time-controls > * { min-width:0; }
+:is(.direction-planetary-arc, .planetary-arc-overlay) .planetary-arc-time-controls button:where(:not(.xy-select-trigger)) {
+  box-sizing:border-box; min-height:32px; padding:4px 7px; border:1px solid var(--border-subtle,#38332a);
+  border-radius:5px; color:inherit; background:var(--bg-surface-elevated,#202124); font:inherit;
+}
+:is(.direction-planetary-arc, .planetary-arc-overlay) .planetary-arc-settings [data-slot="select-trigger"] {
+  min-height: var(--xy-settings-control-height);
+  padding-inline: 7px;
+}
+.planetary-arc-time-controls button { cursor:pointer; white-space:nowrap; }
+.direction-planetary-arc .planetary-arc-time-controls [data-slot="select-trigger"], .planetary-arc-overlay .planetary-arc-time-controls [data-slot="select-trigger"] { padding-inline:5px; gap:2px; font-size:12px; }
+.direction-planetary-arc .planetary-arc-time-controls .divination-time-trigger, .planetary-arc-overlay .planetary-arc-time-controls .divination-time-trigger { width:100%; padding:4px 7px; white-space:nowrap; }
+.planetary-arc-settings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.planetary-arc-option { display:flex; flex-direction:column; gap:4px; min-width:0; color:var(--text-muted,#94a3b8); font-size:12px; }
+.planetary-arc-option [data-slot="select-trigger"] { width:100%; color:var(--text-primary,inherit); }
+.direction-planetary-arc .planetary-arc-controls p { margin:4px 0; font-size:12px; }
+.planetary-arc-aspects { min-width:0; overflow:auto; }
+.planetary-arc-aspects table:not([data-slot="table"]) { border-collapse:collapse; font-size:12px; }
+.planetary-arc-aspects table { width:100%; table-layout:auto; }
+.planetary-arc-aspects th,.planetary-arc-aspects td { padding:6px 4px; border-bottom:1px solid var(--border-subtle,rgba(148,163,184,.18)); text-align:left; white-space:nowrap; }
+.planetary-arc-aspects thead th { position:sticky; top:0; z-index:1; background:var(--bg-surface-elevated,#202124); }
+.planetary-arc-content { display:flex; flex-direction:column; min-width:0; }
+.planetary-arc-details label { display:inline-flex; align-items:center; gap:6px; }
+.planetary-arc-details input[type="checkbox"] { appearance:auto; width:16px; height:16px; min-height:0; padding:0; margin:0; accent-color:var(--xy-accent,#9d543c); }
+@media (min-width:1024px) {
+  .direction-planetary-arc { align-items:stretch; }
+  .direction-planetary-arc .planetary-arc-controls { height:auto; }
+  .planetary-workbench > .planetary-arc-content { min-height:0; }
+  .planetary-arc-aspects { flex:1 1 auto; min-height:100px; }
+}
+@media (min-width:1024px) and (min-height:700px) {
+  .planetary-workbench { height:calc(100vh - 96px); }
+  .planetary-workbench > .planetary-arc-content { overflow:hidden; }
+}
+@media (min-width:901px) and (max-width:1200px) {
+  .planetary-arc-controls .planetary-arc-time-controls { grid-template-columns:32px repeat(2,minmax(0,1fr)) 32px; }
+  .planetary-arc-controls .planetary-arc-time-controls > :first-child { grid-column:1 / -1; }
+  .planetary-arc-controls .planetary-arc-time-controls > :nth-child(3),
+  .planetary-arc-controls .planetary-arc-time-controls > button:nth-last-child(-n+2) { grid-column:span 2; }
+}
+@media (min-width:901px) {
+  .planetary-workbench .planetary-arc-aspects table { table-layout:fixed; }
+  .planetary-workbench .planetary-arc-aspects th, .planetary-workbench .planetary-arc-aspects td { white-space:normal; overflow-wrap:anywhere; }
+  .planetary-workbench .planetary-arc-aspects th:nth-child(1) { width:30%; }
+  .planetary-workbench .planetary-arc-aspects th:nth-child(2) { width:18%; }
+  .planetary-workbench .planetary-arc-aspects th:nth-child(3) { width:32%; }
+  .planetary-workbench .planetary-arc-aspects th:nth-child(4) { width:20%; }
+}
+@media (max-width:600px) {
+  .planetary-arc-time-controls { grid-template-columns:32px minmax(0,1.2fr) 32px minmax(0,.9fr) minmax(0,.9fr); }
+  .planetary-arc-time-controls > :first-child { grid-column:1 / -1; }
+  .planetary-arc-time-controls > button { min-height:40px; }
+  .planetary-arc-settings { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .planetary-arc-overlay .planetary-arc-aspects th, .planetary-arc-overlay .planetary-arc-aspects td { white-space:normal; overflow-wrap:anywhere; }
+}

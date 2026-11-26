@@ -1,0 +1,4924 @@
+{
+  "source": "Running installed reference Java /ziwei/luck; synthetic requests; decoded Result",
+  "runtimeArtifact": {
+    "file": "astrostudycn-1.0.0.jar",
+    "sha256": "412902d0a20cbe57da4916845b4c78c8c2dc9c888447a1905f73959cf0e8b986"
+  },
+  "sourceHashes": {
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/controller/ZiWeiController.java": "c2b16b984e3e7470c4cae95c42d68dd28ddb6c88c43c2f900d38d1141c8c37d2",
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/model/ZiWeiLuck.java": "2044382ec330b9b600e05c6934757aa0e03830bf9fe285ed6fbdc12953132bbc",
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/model/ZiWeiChart.java": "3d938ae7812d17275cee85ffea8d8bd77eb955261f8473ffe99504c517c4bf71",
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/helper/ZiWeiHelper.java": "4a1505d132df03ac0c9b62de0edb9e9ab224fec3b50073f7d16b5cbb35a36bdb",
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/helper/ziweisihua.json": "f230f0ad2c4f8ba34eb9e3d4223b98f0b30a7c95703f59713d6f2344b3762ddb",
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/helper/ziweiyeargan.json": "02878e3a3aa4ae92e4e556884baf6243f57b070a0ec223615091e3ad51c1314d",
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/helper/ziweiyearzi.json": "f4e99a639f46fd991f6015348f474d93ca8d711079841b49c30f25f45c1d4368",
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/helper/ziweiliuchangqu.json": "f95b5ba3d96a7572e2e16650585e2376f0f5cae949cf054b4cb341e3a55f52e3",
+    "astrostudysrv/astrostudycn/src/main/java/spacex/astrostudycn/helper/ziweixiaoxian.json": "2b80b5b1c6f0f88fa172ebcda8fb9717f7560dc35ee4ba61b398a974e7a4cf61",
+    "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/helper/BaZiHelper.java": "2d6dcb9f6e3ce3112176dc97d3b6450c3556c5eac4522c2446e02c75adb78eeb",
+    "astrostudysrv/astrostudy/src/main/java/spacex/astrostudy/helper/NongliHelper.java": "f4936ee029b588a4b6532e3e9d2fc5feab49f3778daba60968f4696340a27c40",
+    "astrostudyui/src/constants/ZWConst.js": "e0a659553b15eef0e0331aee3276a6744a61e1c6ab5825bccfcdfd3547a651a2",
+    "astrostudysrv/boundless/src/main/java/boundless/utility/ConvertUtility.java": "7f61d5ee0a14b31e57fbfbc4ded44013d568de8247ac53098d8c8264b629a7ae"
+  },
+  "cases": [
+    {
+      "id": "gender-0",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": false,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-1",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": true,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-2",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 0,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-3",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": 1,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-4",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "N",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-5",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "NO",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-6",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "否",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-7",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "关",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-8",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "OFF",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-9",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "INACTIVE",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-10",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "DISABLE",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-11",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "0.0",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              86,
+              95
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-12",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "Y",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-13",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "YES",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-14",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "是",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-15",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "开",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-16",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "ON",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-17",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "ACTIVE",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-18",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "ENABLE",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-19",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "1.0",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-20",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "female",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-21",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "f",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-22",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "male",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-23",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "m",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-24",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-25",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": " false ",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-26",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": "unknown",
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "gender-27",
+      "request": {
+        "date": "1990-05-18",
+        "time": "10:00:00",
+        "zone": "+08:00",
+        "lat": "31n12",
+        "lon": "121e30",
+        "gender": null,
+        "ad": 1,
+        "timeAlg": 1,
+        "after23NewDay": 1,
+        "lateZiHourUseNextDay": 1,
+        "target": {
+          "daxianIndex": 4,
+          "year": 2026,
+          "lunarMonth": 8,
+          "xiaoxianAge": 37
+        }
+      },
+      "expected": {
+        "layers": {
+          "liunian": {
+            "mingZhiIndex": 6,
+            "gan": "丙",
+            "year": 2026,
+            "ganzi": "丙午",
+            "sihua": [
+              {
+                "star": "天同",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "权",
+                "zhiIndex": 4
+              },
+              {
+                "star": "文昌",
+                "hua": "科",
+                "zhiIndex": 5
+              },
+              {
+                "star": "廉贞",
+                "hua": "忌",
+                "zhiIndex": 9
+              }
+            ],
+            "flowStars": [
+              {
+                "name": "流禄",
+                "zhiIndex": 5
+              },
+              {
+                "name": "流羊",
+                "zhiIndex": 6
+              },
+              {
+                "name": "流陀",
+                "zhiIndex": 4
+              },
+              {
+                "name": "流魁",
+                "zhiIndex": 11
+              },
+              {
+                "name": "流钺",
+                "zhiIndex": 9
+              },
+              {
+                "name": "流马",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流昌",
+                "zhiIndex": 8
+              },
+              {
+                "name": "流曲",
+                "zhiIndex": 6
+              }
+            ],
+            "doujunIndex": 8
+          },
+          "daxian": {
+            "ageRange": [
+              46,
+              55
+            ],
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ]
+          },
+          "xiaoxian": {
+            "mingZhiIndex": 4,
+            "gan": "庚",
+            "ganzi": "庚辰",
+            "sihua": [
+              {
+                "star": "太阳",
+                "hua": "禄",
+                "zhiIndex": 2
+              },
+              {
+                "star": "武曲",
+                "hua": "权",
+                "zhiIndex": 1
+              },
+              {
+                "star": "太阴",
+                "hua": "科",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "忌",
+                "zhiIndex": 0
+              }
+            ],
+            "age": 37
+          },
+          "liuyue": {
+            "mingZhiIndex": 3,
+            "lunarMonth": 8,
+            "gan": "丁",
+            "ganzi": "丁酉",
+            "sihua": [
+              {
+                "star": "太阴",
+                "hua": "禄",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天同",
+                "hua": "权",
+                "zhiIndex": 0
+              },
+              {
+                "star": "天机",
+                "hua": "科",
+                "zhiIndex": 4
+              },
+              {
+                "star": "巨门",
+                "hua": "忌",
+                "zhiIndex": 2
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Horosa</title>
+  <defs>
+    <radialGradient id="paper" cx="244" cy="184" r="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.6" stop-color="#F6F6F8"/>
+      <stop offset="1" stop-color="#E6E6EB"/>
+    </radialGradient>
+    <radialGradient id="corona" cx="256" cy="256" r="146" gradientUnits="userSpaceOnUse">
+      <stop offset="0.62" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="0.74" stop-color="#000000" stop-opacity="0.13"/>
+      <stop offset="0.9" stop-color="#000000" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="150" y1="110" x2="362" y2="402" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#040405"/>
+      <stop offset="0.68" stop-color="#111114"/>
+      <stop offset="1" stop-color="#29292E"/>
+    </linearGradient>
+  </defs>
+  <rect id="tile" width="512" height="512" rx="108" fill="url(#paper)"/>
+  <circle cx="256" cy="256" r="146" fill="url(#corona)"/>
+  <g transform="rotate(23.5 256 256)">
+    <path d="M 330.76 103.32 A 170 170 0 0 1 330.76 408.68 A 191 191 0 0 0 330.76 103.32 Z" fill="url(#ink)"/>
+    <g transform="rotate(180 256 256)">
+      <path d="M 330.76 103.32 A 170 170 0 0 1 330.76 408.68 A 191 191 0 0 0 330.76 103.32 Z" fill="url(#ink)"/>
+    </g>
+    <circle cx="256" cy="86" r="5.2" fill="#070709" fill-opacity="0.88"/>
+    <circle cx="256" cy="426" r="5.2" fill="#070709" fill-opacity="0.88"/>
+    <g transform="rotate(-14 256 256)">
+      <path d="M 189.71 338.71 A 106 106 0 0 1 189.71 173.29 A 130 130 0 0 0 189.71 338.71 Z" fill="url(#ink)"/>
+    </g>
+  </g>
+  <path fill-rule="evenodd" fill="url(#ink)"
+        d="M 298.27 158.79 A 106 106 0 0 1 213.73 353.21 A 53 53 0 0 0 256 256 A 53 53 0 0 1 298.27 158.79 Z M 277.13 182.9 Q 280.07 203.97 298.13 207.4 Q 280.07 210.83 277.13 231.9 Q 274.19 210.83 256.13 207.4 Q 274.19 203.97 277.13 182.9 Z"/>
+  <path d="M 234.87 280.1 Q 237.81 301.17 255.87 304.6 Q 237.81 308.03 234.87 329.1 Q 231.93 308.03 213.87 304.6 Q 231.93 301.17 234.87 280.1 Z" fill="#060608"/>
+</svg>

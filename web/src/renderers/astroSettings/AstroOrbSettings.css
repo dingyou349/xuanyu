@@ -1,0 +1,9 @@
+.astro-orb-settings { display: grid; gap: 12px; }
+.astro-orb-settings p { margin: 0; color: var(--xy-text-muted); font-size: var(--xy-text-xs, 12px); line-height: 1.5; }
+.astro-orb-scale { display: grid; grid-template-columns: auto minmax(60px, 1fr) 78px auto; align-items: center; gap: 8px; }
+.astro-orb-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.astro-orb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 8px 16px; }
+.astro-orb-grid label { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.astro-orb-grid input { width: 82px; }
+.astro-orb-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.astro-orb-settings [role="alert"] { color: var(--xy-danger, #a63d2a); }

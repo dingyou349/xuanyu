@@ -1,0 +1,53 @@
+{
+  "reference": {
+    "product": "星阙",
+    "build": "18832889c37bb80eda9211a2b617a3839ae29012",
+    "observed": "2026-11-20",
+    "source": "星阙本命各工作台，福州 119e19 / 26n04、东八区、男。主限按星阙默认、Ptolemy 半弧、Alcabitius、Ptolemy Key、In Zodiaco、顺逆兼看。紫微为通用四化盘，印占为 Lahiri 整宫 D1 且只显示整度。"
+  },
+  "clock": "2026-11-20T03:58:35.000Z",
+  "profile": {
+    "name": "本命合成样例",
+    "gender": "male",
+    "date": "2026-11-20",
+    "time": "11:58:35",
+    "zone": "+08:00",
+    "latitude": 26.066666666666666,
+    "longitude": 119.31666666666666,
+    "cityName": "福州"
+  },
+  "cases": {
+    "direction": {
+      "scope": "document",
+      "root": "[aria-label='星运推运']",
+      "fields": [
+        { "selector": "[aria-label='主限推运数据表格'] tbody tr:first-child .date-cell, [aria-label='主限推运事件流卡片'] article:first-child .card-utc-date", "expected": "2026-12-22 14:33:48" },
+        { "selector": "[aria-label='主限推运数据表格'] tbody tr:first-child .age-cell, [aria-label='主限推运事件流卡片'] article:first-child .age-num", "expected": "0.1" }
+      ]
+    },
+    "ziwei": {
+      "root": "[aria-label='紫微盘面']",
+      "fields": [
+        { "selector": ".center-gender-ju", "expected": "阳男 · 水二局" },
+        { "selector": ".center-masters-row .master-item strong", "read": "text-sequence", "expected": "破军\n火星" },
+        { "selector": ".center-bazi-capsule strong", "read": "text-sequence", "expected": "丙午\n己亥\n戊戌\n戊午" }
+      ]
+    },
+    "qizhengkin": {
+      "scope": "document",
+      "root": ".horosa-guolao-moira-panel",
+      "setup": [{ "selector": "button[aria-label='七政判读']", "mobileOnly": true }],
+      "fields": [
+        { "selector": ".horosa-guolao-moira-anchor-grid:not(.horosa-guolao-moira-su-anchor-grid) strong", "read": "text-sequence", "expected": "水瓶 20度22分\n双鱼 27度55分" }
+      ]
+    },
+    "india": {
+      "root": ".horosa-india-square-board",
+      "fields": [
+        { "selector": "[title='摩羯座 · 第 1 宫'] .horosa-india-square-object[title^='上升 '] .horosa-india-square-object-degree", "expected": "23°" },
+        { "selector": "[title='双鱼座 · 第 3 宫'] .horosa-india-square-object[title^='月亮 '] .horosa-india-square-object-degree", "expected": "4°" },
+        { "selector": "[title='天蝎座 · 第 11 宫'] .horosa-india-square-object[title^='太阳 '] .horosa-india-square-object-degree", "expected": "3°" }
+      ]
+    }
+  }
+}

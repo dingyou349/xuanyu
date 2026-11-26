@@ -1,0 +1,206 @@
+{
+  "schemaVersion": 1,
+  "technique": "draconic",
+  "displayName": "西方龙首盘",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T07:55:47.210Z",
+  "generatedBy": "acceptance/inventory/tools/build-astroextra.mjs",
+  "sourceRoots": [
+    "astropy/astrostudy/astroextra.py",
+    "astropy/websrv/webastroextrasrv.py"
+  ],
+  "items": [
+    {
+      "id": "HB.DESTINY.DRACONIC.INPUT.DATE",
+      "domain": "DESTINY",
+      "technique": "draconic",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生日期",
+      "sourceRef": "astropy/astrostudy/astroextra.py:2468",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/draconic.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "drac-date-2000-02-29"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.DRACONIC.INPUT.TIME",
+      "domain": "DESTINY",
+      "technique": "draconic",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时刻",
+      "sourceRef": "astropy/astrostudy/astroextra.py:2468",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/draconic.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "drac-time-0000",
+        "drac-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.DRACONIC.INPUT.ZONE",
+      "domain": "DESTINY",
+      "technique": "draconic",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "时区",
+      "sourceRef": "astropy/astrostudy/astroextra.py:2468",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/draconic.contract.json#input",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "drac-zone-0545"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.DRACONIC.INPUT.LAT",
+      "domain": "DESTINY",
+      "technique": "draconic",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "纬度",
+      "sourceRef": "astropy/astrostudy/astroextra.py:2468",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/draconic.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "drac-lat-south",
+        "drac-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.DRACONIC.INPUT.LON",
+      "domain": "DESTINY",
+      "technique": "draconic",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "经度",
+      "sourceRef": "astropy/astrostudy/astroextra.py:2468",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/draconic.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "drac-lon-west",
+        "drac-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.DRACONIC.OUTPUT.POSITIONS",
+      "domain": "DESTINY",
+      "technique": "draconic",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "龙盘位置表（黄经减北交点）",
+      "sourceRef": "astropy/astrostudy/astroextra.py:2478",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/draconic.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "drac-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.positions"
+    },
+    {
+      "id": "HB.DESTINY.DRACONIC.OUTPUT.CONJUNCTIONS",
+      "domain": "DESTINY",
+      "technique": "draconic",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "龙盘合相",
+      "sourceRef": "astropy/astrostudy/astroextra.py:2489",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/draconic.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "drac-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.conjunctions"
+    },
+    {
+      "id": "HB.DESTINY.DRACONIC.OUTPUT.CHART",
+      "domain": "DESTINY",
+      "technique": "draconic",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "龙盘完整盘对象",
+      "sourceRef": "astropy/astrostudy/astroextra.py:2492",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/draconic.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "drac-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.chart"
+    }
+  ]
+}

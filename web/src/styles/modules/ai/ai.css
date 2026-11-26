@@ -1,0 +1,2108 @@
+@reference "tailwindcss";
+
+/* ==========================================================================
+   Apple iOS & iOS 26 Liquid Glass AI Analysis Studio Stylesheet
+   Follows Apple Human Interface Guidelines (HIG):
+   - Inset Grouped Sections, Squircles & Vibrancy Materials
+   - iMessage & Apple Intelligence Chat Bubbles & Reasoning Disclosure
+   - Responsive Desktop Two-Column Studio & Mobile Full-Screen Chat
+   - Floating Liquid Glass Input Capsule with Safe Area Support
+   - Native iOS Half-Sheet Drawer for Mobile Technique Settings
+   ========================================================================== */
+
+/* ── Container & Global Page Canvas ── */
+.ai-apple-container {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px 24px 32px;
+  box-sizing: border-box;
+  font-family: var(--xq-font, -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif);
+  color: var(--xq-text-primary, var(--text-primary));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-height: calc(100vh - 80px);
+}
+
+/* ── Apple Navigation Bar & Large Title Strip ── */
+.ai-apple-navbar {
+  @apply flex justify-between items-center flex-wrap;
+  gap: 12px;
+  padding: 12px 0 16px;
+  border-bottom: 1px solid var(--xq-separator, rgba(255, 255, 255, 0.08));
+}
+
+.ai-navbar-titles {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ai-navbar-eyebrow {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--gold-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-navbar-large-title {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
+  margin: 0;
+  line-height: 1.2;
+  color: var(--xq-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-apple-intelligence-badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: var(--xq-radius-capsule, 9999px);
+  background: linear-gradient(135deg, rgba(168, 85, 247, 0.18) 0%, rgba(56, 189, 248, 0.18) 100%);
+  border: 1px solid rgba(168, 85, 247, 0.35);
+  color: var(--xq-purple);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ai-navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ai-model-pill-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: var(--xq-radius-capsule, 9999px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.5));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.12));
+  color: var(--xq-text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s var(--xq-spring);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.ai-model-pill-trigger:hover {
+  background: var(--xq-hover-bg, rgba(255, 255, 255, 0.1));
+  border-color: var(--xq-border-active, rgba(56, 189, 248, 0.4));
+  transform: translateY(-1px);
+}
+
+.ai-model-pill-trigger .pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--aurora-teal);
+  box-shadow: 0 0 8px var(--aurora-teal);
+}
+
+/* ── Mobile Technique Sheet Trigger Button ── */
+.ai-mobile-sheet-trigger-btn {
+  display: none; /* Shown only on mobile */
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--xq-radius-capsule, 9999px);
+  background: linear-gradient(135deg, var(--gold-glow, rgba(212, 175, 55, 0.2)) 0%, var(--xq-bg-card) 100%);
+  border: 1px solid var(--xq-border-active, var(--gold-primary));
+  color: var(--xq-text-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.ai-mobile-sheet-trigger-btn:active {
+  transform: scale(0.96);
+}
+
+/* ── PC Desktop Studio Layout (Split View Grid) ── */
+.ai-desktop-studio-grid {
+  display: grid;
+  grid-template-columns: 380px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+  flex: 1;
+}
+
+/* ── Left Inspector Rail (Context, Techniques & Archives) ── */
+.ai-inspector-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 16px;
+  max-height: calc(100vh - 120px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 4px;
+}
+
+/* Inset Grouped Section for AI Cards */
+.ai-grouped-card {
+  box-sizing: border-box;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ai-grouped-card-header {
+  @apply flex justify-between items-center;
+  gap: 8px;
+}
+
+.ai-card-title {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--xq-text-primary);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+}
+
+.ai-chart-badge-row {
+  @apply flex items-center justify-between;
+  padding: 10px 12px;
+  border-radius: var(--xq-radius-inner, 10px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.5));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.08));
+}
+
+.ai-chart-badge-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ai-chart-badge-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xq-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-chart-badge-sub {
+  font-size: 11px;
+  color: var(--xq-text-tertiary);
+}
+
+.ai-chart-reload-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--xq-radius-capsule, 9999px);
+  background: var(--xq-bg-control, rgba(255, 255, 255, 0.08));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.15));
+  color: var(--gold-light);
+  cursor: pointer;
+  transition: all 0.2s var(--xq-spring);
+  flex-shrink: 0;
+}
+
+.ai-chart-reload-btn:hover {
+  background: var(--xq-hover-bg, rgba(255, 255, 255, 0.15));
+  border-color: var(--gold-primary);
+}
+
+.ai-mounted-count-badge {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-primary);
+  padding: 3px 10px;
+  border-radius: var(--xq-radius-capsule, 9999px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.45));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.1));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.05);
+}
+
+.ai-chart-unbound-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--xq-radius-inner, 10px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.35));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.06));
+}
+
+.ai-chart-unbound-note .unbound-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.ai-chart-unbound-note .unbound-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 11.5px;
+  color: var(--xq-text-secondary);
+  line-height: 1.45;
+}
+
+.ai-chart-unbound-note .unbound-text strong {
+  font-size: 12px;
+  color: var(--xq-text-primary);
+  font-weight: 600;
+}
+
+/* ── Mounted Deck ── */
+.ai-mounted-deck-container {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--xq-radius-inner, 10px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.3));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.06));
+}
+
+.ai-mounted-deck-header {
+  @apply flex justify-between items-center;
+}
+
+.ai-mounted-deck-header .deck-title {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--xq-text-secondary);
+}
+
+.ai-mounted-deck-header .deck-clear-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 11px;
+  color: var(--xq-red);
+  cursor: pointer;
+  opacity: 0.85;
+  transition: opacity 0.15s ease;
+}
+
+.ai-mounted-deck-header .deck-clear-link:hover {
+  opacity: 1;
+  text-decoration: underline;
+}
+
+.ai-mounted-pills-deck {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 80px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.ai-mounted-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: var(--xq-radius-capsule, 9999px);
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xq-border-active, rgba(212, 175, 55, 0.35));
+  color: var(--xq-text-primary);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s var(--xq-spring);
+}
+
+.ai-mounted-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--gold-primary);
+  background: var(--xy-accent-soft);
+}
+
+.ai-mounted-pill .pill-icon {
+  font-size: 11px;
+}
+
+.ai-mounted-pill .pill-name {
+  white-space: nowrap;
+}
+
+.ai-mounted-pill .pill-close {
+  font-size: 9px;
+  opacity: 0.6;
+  margin-left: 2px;
+}
+
+.ai-mounted-pill:hover .pill-close {
+  opacity: 1;
+  color: var(--xq-red);
+}
+
+.ai-mounted-empty-note {
+  font-size: 11.5px;
+  color: var(--xq-text-tertiary);
+  padding: 4px 0;
+}
+
+/* ── Preset Chips Row ── */
+.ai-preset-pills-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.ai-preset-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--xq-radius-capsule, 9999px);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--xq-text-primary);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.45));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.1));
+  cursor: pointer;
+  transition: all 0.18s var(--xq-spring);
+}
+
+.ai-preset-chip.is-active-preset {
+  background: var(--xy-accent-soft);
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 10px rgba(212, 175, 55, 0.2);
+}
+
+.ai-preset-chip:hover {
+  border-color: var(--xq-blue);
+}
+
+.ai-preset-chip .preset-sparkle {
+  color: var(--gold-primary);
+  font-size: 10px;
+}
+
+/* ── Apple HIG 技法多选下拉列表 (Multi-Select Dropdown Checklist) ── */
+.ai-technique-dropdown-container {
+  position: relative;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.ai-technique-dropdown-trigger {
+  @apply w-full flex items-center justify-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--xq-radius-squircle, 10px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.45));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.12));
+  cursor: pointer;
+  outline: none;
+  transition: all 0.2s var(--xq-spring);
+  user-select: none;
+  box-sizing: border-box;
+}
+
+.ai-technique-dropdown-trigger:hover {
+  background: var(--xq-hover-bg, rgba(255, 255, 255, 0.08));
+  border-color: var(--xq-border-active, rgba(56, 189, 248, 0.35));
+}
+
+.ai-technique-dropdown-trigger.is-open {
+  border-color: var(--gold-primary);
+  background: var(--xy-accent-soft);
+  box-shadow: 0 0 14px rgba(212, 175, 55, 0.18);
+}
+
+.ai-technique-dropdown-trigger .trigger-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.ai-technique-dropdown-trigger .trigger-icon {
+  font-size: 14px;
+}
+
+.ai-technique-dropdown-trigger .trigger-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--xq-text-primary);
+  letter-spacing: -0.01em;
+}
+
+.ai-technique-dropdown-trigger .trigger-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(56, 189, 248, 0.16);
+  color: var(--xq-cyan);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+.ai-technique-dropdown-trigger .trigger-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-technique-dropdown-trigger .trigger-hint {
+  font-size: 11px;
+  color: var(--xq-text-secondary);
+}
+
+.ai-technique-dropdown-trigger .trigger-chevron {
+  color: var(--xq-text-secondary);
+  transition: transform 0.24s var(--xq-spring);
+}
+
+.ai-technique-dropdown-trigger .trigger-chevron.is-open {
+  transform: rotate(180deg);
+  color: var(--gold-primary);
+}
+
+/* ── 下拉面板主体 ── */
+.ai-technique-dropdown-menu {
+  margin-top: 6px;
+  background: var(--xq-bg-grouped, rgba(15, 23, 42, 0.95));
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.14));
+  border-radius: var(--xq-radius-card, 14px);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35), 0 4px 12px rgba(0, 0, 0, 0.18);
+  padding: 8px;
+  box-sizing: border-box;
+  transition: all 0.26s var(--xq-spring);
+}
+
+.ai-technique-dropdown-menu:not(.is-open) {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  padding: 0;
+  border-width: 0;
+  margin: 0;
+  pointer-events: none;
+}
+
+.ai-technique-dropdown-menu.is-open {
+  max-height: 520px;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.dropdown-filter-bar {
+  margin-bottom: 8px;
+}
+
+.dropdown-options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 250px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 3px;
+  scrollbar-width: thin;
+}
+
+.dropdown-option-row {
+  @apply flex items-center justify-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: var(--xq-radius-squircle, 9px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.4));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.06));
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.16s var(--xq-spring);
+  box-sizing: border-box;
+}
+
+.dropdown-option-row:hover {
+  background: var(--xq-hover-bg, rgba(255, 255, 255, 0.08));
+  border-color: var(--xq-border-active, rgba(56, 189, 248, 0.3));
+}
+
+.dropdown-option-row.is-checked {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, var(--xq-bg-card, rgba(30, 41, 59, 0.5)) 100%);
+  border-color: var(--xy-accent);
+}
+
+.dropdown-option-row .option-icon-wrap {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--xq-bg-control, rgba(255, 255, 255, 0.06));
+  @apply flex items-center justify-center shrink-0;
+  font-size: 13px;
+}
+
+.dropdown-option-row.is-checked .option-icon-wrap {
+  background: var(--xy-accent-soft);
+}
+
+.dropdown-option-row .option-text-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.dropdown-option-row .option-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dropdown-option-row .option-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xq-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dropdown-option-row .option-category-tag {
+  font-size: 9.5px;
+  font-weight: 500;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--xq-bg-control, rgba(255, 255, 255, 0.08));
+  color: var(--xq-text-tertiary);
+  flex-shrink: 0;
+}
+
+.dropdown-option-row .option-desc {
+  font-size: 10px;
+  color: var(--xq-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.dropdown-option-row .option-checkbox-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.dropdown-option-row .option-status-badge {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--xq-text-tertiary);
+  background: var(--xy-surface-sunken);
+}
+
+.dropdown-option-row .option-status-badge.active {
+  color: var(--gold-primary);
+  background: var(--xy-accent-soft);
+}
+
+/* 原版模块快照就绪状态：只有真实成盘才有快照，未成盘如实显示（不伪造挂载） */
+.option-ready-tag {
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.12);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  white-space: nowrap;
+}
+
+.option-ready-tag.is-ready {
+  color: #86efac;
+  background: rgba(34, 197, 94, 0.14);
+  border-color: rgba(34, 197, 94, 0.35);
+}
+
+.dropdown-footer-bar {
+  @apply flex justify-between items-center;
+  padding-top: 8px;
+  margin-top: 6px;
+  border-top: 1px solid var(--xq-separator, rgba(255, 255, 255, 0.07));
+}
+
+.dropdown-count-info {
+  font-size: 11px;
+  color: var(--xq-text-secondary);
+}
+
+.dropdown-close-btn {
+  background: transparent;
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.12));
+  border-radius: var(--xq-radius-capsule, 9999px);
+  padding: 3px 10px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--xq-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.dropdown-close-btn:hover {
+  background: var(--xq-hover-bg, rgba(255, 255, 255, 0.08));
+  color: var(--xq-text-primary);
+  border-color: var(--xq-border-active, rgba(56, 189, 248, 0.3));
+}
+
+/* ── Technique Segment ── */
+.ai-technique-segment-wrap {
+  width: 100%;
+}
+
+/* ── Technique Cards Grid ── */
+.ai-technique-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding-right: 2px;
+  scrollbar-width: thin;
+}
+
+@media (max-width: 480px) {
+  .ai-technique-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ai-technique-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--xq-radius-squircle, 10px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.45));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.08));
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.18s var(--xq-spring);
+  box-sizing: border-box;
+}
+
+.ai-technique-tile:hover {
+  background: var(--xq-hover-bg, rgba(255, 255, 255, 0.08));
+  border-color: var(--xq-border-active, rgba(56, 189, 248, 0.3));
+}
+
+.ai-technique-tile.is-selected {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.18) 0%, var(--xq-bg-card, rgba(30, 41, 59, 0.6)) 100%);
+  border-color: var(--gold-primary);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.ai-technique-tile .tile-icon-box {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--xq-bg-control, rgba(255, 255, 255, 0.06));
+  @apply flex items-center justify-center shrink-0;
+}
+
+.ai-technique-tile.is-selected .tile-icon-box {
+  background: var(--xy-accent-soft);
+}
+
+.ai-technique-tile .tile-icon {
+  font-size: 14px;
+}
+
+.ai-technique-tile .tile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ai-technique-tile .tile-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--xq-text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ai-technique-tile .tile-desc {
+  font-size: 10px;
+  color: var(--xq-text-tertiary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.25;
+}
+
+.ai-technique-tile .tile-check-area {
+  @apply flex flex-col items-end;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.ai-technique-tile .tile-mounted-indicator {
+  font-size: 9.5px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+
+.ai-technique-tile .tile-mounted-indicator.mounted {
+  color: var(--gold-light);
+  background: var(--xy-accent-soft);
+}
+
+.ai-technique-tile .tile-mounted-indicator.unmounted {
+  color: var(--xq-text-tertiary);
+  background: var(--xy-surface-sunken);
+}
+
+.ai-technique-context-summary-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--xq-text-tertiary);
+  padding-top: 4px;
+  border-top: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.06));
+}
+
+.ai-technique-context-summary-row .summary-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold-primary);
+  box-shadow: 0 0 6px var(--gold-glow, rgba(212, 175, 55, 0.6));
+}
+
+.ai-mini-pill-btn {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: var(--xq-bg-control, rgba(255, 255, 255, 0.06));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.1));
+  color: var(--xq-text-secondary);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.ai-mini-pill-btn:hover {
+  color: var(--xq-text-primary);
+  border-color: var(--xq-border-active, rgba(255, 255, 255, 0.25));
+}
+
+/* ── Right Main Chat Stage (Apple Intelligence Studio) ── */
+.ai-chat-stage {
+  display: flex;
+  flex-direction: column;
+  background: var(--xq-bg-grouped, rgba(15, 23, 42, 0.65));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.1));
+  border-radius: var(--xq-radius-card, 16px);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.35);
+  height: calc(100vh - 120px);
+  min-height: 560px;
+  overflow: hidden;
+  position: relative;
+}
+
+/* ── Chat Messages Scroll Area ── */
+.ai-messages-scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 24px 100px; /* bottom padding for floating dock */
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  scrollbar-width: thin;
+}
+
+/* ── Apple Intelligence Hero Empty State ── */
+.ai-hero-empty-state {
+  @apply flex flex-col items-center justify-center text-center;
+  padding: 40px 20px;
+  margin: auto;
+  max-width: 580px;
+}
+
+.ai-aurora-orb {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--nebula-violet) 0%, var(--starlight-cyan) 50%, var(--gold-primary) 100%);
+  filter: blur(4px);
+  box-shadow: 0 0 36px rgba(192, 132, 252, 0.45), 0 0 72px rgba(56, 189, 248, 0.3);
+  margin-bottom: 20px;
+  animation: aiPulse 4s ease-in-out infinite alternate;
+}
+
+@keyframes aiPulse {
+  0% { transform: scale(0.95); filter: blur(4px); }
+  100% { transform: scale(1.08); filter: blur(6px); }
+}
+
+.ai-hero-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--xq-text-primary);
+  margin: 0 0 8px;
+}
+
+.ai-hero-subtitle {
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--xq-text-secondary);
+  margin: 0 0 24px;
+}
+
+/* Quick Inspirations Carousel in Hero */
+.ai-hero-prompts-grid {
+  @apply flex flex-wrap justify-center;
+  gap: 8px;
+  width: 100%;
+}
+
+.ai-prompt-hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: var(--xq-radius-capsule, 9999px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.5));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.12));
+  color: var(--xq-text-primary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s var(--xq-spring);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ai-prompt-hero-chip:hover {
+  background: var(--xq-hover-bg, rgba(255, 255, 255, 0.12));
+  border-color: var(--xq-border-active, rgba(56, 189, 248, 0.45));
+  transform: translateY(-2px);
+}
+
+/* ── Chat Messages (iMessage & Apple Intelligence Bubbles) ── */
+.ai-message-row {
+  @apply flex flex-col w-full;
+}
+
+.ai-message-row.is-user {
+  align-items: flex-end;
+}
+
+.ai-message-row.is-assistant {
+  align-items: flex-start;
+}
+
+.ai-bubble-user {
+  max-width: 82%;
+  padding: 12px 18px;
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 18px 18px 4px 18px;
+  background: var(--xy-surface);
+  color: var(--xy-text);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+  box-shadow: none;
+}
+
+/* Light Mode User Bubble Contrast */
+
+.ai-bubble-assistant {
+  max-width: 88%;
+  padding: 16px 20px;
+  border-radius: 18px 18px 18px 4px;
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.55));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.12));
+  color: var(--xq-text-primary);
+  font-size: 13.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* DeepSeek Reasoning Disclosure (Apple Style) */
+.ai-reasoning-disclosure {
+  border-radius: var(--xq-radius-squircle, 8px);
+  background: var(--xq-bg-control, rgba(0, 0, 0, 0.25));
+  border-left: 3px solid var(--xq-purple);
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+
+.ai-reasoning-summary {
+  padding: 7px 12px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--xq-purple);
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: background 0.15s ease;
+}
+
+.ai-reasoning-summary:hover {
+  background: rgba(192, 132, 252, 0.08);
+}
+
+.ai-reasoning-content {
+  padding: 8px 12px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--xq-text-secondary);
+  font-family: var(--font-mono, monospace);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  white-space: pre-wrap;
+}
+
+/* Assistant Bubble Action Strip */
+.ai-bubble-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--xq-separator, rgba(255, 255, 255, 0.06));
+}
+
+.ai-bubble-btn {
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--xq-text-tertiary);
+  @apply cursor-pointer inline-flex items-center;
+  gap: 4px;
+  transition: all 0.15s ease;
+}
+
+.ai-bubble-btn:hover {
+  color: var(--xq-text-primary);
+  background: var(--xq-hover-bg, rgba(255, 255, 255, 0.06));
+  border-color: var(--xq-border-specular, rgba(255, 255, 255, 0.1));
+}
+
+/* Streaming Pulse Dot */
+.ai-streaming-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 14px;
+  background: var(--gold-primary);
+  margin-left: 4px;
+  vertical-align: middle;
+  border-radius: 2px;
+  animation: aiCursorBlink 0.8s infinite;
+}
+
+@keyframes aiCursorBlink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ── Bottom Floating Input Dock (Apple Intelligence Capsule) ── */
+.ai-floating-input-dock {
+  @apply absolute bottom-0 left-0 right-0;
+  padding: 12px 20px 16px;
+  background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, var(--xq-bg-grouped) 35%, var(--xq-bg-grouped) 100%);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 50;
+  box-sizing: border-box;
+}
+
+/* Prompt Inspirations Bar in Floating Dock */
+.ai-dock-prompts-scroller {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.ai-dock-prompts-scroller::-webkit-scrollbar {
+  display: none;
+}
+
+.ai-dock-prompt-pill {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: var(--xq-radius-capsule, 9999px);
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.5));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.1));
+  color: var(--xq-text-secondary);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  flex-shrink: 0;
+}
+
+.ai-dock-prompt-pill:hover {
+  color: var(--xq-text-primary);
+  background: var(--xq-hover-bg, rgba(255, 255, 255, 0.12));
+  border-color: var(--xq-border-active, rgba(56, 189, 248, 0.4));
+}
+
+/* The Liquid Glass Input Capsule */
+.ai-input-capsule-box {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.7));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.15));
+  border-radius: 20px;
+  padding: 6px 10px 6px 14px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ai-input-capsule-box:focus-within {
+  border-color: var(--xq-border-active, var(--gold-primary));
+  box-shadow: 0 0 0 3px var(--gold-glow, rgba(212, 175, 55, 0.18)), 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+.ai-input-textarea {
+  flex: 1;
+  background: transparent !important;
+  border: none !important;
+  outline: none !important;
+  color: var(--xq-text-primary) !important;
+  font-size: 13.5px;
+  line-height: 1.5;
+  resize: none;
+  max-height: 120px;
+  min-height: 24px;
+  padding: 4px 0;
+  box-sizing: border-box;
+  font-family: inherit;
+}
+
+.ai-input-textarea::placeholder {
+  color: var(--xq-text-tertiary);
+}
+
+/* Circular Send Button (iOS Style) */
+.ai-send-round-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
+  @apply flex items-center justify-center cursor-pointer;
+  transition: all 0.2s var(--xq-spring);
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px var(--gold-glow, rgba(56, 189, 248, 0.3));
+}
+
+.ai-send-round-btn:hover:not(:disabled) {
+  transform: scale(1.08);
+  box-shadow: 0 4px 14px var(--gold-glow, rgba(56, 189, 248, 0.5));
+}
+
+.ai-send-round-btn:active:not(:disabled) {
+  transform: scale(0.92);
+}
+
+.ai-send-round-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  background: var(--xq-bg-control, rgba(255, 255, 255, 0.1));
+  box-shadow: none;
+}
+
+.ai-stop-round-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: none;
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+  color: #FFFFFF;
+  @apply flex items-center justify-center cursor-pointer;
+  transition: all 0.2s var(--xq-spring);
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3);
+}
+
+.ai-stop-round-btn:hover {
+  transform: scale(1.08);
+}
+
+/* ── Mobile iOS Half-Sheet Modal (Bottom Sheet for Technique Settings) ── */
+.ai-mobile-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+}
+
+.ai-mobile-sheet-backdrop-layer {
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.ai-mobile-sheet-card {
+  position: relative;
+  width: 100%;
+  max-height: 85vh;
+  border-radius: 24px 24px 0 0;
+  background: var(--xq-bg-grouped, rgba(15, 23, 42, 0.96));
+  border-top: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.15));
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6);
+  @apply flex flex-col overflow-hidden;
+  box-sizing: border-box;
+}
+
+.ai-sheet-grabber-bar {
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 4px;
+  cursor: grab;
+}
+
+.ai-sheet-grabber-indicator {
+  width: 36px;
+  height: 4.5px;
+  border-radius: 9999px;
+  background: var(--xq-text-tertiary, rgba(255, 255, 255, 0.25));
+}
+
+.ai-sheet-header-strip {
+  @apply flex justify-between items-center;
+  padding: 8px 18px 14px;
+  border-bottom: 1px solid var(--xq-separator, rgba(255, 255, 255, 0.08));
+}
+
+.ai-sheet-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--xq-text-primary);
+  margin: 0;
+}
+
+.ai-sheet-done-btn {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--xq-blue);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.ai-sheet-scroll-body {
+  padding: 16px 18px 32px;
+  @apply overflow-y-auto flex flex-col;
+  gap: 16px;
+}
+
+/* ── 命主数字孪生上下文透明横幅 (.ai-context-transparency-bar) ── */
+.ai-context-transparency-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--xq-bg-grouped, var(--bg-surface-elevated));
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.28));
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18);
+}
+
+.ai-ctx-main-row {
+  @apply flex items-center justify-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.ai-ctx-status-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ai-ctx-status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.ai-ctx-status-dot.is-bound {
+  background: var(--aurora-teal);
+  box-shadow: 0 0 8px var(--aurora-teal);
+}
+
+.ai-ctx-status-dot.is-general {
+  background: var(--gold-primary);
+  box-shadow: 0 0 8px var(--gold-glow);
+}
+
+.ai-ctx-status-text {
+  font-size: 12.5px;
+  color: var(--xq-text-primary, var(--text-primary));
+  line-height: 1.4;
+}
+
+.ai-ctx-status-text small {
+  color: var(--xq-text-secondary, var(--text-secondary));
+  font-size: 11.5px;
+  margin-left: 4px;
+}
+
+.ai-ctx-quick-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: var(--gold-glow);
+  color: var(--gold-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.ai-ctx-quick-btn:hover {
+  background: var(--gold-primary);
+  color: var(--bg-space);
+}
+
+.ai-context-preview-drawer {
+  border-top: 1px dashed var(--xq-separator, rgba(255, 255, 255, 0.1));
+  padding-top: 6px;
+}
+
+.ai-context-preview-drawer summary {
+  font-size: 11.5px;
+  color: var(--gold-primary);
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+}
+
+.ai-context-preview-pre {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg-input, rgba(0, 0, 0, 0.3));
+  border: 1px solid var(--border-subtle);
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+/* ── 新手友好的四大生活场景分类题库 (.ai-scenario-guide-box) ── */
+.ai-scenario-guide-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--xq-separator, rgba(255, 255, 255, 0.08));
+  text-align: left;
+}
+
+.ai-scenario-tabs-row {
+  @apply flex items-center justify-center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.ai-scenario-tab-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.12));
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.45));
+  color: var(--xq-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.18s ease;
+}
+
+.ai-scenario-tab-btn.is-active {
+  background: var(--gold-glow);
+  border-color: var(--gold-primary);
+  color: var(--gold-primary);
+  font-weight: 700;
+  box-shadow: 0 0 12px var(--gold-glow);
+}
+
+.ai-scenario-cards-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ai-scenario-question-card {
+  @apply flex items-center justify-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--xq-bg-card, rgba(30, 41, 59, 0.5));
+  border: 1px solid var(--xq-border-specular, rgba(255, 255, 255, 0.1));
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ai-scenario-question-card:hover {
+  border-color: var(--gold-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.2);
+}
+
+.sq-card-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sq-badge {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  background: var(--gold-glow);
+  border: 1px solid var(--border-gold);
+  padding: 2px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.sq-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--xq-text-primary);
+  line-height: 1.4;
+}
+
+.sq-direct-ask-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold);
+  background: var(--gold-glow);
+  color: var(--gold-primary);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: all 0.18s ease;
+}
+
+.sq-direct-ask-btn:hover {
+  background: var(--gold-primary);
+  color: var(--bg-space);
+}
+
+/* ── AI 回复后「猜你想继续追问」快捷胶囊条 (.ai-followup-suggestions-bar) ── */
+.ai-followup-suggestions-bar {
+  @apply flex flex-col items-start;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--xq-separator, rgba(255, 255, 255, 0.1));
+}
+
+.followup-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--gold-primary);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ai-followup-chip {
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-gold, rgba(212, 175, 55, 0.3));
+  background: var(--gold-glow, rgba(212, 175, 55, 0.08));
+  color: var(--xq-text-primary, var(--text-primary));
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.ai-followup-chip:hover {
+  background: var(--gold-primary);
+  color: var(--bg-space);
+  transform: translateX(3px);
+  box-shadow: 0 4px 14px var(--gold-glow);
+}
+
+/* ──  小白救星：超级一键通俗命书大直通 (.ai-novice-master-hero-card) ── */
+.ai-novice-master-hero-card {
+  position: relative;
+  width: 100%;
+  border-radius: 20px;
+  background: var(--xy-surface-raised);
+  border: 1.5px solid var(--border-gold, rgba(212, 175, 55, 0.45));
+  padding: 18px 20px;
+  box-sizing: border-box;
+  cursor: pointer;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(212, 175, 55, 0.12), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  text-align: left;
+}
+
+.ai-novice-master-hero-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-primary);
+  box-shadow: 0 12px 40px rgba(212, 175, 55, 0.24), inset 0 1px 1px rgba(255, 255, 255, 0.3);
+}
+
+.ai-novice-master-hero-card:active {
+  transform: scale(0.985);
+}
+
+.novice-card-glow-bg {
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(212, 175, 55, 0.25) 0%, transparent 70%);
+  filter: blur(36px);
+  pointer-events: none;
+  animation: pulse-slow 8s infinite alternate ease-in-out;
+}
+
+.novice-card-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.novice-card-badge-row {
+  @apply flex items-center justify-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.novice-badge-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.4);
+}
+
+.novice-speed-tag {
+  font-size: 11px;
+  color: var(--gold-light);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.novice-card-heading {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.2px;
+  line-height: 1.3;
+  color: var(--xy-text);
+  margin: 0;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.novice-card-desc {
+  font-size: 12.5px;
+  color: var(--xy-text-secondary);
+  line-height: 1.6;
+  margin: 0;
+}
+
+.novice-card-bottom-bar {
+  @apply flex items-center justify-between;
+  gap: 12px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  margin-top: 2px;
+}
+
+.novice-prompt-preview {
+  font-size: 11.5px;
+  color: var(--gold-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 65%;
+}
+
+.novice-act-cta {
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: var(--gold-primary);
+  color: #06090e;
+  box-shadow: 0 2px 12px rgba(212, 175, 55, 0.4);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── 消息流顶部微型工具栏 (.ai-chat-stream-top-toolbar) ── */
+.ai-chat-stream-top-toolbar {
+  @apply flex justify-between items-center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--xq-separator, rgba(255, 255, 255, 0.08));
+  margin-bottom: 8px;
+}
+
+.ai-chat-stream-top-toolbar .toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-chat-stream-top-toolbar .toolbar-icon {
+  font-size: 14px;
+}
+
+.ai-chat-stream-top-toolbar .toolbar-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--xq-text-primary, var(--text-primary));
+}
+
+.ai-chat-stream-top-toolbar .toolbar-streaming-badge {
+  font-size: 11px;
+  color: var(--gold-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+}
+
+.ai-streaming-cursor.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--gold-primary);
+  animation: blink 0.8s infinite alternate;
+}
+
+.ai-chat-stream-top-toolbar .toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-bubble-btn.stop {
+  color: var(--xq-red);
+  border-color: rgba(255, 69, 58, 0.3);
+}
+
+.ai-bubble-btn.highlight {
+  color: var(--gold-light);
+  border-color: var(--border-gold, rgba(212, 175, 55, 0.4));
+  background: var(--gold-glow, rgba(212, 175, 55, 0.08));
+}
+
+.ai-bubble-time-stamp {
+  color: var(--xq-text-tertiary);
+  margin-left: auto;
+  font-size: 11px;
+}
+
+/* ── Markdown 格式化优雅排版 (.ai-markdown-body) ── */
+.ai-markdown-body {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--xq-text-primary);
+  word-break: break-word;
+}
+
+.ai-messages-scroll-area.font-size-large .ai-markdown-body {
+  font-size: 15.5px;
+  line-height: 1.85;
+}
+
+.ai-messages-scroll-area.font-size-large .ai-bubble-user {
+  font-size: 15px;
+}
+
+.ai-markdown-body h1,
+.ai-markdown-body h2,
+.ai-markdown-body h3,
+.ai-markdown-body h4 {
+  color: var(--xy-text);
+  font-weight: 700;
+  margin: 16px 0 8px 0;
+  line-height: 1.35;
+}
+
+.ai-markdown-body h1:first-child,
+.ai-markdown-body h2:first-child,
+.ai-markdown-body h3:first-child {
+  margin-top: 2px;
+}
+
+.ai-markdown-body h1 {
+  font-size: 18px;
+  border-bottom: 1px solid var(--xy-border);
+  padding-bottom: 6px;
+}
+
+.ai-markdown-body h2 {
+  font-size: 16px;
+  color: var(--xy-text);
+}
+
+.ai-markdown-body h3 {
+  font-size: 15px;
+  color: var(--xy-text);
+}
+
+.ai-markdown-body p {
+  margin: 8px 0;
+}
+
+.ai-markdown-body p:last-child {
+  margin-bottom: 0;
+}
+
+.ai-markdown-body strong {
+  color: var(--xy-text);
+  font-weight: 700;
+}
+
+.ai-markdown-body ul,
+.ai-markdown-body ol {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.ai-markdown-body li {
+  margin: 4px 0;
+}
+
+.ai-markdown-body blockquote {
+  margin: 10px 0;
+  padding: 8px 14px;
+  border-left: 3px solid var(--xy-seal, var(--xy-accent-fill));
+  background: var(--xy-term-wash, var(--xy-accent-soft));
+  border-radius: 0 8px 8px 0;
+  color: var(--xy-text-secondary);
+  font-style: normal;
+}
+
+.ai-markdown-body code {
+  font-family: var(--xy-font-mono);
+  font-size: 12.5px;
+  background: var(--xy-surface-sunken);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--xy-text);
+}
+
+.ai-markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--xy-border);
+  margin: 14px 0;
+}
+
+/* ── 专属命理灵感海报弹窗样式 (.ai-poster-overlay & .ai-poster-card) ── */
+.ai-poster-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  @apply flex items-center justify-center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease;
+}
+
+.ai-poster-container {
+  width: 100%;
+  max-width: 440px;
+  max-height: 90vh;
+  @apply overflow-y-auto flex flex-col;
+  gap: 12px;
+}
+
+.ai-poster-top-bar {
+  @apply flex justify-between items-center;
+  padding: 0 4px;
+}
+
+.poster-modal-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--xy-text);
+}
+
+.poster-close-btn {
+  background: var(--xy-surface-sunken);
+  border: 1px solid var(--xy-border-strong);
+  color: var(--xy-text);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  @apply flex items-center justify-center cursor-pointer;
+  font-size: 13px;
+}
+
+.ai-poster-card {
+  position: relative;
+  background: var(--xy-surface);
+  border: 2px solid var(--gold-primary);
+  border-radius: 20px;
+  padding: 24px 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), 0 0 24px rgba(212, 175, 55, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--xy-text);
+}
+
+.poster-card-decor-star {
+  position: absolute;
+  color: var(--gold-primary);
+  font-size: 16px;
+  opacity: 0.6;
+}
+.poster-card-decor-star.top-left {
+  top: 12px;
+  left: 14px;
+}
+.poster-card-decor-star.bottom-right {
+  bottom: 12px;
+  right: 14px;
+}
+
+.poster-card-header {
+  @apply flex justify-between items-center;
+  border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  padding-bottom: 12px;
+}
+
+.poster-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.poster-brand-glyph {
+  font-size: 24px;
+}
+
+.poster-brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.poster-brand-name {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: var(--gold-primary);
+}
+
+.poster-brand-sub {
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  color: var(--xy-text);
+}
+
+.poster-date-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--xy-accent-soft);
+  color: var(--gold-light);
+  border: 1px solid var(--xy-border-strong);
+}
+
+.poster-profile-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: var(--xy-surface-sunken);
+  border-radius: 10px;
+  border: 1px solid var(--xy-border-strong);
+}
+
+.poster-profile-avatar {
+  font-size: 18px;
+}
+
+.poster-profile-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.poster-profile-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--xy-text);
+}
+
+.poster-profile-zodiac {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.poster-question-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--xy-text-secondary);
+  background: var(--xy-surface);
+  padding: 8px 10px;
+  border-radius: 8px;
+}
+
+.poster-question-label {
+  color: var(--gold-primary);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.poster-question-text {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.poster-golden-quote-box {
+  position: relative;
+  background: var(--xy-accent-soft);
+  border: 1px solid var(--xy-border-strong);
+  border-radius: 12px;
+  padding: 14px 18px;
+  text-align: center;
+}
+
+.poster-golden-quote-box .quote-mark {
+  font-size: 26px;
+  font-family: Georgia, serif;
+  color: var(--gold-primary);
+  line-height: 1;
+}
+
+.poster-quote-text {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.6;
+  color: var(--xy-text);
+  margin: 4px 0;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.4);
+}
+
+.poster-summary-body {
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--xy-text-secondary);
+}
+
+.poster-summary-body p {
+  margin: 0;
+}
+
+.poster-card-footer {
+  @apply flex justify-between items-center;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding-top: 10px;
+  margin-top: 4px;
+}
+
+.poster-wisdom-stamp {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--gold-primary);
+}
+
+.poster-cosmos-chip {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.poster-actions-row {
+  display: flex;
+  gap: 10px;
+}
+
+.poster-act-btn {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.poster-act-btn.secondary {
+  background: var(--xy-surface-sunken);
+  border-color: var(--xy-border-strong);
+  color: var(--xy-text);
+}
+
+.poster-act-btn.secondary:hover {
+  background: var(--xy-accent-soft);
+}
+
+.poster-act-btn.primary {
+  background: var(--gold-primary);
+  color: #06090e;
+  box-shadow: 0 4px 14px rgba(212, 175, 55, 0.35);
+}
+
+.poster-act-btn.primary:hover {
+  background: var(--gold-light);
+}
+
+/* ── Responsive Mobile Media Queries ── */
+@media (max-width: 900px) {
+  .ai-apple-container {
+    padding: 8px 10px calc(96px + env(safe-area-inset-bottom, 0px));
+    gap: 10px;
+    min-height: auto;
+  }
+
+  .ai-desktop-studio-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    /* 列向 flex 默认 align-items:stretch，但桌面规则里的 align-items:start 会沿用到窄屏，
+       子项按 max-content 排布 → main.ai-chat-stage 实测 489px（视口 390）被静默裁掉 1/4。 */
+    @apply items-stretch w-full max-w-full min-w-0;
+  }
+
+  .ai-chat-stage {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Hide Desktop Inspector on Mobile (Handled via Half Sheet Modal) */
+  .ai-inspector-rail {
+    display: none;
+  }
+
+  /* Show Mobile Sheet Trigger */
+  .ai-mobile-sheet-trigger-btn {
+    display: inline-flex;
+  }
+
+  .ai-chat-stage {
+    height: calc(100dvh - 240px);
+    min-height: 460px;
+    border-radius: 18px;
+  }
+
+  .ai-navbar-large-title {
+    font-size: 20px;
+  }
+
+  .ai-bubble-user {
+    max-width: 90%;
+    font-size: 13.5px;
+    padding: 10px 14px;
+  }
+
+  .ai-bubble-assistant {
+    max-width: 96%;
+    font-size: 13px;
+    padding: 14px 16px;
+  }
+
+  .ai-messages-scroll-area {
+    padding: 14px 12px 128px;
+  }
+
+  .ai-floating-input-dock {
+    padding: 10px 12px 12px;
+  }
+
+  .novice-card-heading {
+    font-size: 15.5px;
+  }
+}
+
+/* ── Theme Adaptations for AI Studio ── */
+
+/* Celadon (青瓷) Theme Specific Glow */
+
+/* Amethyst (星穹) Theme Specific Glow */

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover" />
+    <meta name="theme-color" content="#101312" />
+    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta
+      name="description"
+      content="玄语 个人星图：39 项核心模块、本人命盘档案与明确确认的云端 AI 解读。"
+    />
+    <title>玄语 · 观星识己</title>
+    <link rel="icon" href="/favicon-light.ico?v=4" sizes="16x16 32x32 48x48" media="(prefers-color-scheme: light)" data-horosa-icon-scheme="light" />
+    <link rel="icon" href="/favicon.ico?v=4" sizes="16x16 32x32 48x48" media="(prefers-color-scheme: dark)" data-horosa-icon-scheme="dark" />
+    <link rel="icon" type="image/svg+xml" href="/icon-light.svg?v=4" media="(prefers-color-scheme: light)" data-horosa-icon-scheme="light" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg?v=4" media="(prefers-color-scheme: dark)" data-horosa-icon-scheme="dark" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-light.png?v=4" media="(prefers-color-scheme: light)" data-horosa-icon-scheme="light" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=4" media="(prefers-color-scheme: dark)" data-horosa-icon-scheme="dark" />
+    <link rel="manifest" href="/manifest.webmanifest?v=4" />
+    <script>
+      (function() {
+        try {
+          // v2 只有 ink/paper 两套主题；旧版本可能留下 moonlit/suxue 等 id，
+          // 首帧必须与 design/tokens.ts 的 normalizeThemeId 同口径，避免旧主题样式闪现。
+          var raw = localStorage.getItem("horosa-theme") || "ink";
+          var theme = raw === "ink" || raw === "paper"
+            ? raw
+            : raw === "moonlit" || raw === "suxue"
+              ? "paper"
+              : "ink";
+          var scheme = theme === "paper" ? "light" : "dark";
+          document.documentElement.setAttribute("data-theme", theme);
+          document.documentElement.setAttribute("data-horosa-appearance", scheme);
+          if (theme === "paper") {
+            var tone = localStorage.getItem("horosa.paper.tone");
+            document.documentElement.setAttribute("data-horosa-tone", tone === "snow" || tone === "cream" ? tone : "xuan");
+          }
+          document.documentElement.style.colorScheme = scheme;
+          var icons = document.querySelectorAll("link[data-horosa-icon-scheme]");
+          for (var i = 0; i < icons.length; i++) {
+            var match = icons[i].getAttribute("data-horosa-icon-scheme") === scheme;
+            icons[i].setAttribute("media", match ? "all" : "not all");
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,3396 @@
+{
+  "meta": {
+    "generator": "scripts/ai-oracle/gen-firdaria-mount-oracle.mjs",
+    "timezone": "UTC",
+    "note": "原版 JS 快照 builder 和全部直接依赖来自星阙源码；法达时期来自原版 Python 金标；其他命盘位置为合成数据。",
+    "reference": "Horosa-Web-55c75c5b088252fbd718afeffa6d5bcb59254a0c/astrostudyui/src",
+    "sourceSha256": {
+      "components/direction/AstroDirectMain.js": "13e2ed59daf82969ae28a9b48caa0b030f4a34c5dc56c7b19f639681f3ed42f8",
+      "utils/astroAiSnapshot.js": "4e7220a6fb207ca2384d3c6399e8c0c777c8c8d0d47105ff774bf18884b3dca4",
+      "utils/dateTimeParse.js": "b5a409eb48690d80e5fd0285ec3d413dfc3bea4d8a261c4ea50513faf2150039",
+      "utils/planetHouseInfo.js": "68347f049613fd866fcdcb96a520b2da051e888e565141c0214ac4e444713782",
+      "utils/firdariaInterp.js": "ebc6e6eed7f9a85a8a73d068d354be00d9d60bddcfe1eb87a76f9e8a0b53c963",
+      "constants/AstroConst.js": "9dd993ddd15427ee2832afdc92de578cbcc487edc6b78736cc68cb852709dcaf",
+      "constants/AstroText.js": "c82b7b57ddfc43e63430840363d02c2becc40742e3e6e81a941b19e36087fbf7"
+    },
+    "timingOracleSha256": "04d02c7825e0b1aa8b69bda44455ddad9614a04d705817294046cfd09dda4f3e"
+  },
+  "cases": [
+    {
+      "id": "firdaria-0000",
+      "source": {
+        "id": "firdaria-0000",
+        "params": {
+          "date": "1987-09-04",
+          "time": "23:48:51",
+          "zone": "+05:30",
+          "latitude": 26.066666666666666,
+          "longitude": 119.31666666666666
+        }
+      },
+      "chart": {
+        "params": {
+          "birth": "1987-09-04 23:48:51",
+          "ad": 1,
+          "lat": "26n04",
+          "lon": "119e19",
+          "hsys": 1,
+          "zone": "+05:30",
+          "zodiacal": "Tropical"
+        },
+        "chart": {
+          "geo": {
+            "lat": 26.066666666666666,
+            "lon": 119.31666666666666
+          },
+          "objects": [
+            {
+              "id": "Asc",
+              "lon": 24.768759263623835,
+              "house": "House1"
+            },
+            {
+              "id": "Jupiter",
+              "lon": 25.24065043216682,
+              "house": "House1",
+              "ruleHouses": [
+                "House9",
+                "House12"
+              ]
+            },
+            {
+              "id": "Saturn",
+              "lon": 40.4019152701017,
+              "house": "House1",
+              "ruleHouses": [
+                "House10",
+                "House11"
+              ]
+            },
+            {
+              "id": "North Node",
+              "lon": 125.05701251219494,
+              "house": "House4"
+            },
+            {
+              "id": "Moon",
+              "lon": 219.6008950051899,
+              "house": "House7",
+              "ruleHouses": [
+                "House4"
+              ]
+            },
+            {
+              "id": "Venus",
+              "lon": 241.19215941494576,
+              "house": "House8",
+              "ruleHouses": [
+                "House2",
+                "House7"
+              ]
+            },
+            {
+              "id": "Mercury",
+              "lon": 271.4085304188481,
+              "house": "House9",
+              "ruleHouses": [
+                "House3",
+                "House6"
+              ]
+            },
+            {
+              "id": "Sun",
+              "lon": 280.0538428801601,
+              "house": "House9",
+              "ruleHouses": [
+                "House5"
+              ]
+            },
+            {
+              "id": "MC",
+              "lon": 286.78854326034843,
+              "house": "House10"
+            },
+            {
+              "id": "South Node",
+              "lon": 305.05701251219494,
+              "house": "House10"
+            },
+            {
+              "id": "Mars",
+              "lon": 327.72356336665416,
+              "house": "House11",
+              "ruleHouses": [
+                "House1",
+                "House8"
+              ]
+            }
+          ],
+          "houses": [
+            {
+              "id": "House1",
+              "lon": 24.768759263623835
+            },
+            {
+              "id": "House2",
+              "lon": 53.74470337907937
+            },
+            {
+              "id": "House3",
+              "lon": 80.61045383199952
+            },
+            {
+              "id": "House4",
+              "lon": 106.78854326034843
+            },
+            {
+              "id": "House5",
+              "lon": 137.33607643305726
+            },
+            {
+              "id": "House6",
+              "lon": 170.60057762711642
+            },
+            {
+              "id": "House7",
+              "lon": 204.76875926362385
+            },
+            {
+              "id": "House8",
+              "lon": 233.74470337907937
+            },
+            {
+              "id": "House9",
+              "lon": 260.6104538319995
+            },
+            {
+              "id": "House10",
+              "lon": 286.78854326034843
+            },
+            {
+              "id": "House11",
+              "lon": 317.33607643305726
+            },
+            {
+              "id": "House12",
+              "lon": 350.6005776271164
+            }
+          ],
+          "zodiacal": "Tropical",
+          "hsys": "Alcabitus",
+          "isDiurnal": true
+        },
+        "predictives": {
+          "firdaria": [
+            {
+              "mainDirect": "Sun",
+              "subDirect": [
+                {
+                  "subDirect": "Sun",
+                  "date": "1987-09-04"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "1989-02-07"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "1990-07-14"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "1991-12-18"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "1993-05-23"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "1994-10-26"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "1996-03-31"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Venus",
+              "subDirect": [
+                {
+                  "subDirect": "Venus",
+                  "date": "1997-09-04"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "1998-10-26"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "1999-12-18"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2001-02-07"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2002-04-01"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2003-05-23"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2004-07-13"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mercury",
+              "subDirect": [
+                {
+                  "subDirect": "Mercury",
+                  "date": "2005-09-04"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2007-07-14"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2009-05-22"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2011-04-01"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2013-02-07"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2014-12-17"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2016-10-26"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Moon",
+              "subDirect": [
+                {
+                  "subDirect": "Moon",
+                  "date": "2018-09-04"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2019-12-18"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2021-03-31"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2022-07-14"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2023-10-26"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2025-02-07"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2026-05-23"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Saturn",
+              "subDirect": [
+                {
+                  "subDirect": "Saturn",
+                  "date": "2027-09-04"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2029-03-31"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2030-10-26"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2032-05-22"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2033-12-17"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2035-07-14"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2037-02-07"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Jupiter",
+              "subDirect": [
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2038-09-04"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2040-05-22"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2042-02-07"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2043-10-26"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2045-07-13"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2047-03-31"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2048-12-17"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mars",
+              "subDirect": [
+                {
+                  "subDirect": "Mars",
+                  "date": "2050-09-04"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2051-09-04"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2052-09-03"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2053-09-03"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2054-09-04"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2055-09-04"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2056-09-03"
+                }
+              ]
+            },
+            {
+              "mainDirect": "North Node",
+              "subDirect": [
+                {
+                  "subDirect": "North Node",
+                  "date": "2057-09-03"
+                }
+              ]
+            },
+            {
+              "mainDirect": "South Node",
+              "subDirect": [
+                {
+                  "subDirect": "South Node",
+                  "date": "2060-09-03"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frozenNow": "2026-05-22T23:59:00Z",
+      "expected": "[出生时间]\n出生时间：1987-09-04 23:48:51\n\n[星盘信息]\n经纬度：119e19 26n04\n时区：+05:30\n黄道：Tropical\n宫制：Alcabitus\n盘型：日生盘\n\n[法达星限表格]\n| 主限 | 子限 | 日期 |\n| --- | --- | --- |\n| 日 (9th; 5R) | 日 (9th; 5R) | 1987-09-04 |\n| 日 (9th; 5R) | 金 (8th; 2R7R) | 1989-02-07 |\n| 日 (9th; 5R) | 水 (9th; 3R6R) | 1990-07-14 |\n| 日 (9th; 5R) | 月 (7th; 4R) | 1991-12-18 |\n| 日 (9th; 5R) | 土 (1th; 10R11R) | 1993-05-23 |\n| 日 (9th; 5R) | 木 (1th; 9R12R) | 1994-10-26 |\n| 日 (9th; 5R) | 火 (11th; 1R8R) | 1996-03-31 |\n| 金 (8th; 2R7R) | 金 (8th; 2R7R) | 1997-09-04 |\n| 金 (8th; 2R7R) | 水 (9th; 3R6R) | 1998-10-26 |\n| 金 (8th; 2R7R) | 月 (7th; 4R) | 1999-12-18 |\n| 金 (8th; 2R7R) | 土 (1th; 10R11R) | 2001-02-07 |\n| 金 (8th; 2R7R) | 木 (1th; 9R12R) | 2002-04-01 |\n| 金 (8th; 2R7R) | 火 (11th; 1R8R) | 2003-05-23 |\n| 金 (8th; 2R7R) | 日 (9th; 5R) | 2004-07-13 |\n| 水 (9th; 3R6R) | 水 (9th; 3R6R) | 2005-09-04 |\n| 水 (9th; 3R6R) | 月 (7th; 4R) | 2007-07-14 |\n| 水 (9th; 3R6R) | 土 (1th; 10R11R) | 2009-05-22 |\n| 水 (9th; 3R6R) | 木 (1th; 9R12R) | 2011-04-01 |\n| 水 (9th; 3R6R) | 火 (11th; 1R8R) | 2013-02-07 |\n| 水 (9th; 3R6R) | 日 (9th; 5R) | 2014-12-17 |\n| 水 (9th; 3R6R) | 金 (8th; 2R7R) | 2016-10-26 |\n| 月 (7th; 4R) | 月 (7th; 4R) | 2018-09-04 |\n| 月 (7th; 4R) | 土 (1th; 10R11R) | 2019-12-18 |\n| 月 (7th; 4R) | 木 (1th; 9R12R) | 2021-03-31 |\n| 月 (7th; 4R) | 火 (11th; 1R8R) | 2022-07-14 |\n| 月 (7th; 4R) | 日 (9th; 5R) | 2023-10-26 |\n| 月 (7th; 4R) | 金 (8th; 2R7R) | 2025-02-07 |\n| 月 (7th; 4R) | 水 (9th; 3R6R) | 2026-05-23 |\n| 土 (1th; 10R11R) | 土 (1th; 10R11R) | 2027-09-04 |\n| 土 (1th; 10R11R) | 木 (1th; 9R12R) | 2029-03-31 |\n| 土 (1th; 10R11R) | 火 (11th; 1R8R) | 2030-10-26 |\n| 土 (1th; 10R11R) | 日 (9th; 5R) | 2032-05-22 |\n| 土 (1th; 10R11R) | 金 (8th; 2R7R) | 2033-12-17 |\n| 土 (1th; 10R11R) | 水 (9th; 3R6R) | 2035-07-14 |\n| 土 (1th; 10R11R) | 月 (7th; 4R) | 2037-02-07 |\n| 木 (1th; 9R12R) | 木 (1th; 9R12R) | 2038-09-04 |\n| 木 (1th; 9R12R) | 火 (11th; 1R8R) | 2040-05-22 |\n| 木 (1th; 9R12R) | 日 (9th; 5R) | 2042-02-07 |\n| 木 (1th; 9R12R) | 金 (8th; 2R7R) | 2043-10-26 |\n| 木 (1th; 9R12R) | 水 (9th; 3R6R) | 2045-07-13 |\n| 木 (1th; 9R12R) | 月 (7th; 4R) | 2047-03-31 |\n| 木 (1th; 9R12R) | 土 (1th; 10R11R) | 2048-12-17 |\n| 火 (11th; 1R8R) | 火 (11th; 1R8R) | 2050-09-04 |\n| 火 (11th; 1R8R) | 日 (9th; 5R) | 2051-09-04 |\n| 火 (11th; 1R8R) | 金 (8th; 2R7R) | 2052-09-03 |\n| 火 (11th; 1R8R) | 水 (9th; 3R6R) | 2053-09-03 |\n| 火 (11th; 1R8R) | 月 (7th; 4R) | 2054-09-04 |\n| 火 (11th; 1R8R) | 土 (1th; 10R11R) | 2055-09-04 |\n| 火 (11th; 1R8R) | 木 (1th; 9R12R) | 2056-09-03 |\n| 北交 (4th; -) | 北交 (4th; -) | 2057-09-03 |\n| 南交 (10th; -) | 南交 (10th; -) | 2060-09-03 |\n\n解读：\n· 日主限 — 名誉/权威/事业显达/与父亲及男性长辈/健康活力；主见与公众形象之期。\n· 金主限 — 情感婚恋/艺术审美/享乐社交/财帛人际；和合与愉悦之期。\n· 水主限 — 学业/文书/商贸/契约/沟通辩思/交通；心智与往来之期。\n· 月主限 — 情感/家庭/迁徙变动/大众事务/与母亲及女性/身心起伏；情绪与日常生活之期。\n· 土主限 — 责任/限制磨练/迟滞沉淀/根基产业/老成持重；考验与立基之期。\n· 木主限 — 扩展/贵人提携/信仰法律/财富机遇/远行高教；增益与拓展之期。\n· 火主限 — 行动/竞争/冲突争端/伤病手术/开创勇毅；进取与摩擦之期。\n· 龙首主限 — 聚合增益/趋向发展/外缘汇入；增长之期。\n· 龙尾主限 — 消减离散/释放旧业/内省回收；削减之期。\n\n[当前时点]\n导出时刻：2026-05-22 23:59\n盘主当前年龄：38.71 岁\n\n[方法说明]\n法达大限：波斯行星期法,日生盘自太阳、夜生盘自月亮起,诸星依序各主政若干年,内再均分子期。\n读法：主期星定大主题、子期星定阶段事项,两星本命状态与彼此关系定吉凶成色。",
+      "expectedSha256": "73c7f6985cb520c352dfee59b58e0452cfa1362648b3a0dd928af30ed70aab8f"
+    },
+    {
+      "id": "firdaria-0002",
+      "source": {
+        "id": "firdaria-0002",
+        "params": {
+          "date": "1987-09-04",
+          "time": "23:48:51",
+          "zone": "+05:30",
+          "latitude": 26.066666666666666,
+          "longitude": 119.31666666666666
+        }
+      },
+      "chart": {
+        "params": {
+          "birth": "1987-09-04 23:48:51",
+          "ad": 1,
+          "lat": "26n04",
+          "lon": "119e19",
+          "hsys": 1,
+          "zone": "+05:30",
+          "zodiacal": "Tropical"
+        },
+        "chart": {
+          "geo": {
+            "lat": 26.066666666666666,
+            "lon": 119.31666666666666
+          },
+          "objects": [
+            {
+              "id": "Asc",
+              "lon": 24.768759263623835,
+              "house": "House1"
+            },
+            {
+              "id": "Jupiter",
+              "lon": 25.24065043216682,
+              "house": "House1",
+              "ruleHouses": [
+                "House9",
+                "House12"
+              ]
+            },
+            {
+              "id": "Saturn",
+              "lon": 40.4019152701017,
+              "house": "House1",
+              "ruleHouses": [
+                "House10",
+                "House11"
+              ]
+            },
+            {
+              "id": "North Node",
+              "lon": 125.05701251219494,
+              "house": "House4"
+            },
+            {
+              "id": "Moon",
+              "lon": 219.6008950051899,
+              "house": "House7",
+              "ruleHouses": [
+                "House4"
+              ]
+            },
+            {
+              "id": "Venus",
+              "lon": 241.19215941494576,
+              "house": "House8",
+              "ruleHouses": [
+                "House2",
+                "House7"
+              ]
+            },
+            {
+              "id": "Mercury",
+              "lon": 271.4085304188481,
+              "house": "House9",
+              "ruleHouses": [
+                "House3",
+                "House6"
+              ]
+            },
+            {
+              "id": "Sun",
+              "lon": 280.0538428801601,
+              "house": "House9",
+              "ruleHouses": [
+                "House5"
+              ]
+            },
+            {
+              "id": "MC",
+              "lon": 286.78854326034843,
+              "house": "House10"
+            },
+            {
+              "id": "South Node",
+              "lon": 305.05701251219494,
+              "house": "House10"
+            },
+            {
+              "id": "Mars",
+              "lon": 327.72356336665416,
+              "house": "House11",
+              "ruleHouses": [
+                "House1",
+                "House8"
+              ]
+            }
+          ],
+          "houses": [
+            {
+              "id": "House1",
+              "lon": 24.768759263623835
+            },
+            {
+              "id": "House2",
+              "lon": 53.74470337907937
+            },
+            {
+              "id": "House3",
+              "lon": 80.61045383199952
+            },
+            {
+              "id": "House4",
+              "lon": 106.78854326034843
+            },
+            {
+              "id": "House5",
+              "lon": 137.33607643305726
+            },
+            {
+              "id": "House6",
+              "lon": 170.60057762711642
+            },
+            {
+              "id": "House7",
+              "lon": 204.76875926362385
+            },
+            {
+              "id": "House8",
+              "lon": 233.74470337907937
+            },
+            {
+              "id": "House9",
+              "lon": 260.6104538319995
+            },
+            {
+              "id": "House10",
+              "lon": 286.78854326034843
+            },
+            {
+              "id": "House11",
+              "lon": 317.33607643305726
+            },
+            {
+              "id": "House12",
+              "lon": 350.6005776271164
+            }
+          ],
+          "zodiacal": "Tropical",
+          "hsys": "Alcabitus",
+          "isDiurnal": false
+        },
+        "predictives": {
+          "firdaria": [
+            {
+              "mainDirect": "Moon",
+              "subDirect": [
+                {
+                  "subDirect": "Moon",
+                  "date": "1987-09-04"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "1988-12-17"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "1990-04-01"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "1991-07-14"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "1992-10-26"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "1994-02-07"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "1995-05-23"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Saturn",
+              "subDirect": [
+                {
+                  "subDirect": "Saturn",
+                  "date": "1996-09-04"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "1998-04-01"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "1999-10-27"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2001-05-23"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2002-12-17"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2004-07-13"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2006-02-07"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Jupiter",
+              "subDirect": [
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2007-09-04"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2009-05-22"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2011-02-08"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2012-10-26"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2014-07-14"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2016-03-31"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2017-12-17"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mars",
+              "subDirect": [
+                {
+                  "subDirect": "Mars",
+                  "date": "2019-09-04"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2020-09-03"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2021-09-04"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2022-09-04"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2023-09-04"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2024-09-03"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2025-09-04"
+                }
+              ]
+            },
+            {
+              "mainDirect": "North Node",
+              "subDirect": [
+                {
+                  "subDirect": "North Node",
+                  "date": "2026-09-04"
+                }
+              ]
+            },
+            {
+              "mainDirect": "South Node",
+              "subDirect": [
+                {
+                  "subDirect": "South Node",
+                  "date": "2029-09-04"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Sun",
+              "subDirect": [
+                {
+                  "subDirect": "Sun",
+                  "date": "2031-09-04"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2033-02-07"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2034-07-14"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2035-12-17"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2037-05-22"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2038-10-26"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2040-03-31"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Venus",
+              "subDirect": [
+                {
+                  "subDirect": "Venus",
+                  "date": "2041-09-04"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2042-10-26"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2043-12-17"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2045-02-07"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2046-03-31"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2047-05-23"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2048-07-13"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mercury",
+              "subDirect": [
+                {
+                  "subDirect": "Mercury",
+                  "date": "2049-09-04"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2051-07-14"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2053-05-22"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2055-03-31"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2057-02-07"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2058-12-17"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2060-10-25"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frozenNow": "2026-05-23T00:01:00Z",
+      "expected": "[出生时间]\n出生时间：1987-09-04 23:48:51\n\n[星盘信息]\n经纬度：119e19 26n04\n时区：+05:30\n黄道：Tropical\n宫制：Alcabitus\n盘型：夜生盘\n\n[法达星限表格]\n| 主限 | 子限 | 日期 |\n| --- | --- | --- |\n| 月 (7th; 4R) | 月 (7th; 4R) | 1987-09-04 |\n| 月 (7th; 4R) | 土 (1th; 10R11R) | 1988-12-17 |\n| 月 (7th; 4R) | 木 (1th; 9R12R) | 1990-04-01 |\n| 月 (7th; 4R) | 火 (11th; 1R8R) | 1991-07-14 |\n| 月 (7th; 4R) | 日 (9th; 5R) | 1992-10-26 |\n| 月 (7th; 4R) | 金 (8th; 2R7R) | 1994-02-07 |\n| 月 (7th; 4R) | 水 (9th; 3R6R) | 1995-05-23 |\n| 土 (1th; 10R11R) | 土 (1th; 10R11R) | 1996-09-04 |\n| 土 (1th; 10R11R) | 木 (1th; 9R12R) | 1998-04-01 |\n| 土 (1th; 10R11R) | 火 (11th; 1R8R) | 1999-10-27 |\n| 土 (1th; 10R11R) | 日 (9th; 5R) | 2001-05-23 |\n| 土 (1th; 10R11R) | 金 (8th; 2R7R) | 2002-12-17 |\n| 土 (1th; 10R11R) | 水 (9th; 3R6R) | 2004-07-13 |\n| 土 (1th; 10R11R) | 月 (7th; 4R) | 2006-02-07 |\n| 木 (1th; 9R12R) | 木 (1th; 9R12R) | 2007-09-04 |\n| 木 (1th; 9R12R) | 火 (11th; 1R8R) | 2009-05-22 |\n| 木 (1th; 9R12R) | 日 (9th; 5R) | 2011-02-08 |\n| 木 (1th; 9R12R) | 金 (8th; 2R7R) | 2012-10-26 |\n| 木 (1th; 9R12R) | 水 (9th; 3R6R) | 2014-07-14 |\n| 木 (1th; 9R12R) | 月 (7th; 4R) | 2016-03-31 |\n| 木 (1th; 9R12R) | 土 (1th; 10R11R) | 2017-12-17 |\n| 火 (11th; 1R8R) | 火 (11th; 1R8R) | 2019-09-04 |\n| 火 (11th; 1R8R) | 日 (9th; 5R) | 2020-09-03 |\n| 火 (11th; 1R8R) | 金 (8th; 2R7R) | 2021-09-04 |\n| 火 (11th; 1R8R) | 水 (9th; 3R6R) | 2022-09-04 |\n| 火 (11th; 1R8R) | 月 (7th; 4R) | 2023-09-04 |\n| 火 (11th; 1R8R) | 土 (1th; 10R11R) | 2024-09-03 |\n| 火 (11th; 1R8R) | 木 (1th; 9R12R) | 2025-09-04 |\n| 北交 (4th; -) | 北交 (4th; -) | 2026-09-04 |\n| 南交 (10th; -) | 南交 (10th; -) | 2029-09-04 |\n| 日 (9th; 5R) | 日 (9th; 5R) | 2031-09-04 |\n| 日 (9th; 5R) | 金 (8th; 2R7R) | 2033-02-07 |\n| 日 (9th; 5R) | 水 (9th; 3R6R) | 2034-07-14 |\n| 日 (9th; 5R) | 月 (7th; 4R) | 2035-12-17 |\n| 日 (9th; 5R) | 土 (1th; 10R11R) | 2037-05-22 |\n| 日 (9th; 5R) | 木 (1th; 9R12R) | 2038-10-26 |\n| 日 (9th; 5R) | 火 (11th; 1R8R) | 2040-03-31 |\n| 金 (8th; 2R7R) | 金 (8th; 2R7R) | 2041-09-04 |\n| 金 (8th; 2R7R) | 水 (9th; 3R6R) | 2042-10-26 |\n| 金 (8th; 2R7R) | 月 (7th; 4R) | 2043-12-17 |\n| 金 (8th; 2R7R) | 土 (1th; 10R11R) | 2045-02-07 |\n| 金 (8th; 2R7R) | 木 (1th; 9R12R) | 2046-03-31 |\n| 金 (8th; 2R7R) | 火 (11th; 1R8R) | 2047-05-23 |\n| 金 (8th; 2R7R) | 日 (9th; 5R) | 2048-07-13 |\n| 水 (9th; 3R6R) | 水 (9th; 3R6R) | 2049-09-04 |\n| 水 (9th; 3R6R) | 月 (7th; 4R) | 2051-07-14 |\n| 水 (9th; 3R6R) | 土 (1th; 10R11R) | 2053-05-22 |\n| 水 (9th; 3R6R) | 木 (1th; 9R12R) | 2055-03-31 |\n| 水 (9th; 3R6R) | 火 (11th; 1R8R) | 2057-02-07 |\n| 水 (9th; 3R6R) | 日 (9th; 5R) | 2058-12-17 |\n| 水 (9th; 3R6R) | 金 (8th; 2R7R) | 2060-10-25 |\n\n解读：\n· 月主限 — 情感/家庭/迁徙变动/大众事务/与母亲及女性/身心起伏；情绪与日常生活之期。\n· 土主限 — 责任/限制磨练/迟滞沉淀/根基产业/老成持重；考验与立基之期。\n· 木主限 — 扩展/贵人提携/信仰法律/财富机遇/远行高教；增益与拓展之期。\n· 火主限 — 行动/竞争/冲突争端/伤病手术/开创勇毅；进取与摩擦之期。\n· 龙首主限 — 聚合增益/趋向发展/外缘汇入；增长之期。\n· 龙尾主限 — 消减离散/释放旧业/内省回收；削减之期。\n· 日主限 — 名誉/权威/事业显达/与父亲及男性长辈/健康活力；主见与公众形象之期。\n· 金主限 — 情感婚恋/艺术审美/享乐社交/财帛人际；和合与愉悦之期。\n· 水主限 — 学业/文书/商贸/契约/沟通辩思/交通；心智与往来之期。\n\n[当前时点]\n导出时刻：2026-05-23 00:01\n盘主当前年龄：38.71 岁\n\n[方法说明]\n法达大限：波斯行星期法,日生盘自太阳、夜生盘自月亮起,诸星依序各主政若干年,内再均分子期。\n读法：主期星定大主题、子期星定阶段事项,两星本命状态与彼此关系定吉凶成色。",
+      "expectedSha256": "f8c0c8512fc12d425dde24bbffc14fd175088932ea5bc28a73f79278f84b5c9d"
+    },
+    {
+      "id": "firdaria-0016",
+      "source": {
+        "id": "firdaria-0016",
+        "params": {
+          "date": "1999-12-31",
+          "time": "23:58:00",
+          "zone": "+00:00",
+          "latitude": 26.066666666666666,
+          "longitude": 119.31666666666666
+        }
+      },
+      "chart": {
+        "params": {
+          "birth": "1999-12-31 23:58:00",
+          "ad": 1,
+          "lat": "26n04",
+          "lon": "119e19",
+          "hsys": 1,
+          "zone": "+00:00",
+          "zodiacal": "Tropical"
+        },
+        "chart": {
+          "geo": {
+            "lat": 26.066666666666666,
+            "lon": 119.31666666666666
+          },
+          "objects": [
+            {
+              "id": "Asc",
+              "lon": 24.768759263623835,
+              "house": "House1"
+            },
+            {
+              "id": "Jupiter",
+              "lon": 25.24065043216682,
+              "house": "House1",
+              "ruleHouses": [
+                "House9",
+                "House12"
+              ]
+            },
+            {
+              "id": "Saturn",
+              "lon": 40.4019152701017,
+              "house": "House1",
+              "ruleHouses": [
+                "House10",
+                "House11"
+              ]
+            },
+            {
+              "id": "North Node",
+              "lon": 125.05701251219494,
+              "house": "House4"
+            },
+            {
+              "id": "Moon",
+              "lon": 219.6008950051899,
+              "house": "House7",
+              "ruleHouses": [
+                "House4"
+              ]
+            },
+            {
+              "id": "Venus",
+              "lon": 241.19215941494576,
+              "house": "House8",
+              "ruleHouses": [
+                "House2",
+                "House7"
+              ]
+            },
+            {
+              "id": "Mercury",
+              "lon": 271.4085304188481,
+              "house": "House9",
+              "ruleHouses": [
+                "House3",
+                "House6"
+              ]
+            },
+            {
+              "id": "Sun",
+              "lon": 280.0538428801601,
+              "house": "House9",
+              "ruleHouses": [
+                "House5"
+              ]
+            },
+            {
+              "id": "MC",
+              "lon": 286.78854326034843,
+              "house": "House10"
+            },
+            {
+              "id": "South Node",
+              "lon": 305.05701251219494,
+              "house": "House10"
+            },
+            {
+              "id": "Mars",
+              "lon": 327.72356336665416,
+              "house": "House11",
+              "ruleHouses": [
+                "House1",
+                "House8"
+              ]
+            }
+          ],
+          "houses": [
+            {
+              "id": "House1",
+              "lon": 24.768759263623835
+            },
+            {
+              "id": "House2",
+              "lon": 53.74470337907937
+            },
+            {
+              "id": "House3",
+              "lon": 80.61045383199952
+            },
+            {
+              "id": "House4",
+              "lon": 106.78854326034843
+            },
+            {
+              "id": "House5",
+              "lon": 137.33607643305726
+            },
+            {
+              "id": "House6",
+              "lon": 170.60057762711642
+            },
+            {
+              "id": "House7",
+              "lon": 204.76875926362385
+            },
+            {
+              "id": "House8",
+              "lon": 233.74470337907937
+            },
+            {
+              "id": "House9",
+              "lon": 260.6104538319995
+            },
+            {
+              "id": "House10",
+              "lon": 286.78854326034843
+            },
+            {
+              "id": "House11",
+              "lon": 317.33607643305726
+            },
+            {
+              "id": "House12",
+              "lon": 350.6005776271164
+            }
+          ],
+          "zodiacal": "Tropical",
+          "hsys": "Alcabitus",
+          "isDiurnal": true
+        },
+        "predictives": {
+          "firdaria": [
+            {
+              "mainDirect": "Sun",
+              "subDirect": [
+                {
+                  "subDirect": "Sun",
+                  "date": "1999-12-31"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2001-06-05"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2002-11-09"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2004-04-14"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2005-09-18"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2007-02-21"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2008-07-27"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Venus",
+              "subDirect": [
+                {
+                  "subDirect": "Venus",
+                  "date": "2009-12-31"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2011-02-21"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2012-04-14"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2013-06-05"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2014-07-28"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2015-09-18"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2016-11-08"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mercury",
+              "subDirect": [
+                {
+                  "subDirect": "Mercury",
+                  "date": "2017-12-31"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2019-11-09"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2021-09-17"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2023-07-28"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2025-06-05"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2027-04-14"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2029-02-21"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Moon",
+              "subDirect": [
+                {
+                  "subDirect": "Moon",
+                  "date": "2030-12-31"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2032-04-14"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2033-07-27"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2034-11-09"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2036-02-21"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2037-06-05"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2038-09-18"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Saturn",
+              "subDirect": [
+                {
+                  "subDirect": "Saturn",
+                  "date": "2039-12-31"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2041-07-27"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2043-02-21"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2044-09-17"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2046-04-14"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2047-11-09"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2049-06-05"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Jupiter",
+              "subDirect": [
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2050-12-31"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2052-09-17"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2054-06-05"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2056-02-21"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2057-11-08"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2059-07-27"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2061-04-14"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mars",
+              "subDirect": [
+                {
+                  "subDirect": "Mars",
+                  "date": "2062-12-31"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2063-12-31"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2064-12-30"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2065-12-30"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2066-12-31"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2067-12-31"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2068-12-30"
+                }
+              ]
+            },
+            {
+              "mainDirect": "North Node",
+              "subDirect": [
+                {
+                  "subDirect": "North Node",
+                  "date": "2069-12-30"
+                }
+              ]
+            },
+            {
+              "mainDirect": "South Node",
+              "subDirect": [
+                {
+                  "subDirect": "South Node",
+                  "date": "2072-12-30"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frozenNow": "2000-01-01T00:00:00Z",
+      "expected": "[出生时间]\n出生时间：1999-12-31 23:58:00\n\n[星盘信息]\n经纬度：119e19 26n04\n时区：+00:00\n黄道：Tropical\n宫制：Alcabitus\n盘型：日生盘\n\n[法达星限表格]\n| 主限 | 子限 | 日期 |\n| --- | --- | --- |\n| 日 (9th; 5R) | 日 (9th; 5R) | 1999-12-31 |\n| 日 (9th; 5R) | 金 (8th; 2R7R) | 2001-06-05 |\n| 日 (9th; 5R) | 水 (9th; 3R6R) | 2002-11-09 |\n| 日 (9th; 5R) | 月 (7th; 4R) | 2004-04-14 |\n| 日 (9th; 5R) | 土 (1th; 10R11R) | 2005-09-18 |\n| 日 (9th; 5R) | 木 (1th; 9R12R) | 2007-02-21 |\n| 日 (9th; 5R) | 火 (11th; 1R8R) | 2008-07-27 |\n| 金 (8th; 2R7R) | 金 (8th; 2R7R) | 2009-12-31 |\n| 金 (8th; 2R7R) | 水 (9th; 3R6R) | 2011-02-21 |\n| 金 (8th; 2R7R) | 月 (7th; 4R) | 2012-04-14 |\n| 金 (8th; 2R7R) | 土 (1th; 10R11R) | 2013-06-05 |\n| 金 (8th; 2R7R) | 木 (1th; 9R12R) | 2014-07-28 |\n| 金 (8th; 2R7R) | 火 (11th; 1R8R) | 2015-09-18 |\n| 金 (8th; 2R7R) | 日 (9th; 5R) | 2016-11-08 |\n| 水 (9th; 3R6R) | 水 (9th; 3R6R) | 2017-12-31 |\n| 水 (9th; 3R6R) | 月 (7th; 4R) | 2019-11-09 |\n| 水 (9th; 3R6R) | 土 (1th; 10R11R) | 2021-09-17 |\n| 水 (9th; 3R6R) | 木 (1th; 9R12R) | 2023-07-28 |\n| 水 (9th; 3R6R) | 火 (11th; 1R8R) | 2025-06-05 |\n| 水 (9th; 3R6R) | 日 (9th; 5R) | 2027-04-14 |\n| 水 (9th; 3R6R) | 金 (8th; 2R7R) | 2029-02-21 |\n| 月 (7th; 4R) | 月 (7th; 4R) | 2030-12-31 |\n| 月 (7th; 4R) | 土 (1th; 10R11R) | 2032-04-14 |\n| 月 (7th; 4R) | 木 (1th; 9R12R) | 2033-07-27 |\n| 月 (7th; 4R) | 火 (11th; 1R8R) | 2034-11-09 |\n| 月 (7th; 4R) | 日 (9th; 5R) | 2036-02-21 |\n| 月 (7th; 4R) | 金 (8th; 2R7R) | 2037-06-05 |\n| 月 (7th; 4R) | 水 (9th; 3R6R) | 2038-09-18 |\n| 土 (1th; 10R11R) | 土 (1th; 10R11R) | 2039-12-31 |\n| 土 (1th; 10R11R) | 木 (1th; 9R12R) | 2041-07-27 |\n| 土 (1th; 10R11R) | 火 (11th; 1R8R) | 2043-02-21 |\n| 土 (1th; 10R11R) | 日 (9th; 5R) | 2044-09-17 |\n| 土 (1th; 10R11R) | 金 (8th; 2R7R) | 2046-04-14 |\n| 土 (1th; 10R11R) | 水 (9th; 3R6R) | 2047-11-09 |\n| 土 (1th; 10R11R) | 月 (7th; 4R) | 2049-06-05 |\n| 木 (1th; 9R12R) | 木 (1th; 9R12R) | 2050-12-31 |\n| 木 (1th; 9R12R) | 火 (11th; 1R8R) | 2052-09-17 |\n| 木 (1th; 9R12R) | 日 (9th; 5R) | 2054-06-05 |\n| 木 (1th; 9R12R) | 金 (8th; 2R7R) | 2056-02-21 |\n| 木 (1th; 9R12R) | 水 (9th; 3R6R) | 2057-11-08 |\n| 木 (1th; 9R12R) | 月 (7th; 4R) | 2059-07-27 |\n| 木 (1th; 9R12R) | 土 (1th; 10R11R) | 2061-04-14 |\n| 火 (11th; 1R8R) | 火 (11th; 1R8R) | 2062-12-31 |\n| 火 (11th; 1R8R) | 日 (9th; 5R) | 2063-12-31 |\n| 火 (11th; 1R8R) | 金 (8th; 2R7R) | 2064-12-30 |\n| 火 (11th; 1R8R) | 水 (9th; 3R6R) | 2065-12-30 |\n| 火 (11th; 1R8R) | 月 (7th; 4R) | 2066-12-31 |\n| 火 (11th; 1R8R) | 土 (1th; 10R11R) | 2067-12-31 |\n| 火 (11th; 1R8R) | 木 (1th; 9R12R) | 2068-12-30 |\n| 北交 (4th; -) | 北交 (4th; -) | 2069-12-30 |\n| 南交 (10th; -) | 南交 (10th; -) | 2072-12-30 |\n\n解读：\n· 日主限 — 名誉/权威/事业显达/与父亲及男性长辈/健康活力；主见与公众形象之期。\n· 金主限 — 情感婚恋/艺术审美/享乐社交/财帛人际；和合与愉悦之期。\n· 水主限 — 学业/文书/商贸/契约/沟通辩思/交通；心智与往来之期。\n· 月主限 — 情感/家庭/迁徙变动/大众事务/与母亲及女性/身心起伏；情绪与日常生活之期。\n· 土主限 — 责任/限制磨练/迟滞沉淀/根基产业/老成持重；考验与立基之期。\n· 木主限 — 扩展/贵人提携/信仰法律/财富机遇/远行高教；增益与拓展之期。\n· 火主限 — 行动/竞争/冲突争端/伤病手术/开创勇毅；进取与摩擦之期。\n· 龙首主限 — 聚合增益/趋向发展/外缘汇入；增长之期。\n· 龙尾主限 — 消减离散/释放旧业/内省回收；削减之期。\n\n[当前时点]\n导出时刻：2000-01-01 00:00\n盘主当前年龄：0 岁\n\n[方法说明]\n法达大限：波斯行星期法,日生盘自太阳、夜生盘自月亮起,诸星依序各主政若干年,内再均分子期。\n读法：主期星定大主题、子期星定阶段事项,两星本命状态与彼此关系定吉凶成色。",
+      "expectedSha256": "5f3f1a17737c56e198ee84205b3afcf64fc6b8267148c81a7df13a0df2f4bfbb"
+    },
+    {
+      "id": "firdaria-0018",
+      "source": {
+        "id": "firdaria-0018",
+        "params": {
+          "date": "1999-12-31",
+          "time": "23:58:00",
+          "zone": "+00:00",
+          "latitude": 26.066666666666666,
+          "longitude": 119.31666666666666
+        }
+      },
+      "chart": {
+        "params": {
+          "birth": "1999-12-31 23:58:00",
+          "ad": 1,
+          "lat": "26n04",
+          "lon": "119e19",
+          "hsys": 1,
+          "zone": "+00:00",
+          "zodiacal": "Tropical"
+        },
+        "chart": {
+          "geo": {
+            "lat": 26.066666666666666,
+            "lon": 119.31666666666666
+          },
+          "objects": [
+            {
+              "id": "Asc",
+              "lon": 24.768759263623835,
+              "house": "House1"
+            },
+            {
+              "id": "Jupiter",
+              "lon": 25.24065043216682,
+              "house": "House1",
+              "ruleHouses": [
+                "House9",
+                "House12"
+              ]
+            },
+            {
+              "id": "Saturn",
+              "lon": 40.4019152701017,
+              "house": "House1",
+              "ruleHouses": [
+                "House10",
+                "House11"
+              ]
+            },
+            {
+              "id": "North Node",
+              "lon": 125.05701251219494,
+              "house": "House4"
+            },
+            {
+              "id": "Moon",
+              "lon": 219.6008950051899,
+              "house": "House7",
+              "ruleHouses": [
+                "House4"
+              ]
+            },
+            {
+              "id": "Venus",
+              "lon": 241.19215941494576,
+              "house": "House8",
+              "ruleHouses": [
+                "House2",
+                "House7"
+              ]
+            },
+            {
+              "id": "Mercury",
+              "lon": 271.4085304188481,
+              "house": "House9",
+              "ruleHouses": [
+                "House3",
+                "House6"
+              ]
+            },
+            {
+              "id": "Sun",
+              "lon": 280.0538428801601,
+              "house": "House9",
+              "ruleHouses": [
+                "House5"
+              ]
+            },
+            {
+              "id": "MC",
+              "lon": 286.78854326034843,
+              "house": "House10"
+            },
+            {
+              "id": "South Node",
+              "lon": 305.05701251219494,
+              "house": "House10"
+            },
+            {
+              "id": "Mars",
+              "lon": 327.72356336665416,
+              "house": "House11",
+              "ruleHouses": [
+                "House1",
+                "House8"
+              ]
+            }
+          ],
+          "houses": [
+            {
+              "id": "House1",
+              "lon": 24.768759263623835
+            },
+            {
+              "id": "House2",
+              "lon": 53.74470337907937
+            },
+            {
+              "id": "House3",
+              "lon": 80.61045383199952
+            },
+            {
+              "id": "House4",
+              "lon": 106.78854326034843
+            },
+            {
+              "id": "House5",
+              "lon": 137.33607643305726
+            },
+            {
+              "id": "House6",
+              "lon": 170.60057762711642
+            },
+            {
+              "id": "House7",
+              "lon": 204.76875926362385
+            },
+            {
+              "id": "House8",
+              "lon": 233.74470337907937
+            },
+            {
+              "id": "House9",
+              "lon": 260.6104538319995
+            },
+            {
+              "id": "House10",
+              "lon": 286.78854326034843
+            },
+            {
+              "id": "House11",
+              "lon": 317.33607643305726
+            },
+            {
+              "id": "House12",
+              "lon": 350.6005776271164
+            }
+          ],
+          "zodiacal": "Tropical",
+          "hsys": "Alcabitus",
+          "isDiurnal": false
+        },
+        "predictives": {
+          "firdaria": [
+            {
+              "mainDirect": "Moon",
+              "subDirect": [
+                {
+                  "subDirect": "Moon",
+                  "date": "1999-12-31"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2001-04-14"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2002-07-28"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2003-11-09"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2005-02-21"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2006-06-05"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2007-09-18"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Saturn",
+              "subDirect": [
+                {
+                  "subDirect": "Saturn",
+                  "date": "2008-12-31"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2010-07-28"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2012-02-22"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2013-09-18"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2015-04-14"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2016-11-08"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2018-06-05"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Jupiter",
+              "subDirect": [
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2019-12-31"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2021-09-17"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2023-06-06"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2025-02-21"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2026-11-09"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2028-07-27"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2030-04-14"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mars",
+              "subDirect": [
+                {
+                  "subDirect": "Mars",
+                  "date": "2031-12-31"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2032-12-30"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2033-12-31"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2034-12-31"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2035-12-31"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2036-12-30"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2037-12-31"
+                }
+              ]
+            },
+            {
+              "mainDirect": "North Node",
+              "subDirect": [
+                {
+                  "subDirect": "North Node",
+                  "date": "2038-12-31"
+                }
+              ]
+            },
+            {
+              "mainDirect": "South Node",
+              "subDirect": [
+                {
+                  "subDirect": "South Node",
+                  "date": "2041-12-31"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Sun",
+              "subDirect": [
+                {
+                  "subDirect": "Sun",
+                  "date": "2043-12-31"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2045-06-05"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2046-11-09"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2048-04-13"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2049-09-17"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2051-02-21"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2052-07-27"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Venus",
+              "subDirect": [
+                {
+                  "subDirect": "Venus",
+                  "date": "2053-12-31"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2055-02-21"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2056-04-13"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2057-06-05"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2058-07-27"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2059-09-18"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2060-11-08"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mercury",
+              "subDirect": [
+                {
+                  "subDirect": "Mercury",
+                  "date": "2061-12-31"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2063-11-09"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2065-09-17"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2067-07-27"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2069-06-05"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2071-04-14"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2073-02-20"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frozenNow": "1999-12-31T23:57:00Z",
+      "expected": "[出生时间]\n出生时间：1999-12-31 23:58:00\n\n[星盘信息]\n经纬度：119e19 26n04\n时区：+00:00\n黄道：Tropical\n宫制：Alcabitus\n盘型：夜生盘\n\n[法达星限表格]\n| 主限 | 子限 | 日期 |\n| --- | --- | --- |\n| 月 (7th; 4R) | 月 (7th; 4R) | 1999-12-31 |\n| 月 (7th; 4R) | 土 (1th; 10R11R) | 2001-04-14 |\n| 月 (7th; 4R) | 木 (1th; 9R12R) | 2002-07-28 |\n| 月 (7th; 4R) | 火 (11th; 1R8R) | 2003-11-09 |\n| 月 (7th; 4R) | 日 (9th; 5R) | 2005-02-21 |\n| 月 (7th; 4R) | 金 (8th; 2R7R) | 2006-06-05 |\n| 月 (7th; 4R) | 水 (9th; 3R6R) | 2007-09-18 |\n| 土 (1th; 10R11R) | 土 (1th; 10R11R) | 2008-12-31 |\n| 土 (1th; 10R11R) | 木 (1th; 9R12R) | 2010-07-28 |\n| 土 (1th; 10R11R) | 火 (11th; 1R8R) | 2012-02-22 |\n| 土 (1th; 10R11R) | 日 (9th; 5R) | 2013-09-18 |\n| 土 (1th; 10R11R) | 金 (8th; 2R7R) | 2015-04-14 |\n| 土 (1th; 10R11R) | 水 (9th; 3R6R) | 2016-11-08 |\n| 土 (1th; 10R11R) | 月 (7th; 4R) | 2018-06-05 |\n| 木 (1th; 9R12R) | 木 (1th; 9R12R) | 2019-12-31 |\n| 木 (1th; 9R12R) | 火 (11th; 1R8R) | 2021-09-17 |\n| 木 (1th; 9R12R) | 日 (9th; 5R) | 2023-06-06 |\n| 木 (1th; 9R12R) | 金 (8th; 2R7R) | 2025-02-21 |\n| 木 (1th; 9R12R) | 水 (9th; 3R6R) | 2026-11-09 |\n| 木 (1th; 9R12R) | 月 (7th; 4R) | 2028-07-27 |\n| 木 (1th; 9R12R) | 土 (1th; 10R11R) | 2030-04-14 |\n| 火 (11th; 1R8R) | 火 (11th; 1R8R) | 2031-12-31 |\n| 火 (11th; 1R8R) | 日 (9th; 5R) | 2032-12-30 |\n| 火 (11th; 1R8R) | 金 (8th; 2R7R) | 2033-12-31 |\n| 火 (11th; 1R8R) | 水 (9th; 3R6R) | 2034-12-31 |\n| 火 (11th; 1R8R) | 月 (7th; 4R) | 2035-12-31 |\n| 火 (11th; 1R8R) | 土 (1th; 10R11R) | 2036-12-30 |\n| 火 (11th; 1R8R) | 木 (1th; 9R12R) | 2037-12-31 |\n| 北交 (4th; -) | 北交 (4th; -) | 2038-12-31 |\n| 南交 (10th; -) | 南交 (10th; -) | 2041-12-31 |\n| 日 (9th; 5R) | 日 (9th; 5R) | 2043-12-31 |\n| 日 (9th; 5R) | 金 (8th; 2R7R) | 2045-06-05 |\n| 日 (9th; 5R) | 水 (9th; 3R6R) | 2046-11-09 |\n| 日 (9th; 5R) | 月 (7th; 4R) | 2048-04-13 |\n| 日 (9th; 5R) | 土 (1th; 10R11R) | 2049-09-17 |\n| 日 (9th; 5R) | 木 (1th; 9R12R) | 2051-02-21 |\n| 日 (9th; 5R) | 火 (11th; 1R8R) | 2052-07-27 |\n| 金 (8th; 2R7R) | 金 (8th; 2R7R) | 2053-12-31 |\n| 金 (8th; 2R7R) | 水 (9th; 3R6R) | 2055-02-21 |\n| 金 (8th; 2R7R) | 月 (7th; 4R) | 2056-04-13 |\n| 金 (8th; 2R7R) | 土 (1th; 10R11R) | 2057-06-05 |\n| 金 (8th; 2R7R) | 木 (1th; 9R12R) | 2058-07-27 |\n| 金 (8th; 2R7R) | 火 (11th; 1R8R) | 2059-09-18 |\n| 金 (8th; 2R7R) | 日 (9th; 5R) | 2060-11-08 |\n| 水 (9th; 3R6R) | 水 (9th; 3R6R) | 2061-12-31 |\n| 水 (9th; 3R6R) | 月 (7th; 4R) | 2063-11-09 |\n| 水 (9th; 3R6R) | 土 (1th; 10R11R) | 2065-09-17 |\n| 水 (9th; 3R6R) | 木 (1th; 9R12R) | 2067-07-27 |\n| 水 (9th; 3R6R) | 火 (11th; 1R8R) | 2069-06-05 |\n| 水 (9th; 3R6R) | 日 (9th; 5R) | 2071-04-14 |\n| 水 (9th; 3R6R) | 金 (8th; 2R7R) | 2073-02-20 |\n\n解读：\n· 月主限 — 情感/家庭/迁徙变动/大众事务/与母亲及女性/身心起伏；情绪与日常生活之期。\n· 土主限 — 责任/限制磨练/迟滞沉淀/根基产业/老成持重；考验与立基之期。\n· 木主限 — 扩展/贵人提携/信仰法律/财富机遇/远行高教；增益与拓展之期。\n· 火主限 — 行动/竞争/冲突争端/伤病手术/开创勇毅；进取与摩擦之期。\n· 龙首主限 — 聚合增益/趋向发展/外缘汇入；增长之期。\n· 龙尾主限 — 消减离散/释放旧业/内省回收；削减之期。\n· 日主限 — 名誉/权威/事业显达/与父亲及男性长辈/健康活力；主见与公众形象之期。\n· 金主限 — 情感婚恋/艺术审美/享乐社交/财帛人际；和合与愉悦之期。\n· 水主限 — 学业/文书/商贸/契约/沟通辩思/交通；心智与往来之期。\n\n[当前时点]\n导出时刻：1999-12-31 23:57\n盘主当前年龄：0 岁\n\n[方法说明]\n法达大限：波斯行星期法,日生盘自太阳、夜生盘自月亮起,诸星依序各主政若干年,内再均分子期。\n读法：主期星定大主题、子期星定阶段事项,两星本命状态与彼此关系定吉凶成色。",
+      "expectedSha256": "eb6404df4d355c70523c24d7e9b9736203928c669b2ad220e02f9773fd880d07"
+    },
+    {
+      "id": "firdaria-0032",
+      "source": {
+        "id": "firdaria-0032",
+        "params": {
+          "date": "2021-04-12",
+          "time": "05:37:29",
+          "zone": "-07:00",
+          "latitude": 26.066666666666666,
+          "longitude": 119.31666666666666
+        }
+      },
+      "chart": {
+        "params": {
+          "birth": "2021-04-12 05:37:29",
+          "ad": 1,
+          "lat": "26n04",
+          "lon": "119e19",
+          "hsys": 1,
+          "zone": "-07:00",
+          "zodiacal": "Tropical"
+        },
+        "chart": {
+          "geo": {
+            "lat": 26.066666666666666,
+            "lon": 119.31666666666666
+          },
+          "objects": [
+            {
+              "id": "Asc",
+              "lon": 24.768759263623835,
+              "house": "House1"
+            },
+            {
+              "id": "Jupiter",
+              "lon": 25.24065043216682,
+              "house": "House1",
+              "ruleHouses": [
+                "House9",
+                "House12"
+              ]
+            },
+            {
+              "id": "Saturn",
+              "lon": 40.4019152701017,
+              "house": "House1",
+              "ruleHouses": [
+                "House10",
+                "House11"
+              ]
+            },
+            {
+              "id": "North Node",
+              "lon": 125.05701251219494,
+              "house": "House4"
+            },
+            {
+              "id": "Moon",
+              "lon": 219.6008950051899,
+              "house": "House7",
+              "ruleHouses": [
+                "House4"
+              ]
+            },
+            {
+              "id": "Venus",
+              "lon": 241.19215941494576,
+              "house": "House8",
+              "ruleHouses": [
+                "House2",
+                "House7"
+              ]
+            },
+            {
+              "id": "Mercury",
+              "lon": 271.4085304188481,
+              "house": "House9",
+              "ruleHouses": [
+                "House3",
+                "House6"
+              ]
+            },
+            {
+              "id": "Sun",
+              "lon": 280.0538428801601,
+              "house": "House9",
+              "ruleHouses": [
+                "House5"
+              ]
+            },
+            {
+              "id": "MC",
+              "lon": 286.78854326034843,
+              "house": "House10"
+            },
+            {
+              "id": "South Node",
+              "lon": 305.05701251219494,
+              "house": "House10"
+            },
+            {
+              "id": "Mars",
+              "lon": 327.72356336665416,
+              "house": "House11",
+              "ruleHouses": [
+                "House1",
+                "House8"
+              ]
+            }
+          ],
+          "houses": [
+            {
+              "id": "House1",
+              "lon": 24.768759263623835
+            },
+            {
+              "id": "House2",
+              "lon": 53.74470337907937
+            },
+            {
+              "id": "House3",
+              "lon": 80.61045383199952
+            },
+            {
+              "id": "House4",
+              "lon": 106.78854326034843
+            },
+            {
+              "id": "House5",
+              "lon": 137.33607643305726
+            },
+            {
+              "id": "House6",
+              "lon": 170.60057762711642
+            },
+            {
+              "id": "House7",
+              "lon": 204.76875926362385
+            },
+            {
+              "id": "House8",
+              "lon": 233.74470337907937
+            },
+            {
+              "id": "House9",
+              "lon": 260.6104538319995
+            },
+            {
+              "id": "House10",
+              "lon": 286.78854326034843
+            },
+            {
+              "id": "House11",
+              "lon": 317.33607643305726
+            },
+            {
+              "id": "House12",
+              "lon": 350.6005776271164
+            }
+          ],
+          "zodiacal": "Tropical",
+          "hsys": "Alcabitus",
+          "isDiurnal": true
+        },
+        "predictives": {
+          "firdaria": [
+            {
+              "mainDirect": "Sun",
+              "subDirect": [
+                {
+                  "subDirect": "Sun",
+                  "date": "2021-04-12"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2022-09-16"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2024-02-19"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2025-07-25"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2026-12-29"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2028-06-03"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2029-11-06"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Venus",
+              "subDirect": [
+                {
+                  "subDirect": "Venus",
+                  "date": "2031-04-12"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2032-06-03"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2033-07-25"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2034-09-15"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2035-11-07"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2036-12-28"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2038-02-19"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mercury",
+              "subDirect": [
+                {
+                  "subDirect": "Mercury",
+                  "date": "2039-04-12"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2041-02-18"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2042-12-29"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2044-11-06"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2046-09-15"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2048-07-25"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2050-06-03"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Moon",
+              "subDirect": [
+                {
+                  "subDirect": "Moon",
+                  "date": "2052-04-11"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2053-07-25"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2054-11-06"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2056-02-19"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2057-06-03"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2058-09-15"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2059-12-29"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Saturn",
+              "subDirect": [
+                {
+                  "subDirect": "Saturn",
+                  "date": "2061-04-11"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2062-11-06"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2064-06-02"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2065-12-28"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2067-07-25"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2069-02-18"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2070-09-15"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Jupiter",
+              "subDirect": [
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2072-04-11"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2073-12-28"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2075-09-15"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2077-06-02"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2079-02-19"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2080-11-06"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2082-07-25"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mars",
+              "subDirect": [
+                {
+                  "subDirect": "Mars",
+                  "date": "2084-04-11"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2085-04-11"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2086-04-11"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2087-04-12"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2088-04-11"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2089-04-11"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2090-04-11"
+                }
+              ]
+            },
+            {
+              "mainDirect": "North Node",
+              "subDirect": [
+                {
+                  "subDirect": "North Node",
+                  "date": "2091-04-12"
+                }
+              ]
+            },
+            {
+              "mainDirect": "South Node",
+              "subDirect": [
+                {
+                  "subDirect": "South Node",
+                  "date": "2094-04-11"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frozenNow": "2026-04-01T12:00:00Z",
+      "expected": "[出生时间]\n出生时间：2021-04-12 05:37:29\n\n[星盘信息]\n经纬度：119e19 26n04\n时区：-07:00\n黄道：Tropical\n宫制：Alcabitus\n盘型：日生盘\n\n[法达星限表格]\n| 主限 | 子限 | 日期 |\n| --- | --- | --- |\n| 日 (9th; 5R) | 日 (9th; 5R) | 2021-04-12 |\n| 日 (9th; 5R) | 金 (8th; 2R7R) | 2022-09-16 |\n| 日 (9th; 5R) | 水 (9th; 3R6R) | 2024-02-19 |\n| 日 (9th; 5R) | 月 (7th; 4R) | 2025-07-25 |\n| 日 (9th; 5R) | 土 (1th; 10R11R) | 2026-12-29 |\n| 日 (9th; 5R) | 木 (1th; 9R12R) | 2028-06-03 |\n| 日 (9th; 5R) | 火 (11th; 1R8R) | 2029-11-06 |\n| 金 (8th; 2R7R) | 金 (8th; 2R7R) | 2031-04-12 |\n| 金 (8th; 2R7R) | 水 (9th; 3R6R) | 2032-06-03 |\n| 金 (8th; 2R7R) | 月 (7th; 4R) | 2033-07-25 |\n| 金 (8th; 2R7R) | 土 (1th; 10R11R) | 2034-09-15 |\n| 金 (8th; 2R7R) | 木 (1th; 9R12R) | 2035-11-07 |\n| 金 (8th; 2R7R) | 火 (11th; 1R8R) | 2036-12-28 |\n| 金 (8th; 2R7R) | 日 (9th; 5R) | 2038-02-19 |\n| 水 (9th; 3R6R) | 水 (9th; 3R6R) | 2039-04-12 |\n| 水 (9th; 3R6R) | 月 (7th; 4R) | 2041-02-18 |\n| 水 (9th; 3R6R) | 土 (1th; 10R11R) | 2042-12-29 |\n| 水 (9th; 3R6R) | 木 (1th; 9R12R) | 2044-11-06 |\n| 水 (9th; 3R6R) | 火 (11th; 1R8R) | 2046-09-15 |\n| 水 (9th; 3R6R) | 日 (9th; 5R) | 2048-07-25 |\n| 水 (9th; 3R6R) | 金 (8th; 2R7R) | 2050-06-03 |\n| 月 (7th; 4R) | 月 (7th; 4R) | 2052-04-11 |\n| 月 (7th; 4R) | 土 (1th; 10R11R) | 2053-07-25 |\n| 月 (7th; 4R) | 木 (1th; 9R12R) | 2054-11-06 |\n| 月 (7th; 4R) | 火 (11th; 1R8R) | 2056-02-19 |\n| 月 (7th; 4R) | 日 (9th; 5R) | 2057-06-03 |\n| 月 (7th; 4R) | 金 (8th; 2R7R) | 2058-09-15 |\n| 月 (7th; 4R) | 水 (9th; 3R6R) | 2059-12-29 |\n| 土 (1th; 10R11R) | 土 (1th; 10R11R) | 2061-04-11 |\n| 土 (1th; 10R11R) | 木 (1th; 9R12R) | 2062-11-06 |\n| 土 (1th; 10R11R) | 火 (11th; 1R8R) | 2064-06-02 |\n| 土 (1th; 10R11R) | 日 (9th; 5R) | 2065-12-28 |\n| 土 (1th; 10R11R) | 金 (8th; 2R7R) | 2067-07-25 |\n| 土 (1th; 10R11R) | 水 (9th; 3R6R) | 2069-02-18 |\n| 土 (1th; 10R11R) | 月 (7th; 4R) | 2070-09-15 |\n| 木 (1th; 9R12R) | 木 (1th; 9R12R) | 2072-04-11 |\n| 木 (1th; 9R12R) | 火 (11th; 1R8R) | 2073-12-28 |\n| 木 (1th; 9R12R) | 日 (9th; 5R) | 2075-09-15 |\n| 木 (1th; 9R12R) | 金 (8th; 2R7R) | 2077-06-02 |\n| 木 (1th; 9R12R) | 水 (9th; 3R6R) | 2079-02-19 |\n| 木 (1th; 9R12R) | 月 (7th; 4R) | 2080-11-06 |\n| 木 (1th; 9R12R) | 土 (1th; 10R11R) | 2082-07-25 |\n| 火 (11th; 1R8R) | 火 (11th; 1R8R) | 2084-04-11 |\n| 火 (11th; 1R8R) | 日 (9th; 5R) | 2085-04-11 |\n| 火 (11th; 1R8R) | 金 (8th; 2R7R) | 2086-04-11 |\n| 火 (11th; 1R8R) | 水 (9th; 3R6R) | 2087-04-12 |\n| 火 (11th; 1R8R) | 月 (7th; 4R) | 2088-04-11 |\n| 火 (11th; 1R8R) | 土 (1th; 10R11R) | 2089-04-11 |\n| 火 (11th; 1R8R) | 木 (1th; 9R12R) | 2090-04-11 |\n| 北交 (4th; -) | 北交 (4th; -) | 2091-04-12 |\n| 南交 (10th; -) | 南交 (10th; -) | 2094-04-11 |\n\n解读：\n· 日主限 — 名誉/权威/事业显达/与父亲及男性长辈/健康活力；主见与公众形象之期。\n· 金主限 — 情感婚恋/艺术审美/享乐社交/财帛人际；和合与愉悦之期。\n· 水主限 — 学业/文书/商贸/契约/沟通辩思/交通；心智与往来之期。\n· 月主限 — 情感/家庭/迁徙变动/大众事务/与母亲及女性/身心起伏；情绪与日常生活之期。\n· 土主限 — 责任/限制磨练/迟滞沉淀/根基产业/老成持重；考验与立基之期。\n· 木主限 — 扩展/贵人提携/信仰法律/财富机遇/远行高教；增益与拓展之期。\n· 火主限 — 行动/竞争/冲突争端/伤病手术/开创勇毅；进取与摩擦之期。\n· 龙首主限 — 聚合增益/趋向发展/外缘汇入；增长之期。\n· 龙尾主限 — 消减离散/释放旧业/内省回收；削减之期。\n\n[当前时点]\n导出时刻：2026-04-01 12:00\n盘主当前年龄：4.97 岁\n\n[方法说明]\n法达大限：波斯行星期法,日生盘自太阳、夜生盘自月亮起,诸星依序各主政若干年,内再均分子期。\n读法：主期星定大主题、子期星定阶段事项,两星本命状态与彼此关系定吉凶成色。",
+      "expectedSha256": "c1590f6651df4aa9b7dce6ebf89ffecab3a1e9c93bbfa422b2af6e885c958da4"
+    },
+    {
+      "id": "firdaria-0034",
+      "source": {
+        "id": "firdaria-0034",
+        "params": {
+          "date": "2021-04-12",
+          "time": "05:37:29",
+          "zone": "-07:00",
+          "latitude": 26.066666666666666,
+          "longitude": 119.31666666666666
+        }
+      },
+      "chart": {
+        "params": {
+          "birth": "2021-04-12 05:37:29",
+          "ad": 1,
+          "lat": "26n04",
+          "lon": "119e19",
+          "hsys": 1,
+          "zone": "-07:00",
+          "zodiacal": "Tropical"
+        },
+        "chart": {
+          "geo": {
+            "lat": 26.066666666666666,
+            "lon": 119.31666666666666
+          },
+          "objects": [
+            {
+              "id": "Asc",
+              "lon": 24.768759263623835,
+              "house": "House1"
+            },
+            {
+              "id": "Jupiter",
+              "lon": 25.24065043216682,
+              "house": "House1",
+              "ruleHouses": [
+                "House9",
+                "House12"
+              ]
+            },
+            {
+              "id": "Saturn",
+              "lon": 40.4019152701017,
+              "house": "House1",
+              "ruleHouses": [
+                "House10",
+                "House11"
+              ]
+            },
+            {
+              "id": "North Node",
+              "lon": 125.05701251219494,
+              "house": "House4"
+            },
+            {
+              "id": "Moon",
+              "lon": 219.6008950051899,
+              "house": "House7",
+              "ruleHouses": [
+                "House4"
+              ]
+            },
+            {
+              "id": "Venus",
+              "lon": 241.19215941494576,
+              "house": "House8",
+              "ruleHouses": [
+                "House2",
+                "House7"
+              ]
+            },
+            {
+              "id": "Mercury",
+              "lon": 271.4085304188481,
+              "house": "House9",
+              "ruleHouses": [
+                "House3",
+                "House6"
+              ]
+            },
+            {
+              "id": "Sun",
+              "lon": 280.0538428801601,
+              "house": "House9",
+              "ruleHouses": [
+                "House5"
+              ]
+            },
+            {
+              "id": "MC",
+              "lon": 286.78854326034843,
+              "house": "House10"
+            },
+            {
+              "id": "South Node",
+              "lon": 305.05701251219494,
+              "house": "House10"
+            },
+            {
+              "id": "Mars",
+              "lon": 327.72356336665416,
+              "house": "House11",
+              "ruleHouses": [
+                "House1",
+                "House8"
+              ]
+            }
+          ],
+          "houses": [
+            {
+              "id": "House1",
+              "lon": 24.768759263623835
+            },
+            {
+              "id": "House2",
+              "lon": 53.74470337907937
+            },
+            {
+              "id": "House3",
+              "lon": 80.61045383199952
+            },
+            {
+              "id": "House4",
+              "lon": 106.78854326034843
+            },
+            {
+              "id": "House5",
+              "lon": 137.33607643305726
+            },
+            {
+              "id": "House6",
+              "lon": 170.60057762711642
+            },
+            {
+              "id": "House7",
+              "lon": 204.76875926362385
+            },
+            {
+              "id": "House8",
+              "lon": 233.74470337907937
+            },
+            {
+              "id": "House9",
+              "lon": 260.6104538319995
+            },
+            {
+              "id": "House10",
+              "lon": 286.78854326034843
+            },
+            {
+              "id": "House11",
+              "lon": 317.33607643305726
+            },
+            {
+              "id": "House12",
+              "lon": 350.6005776271164
+            }
+          ],
+          "zodiacal": "Tropical",
+          "hsys": "Alcabitus",
+          "isDiurnal": false
+        },
+        "predictives": {
+          "firdaria": [
+            {
+              "mainDirect": "Moon",
+              "subDirect": [
+                {
+                  "subDirect": "Moon",
+                  "date": "2021-04-12"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2022-07-25"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2023-11-07"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2025-02-19"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2026-06-03"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2027-09-16"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2028-12-28"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Saturn",
+              "subDirect": [
+                {
+                  "subDirect": "Saturn",
+                  "date": "2030-04-12"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2031-11-07"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2033-06-03"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2034-12-29"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2036-07-25"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2038-02-19"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2039-09-16"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Jupiter",
+              "subDirect": [
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2041-04-12"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2042-12-29"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2044-09-15"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2046-06-03"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2048-02-19"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2049-11-06"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2051-07-25"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mars",
+              "subDirect": [
+                {
+                  "subDirect": "Mars",
+                  "date": "2053-04-11"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2054-04-12"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2055-04-12"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2056-04-11"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2057-04-11"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2058-04-12"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2059-04-12"
+                }
+              ]
+            },
+            {
+              "mainDirect": "North Node",
+              "subDirect": [
+                {
+                  "subDirect": "North Node",
+                  "date": "2060-04-11"
+                }
+              ]
+            },
+            {
+              "mainDirect": "South Node",
+              "subDirect": [
+                {
+                  "subDirect": "South Node",
+                  "date": "2063-04-12"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Sun",
+              "subDirect": [
+                {
+                  "subDirect": "Sun",
+                  "date": "2065-04-11"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2066-09-15"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2068-02-19"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2069-07-25"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2070-12-28"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2072-06-02"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2073-11-06"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Venus",
+              "subDirect": [
+                {
+                  "subDirect": "Venus",
+                  "date": "2075-04-12"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2076-06-02"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2077-07-25"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2078-09-15"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2079-11-06"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2080-12-28"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2082-02-18"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mercury",
+              "subDirect": [
+                {
+                  "subDirect": "Mercury",
+                  "date": "2083-04-12"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2085-02-18"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2086-12-28"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2088-11-06"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2090-09-15"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2092-07-24"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2094-06-03"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frozenNow": "2026-04-01T12:01:00Z",
+      "expected": "[出生时间]\n出生时间：2021-04-12 05:37:29\n\n[星盘信息]\n经纬度：119e19 26n04\n时区：-07:00\n黄道：Tropical\n宫制：Alcabitus\n盘型：夜生盘\n\n[法达星限表格]\n| 主限 | 子限 | 日期 |\n| --- | --- | --- |\n| 月 (7th; 4R) | 月 (7th; 4R) | 2021-04-12 |\n| 月 (7th; 4R) | 土 (1th; 10R11R) | 2022-07-25 |\n| 月 (7th; 4R) | 木 (1th; 9R12R) | 2023-11-07 |\n| 月 (7th; 4R) | 火 (11th; 1R8R) | 2025-02-19 |\n| 月 (7th; 4R) | 日 (9th; 5R) | 2026-06-03 |\n| 月 (7th; 4R) | 金 (8th; 2R7R) | 2027-09-16 |\n| 月 (7th; 4R) | 水 (9th; 3R6R) | 2028-12-28 |\n| 土 (1th; 10R11R) | 土 (1th; 10R11R) | 2030-04-12 |\n| 土 (1th; 10R11R) | 木 (1th; 9R12R) | 2031-11-07 |\n| 土 (1th; 10R11R) | 火 (11th; 1R8R) | 2033-06-03 |\n| 土 (1th; 10R11R) | 日 (9th; 5R) | 2034-12-29 |\n| 土 (1th; 10R11R) | 金 (8th; 2R7R) | 2036-07-25 |\n| 土 (1th; 10R11R) | 水 (9th; 3R6R) | 2038-02-19 |\n| 土 (1th; 10R11R) | 月 (7th; 4R) | 2039-09-16 |\n| 木 (1th; 9R12R) | 木 (1th; 9R12R) | 2041-04-12 |\n| 木 (1th; 9R12R) | 火 (11th; 1R8R) | 2042-12-29 |\n| 木 (1th; 9R12R) | 日 (9th; 5R) | 2044-09-15 |\n| 木 (1th; 9R12R) | 金 (8th; 2R7R) | 2046-06-03 |\n| 木 (1th; 9R12R) | 水 (9th; 3R6R) | 2048-02-19 |\n| 木 (1th; 9R12R) | 月 (7th; 4R) | 2049-11-06 |\n| 木 (1th; 9R12R) | 土 (1th; 10R11R) | 2051-07-25 |\n| 火 (11th; 1R8R) | 火 (11th; 1R8R) | 2053-04-11 |\n| 火 (11th; 1R8R) | 日 (9th; 5R) | 2054-04-12 |\n| 火 (11th; 1R8R) | 金 (8th; 2R7R) | 2055-04-12 |\n| 火 (11th; 1R8R) | 水 (9th; 3R6R) | 2056-04-11 |\n| 火 (11th; 1R8R) | 月 (7th; 4R) | 2057-04-11 |\n| 火 (11th; 1R8R) | 土 (1th; 10R11R) | 2058-04-12 |\n| 火 (11th; 1R8R) | 木 (1th; 9R12R) | 2059-04-12 |\n| 北交 (4th; -) | 北交 (4th; -) | 2060-04-11 |\n| 南交 (10th; -) | 南交 (10th; -) | 2063-04-12 |\n| 日 (9th; 5R) | 日 (9th; 5R) | 2065-04-11 |\n| 日 (9th; 5R) | 金 (8th; 2R7R) | 2066-09-15 |\n| 日 (9th; 5R) | 水 (9th; 3R6R) | 2068-02-19 |\n| 日 (9th; 5R) | 月 (7th; 4R) | 2069-07-25 |\n| 日 (9th; 5R) | 土 (1th; 10R11R) | 2070-12-28 |\n| 日 (9th; 5R) | 木 (1th; 9R12R) | 2072-06-02 |\n| 日 (9th; 5R) | 火 (11th; 1R8R) | 2073-11-06 |\n| 金 (8th; 2R7R) | 金 (8th; 2R7R) | 2075-04-12 |\n| 金 (8th; 2R7R) | 水 (9th; 3R6R) | 2076-06-02 |\n| 金 (8th; 2R7R) | 月 (7th; 4R) | 2077-07-25 |\n| 金 (8th; 2R7R) | 土 (1th; 10R11R) | 2078-09-15 |\n| 金 (8th; 2R7R) | 木 (1th; 9R12R) | 2079-11-06 |\n| 金 (8th; 2R7R) | 火 (11th; 1R8R) | 2080-12-28 |\n| 金 (8th; 2R7R) | 日 (9th; 5R) | 2082-02-18 |\n| 水 (9th; 3R6R) | 水 (9th; 3R6R) | 2083-04-12 |\n| 水 (9th; 3R6R) | 月 (7th; 4R) | 2085-02-18 |\n| 水 (9th; 3R6R) | 土 (1th; 10R11R) | 2086-12-28 |\n| 水 (9th; 3R6R) | 木 (1th; 9R12R) | 2088-11-06 |\n| 水 (9th; 3R6R) | 火 (11th; 1R8R) | 2090-09-15 |\n| 水 (9th; 3R6R) | 日 (9th; 5R) | 2092-07-24 |\n| 水 (9th; 3R6R) | 金 (8th; 2R7R) | 2094-06-03 |\n\n解读：\n· 月主限 — 情感/家庭/迁徙变动/大众事务/与母亲及女性/身心起伏；情绪与日常生活之期。\n· 土主限 — 责任/限制磨练/迟滞沉淀/根基产业/老成持重；考验与立基之期。\n· 木主限 — 扩展/贵人提携/信仰法律/财富机遇/远行高教；增益与拓展之期。\n· 火主限 — 行动/竞争/冲突争端/伤病手术/开创勇毅；进取与摩擦之期。\n· 龙首主限 — 聚合增益/趋向发展/外缘汇入；增长之期。\n· 龙尾主限 — 消减离散/释放旧业/内省回收；削减之期。\n· 日主限 — 名誉/权威/事业显达/与父亲及男性长辈/健康活力；主见与公众形象之期。\n· 金主限 — 情感婚恋/艺术审美/享乐社交/财帛人际；和合与愉悦之期。\n· 水主限 — 学业/文书/商贸/契约/沟通辩思/交通；心智与往来之期。\n\n[当前时点]\n导出时刻：2026-04-01 12:01\n盘主当前年龄：4.97 岁\n\n[方法说明]\n法达大限：波斯行星期法,日生盘自太阳、夜生盘自月亮起,诸星依序各主政若干年,内再均分子期。\n读法：主期星定大主题、子期星定阶段事项,两星本命状态与彼此关系定吉凶成色。",
+      "expectedSha256": "55c953837151eecd112d2b0976d0d09dff9982e247149365de602f643da3f250"
+    },
+    {
+      "id": "firdaria-0048",
+      "source": {
+        "id": "firdaria-0048",
+        "params": {
+          "date": "2000-02-29",
+          "time": "12:22:02",
+          "zone": "+05:45",
+          "latitude": 26.066666666666666,
+          "longitude": 119.31666666666666
+        }
+      },
+      "chart": {
+        "params": {
+          "birth": "2000-02-29 12:22:02",
+          "ad": 1,
+          "lat": "26n04",
+          "lon": "119e19",
+          "hsys": 1,
+          "zone": "+05:45",
+          "zodiacal": "Tropical"
+        },
+        "chart": {
+          "geo": {
+            "lat": 26.066666666666666,
+            "lon": 119.31666666666666
+          },
+          "objects": [
+            {
+              "id": "Asc",
+              "lon": 24.768759263623835,
+              "house": "House1"
+            },
+            {
+              "id": "Jupiter",
+              "lon": 25.24065043216682,
+              "house": "House1",
+              "ruleHouses": [
+                "House9",
+                "House12"
+              ]
+            },
+            {
+              "id": "Saturn",
+              "lon": 40.4019152701017,
+              "house": "House1",
+              "ruleHouses": [
+                "House10",
+                "House11"
+              ]
+            },
+            {
+              "id": "North Node",
+              "lon": 125.05701251219494,
+              "house": "House4"
+            },
+            {
+              "id": "Moon",
+              "lon": 219.6008950051899,
+              "house": "House7",
+              "ruleHouses": [
+                "House4"
+              ]
+            },
+            {
+              "id": "Venus",
+              "lon": 241.19215941494576,
+              "house": "House8",
+              "ruleHouses": [
+                "House2",
+                "House7"
+              ]
+            },
+            {
+              "id": "Mercury",
+              "lon": 271.4085304188481,
+              "house": "House9",
+              "ruleHouses": [
+                "House3",
+                "House6"
+              ]
+            },
+            {
+              "id": "Sun",
+              "lon": 280.0538428801601,
+              "house": "House9",
+              "ruleHouses": [
+                "House5"
+              ]
+            },
+            {
+              "id": "MC",
+              "lon": 286.78854326034843,
+              "house": "House10"
+            },
+            {
+              "id": "South Node",
+              "lon": 305.05701251219494,
+              "house": "House10"
+            },
+            {
+              "id": "Mars",
+              "lon": 327.72356336665416,
+              "house": "House11",
+              "ruleHouses": [
+                "House1",
+                "House8"
+              ]
+            }
+          ],
+          "houses": [
+            {
+              "id": "House1",
+              "lon": 24.768759263623835
+            },
+            {
+              "id": "House2",
+              "lon": 53.74470337907937
+            },
+            {
+              "id": "House3",
+              "lon": 80.61045383199952
+            },
+            {
+              "id": "House4",
+              "lon": 106.78854326034843
+            },
+            {
+              "id": "House5",
+              "lon": 137.33607643305726
+            },
+            {
+              "id": "House6",
+              "lon": 170.60057762711642
+            },
+            {
+              "id": "House7",
+              "lon": 204.76875926362385
+            },
+            {
+              "id": "House8",
+              "lon": 233.74470337907937
+            },
+            {
+              "id": "House9",
+              "lon": 260.6104538319995
+            },
+            {
+              "id": "House10",
+              "lon": 286.78854326034843
+            },
+            {
+              "id": "House11",
+              "lon": 317.33607643305726
+            },
+            {
+              "id": "House12",
+              "lon": 350.6005776271164
+            }
+          ],
+          "zodiacal": "Tropical",
+          "hsys": "Alcabitus",
+          "isDiurnal": true
+        },
+        "predictives": {
+          "firdaria": [
+            {
+              "mainDirect": "Sun",
+              "subDirect": [
+                {
+                  "subDirect": "Sun",
+                  "date": "2000-02-29"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2001-08-04"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2003-01-08"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2004-06-12"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2005-11-16"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2007-04-22"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2008-09-25"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Venus",
+              "subDirect": [
+                {
+                  "subDirect": "Venus",
+                  "date": "2010-02-28"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2011-04-22"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2012-06-12"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2013-08-04"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2014-09-25"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2015-11-17"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2017-01-07"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mercury",
+              "subDirect": [
+                {
+                  "subDirect": "Mercury",
+                  "date": "2018-02-28"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2020-01-08"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2021-11-16"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2023-09-25"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2025-08-04"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2027-06-13"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2029-04-21"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Moon",
+              "subDirect": [
+                {
+                  "subDirect": "Moon",
+                  "date": "2031-03-01"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2032-06-12"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2033-09-25"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2035-01-07"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2036-04-21"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2037-08-04"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2038-11-16"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Saturn",
+              "subDirect": [
+                {
+                  "subDirect": "Saturn",
+                  "date": "2040-02-29"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2041-09-25"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2043-04-22"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2044-11-16"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2046-06-13"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2048-01-07"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2049-08-03"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Jupiter",
+              "subDirect": [
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2051-02-28"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2052-11-15"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2054-08-04"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2056-04-21"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2058-01-07"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2059-09-25"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2061-06-12"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mars",
+              "subDirect": [
+                {
+                  "subDirect": "Mars",
+                  "date": "2063-02-28"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2064-02-29"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2065-02-28"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2066-02-28"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2067-02-28"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2068-02-28"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2069-02-28"
+                }
+              ]
+            },
+            {
+              "mainDirect": "North Node",
+              "subDirect": [
+                {
+                  "subDirect": "North Node",
+                  "date": "2070-02-28"
+                }
+              ]
+            },
+            {
+              "mainDirect": "South Node",
+              "subDirect": [
+                {
+                  "subDirect": "South Node",
+                  "date": "2073-02-28"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frozenNow": "2004-06-12T00:00:00Z",
+      "expected": "[出生时间]\n出生时间：2000-02-29 12:22:02\n\n[星盘信息]\n经纬度：119e19 26n04\n时区：+05:45\n黄道：Tropical\n宫制：Alcabitus\n盘型：日生盘\n\n[法达星限表格]\n| 主限 | 子限 | 日期 |\n| --- | --- | --- |\n| 日 (9th; 5R) | 日 (9th; 5R) | 2000-02-29 |\n| 日 (9th; 5R) | 金 (8th; 2R7R) | 2001-08-04 |\n| 日 (9th; 5R) | 水 (9th; 3R6R) | 2003-01-08 |\n| 日 (9th; 5R) | 月 (7th; 4R) | 2004-06-12 |\n| 日 (9th; 5R) | 土 (1th; 10R11R) | 2005-11-16 |\n| 日 (9th; 5R) | 木 (1th; 9R12R) | 2007-04-22 |\n| 日 (9th; 5R) | 火 (11th; 1R8R) | 2008-09-25 |\n| 金 (8th; 2R7R) | 金 (8th; 2R7R) | 2010-02-28 |\n| 金 (8th; 2R7R) | 水 (9th; 3R6R) | 2011-04-22 |\n| 金 (8th; 2R7R) | 月 (7th; 4R) | 2012-06-12 |\n| 金 (8th; 2R7R) | 土 (1th; 10R11R) | 2013-08-04 |\n| 金 (8th; 2R7R) | 木 (1th; 9R12R) | 2014-09-25 |\n| 金 (8th; 2R7R) | 火 (11th; 1R8R) | 2015-11-17 |\n| 金 (8th; 2R7R) | 日 (9th; 5R) | 2017-01-07 |\n| 水 (9th; 3R6R) | 水 (9th; 3R6R) | 2018-02-28 |\n| 水 (9th; 3R6R) | 月 (7th; 4R) | 2020-01-08 |\n| 水 (9th; 3R6R) | 土 (1th; 10R11R) | 2021-11-16 |\n| 水 (9th; 3R6R) | 木 (1th; 9R12R) | 2023-09-25 |\n| 水 (9th; 3R6R) | 火 (11th; 1R8R) | 2025-08-04 |\n| 水 (9th; 3R6R) | 日 (9th; 5R) | 2027-06-13 |\n| 水 (9th; 3R6R) | 金 (8th; 2R7R) | 2029-04-21 |\n| 月 (7th; 4R) | 月 (7th; 4R) | 2031-03-01 |\n| 月 (7th; 4R) | 土 (1th; 10R11R) | 2032-06-12 |\n| 月 (7th; 4R) | 木 (1th; 9R12R) | 2033-09-25 |\n| 月 (7th; 4R) | 火 (11th; 1R8R) | 2035-01-07 |\n| 月 (7th; 4R) | 日 (9th; 5R) | 2036-04-21 |\n| 月 (7th; 4R) | 金 (8th; 2R7R) | 2037-08-04 |\n| 月 (7th; 4R) | 水 (9th; 3R6R) | 2038-11-16 |\n| 土 (1th; 10R11R) | 土 (1th; 10R11R) | 2040-02-29 |\n| 土 (1th; 10R11R) | 木 (1th; 9R12R) | 2041-09-25 |\n| 土 (1th; 10R11R) | 火 (11th; 1R8R) | 2043-04-22 |\n| 土 (1th; 10R11R) | 日 (9th; 5R) | 2044-11-16 |\n| 土 (1th; 10R11R) | 金 (8th; 2R7R) | 2046-06-13 |\n| 土 (1th; 10R11R) | 水 (9th; 3R6R) | 2048-01-07 |\n| 土 (1th; 10R11R) | 月 (7th; 4R) | 2049-08-03 |\n| 木 (1th; 9R12R) | 木 (1th; 9R12R) | 2051-02-28 |\n| 木 (1th; 9R12R) | 火 (11th; 1R8R) | 2052-11-15 |\n| 木 (1th; 9R12R) | 日 (9th; 5R) | 2054-08-04 |\n| 木 (1th; 9R12R) | 金 (8th; 2R7R) | 2056-04-21 |\n| 木 (1th; 9R12R) | 水 (9th; 3R6R) | 2058-01-07 |\n| 木 (1th; 9R12R) | 月 (7th; 4R) | 2059-09-25 |\n| 木 (1th; 9R12R) | 土 (1th; 10R11R) | 2061-06-12 |\n| 火 (11th; 1R8R) | 火 (11th; 1R8R) | 2063-02-28 |\n| 火 (11th; 1R8R) | 日 (9th; 5R) | 2064-02-29 |\n| 火 (11th; 1R8R) | 金 (8th; 2R7R) | 2065-02-28 |\n| 火 (11th; 1R8R) | 水 (9th; 3R6R) | 2066-02-28 |\n| 火 (11th; 1R8R) | 月 (7th; 4R) | 2067-02-28 |\n| 火 (11th; 1R8R) | 土 (1th; 10R11R) | 2068-02-28 |\n| 火 (11th; 1R8R) | 木 (1th; 9R12R) | 2069-02-28 |\n| 北交 (4th; -) | 北交 (4th; -) | 2070-02-28 |\n| 南交 (10th; -) | 南交 (10th; -) | 2073-02-28 |\n\n解读：\n· 日主限 — 名誉/权威/事业显达/与父亲及男性长辈/健康活力；主见与公众形象之期。\n· 金主限 — 情感婚恋/艺术审美/享乐社交/财帛人际；和合与愉悦之期。\n· 水主限 — 学业/文书/商贸/契约/沟通辩思/交通；心智与往来之期。\n· 月主限 — 情感/家庭/迁徙变动/大众事务/与母亲及女性/身心起伏；情绪与日常生活之期。\n· 土主限 — 责任/限制磨练/迟滞沉淀/根基产业/老成持重；考验与立基之期。\n· 木主限 — 扩展/贵人提携/信仰法律/财富机遇/远行高教；增益与拓展之期。\n· 火主限 — 行动/竞争/冲突争端/伤病手术/开创勇毅；进取与摩擦之期。\n· 龙首主限 — 聚合增益/趋向发展/外缘汇入；增长之期。\n· 龙尾主限 — 消减离散/释放旧业/内省回收；削减之期。\n\n[当前时点]\n导出时刻：2004-06-12 00:00\n盘主当前年龄：4.28 岁\n\n[方法说明]\n法达大限：波斯行星期法,日生盘自太阳、夜生盘自月亮起,诸星依序各主政若干年,内再均分子期。\n读法：主期星定大主题、子期星定阶段事项,两星本命状态与彼此关系定吉凶成色。",
+      "expectedSha256": "a0419372bce55135745427b6abca192fd73c28f6b4aab7df5ec087766bb35dbf"
+    },
+    {
+      "id": "firdaria-0050",
+      "source": {
+        "id": "firdaria-0050",
+        "params": {
+          "date": "2000-02-29",
+          "time": "12:22:02",
+          "zone": "+05:45",
+          "latitude": 26.066666666666666,
+          "longitude": 119.31666666666666
+        }
+      },
+      "chart": {
+        "params": {
+          "birth": "2000-02-29 12:22:02",
+          "ad": 1,
+          "lat": "26n04",
+          "lon": "119e19",
+          "hsys": 1,
+          "zone": "+05:45",
+          "zodiacal": "Tropical"
+        },
+        "chart": {
+          "geo": {
+            "lat": 26.066666666666666,
+            "lon": 119.31666666666666
+          },
+          "objects": [
+            {
+              "id": "Asc",
+              "lon": 24.768759263623835,
+              "house": "House1"
+            },
+            {
+              "id": "Jupiter",
+              "lon": 25.24065043216682,
+              "house": "House1",
+              "ruleHouses": [
+                "House9",
+                "House12"
+              ]
+            },
+            {
+              "id": "Saturn",
+              "lon": 40.4019152701017,
+              "house": "House1",
+              "ruleHouses": [
+                "House10",
+                "House11"
+              ]
+            },
+            {
+              "id": "North Node",
+              "lon": 125.05701251219494,
+              "house": "House4"
+            },
+            {
+              "id": "Moon",
+              "lon": 219.6008950051899,
+              "house": "House7",
+              "ruleHouses": [
+                "House4"
+              ]
+            },
+            {
+              "id": "Venus",
+              "lon": 241.19215941494576,
+              "house": "House8",
+              "ruleHouses": [
+                "House2",
+                "House7"
+              ]
+            },
+            {
+              "id": "Mercury",
+              "lon": 271.4085304188481,
+              "house": "House9",
+              "ruleHouses": [
+                "House3",
+                "House6"
+              ]
+            },
+            {
+              "id": "Sun",
+              "lon": 280.0538428801601,
+              "house": "House9",
+              "ruleHouses": [
+                "House5"
+              ]
+            },
+            {
+              "id": "MC",
+              "lon": 286.78854326034843,
+              "house": "House10"
+            },
+            {
+              "id": "South Node",
+              "lon": 305.05701251219494,
+              "house": "House10"
+            },
+            {
+              "id": "Mars",
+              "lon": 327.72356336665416,
+              "house": "House11",
+              "ruleHouses": [
+                "House1",
+                "House8"
+              ]
+            }
+          ],
+          "houses": [
+            {
+              "id": "House1",
+              "lon": 24.768759263623835
+            },
+            {
+              "id": "House2",
+              "lon": 53.74470337907937
+            },
+            {
+              "id": "House3",
+              "lon": 80.61045383199952
+            },
+            {
+              "id": "House4",
+              "lon": 106.78854326034843
+            },
+            {
+              "id": "House5",
+              "lon": 137.33607643305726
+            },
+            {
+              "id": "House6",
+              "lon": 170.60057762711642
+            },
+            {
+              "id": "House7",
+              "lon": 204.76875926362385
+            },
+            {
+              "id": "House8",
+              "lon": 233.74470337907937
+            },
+            {
+              "id": "House9",
+              "lon": 260.6104538319995
+            },
+            {
+              "id": "House10",
+              "lon": 286.78854326034843
+            },
+            {
+              "id": "House11",
+              "lon": 317.33607643305726
+            },
+            {
+              "id": "House12",
+              "lon": 350.6005776271164
+            }
+          ],
+          "zodiacal": "Tropical",
+          "hsys": "Alcabitus",
+          "isDiurnal": false
+        },
+        "predictives": {
+          "firdaria": [
+            {
+              "mainDirect": "Moon",
+              "subDirect": [
+                {
+                  "subDirect": "Moon",
+                  "date": "2000-02-29"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2001-06-13"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2002-09-25"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2004-01-08"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2005-04-21"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2006-08-04"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2007-11-17"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Saturn",
+              "subDirect": [
+                {
+                  "subDirect": "Saturn",
+                  "date": "2009-02-28"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2010-09-25"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2012-04-21"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2013-11-16"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2015-06-13"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2017-01-07"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2018-08-04"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Jupiter",
+              "subDirect": [
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2020-02-29"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2021-11-16"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2023-08-04"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2025-04-21"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2027-01-07"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2028-09-25"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2030-06-13"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mars",
+              "subDirect": [
+                {
+                  "subDirect": "Mars",
+                  "date": "2032-02-29"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2033-02-28"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2034-02-28"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2035-02-28"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2036-02-29"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2037-02-28"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2038-02-28"
+                }
+              ]
+            },
+            {
+              "mainDirect": "North Node",
+              "subDirect": [
+                {
+                  "subDirect": "North Node",
+                  "date": "2039-02-28"
+                }
+              ]
+            },
+            {
+              "mainDirect": "South Node",
+              "subDirect": [
+                {
+                  "subDirect": "South Node",
+                  "date": "2042-02-28"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Sun",
+              "subDirect": [
+                {
+                  "subDirect": "Sun",
+                  "date": "2044-02-29"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2045-08-03"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2047-01-07"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2048-06-12"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2049-11-16"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2051-04-22"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2052-09-24"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Venus",
+              "subDirect": [
+                {
+                  "subDirect": "Venus",
+                  "date": "2054-02-28"
+                },
+                {
+                  "subDirect": "Mercury",
+                  "date": "2055-04-22"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2056-06-12"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2057-08-03"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2058-09-25"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2059-11-16"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2061-01-07"
+                }
+              ]
+            },
+            {
+              "mainDirect": "Mercury",
+              "subDirect": [
+                {
+                  "subDirect": "Mercury",
+                  "date": "2062-02-28"
+                },
+                {
+                  "subDirect": "Moon",
+                  "date": "2064-01-07"
+                },
+                {
+                  "subDirect": "Saturn",
+                  "date": "2065-11-16"
+                },
+                {
+                  "subDirect": "Jupiter",
+                  "date": "2067-09-25"
+                },
+                {
+                  "subDirect": "Mars",
+                  "date": "2069-08-03"
+                },
+                {
+                  "subDirect": "Sun",
+                  "date": "2071-06-13"
+                },
+                {
+                  "subDirect": "Venus",
+                  "date": "2073-04-21"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "frozenNow": "2004-06-11T23:59:00Z",
+      "expected": "[出生时间]\n出生时间：2000-02-29 12:22:02\n\n[星盘信息]\n经纬度：119e19 26n04\n时区：+05:45\n黄道：Tropical\n宫制：Alcabitus\n盘型：夜生盘\n\n[法达星限表格]\n| 主限 | 子限 | 日期 |\n| --- | --- | --- |\n| 月 (7th; 4R) | 月 (7th; 4R) | 2000-02-29 |\n| 月 (7th; 4R) | 土 (1th; 10R11R) | 2001-06-13 |\n| 月 (7th; 4R) | 木 (1th; 9R12R) | 2002-09-25 |\n| 月 (7th; 4R) | 火 (11th; 1R8R) | 2004-01-08 |\n| 月 (7th; 4R) | 日 (9th; 5R) | 2005-04-21 |\n| 月 (7th; 4R) | 金 (8th; 2R7R) | 2006-08-04 |\n| 月 (7th; 4R) | 水 (9th; 3R6R) | 2007-11-17 |\n| 土 (1th; 10R11R) | 土 (1th; 10R11R) | 2009-02-28 |\n| 土 (1th; 10R11R) | 木 (1th; 9R12R) | 2010-09-25 |\n| 土 (1th; 10R11R) | 火 (11th; 1R8R) | 2012-04-21 |\n| 土 (1th; 10R11R) | 日 (9th; 5R) | 2013-11-16 |\n| 土 (1th; 10R11R) | 金 (8th; 2R7R) | 2015-06-13 |\n| 土 (1th; 10R11R) | 水 (9th; 3R6R) | 2017-01-07 |\n| 土 (1th; 10R11R) | 月 (7th; 4R) | 2018-08-04 |\n| 木 (1th; 9R12R) | 木 (1th; 9R12R) | 2020-02-29 |\n| 木 (1th; 9R12R) | 火 (11th; 1R8R) | 2021-11-16 |\n| 木 (1th; 9R12R) | 日 (9th; 5R) | 2023-08-04 |\n| 木 (1th; 9R12R) | 金 (8th; 2R7R) | 2025-04-21 |\n| 木 (1th; 9R12R) | 水 (9th; 3R6R) | 2027-01-07 |\n| 木 (1th; 9R12R) | 月 (7th; 4R) | 2028-09-25 |\n| 木 (1th; 9R12R) | 土 (1th; 10R11R) | 2030-06-13 |\n| 火 (11th; 1R8R) | 火 (11th; 1R8R) | 2032-02-29 |\n| 火 (11th; 1R8R) | 日 (9th; 5R) | 2033-02-28 |\n| 火 (11th; 1R8R) | 金 (8th; 2R7R) | 2034-02-28 |\n| 火 (11th; 1R8R) | 水 (9th; 3R6R) | 2035-02-28 |\n| 火 (11th; 1R8R) | 月 (7th; 4R) | 2036-02-29 |\n| 火 (11th; 1R8R) | 土 (1th; 10R11R) | 2037-02-28 |\n| 火 (11th; 1R8R) | 木 (1th; 9R12R) | 2038-02-28 |\n| 北交 (4th; -) | 北交 (4th; -) | 2039-02-28 |\n| 南交 (10th; -) | 南交 (10th; -) | 2042-02-28 |\n| 日 (9th; 5R) | 日 (9th; 5R) | 2044-02-29 |\n| 日 (9th; 5R) | 金 (8th; 2R7R) | 2045-08-03 |\n| 日 (9th; 5R) | 水 (9th; 3R6R) | 2047-01-07 |\n| 日 (9th; 5R) | 月 (7th; 4R) | 2048-06-12 |\n| 日 (9th; 5R) | 土 (1th; 10R11R) | 2049-11-16 |\n| 日 (9th; 5R) | 木 (1th; 9R12R) | 2051-04-22 |\n| 日 (9th; 5R) | 火 (11th; 1R8R) | 2052-09-24 |\n| 金 (8th; 2R7R) | 金 (8th; 2R7R) | 2054-02-28 |\n| 金 (8th; 2R7R) | 水 (9th; 3R6R) | 2055-04-22 |\n| 金 (8th; 2R7R) | 月 (7th; 4R) | 2056-06-12 |\n| 金 (8th; 2R7R) | 土 (1th; 10R11R) | 2057-08-03 |\n| 金 (8th; 2R7R) | 木 (1th; 9R12R) | 2058-09-25 |\n| 金 (8th; 2R7R) | 火 (11th; 1R8R) | 2059-11-16 |\n| 金 (8th; 2R7R) | 日 (9th; 5R) | 2061-01-07 |\n| 水 (9th; 3R6R) | 水 (9th; 3R6R) | 2062-02-28 |\n| 水 (9th; 3R6R) | 月 (7th; 4R) | 2064-01-07 |\n| 水 (9th; 3R6R) | 土 (1th; 10R11R) | 2065-11-16 |\n| 水 (9th; 3R6R) | 木 (1th; 9R12R) | 2067-09-25 |\n| 水 (9th; 3R6R) | 火 (11th; 1R8R) | 2069-08-03 |\n| 水 (9th; 3R6R) | 日 (9th; 5R) | 2071-06-13 |\n| 水 (9th; 3R6R) | 金 (8th; 2R7R) | 2073-04-21 |\n\n解读：\n· 月主限 — 情感/家庭/迁徙变动/大众事务/与母亲及女性/身心起伏；情绪与日常生活之期。\n· 土主限 — 责任/限制磨练/迟滞沉淀/根基产业/老成持重；考验与立基之期。\n· 木主限 — 扩展/贵人提携/信仰法律/财富机遇/远行高教；增益与拓展之期。\n· 火主限 — 行动/竞争/冲突争端/伤病手术/开创勇毅；进取与摩擦之期。\n· 龙首主限 — 聚合增益/趋向发展/外缘汇入；增长之期。\n· 龙尾主限 — 消减离散/释放旧业/内省回收；削减之期。\n· 日主限 — 名誉/权威/事业显达/与父亲及男性长辈/健康活力；主见与公众形象之期。\n· 金主限 — 情感婚恋/艺术审美/享乐社交/财帛人际；和合与愉悦之期。\n· 水主限 — 学业/文书/商贸/契约/沟通辩思/交通；心智与往来之期。\n\n[当前时点]\n导出时刻：2004-06-11 23:59\n盘主当前年龄：4.28 岁\n\n[方法说明]\n法达大限：波斯行星期法,日生盘自太阳、夜生盘自月亮起,诸星依序各主政若干年,内再均分子期。\n读法：主期星定大主题、子期星定阶段事项,两星本命状态与彼此关系定吉凶成色。",
+      "expectedSha256": "1ede8e0b52b347195e30c7322950fff8cccf94ec0f6d858fc3d86669f05b880e"
+    }
+  ]
+}

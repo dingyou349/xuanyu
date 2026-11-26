@@ -1,0 +1,3532 @@
+[
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_01",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/ace_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "fce09d54ec7caa151a9937dce7c5d27bab5fd49f62eb438b50916dfdb67c3376"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_02",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/2_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "8720ac49c6a76f77b99fcfacfbe8042fa82666e71b2fca723fdac830f448484c"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_03",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/3_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "bd6554ee8e7da1a968aece6dc7f7bb7941b6ef0c0a3772cd1689c4dc1ee6f26c"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_04",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/4_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "5af0b95b8bb6a7666d7b7cd8fe92df86a86ed12a1e68229a797ede5fe5c11fdd"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_05",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/5_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "41ad20cb3f841dd1f6dff51554b2b2bb272584f29236f805e73715b00dcf6207"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_06",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/6_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "4a1129226a23cd6c627186506b4119ee7eb1a9b265509b923fbf34788aa4aa3f"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_07",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/7_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "830d19bb54f8f65edf6153938140d266dbb3ff4146a16e55a5dd1a3aad630ea4"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_08",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/8_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "328c55a266009dfc41c860ca5f1eaeb9ed25b6ce30c99559e933fb21dd44613b"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_09",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/9_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "6a0b346de406f7b888a7ce63a5aa52bfb433d65860c32446ddef2cd2e563e8e4"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_10",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/10_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "5c11126313ee55085435cb39b9963ba1f67e23cabf5dcb10479cf1e90035f3e9"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_11",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/jack_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "a533bfe8202fa810b6e7bb672b56084da68094c8c4c19e00136a679c722fc2b0"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_12",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/queen_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "3485929bd6d20768328bf08235c38da90b6580c902908abbfac3eaf47ad3d878"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_clubs_13",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/king_of_clubs.png",
+    "license": "CC0-1.0",
+    "sha256": "b31d1fdb473d002af7b1ee7e7af34880547535ca965259029832bd9597f622f0"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_01",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/ace_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "03c443edf9a044e13cbc005b4a60bc0e8a6a3fd6702a25983f1286e973e22b48"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_02",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/2_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "0131786cdf6aa685ff7038fe886c745b5386bff7675a9e9e61f12b703e60b33f"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_03",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/3_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "26a73bed7ba466db1b8636fced764dac9853920f6feb2968dfda33e63a290f48"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_04",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/4_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "ae324e7b389884c878a6ad143bd254b7aa39ed95eeccacaa8b1f34e11c53177c"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_05",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/5_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "01070f9021f9ec3c0e98e00ec34b5c5274ae02e7cce6c8b3f3d71f1e4f13783d"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_06",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/6_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "3bd4b82ea613f7c20eb1955d6b149c5088cf9ae336bf035d2399f8c8d33a6d6b"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_07",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/7_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "1375a8dda9ec62eec14fbe67bceb27ddf34867518c601727d5586ace7e5fc366"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_08",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/8_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "7255a2bd2658a7f95041c2006cf62c2098e33d5dcbfeb506b7e14339dafa3c3d"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_09",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/9_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "b3a0913a001e8821d86153073c5e24646143d370be8c990e10ae812ec3eecab4"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_10",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/10_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "79f6d096c390dca33c4722ffa9fcff0d7c15a41a3c20bde3a001a2767f42a73e"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_11",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/jack_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "c604c3172567a12f20fc8ce518c3ac318a4344db93cfe49076d614d195ea760d"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_12",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/queen_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "ee90ec37b89fffdc4352f52fce5143fa9362bb5c7597311c6e62ad5ff57f01a1"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_diamonds_13",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/king_of_diamonds.png",
+    "license": "CC0-1.0",
+    "sha256": "88644a55172028dba5e475e049ea9aa0daa03f5b4753fdabdf73b7affefb3d85"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_01",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/ace_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "c79cb4ba481d637f6a607b348cd11983cac3ee42cb7af914a00465ea2a8f47bf"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_02",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/2_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "7c4a71dde9db8afefa6450c5814b3ec7b062d7a5227d7f9c100695e5b8ed8830"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_03",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/3_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "83cbe87b4a131aca8359f92fe1b9a605b878369211c9401ba8ae8b686cb133c2"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_04",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/4_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "64d3110e85d773c141ebe9262addd6d1efd4e54fdcdbb6ed448bbff31084f747"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_05",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/5_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "6602d48e88b2965b040e08bad20bbca2ff60bc52728db1fae0b5e2d0838b813f"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_06",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/6_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "3eecc0749cc90bfa6f9946248b4f0cfed19aadd6a0ec50734dbe1773a49f7692"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_07",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/7_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "89c0d634216b60852474375cec31749808d2e32d3718b7fbb5036a87bc087048"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_08",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/8_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "c278b309ca33f14c46a5fc25691e1806b6f2c6819388444ff86a6d41ed222176"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_09",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/9_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "307296bbd49ec4250063dc5d8349176825a7f5503da6876ed7e38defd3f2ab10"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_10",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/10_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "6ea081704dd0fc9e9e580df2c55b5967bc869f37899217b40aabae30ee01db10"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_11",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/jack_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "a1c0665dfbc8c604296e07171e7348af5673635e33724cd4bdf64742efe72f83"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_12",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/queen_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "36704b70539689a9b40266f1f9b38108088b95d66aa22fa6f1ab9f46653f15b5"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_hearts_13",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/king_of_hearts.png",
+    "license": "CC0-1.0",
+    "sha256": "3466cefd50c7f27c37224babf0cbcbe866090df077bd608914d35b16db2c246f"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_01",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/ace_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "88fef1e70f8a276f2b3da3b124d0a0284779c08c258bfec409905a3e43449dda"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_02",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/2_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "e4a852ba91c4fc79d4b791ac0b1b5aabe53ad44d5999cef33b679c60956c2103"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_03",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/3_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "9fe7979f77671df65e82563cd20f76a8bbfd767e35d6173fbdfd451f33d88dc3"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_04",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/4_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "5caf38840e9d15338dd0d13e4c75140f849c04e260d82c40dab29756eef5b116"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_05",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/5_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "0c5ce74c1a7805f3c7beb394069a36a49eb6b885a2549edad2d7e0e571744e6f"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_06",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/6_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "12d3b59bbfecfac2f91b3b56f5ce0a674815ad6c556b7fbc388221a5a51b4815"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_07",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/7_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "3f9d1d2c29f5ec194a833dcab30cb1f35dd61ffde89b0d8219e232132fd3d531"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_08",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/8_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "7be98833cf780305d5ab1dd257fbc81f962371996466dcc3a37f10c5f791d0fb"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_09",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/9_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "6f29f2a86699f03fc3813ade4469b7676d5b716e4e4a7f0066097c65374f8a37"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_10",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/10_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "d3be72e0d95daaeb8aaeaa15d99dc9493b772cbe03f322559a529ba063dd3620"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_11",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/jack_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "79c6d890acdac632adec65a42ec2d383a7777f3c5ccd5fcf621029f781aeefc5"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_12",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/queen_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "75fb8050245b1a8ff40b8842d37eab65e6c233d7781969a11c72e6954b1785ec"
+  },
+  {
+    "deck": "cartomancy",
+    "sid": "card_spades_13",
+    "source": "https://github.com/rnvannatta/playing-cards/blob/fd0bc8103255def0f7656f475a56db5a80e713b6/png/king_of_spades.png",
+    "license": "CC0-1.0",
+    "sha256": "7f8c6f05d17f3890420861dad95c48a21815aa50d1ccfb1c4f844b044542b96b"
+  },
+  {
+    "deck": "egyptian",
+    "sid": "death",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_13.png",
+    "license": "CC0-1.0",
+    "sha256": "c17c9960b56ace9c97e9c0b2bb87c935d28ccab855124f0321111e52d676ca69",
+    "file": "tarot-art/egyptian/death.jpg",
+    "width": 360,
+    "height": 680
+  },
+  {
+    "deck": "egyptian",
+    "sid": "hanged_man",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_12.png",
+    "license": "CC0-1.0",
+    "sha256": "3ec303490bd38ef074e67c4a7d68c20e2ee59c9d9c342eab49fb3024252a9b9d",
+    "file": "tarot-art/egyptian/hanged_man.jpg",
+    "width": 360,
+    "height": 700
+  },
+  {
+    "deck": "egyptian",
+    "sid": "high_priestess",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_02.png",
+    "license": "CC0-1.0",
+    "sha256": "a0d3117bfc324e60032b053a7c2fada59820dd3b80a5b36cce72f98d6af23a80",
+    "file": "tarot-art/egyptian/high_priestess.jpg",
+    "width": 360,
+    "height": 731
+  },
+  {
+    "deck": "egyptian",
+    "sid": "judgement",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_20.png",
+    "license": "CC0-1.0",
+    "sha256": "78d95f6afd670b13f54caeb860b45f7870acfee44734de7be7f93b527b44e495",
+    "file": "tarot-art/egyptian/judgement.jpg",
+    "width": 360,
+    "height": 742
+  },
+  {
+    "deck": "egyptian",
+    "sid": "justice",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_08.png",
+    "license": "CC0-1.0",
+    "sha256": "2c5ccdd97ce558fc1a549a21dcb9fd473ba0c5de43b104796bf08c86e2457a9a",
+    "file": "tarot-art/egyptian/justice.jpg",
+    "width": 360,
+    "height": 693
+  },
+  {
+    "deck": "egyptian",
+    "sid": "strength",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_11.png",
+    "license": "CC0-1.0",
+    "sha256": "cb86f151d8ff4d8754d385a350f66a57d1170fa644f9f30029689935ec24a01d",
+    "file": "tarot-art/egyptian/strength.jpg",
+    "width": 360,
+    "height": 692
+  },
+  {
+    "deck": "egyptian",
+    "sid": "temperance",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_14.png",
+    "license": "CC0-1.0",
+    "sha256": "854de35f5bb5a1d2bbe9dd4e4d6f501357a2f5a78519d649f707c49801af165a",
+    "file": "tarot-art/egyptian/temperance.jpg",
+    "width": 360,
+    "height": 744
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_chariot",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_07.png",
+    "license": "CC0-1.0",
+    "sha256": "4846b06b54de67665a5dc954c5056cf1462421c37b6c6971f9d1419cb4c7488c",
+    "file": "tarot-art/egyptian/the_chariot.jpg",
+    "width": 360,
+    "height": 703
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_devil",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_15.png",
+    "license": "CC0-1.0",
+    "sha256": "94f31655b17999fbdf79bbecba43ecf248b04de79291e30e21d35bbcb154141a",
+    "file": "tarot-art/egyptian/the_devil.jpg",
+    "width": 360,
+    "height": 709
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_emperor",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_04.png",
+    "license": "CC0-1.0",
+    "sha256": "f2abbca3fc04f57685991ce94597f516fb42ca589a6c2825af1ab016f292eada",
+    "file": "tarot-art/egyptian/the_emperor.jpg",
+    "width": 360,
+    "height": 700
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_empress",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_03.png",
+    "license": "CC0-1.0",
+    "sha256": "8e41e07eb0ba1508eb55337d272c5defd8363e729706c4144caa4a6c6c7088c6",
+    "file": "tarot-art/egyptian/the_empress.jpg",
+    "width": 360,
+    "height": 703
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_fool",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_21.png",
+    "license": "CC0-1.0",
+    "sha256": "4d8d03b852298e5bc48dd34da48c5e806a7d88e93fd1b3391c4e6aceeef3aa41",
+    "file": "tarot-art/egyptian/the_fool.jpg",
+    "width": 360,
+    "height": 730
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_hermit",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_09.png",
+    "license": "CC0-1.0",
+    "sha256": "e0570dbb9d0faac065c996ecfa81cbe734bb0e0e89bcfcdba78a19dfcef33f9a",
+    "file": "tarot-art/egyptian/the_hermit.jpg",
+    "width": 360,
+    "height": 708
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_hierophant",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_05.png",
+    "license": "CC0-1.0",
+    "sha256": "74740eb8282e1490b4365bec2f7d09fa6b3f2558de1915383c728a1318af6091",
+    "file": "tarot-art/egyptian/the_hierophant.jpg",
+    "width": 360,
+    "height": 733
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_lovers",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_06.png",
+    "license": "CC0-1.0",
+    "sha256": "a232bf5483c99b415989b77c535e2b9f088bbd0d8c79e40370b2c28150bbe6d7",
+    "file": "tarot-art/egyptian/the_lovers.jpg",
+    "width": 360,
+    "height": 749
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_magician",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_01.png",
+    "license": "CC0-1.0",
+    "sha256": "8858abd0893e564fa8cf0f4b6ece142ded27a9b0b3477fd977e0907d4978bd6d",
+    "file": "tarot-art/egyptian/the_magician.jpg",
+    "width": 360,
+    "height": 690
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_moon",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_18.png",
+    "license": "CC0-1.0",
+    "sha256": "1b712bbba806dede18b93cda6fe24ca3202962520ea3332469937cc29ce8886a",
+    "file": "tarot-art/egyptian/the_moon.jpg",
+    "width": 360,
+    "height": 713
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_star",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_17.png",
+    "license": "CC0-1.0",
+    "sha256": "5507d43a56f1bc391f17beac097a913f148245f9e675f5d62d80e80292b0c60d",
+    "file": "tarot-art/egyptian/the_star.jpg",
+    "width": 360,
+    "height": 767
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_sun",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_19.png",
+    "license": "CC0-1.0",
+    "sha256": "df0e156154d26e7ca61a315fef52939ab4522f10322197e726db0ec56c8e659f",
+    "file": "tarot-art/egyptian/the_sun.jpg",
+    "width": 360,
+    "height": 709
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_tower",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_16.png",
+    "license": "CC0-1.0",
+    "sha256": "26a6b7d6eade21073953c84673f2c6434eb64d2d74c8d249f7f46b50385cd86e",
+    "file": "tarot-art/egyptian/the_tower.jpg",
+    "width": 360,
+    "height": 740
+  },
+  {
+    "deck": "egyptian",
+    "sid": "the_world",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_22.png",
+    "license": "CC0-1.0",
+    "sha256": "075afb7f1726c22818a23d4a753fd1250900e9df4d652e47f898492889d54e2a",
+    "file": "tarot-art/egyptian/the_world.jpg",
+    "width": 360,
+    "height": 720
+  },
+  {
+    "deck": "egyptian",
+    "sid": "wheel_of_fortune",
+    "source": "https://commons.wikimedia.org/wiki/File:Egyptian_Tarot_%28Falconnier%29_10.png",
+    "license": "CC0-1.0",
+    "sha256": "1cfff2b0111654c4f38a75116827887144a8b717979658f950ff74e31f8a6ff0",
+    "file": "tarot-art/egyptian/wheel_of_fortune.jpg",
+    "width": 360,
+    "height": 644
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_01",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2801_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "bb01045ef30feb0a72653adb00ba48790b2c30250863998224a4023b652d5b4c"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_02",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2803_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "5e6aeb37c2a7e651789535682899150811f1ad2123a34f10bcb171dfdf32338e"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_03",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2805_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "79ed8b4605a900afba240aa0b50a152b4fc197035ad2a92ac00de5cee6cf5e0c"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_04",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2807_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "a4e6bdf1fa33a5e1903f51398ec85270dc3cdd0cd033a66e1df05e4ce5734ba0"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_05",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2809_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "32ebb7814af6bfd1bcc04af5d44770317ae2099523a5cab01340c97b693f77d7"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_06",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2811_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "77794d6cfa1ab77d4dcc8e1c799e40b9c3dca68598f7323a7a81b5d931eec5f8"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_07",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2813_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "e931690a437718f454dcc3964c36eb26c42f55d4c3f887acbba37e133318c092"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_08",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2815_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "58acf5dadb8da79bbe33997461bb80a73e29e7738e5e24fbb10761a24cf6bd80"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_09",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2817_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "4d94fd8bd64237a2f1019924931cf8ce8034f1f58a2b8160696fb92e81a232a5"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2819_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "57b2314b01b386d000480413fefba396873e8623c1f631e7dc48f636222df6ee"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_11",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2821_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "8603e07f65ea89acd4e1c4ab6fc438b182b41777e6d20792ab404e61d4bad94e"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_12",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2823_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "e2c5b56034bba1ecdce891208108f3033410bb3efb9875e29837a05b934c5cfa"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_13",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2825_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "09e111419740946b85da20875068980a109d2325f7162c0d1a64090282ba8eb2"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_14",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2827_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "b40b7012a09dd3850eb205e1d6e2d7306bd55b2423df73a3fb1b63e2a2d957c0"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_15",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2829_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "816130085828c0d851a21e892a3e1b0e0c52ad3a7b1ca21508b7979469ed0de1"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_16",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2831_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "d66346050c39943cc736b10f2f9fac49bd5f6cf1e99975cb5d39f75c5de3e028"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_17",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2833_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "78a1bb436b41fcaac780da6da7db8e781c712374ab734690fb05420fe39d9b7b"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_18",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2835_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "e02af97df4ebb6707a59385b3c1fb28ef7c4f52bea7bcec6505e382e1b3bda11"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_19",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2837_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "9e00a5678f122aa9408377b7eef5fc1254d8fad96e58fcb36190619403a5d3f2"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_20",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2839_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "46b31aaa8d16e4d5187fedda68b5230b1c03826ab59a348037c4a22a846144a6"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_21",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2841_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "70989e25ffdb8202e22f7a11dadc505fdb148376d6e4030abfb419d2286590f7"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_22",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2843_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "0febc63dcf2f70a9bebffb12a1431f85af0edb424cf80442a44f4cdd67fe3b7c"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_23",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2845_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "c3a35aa31b55875495ed81a91e888b6845809c2f7a42a6d99711097169f989e7"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_24",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2847_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "a73c780a83fdc91c664afc0e39c32df4ef7d2ed1be25931611a862076e62fccc"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_25",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2849_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "c4b293c0da7c2ce320ff50ed6df731d661412b26e3efd256904e7c548c113818"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_26",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2851_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "063656abb607fa8a29ab59834e8862e1a7c831e629358748517caaafd77121d9"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_27",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2853_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "6a25b44d4a6fdcc7a854dc8b4bc4772dbd21ca4e89034fc91a1d5ce232f206d1"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_28",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2855_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "0ea833ca29e19fe6d5d8beb005f6d72e842501f3467071e68f3064dec7b5a953"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_29",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2857_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "bffb02d36d551d28cb6794141a71bfe1bdea6cdc8d89574922fdab8dbfb28a9f"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_30",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2859_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "6e0f9b3ca4d705aa9a9498844ceb3c2eff16d2ffadb89af115640009d2b4abf2"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_31",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2861_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "79f72b13090f054a21da393df272423ca7b46909ec5e6af90d3b9cfa8b626e75"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_32",
+    "source": "https://commons.wikimedia.org/wiki/File:Print%2C_playing-card_%28BM_1896%2C0501.308_1%29.jpg",
+    "license": "Public domain",
+    "sha256": "9160ac11636a8404d4486a15dd9633f215dbdaab25aa10f890754a0c0358c879"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_33",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2863_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "a6e53a9659a1d2da4d9b397de77e1aa55647990e94296f62dfdc951eac020153"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_34",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2865_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "40a1024a3eb1c3f2f13298a1bad8241ef7603d3b22b437330d7875cadf652646"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_35",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2867_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "ad37cd964e565323ab087fa083d8ada28617a4fba575f561a2da4df4e99c0d81"
+  },
+  {
+    "deck": "lenormand-dondorf",
+    "sid": "lenormand_36",
+    "source": "https://commons.wikimedia.org/wiki/File:Jeu_de_cartomancie_-_jeu_de_cartes%2C_estampe_-_btv1b105431980_%2869_of_70%29.jpg",
+    "license": "Public domain",
+    "sha256": "505a1983b67dda1ada8e882dd8c63e6f189e53f02b8333d1b4134cf9e0e6686d"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_01",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-ace.svg",
+    "license": "CC0-1.0",
+    "sha256": "e875236a1f405a8f1d33c0e924aae9183d5731918970f15fc1c1923dac436ae2"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_02",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-02.svg",
+    "license": "CC0-1.0",
+    "sha256": "270ca019f130a164a83fd173534e3354af90fa371acb80d0e2163e441dac025b"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_03",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-03.svg",
+    "license": "CC0-1.0",
+    "sha256": "8f620c832d19ea7f36dbb223781fac432ebc5227aaca1256cad48a42ed9f8259"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_04",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-04.svg",
+    "license": "CC0-1.0",
+    "sha256": "f7d13226d2152bcbdb61004d652c5f3a3423d85ab76c50f75900c8c47847ae9b"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_05",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-05.svg",
+    "license": "CC0-1.0",
+    "sha256": "4992ac32ba1421c39c10a928a20f24b77f8bf6c85b387a93ce9da07e88c569ff"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_06",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-06.svg",
+    "license": "CC0-1.0",
+    "sha256": "e2e64a12d4a1b5b36b86db0c3537e080e4dcd5b0da3bf7421ad16098a729eb32"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_07",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-07.svg",
+    "license": "CC0-1.0",
+    "sha256": "b6843d13081d3797fc558225c00861b3b30abf1bdf95617f4f50ab412a9c652d"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_08",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-08.svg",
+    "license": "CC0-1.0",
+    "sha256": "555439e703fffc31104682a95cbb1f57f1d753c853740adca3dc427cab800584"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_09",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-09.svg",
+    "license": "CC0-1.0",
+    "sha256": "a775823af1ed749ed3e3b4df58a2f4509c634cdf249c02b4e4b45797e88b1b15"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_10",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-10.svg",
+    "license": "CC0-1.0",
+    "sha256": "9095a939836250c2d6feb8b5e9469d02420d40b47cdf7d9edad43f917513225c"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_king",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-king.svg",
+    "license": "CC0-1.0",
+    "sha256": "7ab778af2a65f7ae6c7b3b1cc40290a2d93eaa1aa1b36c599a3dd976d6c24ee8"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_knight",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-knight.svg",
+    "license": "CC0-1.0",
+    "sha256": "8f7d1ba2957acf88d90f93f69e6c3c00e378ee2a239ac17685cc12eec6c57fbe"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_page",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-page.svg",
+    "license": "CC0-1.0",
+    "sha256": "084fcd1d580bccd1f98c720ed25886eb7ec8ece425751c7b6d511975b163817f"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "cups_queen",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/cups-queen.svg",
+    "license": "CC0-1.0",
+    "sha256": "232459f11af1042cff53b1e5c85ae496d918e90ae48e30d912b03ee456681d3d"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "death",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/13-death.svg",
+    "license": "CC0-1.0",
+    "sha256": "87e20b8900d560aad6f336701fec0680ad4cc45d0aa03cb2df44a2a8a31d3f69"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "hanged_man",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/12-hanged-man.svg",
+    "license": "CC0-1.0",
+    "sha256": "6cf81fd5dae80d2a8c8ab7644e196ae5b837be21a214c211c3148964b7bb71b0"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "high_priestess",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/02-high-priestess.svg",
+    "license": "CC0-1.0",
+    "sha256": "2430cd55eb5fd64e3670580134a7e2a7858aa5f96fda8b328dd99baa90370fa2"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "judgement",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/20-judgement.svg",
+    "license": "CC0-1.0",
+    "sha256": "cc7f4b2543e24e61562a628e079ef2581d9c16fa0c0a3ea7522feef2f8d4b1a7"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "justice",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/08-justice.svg",
+    "license": "CC0-1.0",
+    "sha256": "74333083bf42d06bf26215fdbcda6de4e261a90954222b85a532feafb10b019d"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_01",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-ace.svg",
+    "license": "CC0-1.0",
+    "sha256": "4b8ec65aa5cc23b7da88d5ae3ce4e44cd6b9897b394f1f0758e04ed6acd2b167"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_02",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-02.svg",
+    "license": "CC0-1.0",
+    "sha256": "e79044eb4d1f9d90f05850cd777573eff12ac92f341609d8c2dcd7a04b0fc119"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_03",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-03.svg",
+    "license": "CC0-1.0",
+    "sha256": "121ff613ccc054866c702cd5f2c5e85847216e242a11717071b4185bee8f5ff7"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_04",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-04.svg",
+    "license": "CC0-1.0",
+    "sha256": "1e2a98bf01c73bea9f8173edc7223b50815b299590b0117a26d940e579244bcd"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_05",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-05.svg",
+    "license": "CC0-1.0",
+    "sha256": "1884ad07de929a7b2b5773a52bc6a1a276cd0e0630a3a70a4b09dc959dddcd98"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_06",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-06.svg",
+    "license": "CC0-1.0",
+    "sha256": "498175bbdb4130a79539a455049e67aaf018bb048b9f9ff60a3502fbbd0a2bf8"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_07",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-07.svg",
+    "license": "CC0-1.0",
+    "sha256": "9aeefb0ca4749473ada82106a9d4ad5b1a2d823e29d5af5a6f80a262be65b003"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_08",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-08.svg",
+    "license": "CC0-1.0",
+    "sha256": "70360558a633f5c9fbd9239676e43264fd40f14c29a3d1b5b6a612b46bb3a241"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_09",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-09.svg",
+    "license": "CC0-1.0",
+    "sha256": "912866932c6508cdc756be3d1784a01a2234905df8f980deba37e02807841527"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_10",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-10.svg",
+    "license": "CC0-1.0",
+    "sha256": "a17bef9b64e2f84edb3c8446b87a89798249b91d8f27c01866ff7d250d105299"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_king",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-king.svg",
+    "license": "CC0-1.0",
+    "sha256": "652f00a07694a82b4a07f985e0b521284455553b5d8c779115c886f9d9ee4161"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_knight",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-knight.svg",
+    "license": "CC0-1.0",
+    "sha256": "3588292bbd7c049654f6142f8c6f4a318a84ef53b8c88f957b2881f32d6a4584"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_page",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-page.svg",
+    "license": "CC0-1.0",
+    "sha256": "7a9c224987ee23c0f07019db57ad5cd32f14d79b3166156ec0260b85fdf60e67"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "pentacles_queen",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/coins-queen.svg",
+    "license": "CC0-1.0",
+    "sha256": "845afbf70219d99946610855ecf92a1105f3e9e637b61a3776a5e4b192e48b2b"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "strength",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/11-strength.svg",
+    "license": "CC0-1.0",
+    "sha256": "32a2cce336bd04fd6248e3b867bec5d08206f80d7bb310d2775ac5ea32ba47d3"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_01",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-ace.svg",
+    "license": "CC0-1.0",
+    "sha256": "8d8304cece0a1d16d91c4edd25076aa5a1e349e873f7317dcedb7fecbbfe2381"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_02",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-02.svg",
+    "license": "CC0-1.0",
+    "sha256": "ed6eed9e07fd6203454e2b4e51ad33ef3af3428ccf6943720fd24502a77277c9"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_03",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-03.svg",
+    "license": "CC0-1.0",
+    "sha256": "1d967a6b869586cb9ada5ba5a05bf3f63977cc668313b881644288c9790e4d3f"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_04",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-04.svg",
+    "license": "CC0-1.0",
+    "sha256": "844023eee30eb5db5303204bf91c5f16dcc696abc04d29ee19138c0e0513aa62"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_05",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-05.svg",
+    "license": "CC0-1.0",
+    "sha256": "9a2192af538b97ed52046be3273db75b023bb86d8f03ddd3c6a4488bf4ba0e58"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_06",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-06.svg",
+    "license": "CC0-1.0",
+    "sha256": "7711edca5951c9ecd41a35131834028dda007a91ac88e8428417dbecde003c58"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_07",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-07.svg",
+    "license": "CC0-1.0",
+    "sha256": "dbfc4b1b2f604df14d31433afb9bee745687b5492ef7cd64bd1f51f5aaf15bff"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_08",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-08.svg",
+    "license": "CC0-1.0",
+    "sha256": "41316a611a3be3bc57fe97988410688e6485cea8aba6501c2e8906a91208cfc0"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_09",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-09.svg",
+    "license": "CC0-1.0",
+    "sha256": "6c1d06207790998ff782a4e3dc2b9214672ff7e493907fd4689fc3b9ed4b728f"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_10",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-10.svg",
+    "license": "CC0-1.0",
+    "sha256": "49a895e85f5479893d20965e4c825975131687a50b377ca7a6c093d575c08a4f"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_king",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-king.svg",
+    "license": "CC0-1.0",
+    "sha256": "3a81f28fbba7b01df914d32ddfae7f72a9a21e75c7420db12af7cd19b6e2d5b7"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_knight",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-knight.svg",
+    "license": "CC0-1.0",
+    "sha256": "972f9a9e7b1d980fb07405c0cae68c14fc4c26e3a0b7f37723390b905da8a011"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_page",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-page.svg",
+    "license": "CC0-1.0",
+    "sha256": "51105a48f6c73c6f5bc3a9afb0a57bafeb2f6188e01ff8dc4d871ce23f9f0031"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "swords_queen",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/swords-queen.svg",
+    "license": "CC0-1.0",
+    "sha256": "09f5c663ed493b2c1673dbaacc76d13eeeb31bdd2ef09552747cef1e47ebd322"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "temperance",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/14-temperance.svg",
+    "license": "CC0-1.0",
+    "sha256": "fe63c25d1cfcf7af8a3ba3b3a9c9eb28b4432591fb28bf760157add7a87d9d20"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_chariot",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/07-chariot.svg",
+    "license": "CC0-1.0",
+    "sha256": "1792ff48cc68e7593eccde0edf7f1ce68ef096b844a5f357b341212b1490acf5"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_devil",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/15-devil.svg",
+    "license": "CC0-1.0",
+    "sha256": "37d2f9f58a11e560ece80a22286bbe4ac1274ff5c42695359d63e8c03a94c0c2"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_emperor",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/04-emperor.svg",
+    "license": "CC0-1.0",
+    "sha256": "362ba13017cf2718ff496c5b226fd66560322bdd78749567a94b17eeecc51fa4"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_empress",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/03-empress.svg",
+    "license": "CC0-1.0",
+    "sha256": "92753d60bdf68960e7cd156ffce75177e7322d53eeb20211f529c723937df2db"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_fool",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/00-fool.svg",
+    "license": "CC0-1.0",
+    "sha256": "22214a27d7cf2531a78b51cad49a4bde531faca70d38054d6816b6927ab5a1c1"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_hermit",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/09-hermit.svg",
+    "license": "CC0-1.0",
+    "sha256": "2b15c851b7812b9b651c142e0818a540337f5a39fcf271177d4da600052fe171"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_hierophant",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/05-pope.svg",
+    "license": "CC0-1.0",
+    "sha256": "59c6fd9518f3e0a400cfc6506ee96f5f82c28b3a6edf92a655c37023413c4d46"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_lovers",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/06-lovers.svg",
+    "license": "CC0-1.0",
+    "sha256": "4862512152f949b5f0c1f610701f3b6f8c86b86b395644b3e84b18abcb037e6c"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_magician",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/01-magician.svg",
+    "license": "CC0-1.0",
+    "sha256": "c82d189ad2858c7c78bcee32fd7f823618456bf2e05df4f7898cbcc9a1582541"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_moon",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/18-moon.svg",
+    "license": "CC0-1.0",
+    "sha256": "bc08891b41be18fcc7849875e743e01c63434848ba70b79fa3405ef53caab062"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_star",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/17-star.svg",
+    "license": "CC0-1.0",
+    "sha256": "247562330e9bbd41033c2024baed640d2c7627d1948324de1096694be56d37ac"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_sun",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/19-sun.svg",
+    "license": "CC0-1.0",
+    "sha256": "33577ccbe10e62c7fbc9eb4ded6802df61a1d604ebd07cdb46b94008b7ba0e67"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_tower",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/16-tower.svg",
+    "license": "CC0-1.0",
+    "sha256": "8b73bea18dc7e33825b48d15820f19456b9cd26988611ebaa7cd18ecb62f9e0d"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "the_world",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/21-world.svg",
+    "license": "CC0-1.0",
+    "sha256": "894313a4617cd0a93cda63ef5ed350c5eaf878149b2289134bd4c761c558684f"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_01",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-ace.svg",
+    "license": "CC0-1.0",
+    "sha256": "708e53bba1ba36b1b1be186acedbf5f4e308795469feabf4a8c6de51ceec124d"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_02",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-02.svg",
+    "license": "CC0-1.0",
+    "sha256": "cc6849581bebe173d4740abeb1e431b2cc100220b0e430f90984faf66d731314"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_03",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-03.svg",
+    "license": "CC0-1.0",
+    "sha256": "72b20a6a3ad185753d985a8e7ec4c3a3eca6b37d048bff96bdce8f646ed359b8"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_04",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-04.svg",
+    "license": "CC0-1.0",
+    "sha256": "a0e9f90ef1a5fff16db5abbb31c3af43962a80601b84f916cd4b51314306e114"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_05",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-05.svg",
+    "license": "CC0-1.0",
+    "sha256": "bb783c0715c6acbb41cc14337debfeb731d8d86376f23cd9a4ac4410ebf9f3a0"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_06",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-06.svg",
+    "license": "CC0-1.0",
+    "sha256": "ecf94cc8209b9ee2272d84b2315f50585aac7112fd990b0b58c0f0d61d5aa605"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_07",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-07.svg",
+    "license": "CC0-1.0",
+    "sha256": "81084153874a807e8395074ec1e72f13b2d03c2b79c82d12fb10e2fe02bfad82"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_08",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-08.svg",
+    "license": "CC0-1.0",
+    "sha256": "3216a230f2ac90ff25867fc5802f2dd79bac66c594fea9259d0e71e666db5419"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_09",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-09.svg",
+    "license": "CC0-1.0",
+    "sha256": "ad03cbb0a642d3535945f2b4e829bde74a5deee690fa15b4588d556aa2a47b8e"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_10",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-10.svg",
+    "license": "CC0-1.0",
+    "sha256": "7aa4950a291c51032c29dcf990c9a087d3d6df0e4c85ad7aa2743263db5bb4e2"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_king",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-king.svg",
+    "license": "CC0-1.0",
+    "sha256": "90d92fefd0883b473aa0b99abc5062c535e13c0ed4c0aaa27b6adb8dab3b69dd"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_knight",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-knight.svg",
+    "license": "CC0-1.0",
+    "sha256": "84146073234ae55e47d3b0f52bdce738051b55e3fc30687b9011b44f3d5bc856"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_page",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-page.svg",
+    "license": "CC0-1.0",
+    "sha256": "84985ba58f76a232cc6f05af3a2b5a2676a23923d24131ab052993b7408f7a79"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wands_queen",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/wands-queen.svg",
+    "license": "CC0-1.0",
+    "sha256": "ea27c7f161adf9d6d029d60f94dfb603ceaa34e5500db4787ab5a31e19486bd0"
+  },
+  {
+    "deck": "marseille-noblet",
+    "sid": "wheel_of_fortune",
+    "source": "https://github.com/SONDLecT/woodcut-tarot/blob/e017dd5c8eb6991b53325f69c53acd9568d63201/colori/10-wheel-of-fortune.svg",
+    "license": "CC0-1.0",
+    "sha256": "dfe676ae6601158f815be591ebb6acd8f539123412aae09920b3d7b77f376d11"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_01",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_01.jpg",
+    "license": "Public domain",
+    "sha256": "9d1eef19be4edf41a0fd1ecc86e97352e77e78c9d05f3f37ad1c6f4f8af1676f"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_02",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_02.jpg",
+    "license": "Public domain",
+    "sha256": "060dd70cb1395dea925fe5295bc65cafcce7b10ef31f321558a62deda976cef6"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_03",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_03.jpg",
+    "license": "Public domain",
+    "sha256": "fd7fdfcb3de5b9a33b1b1feb616838abe436fd89b20a7c3a873912c1056e4ef4"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_04",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_04.jpg",
+    "license": "Public domain",
+    "sha256": "27cf322cf67da3bda1f4e1ddfec2c6bf5afaaca1c55c2d1907dac0ac5e6d3e09"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_05",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_05.jpg",
+    "license": "Public domain",
+    "sha256": "3974b0fe932667daabfb49b1608ae5f4175a6b0e901f44cad4efc66486104eaf"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_06",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_06.jpg",
+    "license": "Public domain",
+    "sha256": "4cdb27b92263cec2f55871e5803cbaf7c7b32e4c5147b94b25c6ba21ee375e6e"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_07",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_07.jpg",
+    "license": "Public domain",
+    "sha256": "781b76e4540adc4d4cae5e9a1722e9a3aeb5781314b890763cce5a718eb0488f"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_08",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_08.jpg",
+    "license": "Public domain",
+    "sha256": "0c535efded94b31a80b2d38b45c856938204f318cada88d9b498a39653f1a756"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_09",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_09.jpg",
+    "license": "Public domain",
+    "sha256": "e3fe881f8c412a3e73f111f85e0cf015e9c70b807377a6cd93d23d4ad9532ae2"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_10.jpg",
+    "license": "Public domain",
+    "sha256": "147e73fe2984228500a0e57a984917595e4aea0f7ce5c39e040243cf7d0b1884"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_king",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_14_-_King.jpg",
+    "license": "Public domain",
+    "sha256": "acc43cab635b8cfa1d9cee4f6a70863d8b8be397db59289e6c0476e93d696904"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_knight",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_12_-_Knight.jpg",
+    "license": "Public domain",
+    "sha256": "5c2e83f7f07e96135349de6df6298376db45ad57db8a661498e03cbfe1867c14"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_page",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_11_-_Jack.jpg",
+    "license": "Public domain",
+    "sha256": "16caea6be702ab2ea9c7dbfe1510c43b7ca266068ee50e1e4eec396c7ae9bc89"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "cups_queen",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Cups_-_13_-_Queen.jpg",
+    "license": "Public domain",
+    "sha256": "591092384ae578be110cfe53dec86981f21d915d6fc77d507889845b03e8d164"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "death",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_13_-_La_Morte.jpg",
+    "license": "Public domain",
+    "sha256": "065f00b8c2f163406a45b018d2a2ff0c1e7873a33a3ac90767a9410081cb9716"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "hanged_man",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_12_-_L%27Impiccato.jpg",
+    "license": "Public domain",
+    "sha256": "b09ebd1cbac1cb7b9fed8cd133ee1ef9ecdf33fb7cbf2b3787bf375bbb4d436b"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "judgement",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_40_-_Le_Trombe.jpg",
+    "license": "Public domain",
+    "sha256": "968990c13c925328f617d0e1093bfaa85e3c21773dc8868496b3555ae264dced"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "justice",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_08_-_La_Giustizia.jpg",
+    "license": "Public domain",
+    "sha256": "f847ba374a37b2c2b1f651ed1c8ee9aadce14a264cf86e2d5df0577b4c5af0da"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_elem_0",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_20_-_Il_Fuoco.jpg",
+    "license": "Public domain",
+    "sha256": "5b722d0b302c518bf66d92205870cc87d3ef6c7a7c113d63abb5c9a5723914e4"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_elem_1",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_21_-_L%27Acqua.jpg",
+    "license": "Public domain",
+    "sha256": "e45881fba7c647aecdc911dc974278e26954b3deb4bed5eb9eb510d0c81f06f4"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_elem_2",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_23_-_L%27Aria.jpg",
+    "license": "Public domain",
+    "sha256": "b64050df5cfac07cdc3c1d53c3381653209f6261ecb54ba460a81010438928cf"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_elem_3",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_22_-_La_Terra.jpg",
+    "license": "Public domain",
+    "sha256": "b62312e76e58582f57f5cca54ba995264c809e6cb39fd719986fae2dcd0f5732"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_virtue_0",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_18_-_La_Fede.jpg",
+    "license": "Public domain",
+    "sha256": "657e88a9e8c2be025a91b2d6bb0ae60c9c00b62c1f2c26b0572a841757845309"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_virtue_1",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_16_-_La_Speranza.jpg",
+    "license": "Public domain",
+    "sha256": "c1e7ef578334b0a0e73a2f2bf87314d2855f4d1688d2a1c2d3b15e3b6bc9ffd4"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_virtue_2",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_19_-_La_Carit%C3%A0.jpg",
+    "license": "Public domain",
+    "sha256": "fd3b1a87fe2edb88c4a6a35fcf8c7005411c583be7366e2b3b7e856f01a9d3b7"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_virtue_3",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_17_-_La_Prudenza.jpg",
+    "license": "Public domain",
+    "sha256": "2dd12cf28cf96691f9a8f556f5648b29eb1efbf40263426c2a7bbf223ff8bfb3"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_0",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_27_-_L%27Ariete.jpg",
+    "license": "Public domain",
+    "sha256": "38e137f102c58e63556962bdd01c219ddae6c9a88b654205742824392f5ff5e1"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_1",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_34_-_Il_Toro.jpg",
+    "license": "Public domain",
+    "sha256": "67e755d89e92511495a96d25770f90c725b7dc2c6928e3c9bfdccd357d5001f7"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_32_-_L%27Acquario.jpg",
+    "license": "Public domain",
+    "sha256": "179af8c0b16b1438d1cef7670641d209e8e00777a7b83beefd3c922110d42682"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_11",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_31_-_I_Pesci.jpg",
+    "license": "Public domain",
+    "sha256": "322e1a0f4918b9a0fb624bc4e32fbe0b77895adf31949bacccf3e098942631ec"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_2",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_35_-_I_Gemelli.jpg",
+    "license": "Public domain",
+    "sha256": "6079690e0559b2bfdedfbb8dacf5940b5618700f102b488350c3d0718a999166"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_3",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_30_-_Il_Cancro.jpg",
+    "license": "Public domain",
+    "sha256": "8f24bb6b17b027b2ac251575ede4495774bf89f98d5d3796b7bd385496dc879d"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_4",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_33_-_Il_Leone.jpg",
+    "license": "Public domain",
+    "sha256": "3ee58a673f865a1d8146aba7c62cb469dc331d9f880ffe6c69e60f42acb0d8c1"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_5",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_25_-_La_Vergine.jpg",
+    "license": "Public domain",
+    "sha256": "eb2b1350160cf5a57a7909b500f5b2bdab17724d03236ae898500a455d9b8cca"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_6",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_24_-_La_Bilancia.jpg",
+    "license": "Public domain",
+    "sha256": "95e916a849e41438d901d6449cdea3eb418745eb58a58ca76d2c71d199eaf1ce"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_7",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_26_-_Il_Scorpione.jpg",
+    "license": "Public domain",
+    "sha256": "26412b0efbf77050bc11ece9c2952f57051344dc8aa98a2240ca11b1b7afbc71"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_8",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_29_-_Il_Sagittario.jpg",
+    "license": "Public domain",
+    "sha256": "b86a70065de287f3c18ce4becee2b7ae2b7b8b96db97367583d7a501eaf8291a"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "minchiate_zod_9",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_28_-_Il_Capricorno.jpg",
+    "license": "Public domain",
+    "sha256": "8ea406ae1e2f92da8b640e4ba371615c84995539d6838827886c46b89e744dfd"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_01",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_01.jpg",
+    "license": "Public domain",
+    "sha256": "d950101a47ca0e89579c64c760fc1888b33a235b6cb72899ef9283f94987375b"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_02",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_02.jpg",
+    "license": "Public domain",
+    "sha256": "4b6c593397bae33b43481710d52dd86e2387d3770e7f0357b64508604d25b5b7"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_03",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_03.jpg",
+    "license": "Public domain",
+    "sha256": "5d9b3062e5f5c3182a395fc89edfef919ab434a38248d09c985557b80bb2e500"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_04",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_04.jpg",
+    "license": "Public domain",
+    "sha256": "6153bf71c09e9e5b3fe2e4ec6b1d585e0af1ead6befde72138f04f0e7ae69691"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_05",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_05.jpg",
+    "license": "Public domain",
+    "sha256": "8152ad442751bbde4326c4afb9dc444cafcae73dc80e406f6478779a9a120f18"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_06",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_06.jpg",
+    "license": "Public domain",
+    "sha256": "5ed8e56d2f74eed807601ada8e9eb7ccf1048d2ef5abe207551907abe72e31e2"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_07",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_07.jpg",
+    "license": "Public domain",
+    "sha256": "80f0417085e4581fb3b97da0f6236e27d1a5c9f6c8d9890602d68037f77afef8"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_08",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_08.jpg",
+    "license": "Public domain",
+    "sha256": "220b74eb3443ffb4137449f5092d8c7861aaf361aac1f32e1e790fa7355a521f"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_09",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_09.jpg",
+    "license": "Public domain",
+    "sha256": "9483e70906edf93a977c554e739490f903632eb22adda2516718433ecdd3a22e"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_10.jpg",
+    "license": "Public domain",
+    "sha256": "ebbb313cf5a10e70f8049854fb2e549e3a398e492e6d6913b2cc05a86292aa22"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_king",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_14_-_King.jpg",
+    "license": "Public domain",
+    "sha256": "0ff17b140f70a4aaf14a3ec1c0b5cd532d144b6381cced0da133f6954e3bf6bc"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_knight",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_12_-_Knight.jpg",
+    "license": "Public domain",
+    "sha256": "f9029c2272c1b359a32a3d29f0c9d72b147fb047e0452aefcbb6fb3347274f0b"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_page",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_11_-_Jack.jpg",
+    "license": "Public domain",
+    "sha256": "07a4f085747c7f2c138df2b8babed28a8470f771f46c4b71cdd44af23dc4f61b"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "pentacles_queen",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Coins_-_13_-_Queen.jpg",
+    "license": "Public domain",
+    "sha256": "dd2e2efcbc5715501371bc66d8edc7199529455fe6b51999fa1f08818f1167c5"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "strength",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_07_-_La_Forza.jpg",
+    "license": "Public domain",
+    "sha256": "8930780c2f2ce07f7e2a8a1e2d46e4bcfba7ee7e8437fcc4d3c177e24c4680ee"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_01",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_01.jpg",
+    "license": "Public domain",
+    "sha256": "d8e564f1201d5064080f03b8f2dd9f3d8ed705461db3ae3dc539424eb674a173"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_02",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_02.jpg",
+    "license": "Public domain",
+    "sha256": "99fc40fc94159050405df91047843440ed69b2b36ce9be843a0213ad0c8dabdc"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_03",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_03.jpg",
+    "license": "Public domain",
+    "sha256": "00d7314d87003917e8c74aafc81c804c9b032af2d87dd33beafbc668e0ef8a81"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_04",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_04.jpg",
+    "license": "Public domain",
+    "sha256": "141eb155745b9c07d25cf15a1298d4cf71d043595d4539f181307835f942e54c"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_05",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_05.jpg",
+    "license": "Public domain",
+    "sha256": "95f61a5e1350dc9ba3efa4042e4facd31e9d0ab159f8298cac2ea9e7f6f2325a"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_06",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_06.jpg",
+    "license": "Public domain",
+    "sha256": "229766bed5ef9858562fb856bdf69cd91e3ce0b52d6215ff593df81ece7c2a43"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_07",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_07.jpg",
+    "license": "Public domain",
+    "sha256": "18997c654ecfdbc64dcd22b21d94c4d91695eb379a5b2814c87b6b30513bbf7b"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_08",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_08.jpg",
+    "license": "Public domain",
+    "sha256": "3856fd6a71e8b07b25ed6b5d06661671735f64449d4e583889d9e2da8d6f391d"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_09",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_09.jpg",
+    "license": "Public domain",
+    "sha256": "48f8d406e62b35c9483729903a229c4df65cc5a0d61d5f86bd287154bc1ee298"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_10.jpg",
+    "license": "Public domain",
+    "sha256": "093f308f1b280a478652864e42c921f18b6bfb0cb1e25b61f9c6cf93d7d53426"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_king",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_14_-_King.jpg",
+    "license": "Public domain",
+    "sha256": "276b2ad7e08c237f526a1fcab1085a95ec1336f38e85ec1db089baa6af6962c1"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_knight",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_12_-_Knight.jpg",
+    "license": "Public domain",
+    "sha256": "9da30614be0035b2d25cb13ecd7a7d479f158ff6cd187c4c7bcb878954b32c59"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_page",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_11_-_Jack.jpg",
+    "license": "Public domain",
+    "sha256": "a4d87952fb171d6d0b4b3c036422c817b883e9430bda01f63cf8aa7fa012befa"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "swords_queen",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Swords_-_13_-_Queen.jpg",
+    "license": "Public domain",
+    "sha256": "050fcccf0b15d9b0db3e750c8b6e4864ac558c4de92cd0ddd120109ddb384bdb"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "temperance",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_06_-_La_Temperanza.jpg",
+    "license": "Public domain",
+    "sha256": "2ea5a0ac07e89100bd4e64296e51563133f731a9cfb24b8e9b874d7351417aa7"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "the_chariot",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_10_-_Il_Carro.jpg",
+    "license": "Public domain",
+    "sha256": "c2f291a013620b50f64e839bee15a20629a55ea0e1692fbbb67478706fefbd5d"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "the_devil",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_14_-_Il_Diavolo.jpg",
+    "license": "Public domain",
+    "sha256": "ff9914c32c435a6cb6022691e6696f452f055c43ee434fdcdc11ba693e55c9e2"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "the_fool",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_Il_Matto_-.jpg",
+    "license": "Public domain",
+    "sha256": "0960ae707fcac8a0ab920d04311fff9e20706189c27d025621da1c5023647419"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "the_moon",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_37_-_La_Luna.jpg",
+    "license": "Public domain",
+    "sha256": "d166bc545d33156d2079ebf14efd2b068ba67091c46cfdb54f15240346e10ee7"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "the_star",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_36_-_La_Stella.jpg",
+    "license": "Public domain",
+    "sha256": "6d509e2ff763504a4da3360bddf0ed64c39af18de8209932117ef65e72a4c331"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "the_sun",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_38_-_Il_Sole.jpg",
+    "license": "Public domain",
+    "sha256": "e7bdb98da0f9dc0ed7f314ddb76e727883f34af5d97357cb4bd975d1c2b2455b"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "the_tower",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_15_-_La_Casa_del_Diavolo.jpg",
+    "license": "Public domain",
+    "sha256": "fcfafea9465a6495ef7eac06a5857c2e103b9ed67d37209a99e3fe2e5d7e5f47"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "the_world",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_39_-_Il_Mondo.jpg",
+    "license": "Public domain",
+    "sha256": "09991c52e1f555b8cf443612b9573f6baf7a6046c8d6f5723171e86a336ef778"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_01",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_01.jpg",
+    "license": "Public domain",
+    "sha256": "667b299dd7a7391b9fb9510410bcee0e18a5954f912a525bc54b36a7dbfa4bfb"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_02",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_02.jpg",
+    "license": "Public domain",
+    "sha256": "5cf29cf06949d6e3e7ba2601db276414e2fadc8bf678e058bb919c69edd26975"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_03",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_03.jpg",
+    "license": "Public domain",
+    "sha256": "030339904c6b3775cd225b286aa5ac4058cc4ec272514bde83eb84779cf68aa5"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_04",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_04.jpg",
+    "license": "Public domain",
+    "sha256": "9162b330fb762076a51cbbc7219214f28298219bbccca7807eeb75431e9e3eb8"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_05",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_05.jpg",
+    "license": "Public domain",
+    "sha256": "67c2330c174d0ddfc0821dd1b0df6900b08b6aa91307b0fc8125493318bbe4be"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_06",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_06.jpg",
+    "license": "Public domain",
+    "sha256": "615c9bd7d5ea1fa0b6faad24a085b819839b298cb20f40c7c982927e6c4b14e4"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_07",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_07.jpg",
+    "license": "Public domain",
+    "sha256": "bca00e261f002a56fb33848c7efa50127a712be4d534a50909b4e62f94ccce46"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_08",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_08.jpg",
+    "license": "Public domain",
+    "sha256": "e4d51c131d6d4f67b9ee9b6e73069019ee401c542cd8cbb962bc516d37404670"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_09",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_09.jpg",
+    "license": "Public domain",
+    "sha256": "c79be6db3dd05cd80c00f70c4710ee2ffc7a6a7ea3deb03a3f3f2e111b5f63d2"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_10.jpg",
+    "license": "Public domain",
+    "sha256": "3b7b6a53e45b49466acc1f731d5f4a3686a307eb2d80f61c8f58e753d103b48a"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_king",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_14_-_King.jpg",
+    "license": "Public domain",
+    "sha256": "74bb515f6656f92b05d1c3bff25e60696311f10c074e1af7712a5c03e1851aeb"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_knight",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_12_-_Knight.jpg",
+    "license": "Public domain",
+    "sha256": "a89f117b348f1059a7a94320d4a0922181fc8019dd9595e3c8528bf5fbdd6cff"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_page",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_11_-_Jack.jpg",
+    "license": "Public domain",
+    "sha256": "da6a680c49da94fa814a1f053c7ca327c4e28ffe1cb58f937855c715dd2635f7"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wands_queen",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Batons_-_13_-_Queen.jpg",
+    "license": "Public domain",
+    "sha256": "148c959ab52d4edc842a76f9c452d44a8f883ee43809dae6967d162d0a4331f7"
+  },
+  {
+    "deck": "minchiate",
+    "sid": "wheel_of_fortune",
+    "source": "https://commons.wikimedia.org/wiki/File:Minchiate_card_deck_-_Florence_-_1860-1890_-_Trumps_-_09_-_La_Ruota_della_Fortuna.jpg",
+    "license": "Public domain",
+    "sha256": "d4f1fab844e30224b7d9b2cb83c2356f274ee18c8b137316421e104011e5c88c"
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_01",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups01.jpg",
+    "license": "Public domain",
+    "sha256": "a720977c774fe54567941e4d5c9942d34cd5e1cfceab91879f3d4e28131bb902",
+    "file": "tarot-art/rws/cuac.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_02",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups02.jpg",
+    "license": "Public domain",
+    "sha256": "8b0231abf7812368ce7071145d49e3b30ccb0d2af0c8eded16ecd294d8e070bb",
+    "file": "tarot-art/rws/cu02.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_03",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups03.jpg",
+    "license": "Public domain",
+    "sha256": "d6f5331cde6fee0047bf7219b68a0ca625048cf5da54c63894ab9d015daeab47",
+    "file": "tarot-art/rws/cu03.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_04",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups04.jpg",
+    "license": "Public domain",
+    "sha256": "932081d9aa6406f7a666d1035d644afcfd70caef0a3906bd0969d9ad4c904031",
+    "file": "tarot-art/rws/cu04.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_05",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups05.jpg",
+    "license": "Public domain",
+    "sha256": "88428b3e6847e6aa0cd81e1231dab484b32ee9f5bdb04a98c221454dd5af241d",
+    "file": "tarot-art/rws/cu05.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_06",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups06.jpg",
+    "license": "Public domain",
+    "sha256": "39b3b0a1eaf1e67df7fbf8d67e01d51eebad843bbfe8eeb1604e9dba2f9f117e",
+    "file": "tarot-art/rws/cu06.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_07",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups07.jpg",
+    "license": "Public domain",
+    "sha256": "14ca25c0e4d93909796a1d99b5a52d9d24615d1224e7f0e67c7f87307bf5ab89",
+    "file": "tarot-art/rws/cu07.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_08",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups08.jpg",
+    "license": "Public domain",
+    "sha256": "46afec059f65eeb02b4ffd83d3dd20b139a98c20d273905ce1bf0d432ee9ba3f",
+    "file": "tarot-art/rws/cu08.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_09",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups09.jpg",
+    "license": "Public domain",
+    "sha256": "1f47a3277195d8781a0da7e79a299e08a89799f43631bfa23aeac0079c476fa1",
+    "file": "tarot-art/rws/cu09.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_10",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups10.jpg",
+    "license": "Public domain",
+    "sha256": "e4ef2ca267820479b25dde39047871fc9f7d605ef1963e15cd1a6b2fcae6f379",
+    "file": "tarot-art/rws/cu10.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_king",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups14.jpg",
+    "license": "Public domain",
+    "sha256": "447ab7691b01576302e3cd213302545404fe0b2256ff374ee8795cf18c4bcdfc",
+    "file": "tarot-art/rws/cuki.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_knight",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups12.jpg",
+    "license": "Public domain",
+    "sha256": "79079498d17eeec427215fb762a810eca9e73d089bd375ffd4868a8ed3088ded",
+    "file": "tarot-art/rws/cukn.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_page",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups11.jpg",
+    "license": "Public domain",
+    "sha256": "bdd364c24ae739b04e4ec4b4214c9eb421b1e4b5776a24f6478f25e19a6969b7",
+    "file": "tarot-art/rws/cupa.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "cups_queen",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Cups13.jpg",
+    "license": "Public domain",
+    "sha256": "b39bdc50fd7a68c53f39afa51195b373dbb09062de2b49efb5e52de5d3de5d61",
+    "file": "tarot-art/rws/cuqu.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "death",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/13_Death.jpg",
+    "license": "Public domain",
+    "sha256": "72fabfd770e63f4b2865b6b00021b068509373d6b11390a53b09ce523dcb6c45",
+    "file": "tarot-art/rws/ar13.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "hanged_man",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/12_Hanged_Man.jpg",
+    "license": "Public domain",
+    "sha256": "12eb4cb045f6396e4e98b058da8c59ae6a010f105e471278ec8864ce70ae8ad5",
+    "file": "tarot-art/rws/ar12.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "high_priestess",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/02_High_Priestess.jpg",
+    "license": "Public domain",
+    "sha256": "939a3d80c94bc0c2e574d34601e81ae1e50856e013ea79ca505e7d8b5f664aaa",
+    "file": "tarot-art/rws/ar02.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "judgement",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/20_Judgement.jpg",
+    "license": "Public domain",
+    "sha256": "8805bd0b38f89f9ab9753a31be193852088d8c8ff37bb88898703be7a29a2360",
+    "file": "tarot-art/rws/ar20.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "justice",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/11_Justice.jpg",
+    "license": "Public domain",
+    "sha256": "cc0db2e894f996f7926726ffeb7a3e6e00c8de2c0563daf03263b3d1729c6493",
+    "file": "tarot-art/rws/ar11.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_01",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents01.jpg",
+    "license": "Public domain",
+    "sha256": "20d134bd706fc6ff399d162a7ffa0c8c0f39e7abb7625e9a7a9967c9fad3e971",
+    "file": "tarot-art/rws/peac.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_02",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents02.jpg",
+    "license": "Public domain",
+    "sha256": "3a856ad6bdcd97bd9c037d582030df08eb7d5adf2dfca0ea7c4b28d8bbaa63fe",
+    "file": "tarot-art/rws/pe02.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_03",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents03.jpg",
+    "license": "Public domain",
+    "sha256": "5ba8dc964299c7b852aa6ad1ab6e2258520c08ef2f9068e996727f6139a0dd50",
+    "file": "tarot-art/rws/pe03.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_04",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents04.jpg",
+    "license": "Public domain",
+    "sha256": "805fe6224104431c72543faea7df66a01941a8c974be2af6815857e832e891bd",
+    "file": "tarot-art/rws/pe04.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_05",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents05.jpg",
+    "license": "Public domain",
+    "sha256": "7b15eeff5e3f09bdbf489c7971d531aac8e8b4077085e25eb6f9163c0b2fff13",
+    "file": "tarot-art/rws/pe05.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_06",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents06.jpg",
+    "license": "Public domain",
+    "sha256": "2700eedd3204b909a6f7c29ad6b6149f6d006382214d0ae76a65407b439f9a74",
+    "file": "tarot-art/rws/pe06.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_07",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents07.jpg",
+    "license": "Public domain",
+    "sha256": "18464fb457567b0b17a8e866056406f913aa08d88888b9600b09cdb92be9f229",
+    "file": "tarot-art/rws/pe07.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_08",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents08.jpg",
+    "license": "Public domain",
+    "sha256": "2b47286beb3ade3cabb615c2c1f3d4c0f69401a8b66dba778200610a446fe0db",
+    "file": "tarot-art/rws/pe08.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_09",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents09.jpg",
+    "license": "Public domain",
+    "sha256": "a4fd5aeac5d5c5dbbbd9f81442649fd067500b67fca69acd23bd46087e1be64b",
+    "file": "tarot-art/rws/pe09.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_10",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents10.jpg",
+    "license": "Public domain",
+    "sha256": "c049b693a88e26824463b41927471dfc3290f0b9e751b5c8bd4736d82581eba0",
+    "file": "tarot-art/rws/pe10.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_king",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents14.jpg",
+    "license": "Public domain",
+    "sha256": "d25a2f00ece8eb904bbddec22f6b43ae1ce0706244e4117c817241c563f5be7c",
+    "file": "tarot-art/rws/peki.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_knight",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents12.jpg",
+    "license": "Public domain",
+    "sha256": "9a43b07e68597563b0491af6b67e8a5d11a9f00f925c2710ad3c88d36f73fc05",
+    "file": "tarot-art/rws/pekn.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_page",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents11.jpg",
+    "license": "Public domain",
+    "sha256": "557a3957e3de3e25d0808d4383a61f24da9df7fd079abc68af3faa9b15bec072",
+    "file": "tarot-art/rws/pepa.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "pentacles_queen",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Pents13.jpg",
+    "license": "Public domain",
+    "sha256": "f78e8d06500dc658144baf689f01ab6178f8cbea5da1e35026c6c2a5d5ffa2e5",
+    "file": "tarot-art/rws/pequ.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "strength",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/08_Strength.jpg",
+    "license": "Public domain",
+    "sha256": "3a36390c2e0171d17e40c74f4f436d8a630707bf876abd596850bcd7d2585d3e",
+    "file": "tarot-art/rws/ar08.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_01",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords01.jpg",
+    "license": "Public domain",
+    "sha256": "a3580343a0aa9e037e6160e988643c781f9a0fb7d9034824481d39f73aa9f066",
+    "file": "tarot-art/rws/swac.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_02",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords02.jpg",
+    "license": "Public domain",
+    "sha256": "48d7e13252110a6ff71da2b208319f91fd07b5dde1a8cc9f949f81187690dd1f",
+    "file": "tarot-art/rws/sw02.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_03",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords03.jpg",
+    "license": "Public domain",
+    "sha256": "a29dfbfc98be73a9c2a4a3edbd66f1f1db0ce88d4410dc7292552492f17ebbb7",
+    "file": "tarot-art/rws/sw03.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_04",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords04.jpg",
+    "license": "Public domain",
+    "sha256": "00043b147d71a465de0764e7b766fe83726b481c82412be152a64f71a22227f6",
+    "file": "tarot-art/rws/sw04.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_05",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords05.jpg",
+    "license": "Public domain",
+    "sha256": "474af613cdcec179ae6c1ffccb32783e3eb1987ec13957bdd434e04dd6065af5",
+    "file": "tarot-art/rws/sw05.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_06",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords06.jpg",
+    "license": "Public domain",
+    "sha256": "1f5e70d0bc0b9da1582b807fd909cb60d8c5c2063860fe901918d030e5363cc3",
+    "file": "tarot-art/rws/sw06.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_07",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords07.jpg",
+    "license": "Public domain",
+    "sha256": "3ef458adddcbbb8d0365f1841e1709ded3f738e3b6cc411a600fed7c307d6aa6",
+    "file": "tarot-art/rws/sw07.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_08",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords08.jpg",
+    "license": "Public domain",
+    "sha256": "e83504f6a5e79fccd3fec1f70d9e2b5eb4966c9bb9c00acae160046eb58cb27f",
+    "file": "tarot-art/rws/sw08.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_09",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords09.jpg",
+    "license": "Public domain",
+    "sha256": "a2d9946219fa9a2483f45293f35c1684ec4236629c2cd88519984692363bd5c0",
+    "file": "tarot-art/rws/sw09.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_10",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords10.jpg",
+    "license": "Public domain",
+    "sha256": "ce19d2e46dbf0fda3a5a1a775eaccf3dfd72889bff688575766d445ed34d0484",
+    "file": "tarot-art/rws/sw10.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_king",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords14.jpg",
+    "license": "Public domain",
+    "sha256": "f5c7c8d6aea59a641977da02b81514412ecf717de8dcd11a2e3a4d58da788213",
+    "file": "tarot-art/rws/swki.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_knight",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords12.jpg",
+    "license": "Public domain",
+    "sha256": "f58150b2fd0b89f9161989dc639f2052d9106e1c8a43e9f50c6629e4a73d39f8",
+    "file": "tarot-art/rws/swkn.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_page",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords11.jpg",
+    "license": "Public domain",
+    "sha256": "b25a95cf290f3bb40d9917b81d1f4cef83c002e4896eeb7eace8f49a2d30245b",
+    "file": "tarot-art/rws/swpa.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "swords_queen",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Swords13.jpg",
+    "license": "Public domain",
+    "sha256": "431437159b3d668cb0961edad9470a422fd7753d614b064ffe59fe5e9bf81404",
+    "file": "tarot-art/rws/swqu.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "temperance",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/14_Temperance.jpg",
+    "license": "Public domain",
+    "sha256": "4691165fb14cca5efcd05268b393ddc521ac8f144d9b62e7d2024c13c74f823a",
+    "file": "tarot-art/rws/ar14.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_chariot",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/07_Chariot.jpg",
+    "license": "Public domain",
+    "sha256": "560f55e36acac82d23da4407d079468525a902c8be4a81c2959b04a4354b1206",
+    "file": "tarot-art/rws/ar07.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_devil",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/15_Devil.jpg",
+    "license": "Public domain",
+    "sha256": "5a2f409eafebddfe6440748b8da5f74fcaf7515283a089deedc49ff75c89433f",
+    "file": "tarot-art/rws/ar15.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_emperor",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/04_Emperor.jpg",
+    "license": "Public domain",
+    "sha256": "4ca43593f142c4a711f9f9433aeef18af5a47447b789929a5a8b95e508b8d063",
+    "file": "tarot-art/rws/ar04.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_empress",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/03_Empress.jpg",
+    "license": "Public domain",
+    "sha256": "15a7d47a7cef57104ed203decd831daf6e1fb7cf8b670b25dce290b7429a0586",
+    "file": "tarot-art/rws/ar03.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_fool",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/00_Fool.jpg",
+    "license": "Public domain",
+    "sha256": "202c4765e75a4da44e8ffb73ebd2b653e6822771b903dc5ff1bc93d7b4f46643",
+    "file": "tarot-art/rws/ar00.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_hermit",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/09_Hermit.jpg",
+    "license": "Public domain",
+    "sha256": "3b1677753fe549a0ca96ef170f5c21efba8e7e04514b880f4ab050b54fe5d52c",
+    "file": "tarot-art/rws/ar09.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_hierophant",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/05_Hierophant.jpg",
+    "license": "Public domain",
+    "sha256": "6b349509485a62bf89ede5a557d54ad637f9526e7e779dcf295160625a6e5599",
+    "file": "tarot-art/rws/ar05.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_lovers",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/06_Lovers.jpg",
+    "license": "Public domain",
+    "sha256": "047dc89300d032aae5ee4264aca09d8bd1a5e0b620bdc102a29cee5cf75461e0",
+    "file": "tarot-art/rws/ar06.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_magician",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/01_Magician.jpg",
+    "license": "Public domain",
+    "sha256": "05822c1a3fb6dbe0f3e641c1cd2c55e40718bb9cc2e6952d389b0cbe80008aa6",
+    "file": "tarot-art/rws/ar01.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_moon",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/18_Moon.jpg",
+    "license": "Public domain",
+    "sha256": "b580ba27cf15116b81c6da3fe943d08501ff25f41bad534db210eb88733ed9f4",
+    "file": "tarot-art/rws/ar18.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_star",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/17_Star.jpg",
+    "license": "Public domain",
+    "sha256": "b5bfe13e689b110a188a0b0ad8af34cb463c194ce12d64253c110417740ec83e",
+    "file": "tarot-art/rws/ar17.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_sun",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/19_Sun.jpg",
+    "license": "Public domain",
+    "sha256": "b3399cfc636b3f403d662646db80bf85e999f4ffffb1db0ae0f85ab19aece65c",
+    "file": "tarot-art/rws/ar19.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_tower",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/16_Tower.jpg",
+    "license": "Public domain",
+    "sha256": "24658eee9048d3ce571bf210516a8bf38f6395e6bf748690cbc3d4eb822dd767",
+    "file": "tarot-art/rws/ar16.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "the_world",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/21_World.jpg",
+    "license": "Public domain",
+    "sha256": "b78b0bc84ef1461ffd09cb834c2889c107baee9eb43145d882f38ba9f1417d35",
+    "file": "tarot-art/rws/ar21.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_01",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands01.jpg",
+    "license": "Public domain",
+    "sha256": "e05d280bd77abfe1116e172747a26298e30c17c29709f362caa75ef639e13809",
+    "file": "tarot-art/rws/waac.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_02",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands02.jpg",
+    "license": "Public domain",
+    "sha256": "42326866c29e6c2e6291aacd1ec3f2d595b752ee24a80f839a25fccef606818d",
+    "file": "tarot-art/rws/wa02.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_03",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands03.jpg",
+    "license": "Public domain",
+    "sha256": "f15588fcffbff2c67c1446a9936c11702061e4483faff8dd7353e242edf82694",
+    "file": "tarot-art/rws/wa03.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_04",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands04.jpg",
+    "license": "Public domain",
+    "sha256": "378c7a354f9961ecf474f04fc0d4d8a0733c2ecd7e351da6a7b4e6beabe87c26",
+    "file": "tarot-art/rws/wa04.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_05",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands05.jpg",
+    "license": "Public domain",
+    "sha256": "7d859f4513cbbecbde3c626349704440e0d4c365b6cdcb50109e985dca0143e4",
+    "file": "tarot-art/rws/wa05.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_06",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands06.jpg",
+    "license": "Public domain",
+    "sha256": "ebdcf2b6cdff1b6aec5f7f8884a8154a33d9ba178778f42dc3b0f9bb5038a553",
+    "file": "tarot-art/rws/wa06.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_07",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands07.jpg",
+    "license": "Public domain",
+    "sha256": "294976a06c4dc2a17d0193af6555ecf338c5657836f6d71df65cae5d6dad156f",
+    "file": "tarot-art/rws/wa07.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_08",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands08.jpg",
+    "license": "Public domain",
+    "sha256": "611bbeb2a849f1dafede0bd375c9fbf2392d782f4365f1cab55ab079522eb633",
+    "file": "tarot-art/rws/wa08.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_09",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands09.jpg",
+    "license": "Public domain",
+    "sha256": "e7d1cdf5e3c8612f9d1514dd623dfe6799c9f67c08d8acc8114a1a50c1e723db",
+    "file": "tarot-art/rws/wa09.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_10",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands10.jpg",
+    "license": "Public domain",
+    "sha256": "a294e185a908543c72a017fdada8eb46794217f765fa70583c5f510be7e6423d",
+    "file": "tarot-art/rws/wa10.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_king",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands14.jpg",
+    "license": "Public domain",
+    "sha256": "475624362a42e82498082d01c6764029ba26614d43b25dc454f230c02667c2be",
+    "file": "tarot-art/rws/waki.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_knight",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands12.jpg",
+    "license": "Public domain",
+    "sha256": "ba6e347c8a0e5bdcdb7ba3f507b8ef1083fb90cb3b27465d47efc05a4a567c53",
+    "file": "tarot-art/rws/wakn.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_page",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands11.jpg",
+    "license": "Public domain",
+    "sha256": "4bebdbe3b2eec8fc61db108861d23350eb0e2371400f1b2e931011afe81581a5",
+    "file": "tarot-art/rws/wapa.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wands_queen",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/Wands13.jpg",
+    "license": "Public domain",
+    "sha256": "b8ee7872734be657793cb09387759b4adb609817c8ab8b738783210fbc0beec3",
+    "file": "tarot-art/rws/waqu.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "rws",
+    "sid": "wheel_of_fortune",
+    "source": "https://github.com/mixvlad/TarotCards/blob/840b84d012c6b74dc1634fa2d00d1b21f5b28093/tarot/rider-waite/full/10_Wheel_of_Fortune.jpg",
+    "license": "Public domain",
+    "sha256": "d4e5848d58b86e10700bfe82390d056144ed7e3cdc91ffa6e0b77530447900cc",
+    "file": "tarot-art/rws/ar10.jpg",
+    "width": 600,
+    "height": 1000
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_01",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-01-ace.jpg",
+    "license": "Public domain",
+    "sha256": "6b273ab2e40af521b51b9241df673273fb8171e798f0406cf6175d57b5874bfa"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_02",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-02-deuce.jpg",
+    "license": "Public domain",
+    "sha256": "edccb5b25b3e3ee3cccc560774ada6cd88e02cc8588548a9b3e3293fc67a4454"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_03",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-03.jpg",
+    "license": "Public domain",
+    "sha256": "e3bd5f5815ed5759083c3046ee3b321f7e032fa37589379f6df193f441bf5b0a"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_04",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-04.jpg",
+    "license": "Public domain",
+    "sha256": "9a546fd84a68b88e4347b5fb58bd84ea800135ccf09dce17651b73c59e3709c1"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_05",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-05.jpg",
+    "license": "Public domain",
+    "sha256": "24ce05a7553cd4b99091a35e3fe5be264cca104a9dff72b7f326f3a4b16492c1"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_06",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-06.jpg",
+    "license": "Public domain",
+    "sha256": "2eb05350b5d5d3240ed99b2a3993bec2d845b6fcb3e4d268c763127cc341a5e0"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_07",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-07.jpg",
+    "license": "Public domain",
+    "sha256": "dd30279541e07f71087b97638166aa217d729676c551ffd6fb0d9322d369bece"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_08",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-08.jpg",
+    "license": "Public domain",
+    "sha256": "4b696ebc33729d07c9431f80932768a216729cd5372ea51306a21ce820de619c"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_09",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-09.jpg",
+    "license": "Public domain",
+    "sha256": "d2705cce730c4e4a7297c43c428f8cfc7aa2a3be17d6ab28fb9f6df70c3b59d5"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-10.jpg",
+    "license": "Public domain",
+    "sha256": "0002d04246e586c84a581aae368553001d5aedf29cfbfa0208ab662e91ef46d6"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_knight",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-12-knight.jpg",
+    "license": "Public domain",
+    "sha256": "d34161abf3a83baa3e2fb8b4675e43f66ace771d01ece096c13561654544a66f"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_page",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-11-knave.jpg",
+    "license": "Public domain",
+    "sha256": "c7a788f55c192ad201c2b0f859542aaac86c998a89978050fb024d1129f7082b"
+  },
+  {
+    "deck": "visconti",
+    "sid": "cups_queen",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-cups-13-queen.jpg",
+    "license": "Public domain",
+    "sha256": "56b24b5a952ed74fe6bf937ff042fc42f1e38c71c03495503b2ee5024e3e3ea1"
+  },
+  {
+    "deck": "visconti",
+    "sid": "death",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-13.jpg",
+    "license": "Public domain",
+    "sha256": "36d5a22a471d9d0d54f3402688c6be404171526eb094ee5f606d6c5915f8e522"
+  },
+  {
+    "deck": "visconti",
+    "sid": "hanged_man",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-12-hanged_man.jpg",
+    "license": "Public domain",
+    "sha256": "919bd46a0b52e3e58aade6e139e205fa7f5e92535f65e97c9999e9d14b73b266"
+  },
+  {
+    "deck": "visconti",
+    "sid": "high_priestess",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-02-high_priestess.jpg",
+    "license": "Public domain",
+    "sha256": "b69a4cbc09ebd131c3be3f21ee79905d762b558b7a160bfdd9cd6d74c31b741c"
+  },
+  {
+    "deck": "visconti",
+    "sid": "judgement",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-20-judgement.jpg",
+    "license": "Public domain",
+    "sha256": "47a131c4196a8c68880a8b0dcfd18c78c5233e7686ae02e836003a46a1102ada"
+  },
+  {
+    "deck": "visconti",
+    "sid": "justice",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-08-justice.jpg",
+    "license": "Public domain",
+    "sha256": "4076a9f3cb551e7aba7b01ecde2e99d1e3c715de8dcb8f3c6a93cd3f2146a544"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_01",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-01-ace.jpg",
+    "license": "Public domain",
+    "sha256": "1ed249afeabe9ec6bafd4f87f248d7a6eafe5c74a5fe5977f062b745b98a1a2d"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_02",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-02-deuce.jpg",
+    "license": "Public domain",
+    "sha256": "0c55c3e44f6c14c6b56d0f7d84544d8bac83e217feabfca3694510fc51760754"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_03",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-03.jpg",
+    "license": "Public domain",
+    "sha256": "9a6dbd9399bf3ae9f0465481c72c825604d2f5c654b8a060627a833628f1d5d7"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_04",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-04.jpg",
+    "license": "Public domain",
+    "sha256": "28768ce1e808c8898c5e912202e99ad38ee29bd3b30d06673089cbb7f52b9832"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_05",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-05.jpg",
+    "license": "Public domain",
+    "sha256": "4cfd575373567b6cb1a6fc4a179c938b42d4818a9e85775915fa85cdc3c75de7"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_06",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-06.jpg",
+    "license": "Public domain",
+    "sha256": "44bdf2817d35a7a0b51d2086150b75d23bbc9ed634cfbea68bbf7d036fd829ef"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_07",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-07.jpg",
+    "license": "Public domain",
+    "sha256": "4d0bf747bbe6d886c1ed5b9b5aae9a3176a7b1a5b297dd4b72a51d96cda66722"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_08",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-08.jpg",
+    "license": "Public domain",
+    "sha256": "9185bb5e10ddf23e0a97e7ff54bd7a4ad5fafc68ec1cb663acd45528ee492447"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_09",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-09.jpg",
+    "license": "Public domain",
+    "sha256": "8ab23debfc72ed9fb0fae75baeae5ab78e00588bfc892db8998da2372135638d"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-10.jpg",
+    "license": "Public domain",
+    "sha256": "da05fea133a98493229fe6d8a45377cbbe9b7f1ad509feff3f4fc66fc0259503"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_king",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-14-king.jpg",
+    "license": "Public domain",
+    "sha256": "5925f9753505dfebcabf6c59d3d3055a050801c51b28441e5c0a515bddfa14d7"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_page",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-11-knave.jpg",
+    "license": "Public domain",
+    "sha256": "3862bb1220623a15253e685e22a75413a650cf4e8cd2f1edf62035038d119361"
+  },
+  {
+    "deck": "visconti",
+    "sid": "pentacles_queen",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-coins-13-queen.jpg",
+    "license": "Public domain",
+    "sha256": "c8d34f645ae6719f2581b2316be4b8bc7d0df7196dc6b5ce81cc32727ccf3d93"
+  },
+  {
+    "deck": "visconti",
+    "sid": "strength",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-11-strength.jpg",
+    "license": "Public domain",
+    "sha256": "2697cdff0c13ec965605bd3e6acd14713356811e11c125ba7abadd3d4d1c1fa5"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_01",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-01-ace.jpg",
+    "license": "Public domain",
+    "sha256": "380799bcb37cff519c5ee4610ca3735b064b6a5fe31ba3005891dfb03c6b6355"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_02",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-02-deuce.jpg",
+    "license": "Public domain",
+    "sha256": "0f69e9375f5943cbbb7c5d59a5697bb36d0c8a6af69653a5d16843939c0194e1"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_04",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-04.jpg",
+    "license": "Public domain",
+    "sha256": "329b94ee020b9de9d64e9edd9ae6fbda288a943a58c22ef96ab0e94996cdfea9"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_05",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-05.jpg",
+    "license": "Public domain",
+    "sha256": "9ada741a665983df995dd3e9e448ba30d652f696ac00fa4f4dcb4f2292ec2689"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_06",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-06.jpg",
+    "license": "Public domain",
+    "sha256": "bfaa50c27bbe3cb2568251446911e832fc0cd6d5c92e6d5fc07980829180c88a"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_07",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-07.jpg",
+    "license": "Public domain",
+    "sha256": "fd34639890039e600876c05777691116821610634d7bfffb96c350670e1afea8"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_08",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-08.jpg",
+    "license": "Public domain",
+    "sha256": "b1f3bc4418d01dab3af81760016c18f055e892a57b90f911b4450d4507aa62b8"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_09",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-09.jpg",
+    "license": "Public domain",
+    "sha256": "9c2f81b6ce5bf4262ccaf402dd435ed121bf2d106d77c48aac7fb3158ea5722e"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-10.jpg",
+    "license": "Public domain",
+    "sha256": "0cb2bd35fa030705eb3d8e6fe3f14d776be306708896cc8e7d5dabdd0dc9f7c8"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_king",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-14-king.jpg",
+    "license": "Public domain",
+    "sha256": "bb5b7bf3333f38ff28b0ca74bb993ce03b534cab28342ca441a1e33e82412455"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_knight",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-12-knight.jpg",
+    "license": "Public domain",
+    "sha256": "dc44f5e166420d150118d6c8485672d85f1ad24ffa9ef52eadb0fcb9836516b9"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_page",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-11-knave.jpg",
+    "license": "Public domain",
+    "sha256": "bb98a9c065fad53952f6bbba95c0ed6dd89a95e960460e70eef3d94346bdca51"
+  },
+  {
+    "deck": "visconti",
+    "sid": "swords_queen",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-swords-13-queen.jpg",
+    "license": "Public domain",
+    "sha256": "7254e9550e49cfec7b1330da9305deeaccc734687e22066f13daa42f52f63c8a"
+  },
+  {
+    "deck": "visconti",
+    "sid": "temperance",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-14-temperance.jpg",
+    "license": "Public domain",
+    "sha256": "7c0598a5e60e320fc9061d528ad8d24f33b804a5137d7dad06d8dd96213c26f6"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_chariot",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-07-chariot.jpg",
+    "license": "Public domain",
+    "sha256": "a8b6f9fd0ea78e5c5f87057d9e5b7d86dbc38c39ea1656917271812111f3c766"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_emperor",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-04-emperor.jpg",
+    "license": "Public domain",
+    "sha256": "f54a0110490e043b06c74be679810e88420771000863d81bedea3a8180207c57"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_empress",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-03-empress.jpg",
+    "license": "Public domain",
+    "sha256": "ff7910a29982cd69a9d65d7e2581b7473203a6541ef194135cfaccb7d0b4e255"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_fool",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-fool.jpg",
+    "license": "Public domain",
+    "sha256": "5e137933382c3ec4261f28694e3010c303cff1d1aee2fab692cb9abc90212415"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_hermit",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-09-hermit.jpg",
+    "license": "Public domain",
+    "sha256": "76f2f04d4ba30794e4c13086ba7037b842bf35e04fbe806ec8a82b1190feede4"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_hierophant",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-05-hierophant.jpg",
+    "license": "Public domain",
+    "sha256": "b715f7b2b6525ba9bd342712cbd9e50ca62222604d2abd6b216c7597ea4dfabc"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_lovers",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-06-lovers.jpg",
+    "license": "Public domain",
+    "sha256": "e5cd68e178334f1aa3860cde97fe8391d60dd8879c62e61593a9c5aeda595ea5"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_magician",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-01-magician.jpg",
+    "license": "Public domain",
+    "sha256": "ba2bad94f490aa41d347935240d61718960dd0238ee9383a1ede41e4c0eeca60"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_moon",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-18-moon.jpg",
+    "license": "Public domain",
+    "sha256": "b534d809d34352ea1e3a79b311b7c1f755823bfd9907208459d7c5b75bd4b73a"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_star",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-17-star.jpg",
+    "license": "Public domain",
+    "sha256": "f3c3576819df67a9401361621bb9b8c3763f84579047576c6bc93c7de6a59225"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_sun",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-19-sun.jpg",
+    "license": "Public domain",
+    "sha256": "a470052042490af6a0efde761ea705cbb66c3f1d33bd82d323f61851e9c007f6"
+  },
+  {
+    "deck": "visconti",
+    "sid": "the_world",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-21-world.jpg",
+    "license": "Public domain",
+    "sha256": "8d0e2822166c45cc02310660836f17e07161c8ec1180f6c1c09add2b348640a0"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_01",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-01-ace.jpg",
+    "license": "Public domain",
+    "sha256": "ebb3aec51395d72facb3c849d1eda17b185c540de0b5234b8b06c59da277c8bd"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_02",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-02-deuce.jpg",
+    "license": "Public domain",
+    "sha256": "ce7d8aae71323a7f289b7f08d38cdf34747581c5b2232d25d36299275dd34ad4"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_03",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-03.jpg",
+    "license": "Public domain",
+    "sha256": "9448d0d36111c2fe2afa820311ff0f5df2a707864aadbc61c9f24532e7b66532"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_04",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-04.jpg",
+    "license": "Public domain",
+    "sha256": "0a58c83d15e7d42e16bc618313b07e759c774b996ec4918c0695d209a1cb08ab"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_05",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-05.jpg",
+    "license": "Public domain",
+    "sha256": "1b2270e1408c4111c20314804cdc862add7425f51f0c705d16e6ba6e9e201e7d"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_06",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-06.jpg",
+    "license": "Public domain",
+    "sha256": "ff28e2cc1af8f1393d724d2cd76e25d2745b4ee86a4a66e65b5332b8c51f88ff"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_07",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-07.jpg",
+    "license": "Public domain",
+    "sha256": "9648a2e0ea1cbd76619c2fba63665732ae9da740dec34319299a118e2560fc95"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_08",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-08.jpg",
+    "license": "Public domain",
+    "sha256": "36a2a2438d0343bd79d9c9832284d2db5ae62fde15cf04cb0070ca484e184f68"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_09",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-09.jpg",
+    "license": "Public domain",
+    "sha256": "580b2f52dc99d2bb5b0d4012bcf0c820e2a9fb6805ad6ac75daa47ba72ce1e53"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_10",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-10.jpg",
+    "license": "Public domain",
+    "sha256": "ae736f13adc443800bab6b40bc262e41ef9a3cbe1c31c09dfa5463cac731e2fa"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_king",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-14-king.jpg",
+    "license": "Public domain",
+    "sha256": "d0ed2ce4d4c20ab28710997675b6932872465361489ab2d6e16286e8e24add9c"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_knight",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-12-knight.jpg",
+    "license": "Public domain",
+    "sha256": "72c20be36aff768b136ec9f62cf52d447978153bb9184b392fef248e207ff8a6"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_page",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-11-knave.jpg",
+    "license": "Public domain",
+    "sha256": "3521d4ab1abf3fe378edd2e441de45a8dac7d490b87dd1c02b54e3a15d597fa9"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wands_queen",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-staves-13-queen.jpg",
+    "license": "Public domain",
+    "sha256": "348450f57b74e310af16335b2693993c595082acf4d23bb529125fe31492c26a"
+  },
+  {
+    "deck": "visconti",
+    "sid": "wheel_of_fortune",
+    "source": "https://commons.wikimedia.org/wiki/File:Bembo-Visconti-tarot-arcanum-10-wheel_of_fortune.jpg",
+    "license": "Public domain",
+    "sha256": "ffb19227b8f8d5900558d9dc793548e4e8818ee0ac466c5251e72166d63f18ec"
+  },
+  {
+    "deck": "wirth",
+    "sid": "death",
+    "source": "https://commons.wikimedia.org/wiki/File:13_La_Mort,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "6b6c989ef59cba36dcb6bf3e98ebc957bba2a345679a7fc238777bb22378ba78",
+    "file": "tarot-art/wirth/death.jpg",
+    "width": 598,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "hanged_man",
+    "source": "https://commons.wikimedia.org/wiki/File:12_Le_Pendu,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "77477a2b4c31bd09f93c86b4c8c06c42acfa4e8cc8ab44a84a6e470b4be17d42",
+    "file": "tarot-art/wirth/hanged_man.jpg",
+    "width": 602,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "high_priestess",
+    "source": "https://commons.wikimedia.org/wiki/File:02_La_Papesse,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "6749823d2b31f349998cd45ba9d1ff93d7f34d63f071f6e73cf3f6661912b672",
+    "file": "tarot-art/wirth/high_priestess.jpg",
+    "width": 590,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "judgement",
+    "source": "https://commons.wikimedia.org/wiki/File:20_Le_Jugement,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "71342e89e804650a372db74490c62126ed070bc1bbe1c0c5d8fc1944ddfb21e5",
+    "file": "tarot-art/wirth/judgement.jpg",
+    "width": 590,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "justice",
+    "source": "https://commons.wikimedia.org/wiki/File:08_La_Justice,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "fabd1ea6857230051f36eeca7630645f9e688e648156a7c6cb9d9bfc1840dbff",
+    "file": "tarot-art/wirth/justice.jpg",
+    "width": 594,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "strength",
+    "source": "https://commons.wikimedia.org/wiki/File:11_La_Force,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "3c9ce5a7bff63414e80137cafa35c2131f746b7236a5f4f35c809551c707e35d",
+    "file": "tarot-art/wirth/strength.jpg",
+    "width": 598,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "temperance",
+    "source": "https://commons.wikimedia.org/wiki/File:14_La_Temperance,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "2bf4cc6cdbcb9cd61568d562a21362166c26278c1ecf3dbc4048e419ad83db2b",
+    "file": "tarot-art/wirth/temperance.jpg",
+    "width": 594,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_chariot",
+    "source": "https://commons.wikimedia.org/wiki/File:07_Le_Chariot,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "a6d9294bb1edfafdde73185589cf4d0f3daf6ea174ab32b245dbbc5ffd401595",
+    "file": "tarot-art/wirth/the_chariot.jpg",
+    "width": 581,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_devil",
+    "source": "https://commons.wikimedia.org/wiki/File:15_Le_Diable,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "0297a7ff303d909b3121b79512e2712537638c842a0058f1ceaf9d7eb912667e",
+    "file": "tarot-art/wirth/the_devil.jpg",
+    "width": 593,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_emperor",
+    "source": "https://commons.wikimedia.org/wiki/File:04_L%27Empereur,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "20ebd569ffcb50cfca7ff71b4bdf6b5ad2e5ab74e13d23d129e63fbad46bd75b",
+    "file": "tarot-art/wirth/the_emperor.jpg",
+    "width": 590,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_empress",
+    "source": "https://commons.wikimedia.org/wiki/File:03_L%27Imperatrice,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "4d60fc179010b37db85d78ff0b173d51b218ec44e43abaf2d632386da66678a1",
+    "file": "tarot-art/wirth/the_empress.jpg",
+    "width": 590,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_fool",
+    "source": "https://commons.wikimedia.org/wiki/File:00_Le_Fou,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "8b4bc315102b3bd2d5c4a914c3309ce01cb2cede4899dff403d85aa3d3260303",
+    "file": "tarot-art/wirth/the_fool.jpg",
+    "width": 592,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_hermit",
+    "source": "https://commons.wikimedia.org/wiki/File:09_L%27Ermite,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "9981bc60c97acc10b6442bcb6b4a89e40ff1d9aabb314e520a494b1a911f92e8",
+    "file": "tarot-art/wirth/the_hermit.jpg",
+    "width": 596,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_hierophant",
+    "source": "https://commons.wikimedia.org/wiki/File:05_Le_Pape,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "94f7147c3293f6170a6a65458777ba700059aa6c0f59fd1ddcb1bf841f6b86ba",
+    "file": "tarot-art/wirth/the_hierophant.jpg",
+    "width": 598,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_lovers",
+    "source": "https://commons.wikimedia.org/wiki/File:06_L%27Amoureux,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "0e7af19eb351f5001190266bd910b86ce2cc5c131a56c94b7b44e189e3fdbd9b",
+    "file": "tarot-art/wirth/the_lovers.jpg",
+    "width": 597,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_magician",
+    "source": "https://commons.wikimedia.org/wiki/File:01_Le_Bateleur,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "002039b92f650c38eb4f1f0c4145ad98c5fafe54741d8c0dc5dd24ed12b48d2a",
+    "file": "tarot-art/wirth/the_magician.jpg",
+    "width": 592,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_moon",
+    "source": "https://commons.wikimedia.org/wiki/File:18_La_Lune,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "772b7f52ca8644bebd970bc52d719fb7b23eee115b2e752721120e459713265a",
+    "file": "tarot-art/wirth/the_moon.jpg",
+    "width": 593,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_star",
+    "source": "https://commons.wikimedia.org/wiki/File:17_Les_Etoiles,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "e6cd9b3ab1280903a6a93a208a1872b9d0885e4966f1c5303d7d7d929638e501",
+    "file": "tarot-art/wirth/the_star.jpg",
+    "width": 596,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_sun",
+    "source": "https://commons.wikimedia.org/wiki/File:19_Le_Soleil,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "f9bd52088a6686e226a3c035088c39f11fb8fd0216f2ee892da917fde984befc",
+    "file": "tarot-art/wirth/the_sun.jpg",
+    "width": 590,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_tower",
+    "source": "https://commons.wikimedia.org/wiki/File:16_Le_Feu_du_Ciel,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "981319b1b3146b05ad364c54f0e676542bb27270562505b9c732b7f783f77317",
+    "file": "tarot-art/wirth/the_tower.jpg",
+    "width": 587,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "the_world",
+    "source": "https://commons.wikimedia.org/wiki/File:21_Le_Monde,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "21ab299e98e7fa8be01c750c0101ad9c561a082be43a630aa3c6d1bfa2416211",
+    "file": "tarot-art/wirth/the_world.jpg",
+    "width": 602,
+    "height": 1000
+  },
+  {
+    "deck": "wirth",
+    "sid": "wheel_of_fortune",
+    "source": "https://commons.wikimedia.org/wiki/File:10_La_Roue_de_Fortune,_Oswald_Wirth_Tarot_Deck_1889_BnF.jpg",
+    "license": "Public domain",
+    "sha256": "f9e45fc180717ebad063431168d56b7bd7ee6d94fd2d20e805621365e5ae4cfd",
+    "file": "tarot-art/wirth/wheel_of_fortune.jpg",
+    "width": 595,
+    "height": 1000
+  }
+]

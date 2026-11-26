@@ -1,0 +1,229 @@
+{
+  "schema": 1,
+  "files": {
+    "web/src/renderers/eastasia/EastAsiaBoard.jsx": {
+      "source": "components/dongya/EastAsiaBoard.js",
+      "originalSha256": "275867f3c1f14009c7a81380d9722c5ec9c586527c45b3a01c1e52d01cceb66f",
+      "portedSha256": "2a40f06cc4c85b095d422587e595540b4171064a1000fe83e20f2d3a0de8af7b",
+      "operations": [
+        {
+          "from": "import { watchChartAppearance } from '../../utils/chartDrawGuard';\r\n",
+          "to": "// CSS theme variables update without redrawing the geometry.\r\n",
+          "count": 1
+        },
+        {
+          "from": "import * as AstroConst from '../../constants/AstroConst';\r\n",
+          "to": "// Use the application's semantic chart colors.\r\n",
+          "count": 1
+        },
+        {
+          "from": "'../../utils/eastAsiaArts'",
+          "to": "'../../platform/eastasia/eastAsiaArts.js'",
+          "count": 1
+        },
+        {
+          "from": "var(--horosa-accent)",
+          "to": "var(--xy-accent)",
+          "count": 1
+        },
+        {
+          "from": "function palette(){\r\n\tconst c = AstroConst.AstroColor || {};\r\n\treturn { stroke: c.Stroke || '#8a7a5a', ink: c.Stroke || '#8a7a5a' };\r\n}",
+          "to": "function palette(){ return {stroke:'var(--xy-border-strong)',ink:'var(--xy-text)'}; }",
+          "count": 1
+        },
+        {
+          "from": "\tcomponentDidMount(){ this._detachAppearance = watchChartAppearance(()=>this.forceUpdate()); }\r\n",
+          "to": "\t// Theme colors follow CSS rather than a reference appearance subscription.\r\n",
+          "count": 1
+        },
+        {
+          "from": "\tcomponentWillUnmount(){ if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; } }\r\n",
+          "to": "\t// No external appearance listener is retained.\r\n",
+          "count": 1
+        },
+        {
+          "from": "export default class EastAsiaBoard extends React.Component {",
+          "to": "export default class EastAsiaBoard extends React.Component {\n\tconstructor(props){ super(props); }",
+          "count": 1
+        },
+        {
+          "from": "className=\"horosa-plain-text-board\"",
+          "to": "className=\"arts-diagram\" role=\"img\" aria-label={label || tab}",
+          "count": 2
+        },
+        {
+          "from": "var(--horosa-surface-solid, #14161b)",
+          "to": "var(--xy-surface)",
+          "count": 1
+        },
+        {
+          "from": "const { model, tab, emptyReason } = this.props;",
+          "to": "const { model, tab, emptyReason, label } = this.props;",
+          "count": 1
+        },
+        {
+          "from": "#f4f1e8",
+          "to": "var(--xy-mewa-white)",
+          "count": 1
+        },
+        {
+          "from": "#2a2a2a",
+          "to": "var(--xy-mewa-black)",
+          "count": 1
+        },
+        {
+          "from": "#3b6db3",
+          "to": "var(--xy-mewa-blue)",
+          "count": 1
+        },
+        {
+          "from": "#3e8f5a",
+          "to": "var(--xy-mewa-green)",
+          "count": 1
+        },
+        {
+          "from": "#d6b13c",
+          "to": "var(--xy-mewa-yellow)",
+          "count": 1
+        },
+        {
+          "from": "#c2402f",
+          "to": "var(--xy-mewa-red)",
+          "count": 2
+        },
+        {
+          "from": "#2f8f8a",
+          "to": "var(--xy-mewa-cyan)",
+          "count": 1
+        },
+        {
+          "from": "#7a4fa8",
+          "to": "var(--xy-mewa-purple)",
+          "count": 1
+        },
+        {
+          "from": "<g key={pk.key}>",
+          "to": "<g key={pk.key} role=\"img\" tabIndex={0} aria-label={`${pk.gua}，${pk.dir}，${pk.element}${hot ? \"，流年八卦\" : \"\"}${day ? \"，出生日八卦\" : \"\"}`}><title>{`${pk.gua} ${pk.dir} ${pk.element}${hot ? \" · 流年\" : \"\"}${day ? \" · 出生日\" : \"\"}`}</title>",
+          "count": 1
+        },
+        {
+          "from": "<g key={`${r}-${c}`}>",
+          "to": "<g key={`${r}-${c}`} role=\"img\" tabIndex={0} aria-label={`${v}${color}${hot ? \"，标记\" : \"\"}`}><title>{`${v}${color}${hot ? \" · 标记\" : \"\"}`}</title>",
+          "count": 1
+        },
+        {
+          "from": "<text x={x0 + 360} y={y + 32} fontSize={13} fill={ACCENT}>",
+          "to": "<text x={x0 + 360} y={y + 32} fontSize={13} fill={pal.ink}>",
+          "count": 1
+        },
+        {
+          "from": "<text x={C} y={C + 22} textAnchor=\"middle\" fontSize={34} fill={ACCENT}>",
+          "to": "<text x={C} y={C + 22} textAnchor=\"middle\" fontSize={34} fill={pal.ink}>",
+          "count": 1
+        }
+      ]
+    },
+    "web/src/renderers/zhufang/ZhufangBoard.jsx": {
+      "source": "components/zhufang/ZhufangBoard.js",
+      "originalSha256": "d6de01057ecf1d25c4d6b50da426efb7b1783b4c34a1f722b5f52bdb845415d2",
+      "portedSha256": "aac961d9d46e9c04bfac251e8b0419fe7510fbe4c841435793c8c3fbe480ec14",
+      "operations": [
+        {
+          "from": "import { watchChartAppearance } from '../../utils/chartDrawGuard';\r\n",
+          "to": "// CSS theme variables update without redrawing the geometry.\r\n",
+          "count": 1
+        },
+        {
+          "from": "import * as AstroConst from '../../constants/AstroConst';\r\n",
+          "to": "// Use the application's semantic chart colors.\r\n",
+          "count": 1
+        },
+        {
+          "from": "'../../utils/zhufangArts'",
+          "to": "'../../platform/zhufang/zhufangArts.js'",
+          "count": 1
+        },
+        {
+          "from": "var(--horosa-accent)",
+          "to": "var(--xy-accent)",
+          "count": 1
+        },
+        {
+          "from": "function palette(){\r\n\tconst c = AstroConst.AstroColor || {};\r\n\treturn { stroke: c.Stroke || '#8a7a5a', ink: c.Stroke || '#8a7a5a' };\r\n}",
+          "to": "function palette(){ return {stroke:'var(--xy-border-strong)',ink:'var(--xy-text)'}; }",
+          "count": 1
+        },
+        {
+          "from": "\tcomponentDidMount(){ this._detachAppearance = watchChartAppearance(()=>this.forceUpdate()); }\r\n",
+          "to": "\t// Theme colors follow CSS rather than a reference appearance subscription.\r\n",
+          "count": 1
+        },
+        {
+          "from": "\tcomponentWillUnmount(){ if(this._detachAppearance){ this._detachAppearance(); this._detachAppearance = null; } }\r\n",
+          "to": "\t// No external appearance listener is retained.\r\n",
+          "count": 1
+        },
+        {
+          "from": "export default class ZhufangBoard extends React.Component {",
+          "to": "export default class ZhufangBoard extends React.Component {\n\tconstructor(props){ super(props); }",
+          "count": 1
+        },
+        {
+          "from": "className=\"horosa-plain-text-board\"",
+          "to": "className=\"arts-diagram\" role=\"img\" aria-label={label || tab}",
+          "count": 1
+        },
+        {
+          "from": "var(--horosa-surface-solid, #fdfbf6)",
+          "to": "var(--xy-surface)",
+          "count": 2
+        },
+        {
+          "from": "const { tab, local, remote } = this.props;",
+          "to": "const { tab, local, remote, label } = this.props;",
+          "count": 1
+        },
+        {
+          "from": "const DESIGN = '#c2402f';",
+          "to": "const DESIGN = 'var(--xy-seal)';",
+          "count": 1
+        },
+        {
+          "from": "pGates.has(g) && dGates.has(g) ? ACCENT",
+          "to": "pGates.has(g) && dGates.has(g) ? 'var(--xy-gold)'",
+          "count": 1
+        },
+        {
+          "from": "<g key={key}>",
+          "to": "<g key={key} role=\"img\" tabIndex={0} aria-label={`${HD_CENTER_CN[key]}，${defined ? \"有定义\" : \"无定义\"}`}><title>{`${HD_CENTER_CN[key]} · ${defined ? \"有定义\" : \"无定义\"}`}</title>",
+          "count": 1
+        },
+        {
+          "from": "<text x={20} y={30} fontSize={15} fill={ACCENT}>",
+          "to": "<text x={20} y={30} fontSize={15} fill={pal.ink}>",
+          "count": 1
+        },
+        {
+          "from": "<text x={x} y={400} textAnchor=\"middle\" fontSize={54} fill={ACCENT}>",
+          "to": "<text x={x} y={400} textAnchor=\"middle\" fontSize={54} fill={pal.ink}>",
+          "count": 1
+        },
+        {
+          "from": "<text x={300} y={286} textAnchor=\"middle\" fontSize={30} fill={ACCENT}>",
+          "to": "<text x={300} y={286} textAnchor=\"middle\" fontSize={30} fill={pal.ink}>",
+          "count": 1
+        },
+        {
+          "from": "<text x={x} y={150} textAnchor=\"middle\" fontSize={54} fill={ACCENT}>",
+          "to": "<text x={x} y={150} textAnchor=\"middle\" fontSize={54} fill={pal.ink}>",
+          "count": 1
+        },
+        {
+          "from": "<text x={300} y={306} textAnchor=\"middle\" fontSize={46} fill={ACCENT}>",
+          "to": "<text x={300} y={306} textAnchor=\"middle\" fontSize={46} fill={pal.ink}>",
+          "count": 1
+        }
+      ]
+    }
+  }
+}

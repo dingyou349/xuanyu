@@ -1,0 +1,103 @@
+// ==========================================
+// 八字星阙端设置常量与口径定义 (对齐 PC CnTraditionInput.js)
+// ==========================================
+
+export interface BaZiOpt {
+  // 起盘选项
+  gender?: number; // 1: 男, 0: 女, -1: 未知(按男排)
+  timeAlg?: number; // 0: 真太阳时, 3: 平太阳时, 1: 直接时间, 2: 春分定卯时
+  phaseType?: number; // 0: 长生火土同（阴阳同序）, 1: 长生水土同（阴阳同序）, 2: 长生阳顺阴逆
+  tianyiSchool?: "xieji" | "ziping";
+  godKeyPos?: "年" | "日" | "年日"; // 按年柱查 / 按日柱查 / 年日都查
+  ziHourMode?: "zichu" | "zichuToday" | "yezi" | "zizheng"; // 晚子时四态
+  minggongMethod?: "tongxing" | "shufa"; // 通行版 / 子平数法
+  fenyeVersion?: "common" | "fajue"; // 通行版 / 法诀版
+  southMonth?: "none" | "chong"; // 不对冲 / 对冲
+  dayunPrecision?: "precise" | "integer"; // 精确(年月日时) / 取整岁
+  cangVersion?: "common" | "fenye"; // 通行版 / 分野加权
+  zodiacBoundary?: "lichun" | "lunar"; // 立春 / 正月初一
+
+  // 断命流派
+  school?:
+    | "zonghe"
+    | "fuyi"
+    | "geju"
+    | "tiaohou"
+    | "bingyao"
+    | "tongguan"
+    | "mangpai"
+    | "nayin";
+
+  // 显示设置
+  showRelations?: boolean; // 刑冲破害
+  showShenSha?: boolean; // 神煞
+  showSchoolMarks?: boolean; // 流派标记
+  showXiaoyun?: boolean; // 小运
+  ageStyle?: "nominal" | "real"; // 虚岁 / 周岁
+  uiMode?: "modern" | "legacy"; // 新星阙UI / 旧星阙UI
+  onlyZiGanShen?: boolean; // 只显示地支藏干十神
+  shenshaGroups?: {
+    ji?: boolean; // 吉神
+    xiong?: boolean; // 凶煞
+    yue?: boolean; // 月令系
+    ri?: boolean; // 日柱系
+  };
+}
+
+export const DEFAULT_BAZI_OPT: BaZiOpt = {
+  gender: 1,
+  timeAlg: 0,
+  phaseType: 0,
+  godKeyPos: "年",
+  tianyiSchool: "xieji",
+  ziHourMode: "zichu",
+  minggongMethod: "tongxing",
+  fenyeVersion: "common",
+  southMonth: "none",
+  dayunPrecision: "precise",
+  cangVersion: "common",
+  zodiacBoundary: "lichun",
+  school: "zonghe",
+  showRelations: true,
+  showShenSha: true,
+  showSchoolMarks: false,
+  showXiaoyun: true,
+  ageStyle: "nominal",
+  uiMode: "modern",
+  onlyZiGanShen: true,
+  shenshaGroups: {
+    ji: true,
+    xiong: true,
+    yue: true,
+    ri: true,
+  },
+};
+
+export const BAZI_OPT_STORAGE_KEY = "baziopt";
+
+export function loadSavedBaZiOpt(): BaZiOpt {
+  try {
+    if (typeof localStorage === "undefined") return DEFAULT_BAZI_OPT;
+    const raw = localStorage.getItem(BAZI_OPT_STORAGE_KEY);
+    if (!raw) return DEFAULT_BAZI_OPT;
+    const parsed = JSON.parse(raw);
+    return {
+      ...DEFAULT_BAZI_OPT,
+      ...parsed,
+      shenshaGroups: {
+        ...DEFAULT_BAZI_OPT.shenshaGroups,
+        ...(parsed.shenshaGroups || {}),
+      },
+    };
+  } catch {
+    return DEFAULT_BAZI_OPT;
+  }
+}
+
+export function saveBaZiOpt(opt: BaZiOpt): void {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem(BAZI_OPT_STORAGE_KEY, JSON.stringify(opt));
+    }
+  } catch {}
+}

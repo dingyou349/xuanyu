@@ -1,0 +1,73 @@
+.babylon-reference .babylon-reference-nav {
+  flex: 0 0 auto;
+}
+
+@media (min-width: 1024px) {
+  .aux-subchart-stage--babylon > .babylon-reference {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0;
+  }
+
+  .babylon-reference > .babylon-reference-page {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .babylon-reference .babylon-mobile-workbench[data-workbench-height="fill"] {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  .babylon-reference .babylon-reference-canvas {
+    display: flex;
+    flex-direction: column;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  .babylon-reference .babylon-reference-canvas > :is(.babylon-horoscope-layout, .babylon-product-layout) {
+    flex: 1 0 auto;
+  }
+
+  .babylon-reference :is(.babylon-reference-readout, .babylon-product-content, .babylon-product-settings) {
+    max-height: none;
+    overflow: visible;
+  }
+
+  .babylon-reference :is(.babylon-mulapin-stage, .babylon-medical-stage) {
+    min-height: 0;
+  }
+
+  .babylon-reference .babylon-reference-canvas > .babylon-horoscope-layout {
+    flex: 1 1 0;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .babylon-reference .babylon-horoscope-layout > .babylon-reference-wheel {
+    min-height: 0;
+    container-type: size;
+  }
+
+  .babylon-reference .babylon-horoscope-layout > .babylon-reference-wheel > div {
+    max-inline-size: min(100cqi, 100cqb);
+  }
+
+  .babylon-reference .babylon-horoscope-layout > .babylon-reference-readout {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+@media (max-width: 767px) {
+  .babylon-reference-canvas .babylon-reference-wheel {
+    border: 0;
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "contractVersion": 1,
+  "technique": "suzhan",
+  "displayName": "宿盘",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-suzhan.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-suzhan-local-js"
+  },
+  "inputs": {
+    "fields": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "chart": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "planetDisplay": {
+      "type": "array",
+      "precision": "C0"
+    },
+    "value": {
+      "type": "any",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "snapshot": {
+      "type": "string",
+      "precision": "C3"
+    },
+    "houseObjectLines": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "houseSuLines": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "houseSuTable": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "su28Lines": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "ascSignIndex": {
+      "type": "integer",
+      "precision": "C0"
+    },
+    "caseOptions": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "helpers": {
+      "type": "any",
+      "precision": "C3"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.SUZHAN.CHART_SHAPE",
+      "option": "szshape",
+      "values": [
+        "0",
+        "1"
+      ],
+      "precision": "C0"
+    }
+  ],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

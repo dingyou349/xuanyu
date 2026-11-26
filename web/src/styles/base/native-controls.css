@@ -1,0 +1,186 @@
+/**
+ * Native control resets + the --xq-* theme tokens.
+ *
+ * Rescued from the retired apple-hig.css. Everything here is GLOBAL and not tied
+ * to any apple component: it skins every native <input type="checkbox"> and
+ * <select> in the app, plus the shared visually-hidden helper and the grid
+ * full-span helper. The --xq-* custom properties are the theme tokens that
+ * themeConfig.ts overrides per theme and that the module stylesheets + inline
+ * styles read.
+ */
+
+:root {
+  --xq-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Segoe UI", sans-serif;
+  --xq-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --xq-spring-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --xq-radius-squircle: 8px;
+  --xq-radius-capsule: 9999px;
+  --xq-radius-card: 16px;
+  --xq-radius-sheet: 24px;
+  --xq-radius-inner: 10px;
+
+  /* Color Roles */
+  --xq-blue: #0a84ff;
+  --xq-green: #30d158;
+  --xq-gold: var(--gold-light);
+  --xq-purple: var(--nebula-violet);
+  --xq-cyan: var(--starlight-cyan);
+  --xq-red: #ff453a;
+
+  /* Materials */
+}
+
+/* ==========================================================================
+   GLOBAL CONTROL RESETS (Prevent Ugly Windows Native Controls)
+   ========================================================================== */
+/* Standalone fallback for un-refactored native checkboxes. `.sr-only` inputs
+   (xq-ui's hidden native controls) and `.star-sr-input` opt out. */
+input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]) {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 19px !important;
+  height: 19px !important;
+  margin: 0 !important;
+  border-radius: var(--xq-radius-squircle) !important;
+  background: var(--xy-surface-sunken, var(--xq-bg-control)) !important;
+  border: 1px solid var(--xy-border-strong, var(--xq-border-specular)) !important;
+  cursor: pointer !important;
+  display: inline-grid !important;
+  place-content: center !important;
+  transition: background-color var(--xy-fast) var(--xy-ease), border-color var(--xy-fast) var(--xy-ease), scale var(--xy-fast) var(--xy-ease);
+  flex-shrink: 0 !important;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]):hover:not(:disabled) {
+    border-color: var(--xy-accent) !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]):active:not(:disabled) {
+    scale: 0.96;
+  }
+}
+
+input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]):checked {
+  background: var(--xy-accent-fill) !important;
+  border-color: var(--xy-accent-fill) !important;
+  box-shadow: none !important;
+}
+
+input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]):checked::before {
+  content: "";
+  width: 6px;
+  height: 10px;
+  border: solid var(--xy-accent-contrast);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+
+input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]):focus-visible {
+  outline: 2px solid var(--xy-focus, var(--xy-accent)) !important;
+  outline-offset: 2px;
+}
+
+input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]):disabled {
+  cursor: not-allowed !important;
+}
+
+@media (forced-colors: active) {
+  input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]),
+  input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]):checked {
+    appearance: auto !important;
+    -webkit-appearance: auto !important;
+    background: revert !important;
+    border: revert !important;
+    box-shadow: none !important;
+  }
+  input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]):checked::before {
+    content: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  input[type="checkbox"]:not(.star-sr-input):not(.sr-only):not([hidden]) {
+    transition: none !important;
+  }
+}
+
+/* Shared visually-hidden input used by project components. */
+.star-sr-input {
+  position: absolute !important;
+  opacity: 0 !important;
+  width: 1px !important;
+  height: 1px !important;
+  min-width: 0 !important;
+  max-width: 0 !important;
+  min-height: 0 !important;
+  max-height: 0 !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  clip: rect(0, 0, 0, 0) !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  pointer-events: none !important;
+  display: block !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+}
+
+.star-sr-input::before,
+.star-sr-input::after {
+  content: none !important;
+  display: none !important;
+}
+
+select:where(:not([data-native-dropdown])) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  border-radius: var(--xq-radius-squircle) !important;
+  background-color: var(--xq-bg-card) !important;
+  border: 1px solid var(--xq-border-specular) !important;
+  color: var(--xq-text-primary) !important;
+  padding: 6px 28px 6px 10px !important;
+  background-image: url('data:image/svg+xml;utf8,<svg fill="%2394a3b8" height="20" viewBox="0 0 20 20" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M7 7l3-3 3 3m0 6l-3 3-3-3"/></svg>') !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 14px !important;
+  transition: border-color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease), color var(--xy-fast) var(--xy-ease);
+}
+
+select:where(:not([data-native-dropdown])):focus {
+  border-color: var(--xy-focus, var(--xy-accent)) !important;
+  box-shadow: none !important;
+}
+
+select:focus-visible {
+  outline: 2px solid var(--xy-focus, var(--xy-accent)) !important;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  select {
+    appearance: auto !important;
+    -webkit-appearance: auto !important;
+    background: Field !important;
+    border: 1px solid ButtonText !important;
+    color: FieldText !important;
+  }
+  select:focus-visible { outline-color: Highlight !important; }
+}
+
+/* Grid full-span helpers shared by the technique settings grids. */
+.horosa-india-select-grid .full-span,
+.horosa-india-select-grid .full-span-field,
+.bazi-select-grid .full-span,
+.bazi-select-grid .full-span-field,
+.astro-settings-grid .full-span,
+.astro-settings-grid .full-span-field {
+  grid-column: 1 / -1 !important;
+}

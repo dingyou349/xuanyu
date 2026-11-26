@@ -1,0 +1,10 @@
+oh_modules/
+node_modules/
+.hvigor/
+**/build/
+local.properties
+entry/src/main/resources/rawfile/web/
+*.p12
+*.p7b
+*.cer
+*.log

@@ -1,0 +1,1 @@
+{ "app": { "bundleName": "com.horosa.mobile", "vendor": "Horosa", "versionCode": 3, "versionName": "0.3.0", "icon": "$media:app_icon", "label": "$string:app_name" } }

@@ -1,0 +1,1226 @@
+{
+  "version": "3.13.0",
+  "sourceSha256": "395838834e036bdbf219f36949f8beb0d8d3139b608999e6cbb2d99d4dfe9ba2",
+  "snapshotHelperSha256": "9984e2dcb8ebd28bed5d14c96e68a6bbb3967ac9514295478a2360555c35e1a3",
+  "calendarHelperSha256": "5299f5d93ef6d57561322ed670f019b7d992b91e406b897cc8f0deadecfab791",
+  "frozenNow": "2026-10-19T00:00:00Z",
+  "expected": "[起盘信息]\n出生时间：1990-01-01 12:00:00\n经纬度：121e28 31n14\n时区：+08:00\n黄道：回归黄道\n宫制：Alcabitus\n盘型：夜生盘\n\n[波斯向运（Persian Directed）]\n黄经象征向运(波斯 1°/年)：所有行星/点按此速率顺向推进,本命宫头不动；下表为向运星触及本命的应期。\n\n| 年龄 | 日期 | 向运星 | 相位 | 本命对象 |\n| --- | --- | --- | --- | --- |\n| 0.1 | 1990-02-07 | 木 | 180º | 水 |\n| 0.3 | 1990-04-21 | 火 | 120º | 月 |\n| 0.5 | 1990-07-03 | 土 | 60º | 木 |\n| 0.6 | 1990-08-08 | 土 | 120º | 水 |\n| 4.1 | 1994-02-06 | 水 | 60º | 上升 |\n| 4.2 | 1994-03-15 | 木 | 120º | 上升 |\n| 4.7 | 1994-09-14 | 土 | 60º | 上升 |\n| 4.9 | 1994-11-26 | 金 | 90º | 上升 |\n| 9.5 | 1999-07-03 | 月 | 90º | 日 |\n| 9.5 | 1999-07-03 | 水 | 60º | 火 |\n| 9.6 | 1999-08-08 | 木 | 120º | 火 |\n| 9.8 | 1999-10-20 | 水 | 60º | 月 |\n| 9.9 | 1999-11-26 | 木 | 120º | 月 |\n| 10.1 | 2000-02-07 | 日 | 120º | 土 |\n| 10.1 | 2000-02-07 | 土 | 60º | 火 |\n| 10.3 | 2000-04-20 | 金 | 90º | 火 |\n| 10.4 | 2000-05-27 | 土 | 180º | 月 |\n| 10.6 | 2000-08-08 | 日 | 180º | 木 |\n| 10.7 | 2000-09-13 | 日 | 0º | 水 |\n| 14.8 | 2004-10-20 | 日 | 60º | 上升 |\n| 19.4 | 2009-05-27 | 月 | 60º | 金 |\n| 19.7 | 2009-09-13 | 火 | 60º | 金 |\n| 19.9 | 2009-11-25 | 火 | 90º | 土 |\n| 19.9 | 2009-11-25 | 土 | 90º | 日 |\n| 20.1 | 2010-02-06 | 月 | 90º | 木 |\n| 20.1 | 2010-02-06 | 金 | 60º | 日 |\n| 20.2 | 2010-03-15 | 日 | 60º | 火 |\n| 20.2 | 2010-03-15 | 月 | 90º | 水 |\n| 20.5 | 2010-07-02 | 日 | 60º | 月 |\n| 29.2 | 2019-03-15 | 水 | 0º | 金 |\n| 29.3 | 2019-04-21 | 木 | 180º | 金 |\n| 29.8 | 2019-10-20 | 土 | 120º | 金 |\n| 30.2 | 2020-03-14 | 金 | 180º | 土 |\n| 30.3 | 2020-04-20 | 火 | 90º | 月 |\n| 30.5 | 2020-07-02 | 土 | 90º | 木 |\n| 30.6 | 2020-08-07 | 土 | 90º | 水 |\n| 30.7 | 2020-09-13 | 金 | 120º | 木 |\n| 30.8 | 2020-10-19 | 金 | 60º | 水 |\n| 34.1 | 2024-02-07 | 水 | 90º | 上升 |\n| 34.2 | 2024-03-14 | 木 | 90º | 上升 |\n| 34.9 | 2024-11-25 | 金 | 120º | 上升 |\n| 39.5 | 2029-07-02 | 月 | 120º | 日 |\n| 39.5 | 2029-07-02 | 水 | 90º | 火 |\n| 39.6 | 2029-08-08 | 木 | 90º | 火 |\n| 39.8 | 2029-10-20 | 火 | 0º | 日 |\n| 39.9 | 2029-11-25 | 日 | 0º | 金 |\n| 40.3 | 2030-04-20 | 金 | 120º | 火 |\n| 40.6 | 2030-08-08 | 金 | 0º | 月 |\n| 44.8 | 2034-10-20 | 日 | 90º | 上升 |\n| 49.3 | 2039-04-20 | 水 | 60º | 日 |\n| 49.4 | 2039-05-27 | 月 | 90º | 金 |\n| 49.4 | 2039-05-27 | 木 | 120º | 日 |\n| 49.6 | 2039-08-08 | 月 | 120º | 土 |\n| 49.9 | 2039-11-26 | 火 | 120º | 土 |\n| 49.9 | 2039-11-26 | 土 | 60º | 日 |\n| 50.1 | 2040-02-07 | 月 | 60º | 木 |\n| 50.1 | 2040-02-07 | 金 | 90º | 日 |\n| 50.2 | 2040-03-14 | 日 | 90º | 火 |\n| 50.2 | 2040-03-14 | 月 | 120º | 水 |\n| 50.4 | 2040-05-26 | 火 | 180º | 木 |\n| 50.5 | 2040-07-02 | 火 | 0º | 水 |\n| 54.3 | 2044-04-20 | 月 | 180º | 上升 |\n| 54.6 | 2044-08-07 | 火 | 60º | 上升 |\n| 59.4 | 2049-05-26 | 水 | 180º | 土 |\n| 59.5 | 2049-07-02 | 木 | 0º | 土 |\n| 59.7 | 2049-09-13 | 月 | 180º | 火 |\n| 59.8 | 2049-10-19 | 土 | 90º | 金 |\n| 59.9 | 2049-11-25 | 水 | 120º | 木 |\n| 60.1 | 2050-02-06 | 木 | 120º | 水 |\n| 60.3 | 2050-04-20 | 火 | 60º | 月 |\n| 60.5 | 2050-07-02 | 土 | 120º | 木 |\n| 60.6 | 2050-08-08 | 土 | 60º | 水 |\n| 60.7 | 2050-09-13 | 金 | 90º | 木 |\n| 60.8 | 2050-10-20 | 金 | 90º | 水 |\n| 64.1 | 2054-02-06 | 水 | 120º | 上升 |\n| 64.2 | 2054-03-15 | 木 | 60º | 上升 |\n| 64.7 | 2054-09-13 | 土 | 0º | 上升 |\n| 69.5 | 2059-07-02 | 水 | 120º | 火 |\n| 69.6 | 2059-08-08 | 木 | 60º | 火 |\n| 69.8 | 2059-10-20 | 水 | 0º | 月 |\n| 69.9 | 2059-11-25 | 木 | 180º | 月 |\n| 70.1 | 2060-02-06 | 日 | 180º | 土 |\n| 70.1 | 2060-02-06 | 土 | 0º | 火 |\n| 70.4 | 2060-05-26 | 土 | 120º | 月 |\n| 70.6 | 2060-08-07 | 日 | 120º | 木 |\n| 70.7 | 2060-09-13 | 日 | 60º | 水 |\n| 74.8 | 2064-10-19 | 日 | 120º | 上升 |\n| 79.3 | 2069-04-20 | 水 | 90º | 日 |\n| 79.4 | 2069-05-26 | 月 | 120º | 金 |\n| 79.4 | 2069-05-26 | 木 | 90º | 日 |\n| 79.6 | 2069-08-07 | 月 | 90º | 土 |\n| 79.7 | 2069-09-13 | 火 | 0º | 金 |\n| 80.1 | 2070-02-06 | 金 | 120º | 日 |\n| 80.2 | 2070-03-14 | 日 | 120º | 火 |\n| 80.5 | 2070-07-02 | 日 | 0º | 月 |\n| 84.6 | 2074-08-07 | 火 | 90º | 上升 |\n| 89.2 | 2079-03-15 | 水 | 60º | 金 |\n| 89.3 | 2079-04-20 | 木 | 120º | 金 |\n| 89.8 | 2079-10-20 | 土 | 60º | 金 |\n| 89.9 | 2079-11-25 | 水 | 90º | 木 |\n\n◆ 近期命中（距今最近）\n| 年龄 | 日期 | 向运星 | 相位 | 本命对象 |\n| --- | --- | --- | --- | --- |\n| 30.7 | 2020-09-13 | 金 | 120º | 木 |\n| 30.8 | 2020-10-19 | 金 | 60º | 水 |\n| 34.1 | 2024-02-07 | 水 | 90º | 上升 |\n| 34.2 | 2024-03-14 | 木 | 90º | 上升 |\n| 34.9 | 2024-11-25 | 金 | 120º | 上升 |\n| 39.5 | 2029-07-02 | 月 | 120º | 日 |\n| 39.5 | 2029-07-02 | 水 | 90º | 火 |\n| 39.6 | 2029-08-08 | 木 | 90º | 火 |\n| 39.8 | 2029-10-20 | 火 | 0º | 日 |\n| 39.9 | 2029-11-25 | 日 | 0º | 金 |\n| 40.3 | 2030-04-20 | 金 | 120º | 火 |\n| 40.6 | 2030-08-08 | 金 | 0º | 月 |\n\n[当前时点]\n导出时刻：2026-10-19 08:00\n盘主当前年龄：36.8 岁\n当前向运年龄：36.8 岁（按导出时刻）\n\n[方法说明]\n波斯向运：中世纪波斯法,诸点按约 1 度/年向前推进与本命点会照。\n读法：向运点与本命点的相位事件按年龄排布;近期命中(距今最近)优先解读。\n",
+  "expectedSha256": "62753cf4c9d86e492fb5aa3474f627ed558b7e55db54b0955aa88572d10b04d9",
+  "cases": [
+    {
+      "chart": {
+        "params": {
+          "birth": "1990-05-18 00:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "persian",
+      "direction": "direct",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "Moon",
+          "date": "1990-07-09"
+        }
+      ],
+      "age": -1989.3779240069007
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1990-05-18 00:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "persian",
+      "direction": "converse",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "Sun",
+          "date": "1990-07-09"
+        }
+      ],
+      "age": -1989.3779240069007
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1990-05-18 00:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "prophected",
+      "direction": "direct",
+      "hits": [
+        {
+          "age": 0,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "Moon",
+          "date": "1990-05-20"
+        },
+        {
+          "age": 1,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "1宫头",
+          "date": "1991-05-18"
+        },
+        {
+          "age": 1,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "1宫头",
+          "date": "1991-05-17"
+        },
+        {
+          "age": 2,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "Moon",
+          "date": "1992-05-19"
+        },
+        {
+          "age": 2,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "Sun",
+          "date": "1992-05-16"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "Moon",
+          "date": "1993-05-19"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "1993-05-18"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "Sun",
+          "date": "1993-05-16"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "1993-05-16"
+        },
+        {
+          "age": 4,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "Moon",
+          "date": "1994-05-20"
+        },
+        {
+          "age": 4,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "1994-05-18"
+        },
+        {
+          "age": 4,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "Sun",
+          "date": "1994-05-16"
+        },
+        {
+          "age": 4,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "1994-05-16"
+        },
+        {
+          "age": 5,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "1995-05-18"
+        },
+        {
+          "age": 5,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "1995-05-16"
+        }
+      ],
+      "age": -1989.3779240069007
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1990-05-18 00:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "prophected",
+      "direction": "converse",
+      "hits": [
+        {
+          "age": 0,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "Sun",
+          "date": "1990-05-20"
+        },
+        {
+          "age": 1,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "1991-05-18"
+        },
+        {
+          "age": 1,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "1991-05-20"
+        },
+        {
+          "age": 2,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "Moon",
+          "date": "1992-05-16"
+        },
+        {
+          "age": 2,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "1992-05-17"
+        },
+        {
+          "age": 2,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "Sun",
+          "date": "1992-05-19"
+        },
+        {
+          "age": 2,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "1992-05-19"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "Moon",
+          "date": "1993-05-16"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "1993-05-18"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "Sun",
+          "date": "1993-05-19"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "1993-05-19"
+        },
+        {
+          "age": 4,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "Moon",
+          "date": "1994-05-16"
+        },
+        {
+          "age": 4,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "Sun",
+          "date": "1994-05-20"
+        },
+        {
+          "age": 5,
+          "promittor": "Sun",
+          "aspect": 180,
+          "significator": "1宫头",
+          "date": "1995-05-18"
+        }
+      ],
+      "age": -1989.3779240069007
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1990-05-18 00:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "naibod",
+      "direction": "direct",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "Moon",
+          "date": "1990-07-10"
+        }
+      ],
+      "age": -1989.3779240069007
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1990-05-18 00:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "naibod",
+      "direction": "converse",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "Sun",
+          "date": "1990-07-10"
+        }
+      ],
+      "age": -1989.3779240069007
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1582-10-04 12:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "persian",
+      "direction": "direct",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "Moon",
+          "date": "1582-12-05"
+        }
+      ],
+      "age": -1581.7867299702843
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1582-10-04 12:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "persian",
+      "direction": "converse",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "Sun",
+          "date": "1582-12-05"
+        }
+      ],
+      "age": -1581.7867299702843
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1582-10-04 12:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "prophected",
+      "direction": "direct",
+      "hits": [
+        {
+          "age": 0,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "Moon",
+          "date": "1582-10-16"
+        },
+        {
+          "age": 1,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "1宫头",
+          "date": "1583-10-14"
+        },
+        {
+          "age": 1,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "1宫头",
+          "date": "1583-10-13"
+        },
+        {
+          "age": 2,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "Moon",
+          "date": "1584-10-15"
+        },
+        {
+          "age": 2,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "Sun",
+          "date": "1584-10-12"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "Moon",
+          "date": "1585-10-15"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "1585-10-14"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "Sun",
+          "date": "1585-10-12"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "1585-10-12"
+        },
+        {
+          "age": 4,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "Moon",
+          "date": "1586-10-16"
+        },
+        {
+          "age": 4,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "1586-10-14"
+        },
+        {
+          "age": 4,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "Sun",
+          "date": "1586-10-12"
+        },
+        {
+          "age": 4,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "1586-10-12"
+        },
+        {
+          "age": 5,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "1587-10-14"
+        },
+        {
+          "age": 5,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "1587-10-12"
+        }
+      ],
+      "age": -1581.7867299702843
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1582-10-04 12:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "prophected",
+      "direction": "converse",
+      "hits": [
+        {
+          "age": 0,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "Sun",
+          "date": "1582-10-16"
+        },
+        {
+          "age": 1,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "1583-10-14"
+        },
+        {
+          "age": 1,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "1583-10-16"
+        },
+        {
+          "age": 2,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "Moon",
+          "date": "1584-10-12"
+        },
+        {
+          "age": 2,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "1584-10-13"
+        },
+        {
+          "age": 2,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "Sun",
+          "date": "1584-10-15"
+        },
+        {
+          "age": 2,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "1584-10-15"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "Moon",
+          "date": "1585-10-12"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "1585-10-14"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "Sun",
+          "date": "1585-10-15"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "1585-10-15"
+        },
+        {
+          "age": 4,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "Moon",
+          "date": "1586-10-12"
+        },
+        {
+          "age": 4,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "Sun",
+          "date": "1586-10-16"
+        },
+        {
+          "age": 5,
+          "promittor": "Sun",
+          "aspect": 180,
+          "significator": "1宫头",
+          "date": "1587-10-14"
+        }
+      ],
+      "age": -1581.7867299702843
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1582-10-04 12:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "naibod",
+      "direction": "direct",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "Moon",
+          "date": "1582-12-06"
+        }
+      ],
+      "age": -1581.7867299702843
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "1582-10-04 12:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "naibod",
+      "direction": "converse",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "Sun",
+          "date": "1582-12-06"
+        }
+      ],
+      "age": -1581.7867299702843
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "-0001-12-31 06:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "persian",
+      "direction": "direct",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "Moon",
+          "date": "0001-02-21"
+        }
+      ],
+      "age": 0.0054758186555876045
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "-0001-12-31 06:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "persian",
+      "direction": "converse",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "Sun",
+          "date": "0001-02-21"
+        }
+      ],
+      "age": 0.0054758186555876045
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "-0001-12-31 06:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "prophected",
+      "direction": "direct",
+      "hits": [
+        {
+          "age": 0,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "Moon",
+          "date": "0001-01-02"
+        },
+        {
+          "age": 1,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "1宫头",
+          "date": "0001-12-31"
+        },
+        {
+          "age": 1,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "1宫头",
+          "date": "0001-12-30"
+        },
+        {
+          "age": 2,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "Moon",
+          "date": "0003-01-02"
+        },
+        {
+          "age": 2,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "Sun",
+          "date": "0002-12-30"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "Moon",
+          "date": "0004-01-02"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "0004-01-01"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "Sun",
+          "date": "0003-12-30"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "0003-12-30"
+        },
+        {
+          "age": 4,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "Moon",
+          "date": "0005-01-02"
+        },
+        {
+          "age": 4,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "0004-12-31"
+        },
+        {
+          "age": 4,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "Sun",
+          "date": "0004-12-29"
+        },
+        {
+          "age": 4,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "0004-12-29"
+        },
+        {
+          "age": 5,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "0005-12-31"
+        },
+        {
+          "age": 5,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "0005-12-29"
+        }
+      ],
+      "age": 0.0054758186555876045
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "-0001-12-31 06:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "prophected",
+      "direction": "converse",
+      "hits": [
+        {
+          "age": 0,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "Sun",
+          "date": "0001-01-02"
+        },
+        {
+          "age": 1,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "0001-12-31"
+        },
+        {
+          "age": 1,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "1宫头",
+          "date": "0002-01-02"
+        },
+        {
+          "age": 2,
+          "promittor": "Sun",
+          "aspect": 60,
+          "significator": "Moon",
+          "date": "0002-12-30"
+        },
+        {
+          "age": 2,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "0002-12-31"
+        },
+        {
+          "age": 2,
+          "promittor": "Moon",
+          "aspect": 60,
+          "significator": "Sun",
+          "date": "0003-01-02"
+        },
+        {
+          "age": 2,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "1宫头",
+          "date": "0003-01-02"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 90,
+          "significator": "Moon",
+          "date": "0003-12-30"
+        },
+        {
+          "age": 3,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "0004-01-01"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 90,
+          "significator": "Sun",
+          "date": "0004-01-02"
+        },
+        {
+          "age": 3,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "1宫头",
+          "date": "0004-01-02"
+        },
+        {
+          "age": 4,
+          "promittor": "Sun",
+          "aspect": 120,
+          "significator": "Moon",
+          "date": "0004-12-29"
+        },
+        {
+          "age": 4,
+          "promittor": "Moon",
+          "aspect": 120,
+          "significator": "Sun",
+          "date": "0005-01-02"
+        },
+        {
+          "age": 5,
+          "promittor": "Sun",
+          "aspect": 180,
+          "significator": "1宫头",
+          "date": "0005-12-31"
+        }
+      ],
+      "age": 0.0054758186555876045
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "-0001-12-31 06:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "naibod",
+      "direction": "direct",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Sun",
+          "aspect": 0,
+          "significator": "Moon",
+          "date": "0001-02-22"
+        }
+      ],
+      "age": 0.0054758186555876045
+    },
+    {
+      "chart": {
+        "params": {
+          "birth": "-0001-12-31 06:00:00"
+        },
+        "chart": {
+          "objects": [
+            {
+              "id": "Sun",
+              "lon": 0
+            },
+            {
+              "id": "Moon",
+              "lon": 0.142
+            }
+          ],
+          "houses": [
+            {
+              "lon": 30
+            }
+          ]
+        }
+      },
+      "rate": "naibod",
+      "direction": "converse",
+      "hits": [
+        {
+          "age": 0.14,
+          "promittor": "Moon",
+          "aspect": 0,
+          "significator": "Sun",
+          "date": "0001-02-22"
+        }
+      ],
+      "age": 0.0054758186555876045
+    }
+  ]
+}

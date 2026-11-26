@@ -1,0 +1,91 @@
+@media (max-width: 767px) {
+  .horosa-ziwei-settings-trigger-btn { display: none !important; }
+  .horosa-ziwei-summary:not(:has(.horosa-ziwei-dual-toggle-bar)) { display: none; }
+  .horosa-ziwei-summary { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .horosa-ziwei-dual-toggle-bar button { min-height: 44px; }
+
+  .ziwei-mobile-overlay .pc-ziwei-settings-stage {
+    display: block !important;
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  .ziwei-mobile-overlay .pc-ziwei-settings-sidebar,
+  .ziwei-mobile-overlay .pc-ziwei-info-stage {
+    height: auto;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* On mobile the overlay body, rather than the info stage, scrolls. */
+  .ziwei-mobile-overlay .xy-overlay-body {
+    scrollbar-gutter: stable;
+  }
+
+  /* Keep the bottom sheet and its tab row in place across short and long tabs. */
+  .ziwei-mobile-overlay .xy-dialog:has(.pc-ziwei-info-stage) {
+    height: 90vh;
+    height: 90dvh;
+  }
+
+  .ziwei-mobile-overlay .pc-ziwei-settings-sidebar {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+
+  .ziwei-mobile-overlay .palace-detail-card { order: -1; }
+  .ziwei-mobile-overlay .palace-detail-card .cat-title {
+    color: var(--xy-text-secondary);
+    font-size: 13px;
+  }
+  .ziwei-mobile-overlay .star-detail-chip { font-size: 13px !important; }
+  .ziwei-mobile-overlay .star-detail-chip.main { color: var(--ziwei-star-main, var(--xy-warning)) !important; }
+  .ziwei-mobile-overlay .star-detail-chip.assist { color: var(--ziwei-star-assist, var(--xy-success)) !important; }
+  .ziwei-mobile-overlay .star-detail-chip.evil { color: var(--ziwei-star-evil, var(--xy-danger)) !important; }
+  .ziwei-mobile-overlay .star-detail-chip.small { color: var(--ziwei-star-small, var(--xy-text-secondary)) !important; }
+
+  .ziwei-mobile-chart-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 6px;
+  }
+
+  .ziwei-mobile-chart-actions button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--xy-border);
+    border-radius: var(--xy-radius-md);
+    background: var(--xy-surface);
+    color: var(--xy-text);
+    touch-action: manipulation;
+  }
+
+  .horosa-ziwei-chart-viewport.is-zoomed {
+    max-width: 100%;
+    overflow-x: auto !important;
+    overscroll-behavior-x: contain;
+  }
+
+  .horosa-ziwei-chart-viewport.is-zoomed .ziwei-grid-matrix-wrapper {
+    width: 640px !important;
+    max-width: none !important;
+  }
+
+  .horosa-ziwei-chart-viewport.is-zoomed .ziwei-square-matrix {
+    width: 640px !important;
+    max-width: none !important;
+    min-height: 720px !important;
+    aspect-ratio: 8 / 9 !important;
+    grid-template-rows: repeat(4, minmax(175px, 1fr)) !important;
+  }
+
+  .horosa-ziwei-chart-viewport.is-zoomed .star-col.main-star .star-name { font-size: 14px !important; }
+  .horosa-ziwei-chart-viewport.is-zoomed .house-name { font-size: 13px !important; }
+  .horosa-ziwei-chart-viewport.is-zoomed .star-col:is(.assist-star, .evil-star) .star-name { font-size: 12px !important; }
+  .horosa-ziwei-chart-viewport.is-zoomed .star-col.small-star .star-name { font-size: 11px !important; }
+  .horosa-ziwei-chart-viewport.is-zoomed .limit-range,
+  .horosa-ziwei-chart-viewport.is-zoomed .xiaoxian-age-tag { font-size: 10px !important; }
+}

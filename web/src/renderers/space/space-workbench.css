@@ -1,0 +1,193 @@
+@reference "tailwindcss";
+
+.space-chart {
+  @apply flex w-full min-w-0 flex-col;
+  gap: var(--xy-workbench-gap);
+}
+
+.space-stage {
+  @apply min-h-0;
+  background: var(--xy-surface);
+}
+
+.space-chart-header {
+  @apply flex flex-wrap items-center justify-between;
+  gap: var(--xy-space-2);
+  padding: var(--xy-space-1);
+}
+
+.space-stage > .space-chart-header[hidden],
+.space-stage > .view-hidden,
+.space-chart .space-detail-tabs[hidden] { display: none; }
+
+.space-chart-header h3 {
+  @apply m-0 font-semibold leading-tight;
+  font-family: var(--xy-font-display);
+  font-size: var(--xy-text-lg);
+}
+
+.space-subtitle {
+  @apply m-0 tabular-nums;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+
+.space-view-switch {
+  @apply flex min-w-0 flex-wrap items-center;
+  gap: var(--xy-space-1);
+}
+
+.space-view-switch > div { @apply min-w-0 flex-auto; }
+
+.three-view-box {
+  @apply grid min-h-0 min-w-0 overflow-hidden rounded-(--xy-radius-md) border;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  block-size: clamp(320px, 66dvh, 640px);
+  border-color: var(--xy-border);
+  background: var(--xy-surface-sunken);
+}
+
+.three-view-box > * { grid-area: 1 / 1; }
+.three-canvas-holder { @apply min-h-0 min-w-0; }
+.three-canvas-holder canvas { @apply block max-w-full cursor-grab active:cursor-grabbing; }
+
+.three-toolbar {
+  @apply relative m-2 flex min-w-0 flex-col items-end justify-self-end self-start gap-1 rounded-(--xy-radius-md) border p-1;
+  max-inline-size: calc(100% - 2 * var(--xy-space-2));
+}
+
+.three-toolbar-row { @apply flex min-w-0 gap-1; }
+.three-toolbar-scroll { @apply max-w-full overflow-x-auto overscroll-x-contain; }
+.three-toolbar-wrap { @apply flex-wrap; }
+
+.space-immersive-exit { @apply relative m-2 justify-self-end self-start; }
+.space-canvas-fallback { @apply relative grid justify-items-center gap-2 self-center justify-self-center p-3 text-center; }
+.space-canvas-fallback p { @apply m-0; }
+
+.three-telemetry-hud,
+.space-sky-status {
+  @apply pointer-events-none relative m-2 grid justify-self-start self-end gap-0.5 rounded-(--xy-radius-md) border px-3 py-2 tabular-nums;
+  font-size: var(--xy-text-xs);
+}
+
+.space-sky-status {
+  background: var(--xy-surface-raised);
+  border-color: var(--xy-border);
+  color: var(--xy-text-secondary);
+}
+
+.three-telemetry-hud { max-inline-size: min(17rem, calc(100% - 2 * var(--xy-space-2))); }
+.hud-title { color: var(--xy-accent); font-size: var(--xy-text-base); }
+
+.space-projection { @apply flex min-h-0 min-w-0 flex-auto flex-col gap-2; }
+.space-projection-toolbar { @apply flex flex-wrap items-center justify-between gap-2; }
+.space-projection-legend {
+  @apply flex flex-wrap items-center gap-x-3 gap-y-1;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+.space-projection-legend span { @apply flex items-center gap-1 whitespace-nowrap; }
+.space-projection-legend i { @apply w-3 border-t; border-color: var(--xy-accent); }
+.space-projection-legend-origin i { @apply size-1.5 rounded-full border-0; background: var(--xy-text-muted); }
+.space-projection-legend span:last-child i { @apply border-dashed; border-color: var(--xy-text-muted); }
+
+.space-projection-frame {
+  @apply relative min-w-0 flex-auto overflow-hidden rounded-(--xy-radius-md) border;
+  min-block-size: 260px;
+  block-size: clamp(320px, 53dvh, 600px);
+  border-color: var(--xy-border);
+  background: var(--xy-surface-raised);
+}
+.space-projection .space-view {
+  @apply absolute inset-0 block size-full cursor-grab outline-none select-none active:cursor-grabbing;
+  touch-action: pan-y pinch-zoom;
+}
+.space-projection .space-view:focus-visible { outline: 2px solid var(--xy-focus); outline-offset: -2px; }
+
+.space-projection-grid {
+  @apply pointer-events-none fill-none;
+  stroke: color-mix(in srgb, var(--xy-text-muted) 33%, var(--xy-surface-raised));
+}
+.space-projection-disc { fill: color-mix(in srgb, var(--xy-accent) 5%, var(--xy-surface-raised)); }
+.space-projection-back { stroke-dasharray: 2 4; opacity: .55; }
+.space-projection-ecliptic { stroke: var(--xy-accent); stroke-width: 1.3; }
+.space-projection-track { @apply pointer-events-none fill-none; stroke: var(--xy-text-muted); opacity: .6; }
+.space-projection-origin { fill: var(--xy-text-muted); }
+
+.space-projection-body { @apply cursor-pointer; }
+.space-projection-leader { @apply pointer-events-none; stroke: var(--xy-border-strong); }
+.space-projection-marker { fill: var(--xy-accent); stroke: var(--xy-surface-raised); stroke-width: 1.5; }
+.space-projection-marker[data-far="true"] { fill: var(--xy-surface-raised); stroke: var(--xy-accent); }
+.space-projection-label { fill: var(--xy-surface-raised); stroke: var(--xy-border); }
+.space-projection-body text {
+  @apply font-medium;
+  fill: var(--xy-text);
+  font-size: var(--xy-text-xs);
+  dominant-baseline: central;
+}
+.space-projection-body .space-projection-glyph { fill: var(--xy-accent); font-size: var(--xy-text-md); }
+.space-projection-body:is(:hover, [data-selected="true"]) :is(.space-projection-label, .space-projection-leader) { stroke: var(--xy-accent); }
+.space-projection-body:is(:hover, [data-selected="true"]) .space-projection-label { fill: color-mix(in srgb, var(--xy-accent) 14%, var(--xy-surface-raised)); }
+.space-projection-body[data-selected="true"] text { @apply font-semibold; }
+
+.space-projection-readout {
+  @apply flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2 rounded-(--xy-radius-md) border px-2 py-1.5;
+  border-color: var(--xy-border);
+  background: var(--xy-surface);
+}
+.space-projection-picker { @apply min-w-28 max-w-full; }
+.space-projection-readout dl { @apply m-0 grid flex-1 grid-cols-3 gap-x-2; }
+.space-projection-readout dl > div { @apply flex flex-wrap items-baseline gap-x-2; }
+.space-projection-readout dt,
+.space-projection-controls > div > span { color: var(--xy-text-secondary); font-size: var(--xy-text-xs); }
+.space-projection-readout dd { @apply m-0 font-semibold tabular-nums; color: var(--xy-text); overflow-wrap: anywhere; }
+
+.space-projection-controls { @apply grid grid-cols-[repeat(3,minmax(0,1fr))_auto] items-center gap-x-3 gap-y-2; }
+.space-projection-controls > div > span { @apply flex justify-between gap-1 tabular-nums; }
+.space-projection-controls > div > span > span { color: var(--xy-text); }
+.space-projection-controls > button { @apply self-center; }
+
+.space-detail-tabs { @apply grid min-w-0 content-start gap-2; }
+.space-detail-tabs .xy-tabs { @apply w-full overflow-x-auto; }
+.space-inspector-tabs {
+  --xy-tab-padding: 6px 6px;
+  @apply sticky top-0 isolate py-1;
+  background: var(--xy-surface);
+}
+.space-detail-pane { @apply grid min-w-0 content-start gap-2; }
+.space-detail-tabs p { color: var(--xy-text-secondary); }
+.space-detail-tabs table { white-space: nowrap; }
+.space-natal-info .pc-astro-info-deck { @apply min-w-0; }
+
+.space-empty-state, .space-control-note, .space-scroll-hint { @apply m-0; font-size: var(--xy-text-xs); }
+.space-planet-grid { @apply grid min-w-0 gap-2; }
+.space-planet-card { @apply gap-1 p-2.5 leading-relaxed; }
+.space-planet-card-heading { @apply flex flex-wrap items-baseline gap-2; }
+.space-planet-card-heading small { color: var(--xy-text-muted); }
+.space-display-stack { @apply grid min-w-0 gap-2; }
+.space-display-switches { @apply grid grid-cols-1 gap-1.5; }
+.space-display-switches label { @apply min-w-0; }
+.space-setting-slider-heading { @apply flex justify-between gap-2 tabular-nums; color: var(--xy-text-secondary); }
+
+@media (min-width: 1024px) {
+  .space-chart[data-workbench-height="fill"] { display: grid; }
+  .space-chart > .space-stage { @apply overflow-auto; }
+  .space-stage > .three-view-box { @apply flex-auto; block-size: 0; min-block-size: 160px; }
+  .space-chart > :is(.space-chart-settings, .space-detail-tabs) { @apply overscroll-contain; }
+  .space-chart.is-immersive[data-workbench-height="fill"] { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 767px) {
+  .three-view-box { block-size: clamp(300px, 64dvh, 560px); }
+  .space-chart.is-immersive .three-view-box { block-size: 80dvh; }
+  .space-view-switch { @apply w-full; }
+  .space-view-switch .xy-tabs { @apply w-full; }
+  .space-display-switches { @apply grid-cols-2; }
+  .space-projection-frame { block-size: clamp(280px, 86vw, 460px); }
+  .space-projection-toolbar button, .space-projection-controls > button { min-block-size: var(--xy-touch); }
+  .space-projection-picker { flex: 1 0 5.25rem; }
+  .space-projection-readout dl { flex: 2 1 min(100%, 13rem); }
+  .space-projection-readout dl > div { @apply flex-col; }
+  .space-projection-readout dd { font-size: var(--xy-text-xs); }
+  .space-projection-controls { @apply grid-cols-2; }
+}

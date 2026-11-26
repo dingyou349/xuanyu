@@ -1,0 +1,1016 @@
+{
+  "$comment": "旧 PC 核心端点冻结面（162 条）。由 scripts/audit/sync-endpoint-ledger.mjs 从现场台账冻结，禁止手改。gen-openapi.mjs 把它写进 openapi.v1.json 的 x-pc-source-surface；.artifacts/ 不入库，故此处为其版本库副本。",
+  "source": ".artifacts/endpoint-coverage.json",
+  "producer": "scripts/audit/endpoint-coverage.mjs --write",
+  "generatedAt": "2026-10-22T16:38:50.963Z",
+  "totals": {
+    "controllers": 53,
+    "endpoints": 162,
+    "catalogKinds": 40,
+    "migratedKinds": 39,
+    "tauriCommands": 9
+  },
+  "counts": {
+    "N/A": 100,
+    "NATIVE": 11,
+    "GOLDEN": 21,
+    "NATIVE-ALIAS": 16,
+    "COVERED": 9,
+    "RETIRED": 2,
+    "MISSING": 3
+  },
+  "decisions": {
+    "file": "scripts/audit/endpoint-decisions.json",
+    "updated": "2026-10-22",
+    "total": 20,
+    "applied": 20,
+    "unmatched": []
+  },
+  "rows": [
+    {
+      "controller": "DeepLearnController.java",
+      "path": "/deeplearn/fateevents",
+      "status": "N/A"
+    },
+    {
+      "controller": "DeepLearnController.java",
+      "path": "/deeplearn/train",
+      "status": "N/A"
+    },
+    {
+      "controller": "StatisDeepLearnController.java",
+      "path": "/deeplearn/count",
+      "status": "N/A"
+    },
+    {
+      "controller": "DoorLockController.java",
+      "path": "/door/locktrigger",
+      "status": "N/A"
+    },
+    {
+      "controller": "FlvUrlController.java",
+      "path": "/astroreader/livepublishpath",
+      "status": "N/A"
+    },
+    {
+      "controller": "FlvUrlController.java",
+      "path": "/astroreader/flvurl",
+      "status": "N/A"
+    },
+    {
+      "controller": "FlvUrlController.java",
+      "path": "/astroreader/removelive",
+      "status": "N/A"
+    },
+    {
+      "controller": "FlvUrlController.java",
+      "path": "/astroreader/restartlive",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/upload",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/listbooks",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/getchapter",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/updatebook",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/updatechapter",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/readprogress",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/deletebook",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/allbooks",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/removebook",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/editchapter",
+      "status": "N/A"
+    },
+    {
+      "controller": "ReaderController.java",
+      "path": "/astroreader/exportbook",
+      "status": "N/A"
+    },
+    {
+      "controller": "RtmpController.java",
+      "path": "/live/beat",
+      "status": "N/A"
+    },
+    {
+      "controller": "RtmpController.java",
+      "path": "/live/finishrecord",
+      "status": "N/A"
+    },
+    {
+      "controller": "RtmpController.java",
+      "path": "/live/onplay",
+      "status": "N/A"
+    },
+    {
+      "controller": "RtmpController.java",
+      "path": "/live/finishplay",
+      "status": "N/A"
+    },
+    {
+      "controller": "RtmpController.java",
+      "path": "/live/onpublish",
+      "status": "N/A"
+    },
+    {
+      "controller": "RtmpController.java",
+      "path": "/live/finishpublish",
+      "status": "N/A"
+    },
+    {
+      "controller": "RtmpController.java",
+      "path": "/live/getstreams",
+      "status": "N/A"
+    },
+    {
+      "controller": "RtmpController.java",
+      "path": "/live/playpath",
+      "status": "N/A"
+    },
+    {
+      "controller": "TTSController.java",
+      "path": "/astroreader/tts",
+      "status": "N/A"
+    },
+    {
+      "controller": "AcgController.java",
+      "path": "/location/acg",
+      "status": "NATIVE",
+      "kinds": [
+        "location/acg"
+      ]
+    },
+    {
+      "controller": "AcgController.java",
+      "path": "/location/acgevent",
+      "status": "NATIVE",
+      "kinds": [
+        "location/acgevent"
+      ]
+    },
+    {
+      "controller": "AcgController.java",
+      "path": "/location/acgpoint",
+      "status": "NATIVE",
+      "kinds": [
+        "location/acgpoint"
+      ]
+    },
+    {
+      "controller": "AIAnalysisController.java",
+      "path": "/aianalysis/providers/models",
+      "status": "N/A"
+    },
+    {
+      "controller": "AIAnalysisController.java",
+      "path": "/aianalysis/chat",
+      "status": "N/A"
+    },
+    {
+      "controller": "AIAnalysisController.java",
+      "path": "/aianalysis/chat/stream",
+      "status": "N/A"
+    },
+    {
+      "controller": "AIAnalysisController.java",
+      "path": "/aianalysis/providers/diagnose",
+      "status": "N/A"
+    },
+    {
+      "controller": "AIAnalysisController.java",
+      "path": "/aianalysis/materials/extract",
+      "status": "N/A"
+    },
+    {
+      "controller": "AIAnalysisController.java",
+      "path": "/aianalysis/websearch",
+      "status": "N/A"
+    },
+    {
+      "controller": "AIAnalysisController.java",
+      "path": "/aianalysis/webfetch",
+      "status": "N/A"
+    },
+    {
+      "controller": "AIAnalysisController.java",
+      "path": "/aianalysis/embeddings",
+      "status": "N/A"
+    },
+    {
+      "controller": "AllowedChartController.java",
+      "path": "/allowedcharts",
+      "status": "N/A"
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/analysis",
+      "status": "GOLDEN",
+      "kinds": [
+        "analysis"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/prenatal_syzygy",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:natal"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/ephemeris",
+      "status": "NATIVE",
+      "kinds": [
+        "astroextra/ephemeris"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/progressions",
+      "status": "GOLDEN",
+      "kinds": [
+        "secondary"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/jaynesprog",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:jaynesprog"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/returns",
+      "status": "COVERED",
+      "kinds": [
+        "solarreturn",
+        "lunarreturn"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/harmonic",
+      "status": "GOLDEN",
+      "kinds": [
+        "harmonic"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/draconic",
+      "status": "GOLDEN",
+      "kinds": [
+        "draconic"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/relocation",
+      "status": "GOLDEN",
+      "kinds": [
+        "relocation"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/greatconj",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:great_conjunctions"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/planetcycles",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:planet_cycles"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/barbault",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:barbault"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/planetreturn",
+      "status": "COVERED",
+      "kinds": [
+        "predict_native:planetreturn"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/eclipsedetail",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:eclipse_detail"
+      ]
+    },
+    {
+      "controller": "AstroExtraController.java",
+      "path": "/astroextra/relative",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:relative_score"
+      ]
+    },
+    {
+      "controller": "BackupMgmtController.java",
+      "path": "/bak/backup",
+      "status": "N/A"
+    },
+    {
+      "controller": "BackupMgmtController.java",
+      "path": "/bak/delete",
+      "status": "N/A"
+    },
+    {
+      "controller": "BackupMgmtController.java",
+      "path": "/bak/list",
+      "status": "N/A"
+    },
+    {
+      "controller": "CalcController.java",
+      "path": "/calc/azimuth",
+      "status": "N/A"
+    },
+    {
+      "controller": "CalcController.java",
+      "path": "/calc/cotrans",
+      "status": "N/A"
+    },
+    {
+      "controller": "CalcController.java",
+      "path": "/calc/formula",
+      "status": "N/A"
+    },
+    {
+      "controller": "CalcController.java",
+      "path": "/calc/calculate",
+      "status": "RETIRED"
+    },
+    {
+      "controller": "CommController.java",
+      "path": "/common/delquerycaches",
+      "status": "N/A"
+    },
+    {
+      "controller": "CommController.java",
+      "path": "/common/naying",
+      "status": "COVERED",
+      "kinds": [
+        "bazi"
+      ]
+    },
+    {
+      "controller": "CommController.java",
+      "path": "/common/inversebazi",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:bazi"
+      ]
+    },
+    {
+      "controller": "CommController.java",
+      "path": "/common/gong12gods",
+      "status": "NATIVE",
+      "kinds": [
+        "common/gong12gods"
+      ]
+    },
+    {
+      "controller": "CommController.java",
+      "path": "/common/pithy",
+      "status": "N/A"
+    },
+    {
+      "controller": "CommController.java",
+      "path": "/common/gong12",
+      "status": "NATIVE",
+      "kinds": [
+        "common/gong12"
+      ]
+    },
+    {
+      "controller": "GermanyTechController.java",
+      "path": "/germany/midpoint",
+      "status": "GOLDEN",
+      "kinds": [
+        "germany"
+      ]
+    },
+    {
+      "controller": "HorosaIdentityController.java",
+      "path": "/horosaIdentity",
+      "status": "N/A"
+    },
+    {
+      "controller": "IndiaChartController.java",
+      "path": "/india/chart",
+      "status": "GOLDEN",
+      "kinds": [
+        "india"
+      ]
+    },
+    {
+      "controller": "IndiaChartController.java",
+      "path": "/india/rectify",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:india"
+      ]
+    },
+    {
+      "controller": "JdnController.java",
+      "path": "/jdn/date",
+      "status": "NATIVE",
+      "kinds": [
+        "jdn/date"
+      ]
+    },
+    {
+      "controller": "JdnController.java",
+      "path": "/jdn/num",
+      "status": "NATIVE",
+      "kinds": [
+        "jdn/num"
+      ]
+    },
+    {
+      "controller": "LoginController.java",
+      "path": "/user/login",
+      "status": "N/A"
+    },
+    {
+      "controller": "LoginController.java",
+      "path": "/user/logout",
+      "status": "N/A"
+    },
+    {
+      "controller": "ModernChartController.java",
+      "path": "/modern/relative",
+      "status": "GOLDEN",
+      "kinds": [
+        "synastry",
+        "composite"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/solararc",
+      "status": "GOLDEN",
+      "kinds": [
+        "solararc"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/planetaryarc",
+      "status": "GOLDEN",
+      "kinds": [
+        "planetaryarc"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/persianchart",
+      "status": "MISSING"
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/dist",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:term_distributions"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/agepoint",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:agepoint"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/solarreturn",
+      "status": "GOLDEN",
+      "kinds": [
+        "solarreturn"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/lunarreturn",
+      "status": "GOLDEN",
+      "kinds": [
+        "lunarreturn"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/givenyear",
+      "status": "COVERED",
+      "kinds": [
+        "predict_native:transits"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/profection",
+      "status": "GOLDEN",
+      "kinds": [
+        "profection"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/pd",
+      "status": "COVERED",
+      "kinds": [
+        "bff:/api/v1/predict/pd",
+        "predict_native:primary_direction"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/pdchart",
+      "status": "COVERED",
+      "kinds": [
+        "predict_native:primary_directed_chart"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/pd3d",
+      "status": "COVERED",
+      "kinds": [
+        "predict_native:pd_sky_geometry"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/pdpoles",
+      "status": "RETIRED"
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/zr",
+      "status": "GOLDEN",
+      "kinds": [
+        "zodiacalrelease"
+      ]
+    },
+    {
+      "controller": "PredictiveController.java",
+      "path": "/predict/dice",
+      "status": "NATIVE",
+      "kinds": [
+        "predict/dice"
+      ]
+    },
+    {
+      "controller": "RegisterController.java",
+      "path": "/user/register",
+      "status": "N/A"
+    },
+    {
+      "controller": "ResetPwdController.java",
+      "path": "/user/resetpwd",
+      "status": "N/A"
+    },
+    {
+      "controller": "StatisticController.java",
+      "path": "/statis/count",
+      "status": "N/A"
+    },
+    {
+      "controller": "StatisticController.java",
+      "path": "/statis/chartsgps",
+      "status": "N/A"
+    },
+    {
+      "controller": "ThirdAppClientController.java",
+      "path": "/clientapp/list",
+      "status": "N/A"
+    },
+    {
+      "controller": "ThirdAppClientController.java",
+      "path": "/clientapp/add",
+      "status": "N/A"
+    },
+    {
+      "controller": "ThirdAppClientController.java",
+      "path": "/clientapp/update",
+      "status": "N/A"
+    },
+    {
+      "controller": "ThirdAppClientController.java",
+      "path": "/clientapp/delete",
+      "status": "N/A"
+    },
+    {
+      "controller": "ThirdAppClientController.java",
+      "path": "/clientapp/genrsa",
+      "status": "N/A"
+    },
+    {
+      "controller": "ThirdAppClientController.java",
+      "path": "/clientapp/gensigkey",
+      "status": "N/A"
+    },
+    {
+      "controller": "ThirdAppClientController.java",
+      "path": "/clientapp/setencrypt",
+      "status": "N/A"
+    },
+    {
+      "controller": "TokenController.java",
+      "path": "/common/imageToken",
+      "status": "N/A"
+    },
+    {
+      "controller": "TokenController.java",
+      "path": "/common/imgToken",
+      "status": "N/A"
+    },
+    {
+      "controller": "TokenController.java",
+      "path": "/common/smsToken",
+      "status": "N/A"
+    },
+    {
+      "controller": "TransLogController.java",
+      "path": "/log/20001",
+      "status": "N/A"
+    },
+    {
+      "controller": "TransLogController.java",
+      "path": "/log/20002",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserChartsController.java",
+      "path": "/user/charts",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserChartsController.java",
+      "path": "/user/charts/update",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserChartsController.java",
+      "path": "/user/charts/delete",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserChartsController.java",
+      "path": "/user/charts/add",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserChartsController.java",
+      "path": "/user/charts/memo",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserCheckLoginController.java",
+      "path": "/user/check",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserDataTransferController.java",
+      "path": "/user/charts/export",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserDataTransferController.java",
+      "path": "/user/charts/import",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserInfoController.java",
+      "path": "/user/changepwd",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserInfoController.java",
+      "path": "/user/changeparams",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserMgmtController.java",
+      "path": "/usermgmt/users",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserMgmtController.java",
+      "path": "/usermgmt/charts",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserMgmtController.java",
+      "path": "/usermgmt/setprivi",
+      "status": "N/A"
+    },
+    {
+      "controller": "UserMgmtController.java",
+      "path": "/usermgmt/setupadmin",
+      "status": "N/A"
+    },
+    {
+      "controller": "BaZiBirthController.java",
+      "path": "/bazi/birth",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:bazi"
+      ]
+    },
+    {
+      "controller": "BaZiPatternController.java",
+      "path": "/bazi/pattern/update",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:bazi"
+      ]
+    },
+    {
+      "controller": "BaZiPatternController.java",
+      "path": "/bazi/pattern",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:bazi"
+      ]
+    },
+    {
+      "controller": "CalendarController.java",
+      "path": "/calendar/month",
+      "status": "GOLDEN",
+      "kinds": [
+        "calendar"
+      ]
+    },
+    {
+      "controller": "Chart3DController.java",
+      "path": "/chart3d/state",
+      "status": "GOLDEN",
+      "kinds": [
+        "chart3d"
+      ]
+    },
+    {
+      "controller": "ChartController.java",
+      "path": "/chart",
+      "status": "GOLDEN",
+      "kinds": [
+        "astrology"
+      ]
+    },
+    {
+      "controller": "ChartController.java",
+      "path": "/chart13",
+      "status": "NATIVE",
+      "kinds": [
+        "chart*"
+      ]
+    },
+    {
+      "controller": "ChartController.java",
+      "path": "/chart12",
+      "status": "NATIVE",
+      "kinds": [
+        "chart*"
+      ]
+    },
+    {
+      "controller": "GuaController.java",
+      "path": "/gua/desc",
+      "status": "N/A"
+    },
+    {
+      "controller": "GuaController.java",
+      "path": "/gua/meiyi",
+      "status": "N/A"
+    },
+    {
+      "controller": "JieQiController.java",
+      "path": "/jieqi/year",
+      "status": "COVERED",
+      "kinds": [
+        "nongli",
+        "calendar"
+      ]
+    },
+    {
+      "controller": "LiuRengController.java",
+      "path": "/liureng/gods",
+      "status": "GOLDEN",
+      "kinds": [
+        "liureng-gods"
+      ]
+    },
+    {
+      "controller": "LiuRengController.java",
+      "path": "/liureng/runyear",
+      "status": "MISSING"
+    },
+    {
+      "controller": "NongliController.java",
+      "path": "/nongli/time",
+      "status": "GOLDEN",
+      "kinds": [
+        "nongli"
+      ]
+    },
+    {
+      "controller": "PaiBaZiController.java",
+      "path": "/bazi/direct",
+      "status": "GOLDEN",
+      "kinds": [
+        "bazi"
+      ]
+    },
+    {
+      "controller": "PlanetariumController.java",
+      "path": "/planetarium/state",
+      "status": "COVERED",
+      "kinds": [
+        "chart3d"
+      ]
+    },
+    {
+      "controller": "QizhengMoiraController.java",
+      "path": "/qizheng/moira",
+      "status": "MISSING"
+    },
+    {
+      "controller": "QueryChartController.java",
+      "path": "/qry/chart",
+      "status": "N/A"
+    },
+    {
+      "controller": "ZiWeiController.java",
+      "path": "/ziwei/birth",
+      "status": "GOLDEN",
+      "kinds": [
+        "ziwei"
+      ]
+    },
+    {
+      "controller": "ZiWeiController.java",
+      "path": "/ziwei/rules",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:ziwei"
+      ]
+    },
+    {
+      "controller": "ZiWeiController.java",
+      "path": "/ziwei/luck",
+      "status": "NATIVE-ALIAS",
+      "kinds": [
+        "astro_predictive_native:ziwei"
+      ]
+    },
+    {
+      "controller": "AuthController.java",
+      "path": "/auth/rtmp",
+      "status": "N/A"
+    },
+    {
+      "controller": "AuthController.java",
+      "path": "/auth/err",
+      "status": "N/A"
+    },
+    {
+      "controller": "SystemController.java",
+      "path": "/common/time",
+      "status": "N/A"
+    },
+    {
+      "controller": "SystemController.java",
+      "path": "/common/tm",
+      "status": "N/A"
+    },
+    {
+      "controller": "SystemController.java",
+      "path": "/common/tmdetail",
+      "status": "N/A"
+    },
+    {
+      "controller": "SystemController.java",
+      "path": "/common/hostid",
+      "status": "N/A"
+    },
+    {
+      "controller": "SystemController.java",
+      "path": "/common/hid",
+      "status": "N/A"
+    },
+    {
+      "controller": "SystemController.java",
+      "path": "/common/hidmd5",
+      "status": "N/A"
+    },
+    {
+      "controller": "SystemController.java",
+      "path": "/common/ver",
+      "status": "N/A"
+    },
+    {
+      "controller": "SystemController.java",
+      "path": "/common/prevmonth",
+      "status": "N/A"
+    },
+    {
+      "controller": "HeartbeatController.java",
+      "path": "/heartbeat",
+      "status": "N/A"
+    },
+    {
+      "controller": "HeartbeatController.java",
+      "path": "/heartbeat",
+      "status": "N/A"
+    },
+    {
+      "controller": "HeartbeatController.java",
+      "path": "/heartbeat",
+      "status": "N/A"
+    },
+    {
+      "controller": "HeartbeatController.java",
+      "path": "/heartbeat",
+      "status": "N/A"
+    },
+    {
+      "controller": "RootController.java",
+      "path": "/",
+      "status": "N/A"
+    },
+    {
+      "controller": "ImageTestController.java",
+      "path": "/test/qrcode",
+      "status": "N/A"
+    },
+    {
+      "controller": "IotTestController.java",
+      "path": "/test/com",
+      "status": "N/A"
+    },
+    {
+      "controller": "XunFeiController.java",
+      "path": "/xunfei/tts",
+      "status": "N/A"
+    },
+    {
+      "controller": "XunFeiController.java",
+      "path": "/xunfei/iat",
+      "status": "N/A"
+    }
+  ]
+}

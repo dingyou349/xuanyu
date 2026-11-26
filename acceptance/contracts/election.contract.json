@@ -1,0 +1,117 @@
+{
+  "contractVersion": 1,
+  "technique": "election",
+  "displayName": "择日盘",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-election.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-election-local-js"
+  },
+  "inputs": {
+    "chart": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "mundaneSet": {
+      "type": "object",
+      "precision": "C0"
+    },
+    "topic": {
+      "type": "string",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "report": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "natal": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "hardFlags": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "packs": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "scoring": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "dignity": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "lots": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "considerations": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "moon": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "radicality": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "conditions": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "reception": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "aspects": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "structure": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "params": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "schools": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "orb": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "workflow": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "snapshot": {
+      "type": "string",
+      "precision": "C3"
+    },
+    "reference": {
+      "type": "object",
+      "precision": "C3"
+    }
+  },
+  "branches": [],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "files": [],
+    "random": false,
+    "aiSnapshot": true
+  }
+}

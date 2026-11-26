@@ -1,0 +1,107 @@
+{
+  "currentVersion": "0.3.0",
+  "releaseState": "unpublished",
+  "entries": [
+    {
+      "version": "0.3.0",
+      "date": "2026-10-03",
+      "dateLabelZh": "本机验收",
+      "dateLabelEn": "local acceptance",
+      "state": "unpublished",
+      "titleZh": "匿名排盘、本地档案与离线回看",
+      "titleEn": "Anonymous charts, local archives and offline review",
+      "summaryZh": "本批把「先计算、再决定是否保存」作为默认路径，并完善本地档案与 JSON 往返。",
+      "summaryEn": "This batch made calculation-before-saving the default path and completed local archives with JSON round-trips.",
+      "sections": [
+        {
+          "kind": "added",
+          "titleZh": "新增",
+          "titleEn": "Added",
+          "itemsZh": [
+            "未登录可使用已接入的排盘能力；结果在明确保存前保持临时状态。",
+            "保存到此设备、离线回看、备注、搜索、回收站与 JSON 备份/导入。",
+            "Android 与 HarmonyOS 使用系统文件选择器完成备份往返。",
+            "登录与退出不会自动上传或删除本地档案。"
+          ],
+          "itemsEn": [
+            "Connected charting capabilities are usable without signing in; results remain temporary until explicitly saved.",
+            "Save-to-device, offline review, notes, search, recycle bin and JSON backup/import.",
+            "Android and HarmonyOS complete backup round-trips through system file pickers.",
+            "Signing in or out never auto-uploads or deletes local archives."
+          ]
+        },
+        {
+          "kind": "improved",
+          "titleZh": "改进",
+          "titleEn": "Improved",
+          "itemsZh": [
+            "本地保存与云端副本分别报告结果，登录不再暗示自动同步。",
+            "移动端重启、返回键顺序和大文件备份路径完成本机验证。"
+          ],
+          "itemsEn": [
+            "Local saves and cloud copies report separately; signing in no longer implies automatic sync.",
+            "Mobile restart, back-button ordering and large-file backups were verified locally."
+          ]
+        },
+        {
+          "kind": "known",
+          "titleZh": "已知问题",
+          "titleEn": "Known issues",
+          "itemsZh": [
+            "本版本尚未公开发布，下载站没有可下载产物。",
+            "生产签名、正式域名和商店发布仍未完成。",
+            "桌面全部功能迁移、部分技法与子页签仍在继续。",
+            "云端 AI 需要服务端配置服务商；未配置时明确不可用。"
+          ],
+          "itemsEn": [
+            "This build is not publicly released; there are no downloadable artifacts.",
+            "Production signing, a public domain and store publishing are not complete.",
+            "Desktop parity and some techniques and subpanels are still in progress.",
+            "Cloud AI requires a server-side provider and is explicitly unavailable without one."
+          ]
+        }
+      ]
+    },
+    {
+      "version": "0.2.0",
+      "date": null,
+      "dateLabelZh": "开发阶段记录",
+      "dateLabelEn": "development stage",
+      "state": "unpublished",
+      "titleZh": "固定核心模块与云端 AI 工作流",
+      "titleEn": "Fixed core modules and cloud AI workflow",
+      "summaryZh": "接入固定核心的结构化结果，并建立只发送已确认事实的 AI 分析流程。",
+      "summaryEn": "Connected structured results from the fixed core and established an AI workflow that sends only confirmed facts.",
+      "sections": [
+        {
+          "kind": "added",
+          "titleZh": "新增",
+          "titleEn": "Added",
+          "itemsZh": [
+            "39 个固定核心模块的结构化结果与本人存档。",
+            "云端 AI 事实预览、任务历史、追问与取消。",
+            "固定核心版本、结果 hash 与真实存档的本地对照验证。"
+          ],
+          "itemsEn": [
+            "Structured results and personal archives for 39 fixed-core modules.",
+            "Cloud AI fact preview, task history, follow-up and cancellation.",
+            "Local comparison of core versions, result hashes and real archives."
+          ]
+        },
+        {
+          "kind": "known",
+          "titleZh": "已知问题",
+          "titleEn": "Known issues",
+          "itemsZh": [
+            "真实 AI 服务商尚未配置，只完成了本地兼容服务验证。",
+            "桌面全功能迁移仍未完成，覆盖范围按当前功能页标注。"
+          ],
+          "itemsEn": [
+            "No real AI provider was configured; only a local compatible service was verified.",
+            "Desktop parity remains incomplete; coverage follows the current feature labels."
+          ]
+        }
+      ]
+    }
+  ]
+}

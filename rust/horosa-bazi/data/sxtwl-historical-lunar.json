@@ -1,0 +1,17 @@
+{
+  "source": "sxtwl 2.0.7 fromSolar lunar getters",
+  "ranges": [
+    [
+      -13200,
+      0
+    ],
+    [
+      10000,
+      17191
+    ]
+  ],
+  "records": 490148,
+  "bytes": 7352230,
+  "sha256": "4f079c73398f757fdc7be74df30c856b4009402f1d3fe86f3df5a63772bc7a6d",
+  "sourceNativeErrorIntervals": []
+}

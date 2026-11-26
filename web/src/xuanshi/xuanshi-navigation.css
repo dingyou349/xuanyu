@@ -1,0 +1,136 @@
+@reference "tailwindcss";
+
+.xuanshi-side {
+  @apply flex min-h-0 shrink-0 flex-col border-e;
+  flex-basis: clamp(144px, 13vw, 186px);
+  border-color: var(--xy-border);
+  background-color: var(--xy-surface);
+}
+
+.xuanshi-nav-panel { @apply flex min-h-0 flex-col; }
+
+@media (min-width: 1024px) {
+  .xuanshi-nav-panel { @apply flex-auto; }
+}
+
+@media (max-width: 1023px) {
+  .xuanshi-root.is-embedded .xuanshi-app {
+    scroll-margin-block-start: calc(var(--xy-header-h) + var(--xy-safe-top));
+  }
+
+  .xuanshi-root.is-embedded .xuanshi-app:has(> .xuanshi-side) { overflow: clip; }
+
+  .xuanshi-root.is-embedded .xuanshi-nav-panel {
+    @apply sticky;
+    inset-block-start: calc(var(--xy-header-h) + var(--xy-safe-top));
+    max-block-size: calc(100dvh - var(--xy-header-h) - var(--xy-safe-top) - var(--xy-tabbar-h) - var(--xy-safe-bottom));
+  }
+}
+
+.xuanshi-side .xuanshi-brand {
+  @apply flex shrink-0 items-center gap-2.5 border-b px-1.5 pb-3 pt-4;
+  margin-inline: var(--xy-space-3);
+  border-color: var(--xy-border);
+}
+
+.xuanshi-nav-list {
+  @apply relative grid min-h-0 content-start gap-2.5 overflow-x-hidden overflow-y-auto overscroll-contain p-2.5;
+  scrollbar-width: thin;
+  scrollbar-color: var(--xy-border-strong) transparent;
+}
+
+.xuanshi-nav-group { @apply grid gap-0.5; }
+.xuanshi-nav-label {
+  @apply flex items-center gap-2 px-2.5 py-0.5 font-semibold tracking-wider;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-xs);
+}
+
+.xuanshi-nav-label::after {
+  @apply h-px flex-1;
+  content: "";
+  background-color: var(--xy-border);
+}
+
+.xuanshi-nav-group:has(> [aria-current="page"]) .xuanshi-nav-label { color: var(--xy-accent); }
+.xuanshi-nav-group:has(> [aria-current="page"]) .xuanshi-nav-label::after {
+  background-color: color-mix(in srgb, var(--xy-accent) 36%, var(--xy-border));
+}
+
+.xuanshi-nav-item {
+  @apply relative h-8 w-full min-w-0 justify-start gap-2 px-2 text-start;
+  border-radius: var(--xy-radius-md);
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-sm);
+}
+
+.xuanshi-nav-icon {
+  @apply grid size-6 shrink-0 place-items-center;
+  border-radius: var(--xy-radius-sm);
+  color: var(--xy-text-secondary);
+}
+
+.xuanshi-nav-icon > svg { @apply size-4; }
+.xuanshi-nav-item[aria-current="page"] {
+  @apply font-semibold;
+  border-color: color-mix(in srgb, var(--xy-accent) 24%, var(--xy-border));
+  background-color: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.xuanshi-nav-item[aria-current="page"]::after {
+  @apply ms-auto me-1 size-1 shrink-0 rounded-full;
+  content: "";
+  background-color: currentColor;
+}
+
+.xuanshi-nav-item[aria-current="page"] .xuanshi-nav-icon,
+.xuanshi-mobile-picker > .xuanshi-nav-icon {
+  background-color: color-mix(in srgb, var(--xy-accent) 13%, transparent);
+  color: var(--xy-accent);
+}
+
+@media (hover: hover) {
+  .xuanshi-nav-item:not([aria-current="page"]):hover {
+    border-color: var(--xy-border);
+    background-color: var(--xy-surface-raised);
+    color: var(--xy-text);
+  }
+  .xuanshi-nav-item:hover .xuanshi-nav-icon { color: currentColor; }
+}
+
+@media (pointer: coarse) {
+  .xuanshi-nav-item { min-block-size: var(--xy-touch); }
+}
+
+.xuanshi-mobile-navigation {
+  @apply sticky top-0 z-10 flex min-w-0 shrink-0 items-center gap-2;
+  padding: var(--xy-space-2) var(--xy-space-3);
+  border-bottom: 1px solid var(--xy-border);
+  background: var(--xy-surface);
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-sm);
+}
+
+.xuanshi-root.is-embedded .xuanshi-mobile-navigation {
+  inset-block-start: calc(var(--xy-header-h) + var(--xy-safe-top));
+}
+
+.xuanshi-mobile-picker { @apply relative min-w-0 flex-1; }
+.xuanshi-mobile-picker > .xuanshi-nav-icon {
+  @apply pointer-events-none absolute start-2.5 top-1/2 z-1 size-7 -translate-y-1/2;
+}
+.xuanshi-mobile-picker [data-slot="native-select"] {
+  @apply font-semibold;
+  padding-inline-start: calc(var(--xy-space-10) + var(--xy-space-2));
+}
+
+.xuanshi-mobile-search { min-width: var(--xy-touch); min-height: var(--xy-touch); }
+.xuanshi-mobile-search[aria-current="page"] {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+@media (forced-colors: active) {
+  .xuanshi-nav-item[aria-current="page"] { border-color: Highlight; }
+}

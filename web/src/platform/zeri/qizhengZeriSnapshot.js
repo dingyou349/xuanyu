@@ -1,0 +1,58 @@
+/* [vendored-zeri] 星阙原版逐字移植（Windows Horosa-Web）
+ * 原版路径: divination/zeri/qizhengZeriSnapshot.js
+ * 原版 sha256: 8eccc577f803cbb1ad878d1a91695b4c5d1d04e7a8d1a2e1b860491f234eb08d
+ * 归一化 3 处声明变更（仅 import/export 模块路径改写，逐条可逆），逐条见
+ *   web/tests/fixtures/zeri-original-source-oracle.json（meta.files["qizhengZeriSnapshot.js"].normalizations）
+ * 正文与原版逐字一致；还原校验: web/tests/zeri-original-source-parity.test.ts
+ */// ── vendored-body-begin ──
+// [Z7·七政择日] AI 快照附加段 builder。三段头与 AI_EXPORT_PRESET_SECTIONS.qizhengzeri
+// 追加段逐字成对(preflight 对偶锁);基底=七政全文快照(GuoLaoChartMain 同链),此处只拼择时态。
+import { qizhengLeafSummary } from './qizhengZeriConditionTypes.js';
+import { JOINER_CN } from './conditionTypes.js';
+import { appendZeriHitRows } from './zeriExplainText.js';
+
+function treeLines(node, depth, index, out){
+	if(!node){
+		return out;
+	}
+	const indent = '  '.repeat(depth);
+	const joiner = index > 0 ? `${JOINER_CN[node.joiner || 'all']} ` : '';
+	if(node.kind === 'group' || Array.isArray(node.children)){
+		out.push(`${indent}${joiner}${node.negate ? '非·' : ''}分组:`);
+		(node.children || []).forEach((c, i)=>treeLines(c, depth + 1, i, out));
+	}else{
+		out.push(`${indent}${joiner}${qizhengLeafSummary(node)}`);
+	}
+	return out;
+}
+
+export function buildQizhengZeriSnapshotExtra({ cfg, geo, tree, results, truncated, explainAt, maxRows, explainRows }){
+	const lines = [];
+	lines.push('[择时搜索配置]');
+	lines.push(`时间范围:${(cfg && cfg.startDate) || '?'} ${(cfg && cfg.startTime) || ''} ~ ${(cfg && cfg.endDate) || '?'} ${(cfg && cfg.endTime) || ''}`);
+	lines.push(`地点:${(geo && geo.pos) || '(未名)'} 时区 ${(geo && geo.zone) || '?'}`);
+	lines.push('');
+	lines.push('[择时条件]');
+	const hasTree = tree && Array.isArray(tree.children) && tree.children.length;
+	if(hasTree){
+		tree.children.forEach((c, i)=>treeLines(c, 0, i, lines));
+	}else{
+		lines.push('(未设条件)');
+	}
+	lines.push('');
+	lines.push('[命中时段]');
+	const rows = Array.isArray(results) ? results : [];
+	if(rows.length){
+		// [Q-452 裁决 A / Q-453 裁决 2026-09-18] 清单上限全局可配(设置弹窗,缺省 60)+ 前 N 行附判读树(设定 vs 实际)——共用 appendZeriHitRows,
+		// 行格式 / 尾句 / 截断句字节不变;explainAt 由宿主传入(同步引擎直算 / 异步预取缓存),缺则只列清单。
+		appendZeriHitRows(lines, rows, {
+			formatRow: (r, i)=>`${i + 1}. ${r.start} ~ ${r.end}(${r.durationMin}分)`,
+			tail: (total, cap)=>`…共 ${total} 段(仅列前 ${cap})`,
+			truncated, truncatedText: '(扫描达上限截断,清单不完整)',
+			maxRows, explainRows, explainAt, uiTree: tree, leafSummary: qizhengLeafSummary,
+		});
+	}else{
+		lines.push('(尚未择时或无命中)');
+	}
+	return lines.join('\n');
+}

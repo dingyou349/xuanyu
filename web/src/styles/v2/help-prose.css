@@ -1,0 +1,11 @@
+/* One prose recipe, with the retained compact and book heading roles. */
+:root {
+  --xy-help-size: 13px;
+  --xy-help-leading: 1.8;
+  --xy-help-heading-size: 15px;
+  --xy-help-heading-compact: 13.5px;
+  --xy-help-paragraph-leading: 1.7;
+  --xy-help-list-leading: 1.6;
+  --xy-help-card-padding: 7px 9px;
+  --xy-help-card-radius: var(--xy-radius-sm);
+}

@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "updated": "2026-10-22",
+  "sourceAudit": "docs/parity/2026-10-22-golden-coverage-audit.md",
+  "ledger": ".artifacts/endpoint-coverage.json",
+  "vocabulary": {
+    "COVERED": "有等价新入口：契约 kind / Rust 服务原生路由 / 桌面命令 / Spring BFF 路由 / 随包数据+前端实现",
+    "N/A": "非技法面：工具换算、帮助数据表、随包数据字典，不参与契约",
+    "RETIRED": "判决下线：旧路径不再迁移（无入口 / 无输出面 / 攻击面）",
+    "MISSING": "真缺口：新世界无等价实现，需单独立项"
+  },
+  "decisions": [
+    {
+      "path": "/astroextra/returns",
+      "controller": "AstroExtraController.java",
+      "status": "COVERED",
+      "destination": "契约 kind solarreturn + lunarreturn；Rust predict_native method solar_lunar_return",
+      "kinds": [
+        "solarreturn",
+        "lunarreturn"
+      ],
+      "reason": "旧实现即太阳/月亮返照盘（AstroHelper.getAstroExtraReturns）。两个 kind 均已进 MIGRATED；前端 mundane 适配器把 /astroextra/returns 明确映射到 native solar_lunar_return，有活调用方。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:159",
+        "rust/horosa-contract/src/lib.rs:291",
+        "rust/horosa-contract/src/lib.rs:292",
+        "rust/horosa-service/src/lib.rs:1367",
+        "rust/server-rs/tests/bff_goldens.rs:21-28",
+        "web/src/platform/mundane/nativeConstants.ts:22",
+        "web/src/renderers/mundane/MundanePanel.tsx:305"
+      ]
+    },
+    {
+      "path": "/astroextra/planetreturn",
+      "controller": "AstroExtraController.java",
+      "status": "COVERED",
+      "destination": "Rust 服务 POST /api/v1/predict/native（method=planetreturn → astro_predictive_original::planet_returns）",
+      "kinds": [
+        "predict_native:planetreturn"
+      ],
+      "reason": "旧端点即行星返照（木星返照等）；Rust 实现已存在（astro_predictive_original.rs:97/:292），经 predict_native 的 other 分支可达（lib.rs:1371 兜底）。缺口在「入口白名单」：桌面 astro_predictive_native 的 method 分支与 Spring BFF 的 METHOD_PATHS 都未列 planetreturn，客户端目前无法按键调用 —— 记风险，不改判 MISSING。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/AstroExtraController.java:201",
+        "rust/horosa-western/src/astro_predictive_original.rs:97",
+        "rust/horosa-western/src/astro_predictive_original.rs:292",
+        "rust/horosa-service/src/lib.rs:1357-1372",
+        "web/src-tauri/src/lib.rs:334-350"
+      ]
+    },
+    {
+      "path": "/calc/azimuth",
+      "controller": "CalcController.java",
+      "status": "N/A",
+      "destination": "Rust 内部：astro_primary_sky_geometry / 固定星地平坐标",
+      "kinds": [],
+      "reason": "工具端点：输入 jdn/lat/lon/height/temp/press/coordLat/coordLon/coordType，回地平坐标换算（AstroHelper.getAzimuth），不是技法盘面。新架构该换算在 Rust 几何/固定星内部完成，无独立输出面，新前端零调用。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:25",
+        "rust/horosa-western/src/astro_primary_sky_geometry.rs:31",
+        "rust/horosa-western/src/astro_primary_sky_geometry.rs:59"
+      ]
+    },
+    {
+      "path": "/calc/cotrans",
+      "controller": "CalcController.java",
+      "status": "N/A",
+      "destination": "Rust 内部：swe_cotrans 等价 FFI（horosa-india 已绑定）",
+      "kinds": [],
+      "reason": "工具端点：赤道↔黄道坐标转换（lat/lon/type）。Rust 侧作为瑞士星历 FFI 内部原语存在，不对外暴露；新前端零调用。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:58",
+        "rust/horosa-india/src/india_extended_dasha.rs:734"
+      ]
+    },
+    {
+      "path": "/calc/formula",
+      "controller": "CalcController.java",
+      "status": "N/A",
+      "destination": "无（帮助数据表，随包文档）",
+      "kinds": [],
+      "reason": "不是计算：FormulaUtility.getHelp() 回公式说明表（给 /calc/calculate 的 UI 用）。表达式求值本身下线（见 /calc/calculate），说明表随包静态化即可，无需端点。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:78"
+      ]
+    },
+    {
+      "path": "/calc/calculate",
+      "controller": "CalcController.java",
+      "status": "RETIRED",
+      "destination": "下线：计算全下沉 Rust，前端不得下发表达式",
+      "kinds": [],
+      "reason": "任意表达式求值（expression + vars → FormulaUtility.calculate），等于给前端一个远程求值口，攻击面大且与「计算全下沉 Rust」冲突；新前端零调用。判决下线，不迁移、不设 kind。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/CalcController.java:85"
+      ]
+    },
+    {
+      "path": "/common/naying",
+      "controller": "CommController.java",
+      "status": "COVERED",
+      "destination": "契约 kind bazi 的 naYin 字段 + 随包 60 甲子表",
+      "kinds": [
+        "bazi"
+      ],
+      "reason": "旧端点回纳音字典（NaYingMap + sixty=StemBranch.JiaZi）。纳音已进 bazi 契约（metaphysics.rs 把 naying 复制为 naYin 别名），60 甲子列表在前端随包（JiaZiList/SixtyJiaZi）。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/CommController.java:42",
+        "rust/horosa-bazi/src/metaphysics.rs:36",
+        "rust/horosa-bazi/src/metaphysics.rs:42",
+        "web/src/platform/liureng/liurenReference.js:3546",
+        "web/src/ai/original/eastern/ziweiVerbatim/ZWConst.ts:166"
+      ]
+    },
+    {
+      "path": "/common/pithy",
+      "controller": "CommController.java",
+      "status": "N/A",
+      "destination": "随包数据表 auxiliary-pithy（前端本地渲染）",
+      "kinds": [],
+      "reason": "旧端点只是把断语数据文件回吐（BaZiPithyHelper.getPithy()）。现在八字规则是随包数据表，前端 techniqueMenu 里 kind=\"auxiliary-pithy\" 本地渲染，无端点必要。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/CommController.java:79",
+        "web/src/platform/nativeCapabilities.ts:212",
+        "web/src/design/techniqueMenu.ts:163",
+        "web/src/domainRegistry.ts:743"
+      ]
+    },
+    {
+      "path": "/predict/persianchart",
+      "controller": "PredictiveController.java",
+      "status": "MISSING",
+      "destination": "未实现：需单独立项（补 Rust 波斯盘 or 正式下线）",
+      "kinds": [],
+      "reason": "旧端点回整张波斯盘（AstroHelper.getPersianChart）；Rust 只移植了波斯年主 firdaria/yearsystem129（astro_relative.rs:148-174），没有波斯盘整盘，契约无 kind，新前端零调用。真缺口但无活跃消费方：暂缓，需产品先确认是否保留该技法。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:209",
+        "rust/horosa-contract/src/astro_relative.rs:169",
+        "rust/horosa-contract/src/astro_relative.rs:148-174"
+      ]
+    },
+    {
+      "path": "/predict/givenyear",
+      "controller": "PredictiveController.java",
+      "status": "COVERED",
+      "destination": "桌面 astro_predictive_native(transits) / Rust predict_native method=transits",
+      "kinds": [
+        "predict_native:transits"
+      ],
+      "reason": "旧端点即「指定年天象盘」。新前端流年法 tab 把 givenyear 快照 key 绑到 method=transits 的真实 Swiss 行运（panel 注释与快照 key 均在 AstroTrueSolarArcTransitPanel.tsx），不需要独立端点。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:249",
+        "rust/horosa-service/src/lib.rs:1360",
+        "web/src/direction/directionConstants.ts:31",
+        "web/src/direction/AstroTrueSolarArcTransitPanel.tsx:92",
+        "web/src/direction/AstroTrueSolarArcTransitPanel.tsx:100"
+      ]
+    },
+    {
+      "path": "/predict/pd",
+      "controller": "PredictiveController.java",
+      "status": "COVERED",
+      "destination": "Spring BFF POST /api/v1/predict/pd + Rust POST /api/v1/predict/pd + 桌面 primary_direction",
+      "kinds": [
+        "bff:/api/v1/predict/pd",
+        "predict_native:primary_direction"
+      ],
+      "reason": "三条路都通：BFF 已显式放行 /predict/pd（PredictiveController.java:21-22 注释即口径、:46 路由）；Rust 服务有 POST /api/v1/predict/pd（lib.rs:91）；桌面 primary_direction。web/src/api.ts:235 的 POST 白名单也含 /predict/pd。",
+      "evidence": [
+        "backend/src/main/java/com/horosa/mobile/PredictiveController.java:21-22",
+        "backend/src/main/java/com/horosa/mobile/PredictiveController.java:46",
+        "backend/src/main/java/com/horosa/mobile/PredictiveController.java:124-131",
+        "rust/horosa-service/src/lib.rs:91",
+        "rust/horosa-service/src/lib.rs:1370",
+        "web/src/api.ts:235"
+      ]
+    },
+    {
+      "path": "/predict/pdchart",
+      "controller": "PredictiveController.java",
+      "status": "COVERED",
+      "destination": "桌面 astro_predictive_native(primary_directed_chart) / Rust predict_native method=primary_directed_chart",
+      "kinds": [
+        "predict_native:primary_directed_chart"
+      ],
+      "reason": "旧端点即主限事件盘；Rust astro_primary_event_chart::compute 已在服务 predict_native（lib.rs:1369）与桌面命令（web/src-tauri/src/lib.rs:345）双通道映射。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:273",
+        "rust/horosa-western/src/astro_primary_event_chart.rs:132",
+        "rust/horosa-service/src/lib.rs:1369",
+        "web/src-tauri/src/lib.rs:345"
+      ]
+    },
+    {
+      "path": "/predict/pd3d",
+      "controller": "PredictiveController.java",
+      "status": "COVERED",
+      "destination": "桌面 astro_predictive_native(pd_sky_geometry) / Rust predict_native method=pd_sky_geometry",
+      "kinds": [
+        "predict_native:pd_sky_geometry"
+      ],
+      "reason": "旧端点只回 frame(armc/phi/eps)，不代算 12 宫首 —— 前端注释 pdHouseCuspsOriginal.js:3 已把这个口径写死；Rust pd_sky_geometry（astro_primary_sky_geometry.rs:31）即同一面。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:281",
+        "rust/horosa-western/src/astro_primary_sky_geometry.rs:31",
+        "rust/horosa-service/src/lib.rs:1368",
+        "web/src/direction/pdHouseCuspsOriginal.js:3"
+      ]
+    },
+    {
+      "path": "/predict/pdpoles",
+      "controller": "PredictiveController.java",
+      "status": "RETIRED",
+      "destination": "下线：极点只作为投影引擎内部函数",
+      "kinds": [],
+      "reason": "旧端点回主限极点表；新架构里 regio/topo/placidus 极点是投影引擎内部计算（astro_primary_projection_engine.rs:128-193），回包不含 poles 字段，无输出面，新前端零调用。判决下线：不迁移、不升 kind。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudy/src/main/java/spacex/astrostudy/controller/PredictiveController.java:289",
+        "rust/horosa-western/src/astro_primary_projection_engine.rs:175",
+        "rust/horosa-western/src/astro_primary_projection_engine.rs:188"
+      ]
+    },
+    {
+      "path": "/gua/desc",
+      "controller": "GuaController.java",
+      "status": "N/A",
+      "destination": "随包数据：web/src/renderers/auxiliary/guaSym.ts loadGuaCatalog",
+      "kinds": [],
+      "reason": "旧端点按卦名列表回卦辞（GuaHelper.getGua）。新前端随包 JSON 直接加载卦目录，无端点必要。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudycn/src/main/java/spacex/astrostudycn/controller/GuaController.java:20",
+        "web/src/renderers/auxiliary/guaSym.ts:178"
+      ]
+    },
+    {
+      "path": "/gua/meiyi",
+      "controller": "GuaController.java",
+      "status": "N/A",
+      "destination": "随包数据：guaSym.ts loadMeiyiCatalog + GuaSymBoard",
+      "kinds": [],
+      "reason": "同 /gua/desc：梅花易数卦辞也是随包数据表（loadMeiyiCatalog），GuaSymBoard 本地渲染。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudycn/src/main/java/spacex/astrostudycn/controller/GuaController.java:37",
+        "web/src/renderers/auxiliary/guaSym.ts:198",
+        "web/src/renderers/auxiliary/GuaSymBoard.tsx:97-109"
+      ]
+    },
+    {
+      "path": "/jieqi/year",
+      "controller": "JieQiController.java",
+      "status": "COVERED",
+      "destination": "契约 kind nongli(/nongli/time) + calendar(/calendar/month)",
+      "kinds": [
+        "nongli",
+        "calendar"
+      ],
+      "reason": "旧端点回全年 24 节气（AstroHelper.getJieQiYear + 年缓存）。新世界由 nongli（bazi 的 30 字段农历）与 calendar 两 kind 承接，均 MIGRATED；Rust 侧 term_on_date、java_nongli、compute_calendar 都在。旧 Java 的 ParamHashCacheHelper 年缓存属性能实现，不迁。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudycn/src/main/java/spacex/astrostudycn/controller/JieQiController.java:34",
+        "backend/src/main/java/com/horosa/mobile/ModuleCatalog.java:137",
+        "backend/src/main/java/com/horosa/mobile/ModuleCatalog.java:138",
+        "rust/horosa-contract/src/lib.rs:300",
+        "rust/horosa-contract/src/lib.rs:301",
+        "rust/astrostudycn/src/jieqi.rs:92",
+        "rust/astrostudycn/src/shared_bazi.rs:156",
+        "rust/horosa-bazi/src/bazi_calendar.rs:407"
+      ]
+    },
+    {
+      "path": "/liureng/runyear",
+      "controller": "LiuRengController.java",
+      "status": "MISSING",
+      "destination": "未实现：六壬行年盘未落 Rust",
+      "kinds": [],
+      "reason": "旧端点算六壬行年（guaYearGanZi/gender/…）。Rust liureng-gods 契约只覆盖 /liureng/gods 盘面（liureng.rs:1-12），没有年盘；前端 AI 快照仍在接收 runyear 参数（jinkouSnapshot.ts:463-465）但没有生产者。真缺口，需补 Rust 计算或正式下线该参数。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudycn/src/main/java/spacex/astrostudycn/controller/LiuRengController.java:156",
+        "rust/horosa-contract/src/liureng.rs:1-12",
+        "web/src/ai/original/mantic/jinkouSnapshot.ts:463-465",
+        "web/src/platform/liureng/liurenReference.js:2568"
+      ]
+    },
+    {
+      "path": "/planetarium/state",
+      "controller": "PlanetariumController.java",
+      "status": "COVERED",
+      "destination": "契约 kind chart3d + Rust astro/secondary-source 图层（planetarium_astrodata_original）",
+      "kinds": [
+        "chart3d"
+      ],
+      "reason": "旧端点回行星馆七图层。新前端改为 chart3d kind + astro/secondary-source 图层拼接，且缺段一律 fail-closed（planetariumService.ts:15-21 铁律注释）。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudycn/src/main/java/spacex/astrostudycn/controller/PlanetariumController.java:20",
+        "rust/horosa-contract/src/lib.rs:302",
+        "rust/horosa-service/src/lib.rs:1311-1330",
+        "web/src/planetarium/planetariumService.ts:15-21"
+      ]
+    },
+    {
+      "path": "/qizheng/moira",
+      "controller": "QizhengMoiraController.java",
+      "status": "MISSING",
+      "destination": "未实现：Moira 规则层（庙旺/化曜/格局/大限）未移植",
+      "kinds": [],
+      "reason": "旧端点是 QizhengMoiraRuleService 规则层（读 moira_s.prop）。Rust qizhengkin 契约只交付排盘，规则层显式留白：completeQizhengNatalAvailable:false + pendingFields，前端显示未取数。真缺口，属 D2a 域外，需单独立项。",
+      "evidence": [
+        ".data/pc-core-build-spike/source/astrostudycn/src/main/java/spacex/astrostudycn/controller/QizhengMoiraController.java:21",
+        "rust/horosa-qizheng/src/qizheng_natal.rs:26-28",
+        "rust/horosa-contract/src/lib.rs:277"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "description": "Java 17 真值：new BigDecimal(JSON 数字字面量).toString()。由 .artifacts/parity57/GenFixture.java 生成，禁止手改。",
+  "jdkVersion": "17.0.10",
+  "generatedAt": "2026-10-23",
+  "source": "java.math.BigDecimal#toString",
+  "cases": [
+    {
+      "input": "-7.060185185185186E-4",
+      "expected": "-0.0007060185185185186"
+    },
+    {
+      "input": "9.535116856795867E-5",
+      "expected": "0.00009535116856795867"
+    },
+    {
+      "input": "1E+3",
+      "expected": "1E+3"
+    },
+    {
+      "input": "1E-3",
+      "expected": "0.001"
+    },
+    {
+      "input": "1.0",
+      "expected": "1.0"
+    },
+    {
+      "input": "1.00",
+      "expected": "1.00"
+    },
+    {
+      "input": "100",
+      "expected": "100"
+    },
+    {
+      "input": "0.0",
+      "expected": "0.0"
+    },
+    {
+      "input": "-0.0",
+      "expected": "0.0"
+    },
+    {
+      "input": "1.234E+5",
+      "expected": "1.234E+5"
+    },
+    {
+      "input": "1.500E-7",
+      "expected": "1.500E-7"
+    },
+    {
+      "input": "0.000001",
+      "expected": "0.000001"
+    },
+    {
+      "input": "1.2345E-6",
+      "expected": "0.0000012345"
+    },
+    {
+      "input": "9007199254740993",
+      "expected": "9007199254740993"
+    },
+    {
+      "input": "123456789012345678901234567890",
+      "expected": "123456789012345678901234567890"
+    },
+    {
+      "input": "12.10",
+      "expected": "12.10"
+    },
+    {
+      "input": "1E+7",
+      "expected": "1E+7"
+    },
+    {
+      "input": "99999999999999999999E-3",
+      "expected": "99999999999999999.999"
+    },
+    {
+      "input": "1e400",
+      "expected": "1E+400"
+    },
+    {
+      "input": "1e-400",
+      "expected": "1E-400"
+    },
+    {
+      "input": "0e5",
+      "expected": "0E+5"
+    },
+    {
+      "input": "0.000",
+      "expected": "0.000"
+    },
+    {
+      "input": "0E+0",
+      "expected": "0"
+    },
+    {
+      "input": "-0.0E-7",
+      "expected": "0E-8"
+    },
+    {
+      "input": "0.0000001234",
+      "expected": "1.234E-7"
+    },
+    {
+      "input": "-1.5E+3",
+      "expected": "-1.5E+3"
+    },
+    {
+      "input": "1e2",
+      "expected": "1E+2"
+    },
+    {
+      "input": "31.2",
+      "expected": "31.2"
+    },
+    {
+      "input": "121.4",
+      "expected": "121.4"
+    },
+    {
+      "input": "123.000",
+      "expected": "123.000"
+    },
+    {
+      "input": "0.10",
+      "expected": "0.10"
+    },
+    {
+      "input": "123456789012345678901234567890.5",
+      "expected": "123456789012345678901234567890.5"
+    },
+    {
+      "input": "0.000000000000000000001",
+      "expected": "1E-21"
+    },
+    {
+      "input": "-0",
+      "expected": "0"
+    },
+    {
+      "input": "1e-7",
+      "expected": "1E-7"
+    },
+    {
+      "input": "1e6",
+      "expected": "1E+6"
+    },
+    {
+      "input": "0.0000001",
+      "expected": "1E-7"
+    }
+  ]
+}

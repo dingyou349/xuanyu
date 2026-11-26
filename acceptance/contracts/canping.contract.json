@@ -1,0 +1,85 @@
+{
+  "contractVersion": 1,
+  "technique": "canping",
+  "displayName": "参评",
+  "status": "draft",
+  "generatedBy": "acceptance/inventory/tools/build-canping.mjs",
+  "oracleTarget": {
+    "product": "Horosa Web",
+    "version": "3.11.3",
+    "oraclePackId": "horosa-web-3.11.3-canping-local-js"
+  },
+  "inputs": {
+    "yearGz": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "monthBranch": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "dayBranch": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "hourBranch": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "gender": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "method": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "dayunRule": {
+      "type": "string",
+      "precision": "C0"
+    },
+    "qiyunAge": {
+      "type": "number",
+      "precision": "C0"
+    },
+    "lunarMonth": {
+      "type": "number",
+      "precision": "C0"
+    },
+    "lunarDay": {
+      "type": "number",
+      "precision": "C0"
+    }
+  },
+  "outputs": {
+    "benming": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "verses": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "dayun": {
+      "type": "array",
+      "precision": "C3"
+    },
+    "qiyun": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "liunian": {
+      "type": "array",
+      "precision": "C3"
+    }
+  },
+  "branches": [],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "files": [],
+    "random": false,
+    "aiSnapshot": true
+  }
+}

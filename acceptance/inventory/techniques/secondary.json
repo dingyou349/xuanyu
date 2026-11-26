@@ -1,0 +1,254 @@
+{
+  "schemaVersion": 1,
+  "technique": "secondary",
+  "displayName": "西洋二次推运",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "environment": "Horosa Windows 3.11.x runtime snapshot (to be frozen)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "generatedAt": "2026-10-24T07:59:41.827Z",
+  "generatedBy": "acceptance/inventory/tools/build-predict.mjs",
+  "sourceRoots": [
+    "astropy/astrostudy/astroextra.py",
+    "astropy/websrv/webastroextrasrv.py"
+  ],
+  "items": [
+    {
+      "id": "HB.DESTINY.SECONDARY.INPUT.DATE",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生日期",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1790",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-date-1984"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.SECONDARY.INPUT.TIME",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时刻",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1790",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-time-2330",
+        "sec-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.SECONDARY.INPUT.ZONE",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生时区",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1790",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#input",
+      "precisionClass": "C1",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-zone-0545"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.SECONDARY.INPUT.LAT",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生纬度",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1790",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-lat-south",
+        "sec-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.SECONDARY.INPUT.LON",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "出生经度",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1790",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#input",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-lon-west",
+        "sec-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.SECONDARY.INPUT.TARGET_DATE",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "INPUT",
+      "description": "推运目标日期（targetDate）",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1792",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#input",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-input-baseline",
+        "sec-target-midnight"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": ""
+    },
+    {
+      "id": "HB.DESTINY.SECONDARY.OUTPUT.TARGET",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "目标时刻回显",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1820",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#output",
+      "precisionClass": "C3",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.target"
+    },
+    {
+      "id": "HB.DESTINY.SECONDARY.OUTPUT.AGE_DAYS",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "出生到目标的天数（ageDays）",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1822",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.ageDays"
+    },
+    {
+      "id": "HB.DESTINY.SECONDARY.OUTPUT.METHODS",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "secondary/tertiary/minor 三方法（progressedDate/positions/aspectsToNatal）",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1804",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-input-baseline",
+        "sec-date-1984"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "Result.methods"
+    },
+    {
+      "id": "HB.DESTINY.SECONDARY.OUTPUT.ASPECTS_TO_NATAL",
+      "domain": "DESTINY",
+      "technique": "secondary",
+      "subTechnique": null,
+      "tab": null,
+      "aspect": "OUTPUT",
+      "description": "推运对 natal 的相位",
+      "sourceRef": "astropy/astrostudy/astroextra.py:1818",
+      "uiRef": null,
+      "contractRef": "acceptance/contracts/secondary.contract.json#output",
+      "precisionClass": "C2",
+      "status": "verified",
+      "owner": "TBD",
+      "oracleCaseIds": [
+        "sec-input-baseline"
+      ],
+      "evidence": [
+        "oracle:horosa-win-3.11.3-snapshot-90269b7e",
+        "diff:acceptance/reports/diff-rust-2026-10-24T09-03-10-306Z.json"
+      ],
+      "notes": "methods[].aspectsToNatal"
+    }
+  ]
+}

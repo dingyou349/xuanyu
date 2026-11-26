@@ -1,0 +1,20 @@
+services:
+  ai-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: horosa_ai
+      POSTGRES_USER: horosa_ai
+      POSTGRES_PASSWORD: ${HOROSA_AI_PG_PASSWORD:?Set HOROSA_AI_PG_PASSWORD in the local env file}
+    ports:
+      - "127.0.0.1:${HOROSA_AI_PG_PORT:-55432}:5432"
+    volumes:
+      - ai_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U horosa_ai -d horosa_ai"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  ai_pgdata:

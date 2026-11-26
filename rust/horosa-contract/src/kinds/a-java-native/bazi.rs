@@ -1,0 +1,15 @@
+//! `bazi` 契约（A 类 · 旧 Java 原生）：旧 Spring `/bazi/direct`（`astrostudycn` Java 口径）。
+//!
+//! 实现在 `rust/astrostudycn`（`BaZi`/`BaZiDirect`/`FateDirect`/`SmallFateDirect` 逐字移植，
+//! `bazi` 8/8 逐字段一致）。本层只把 `Validated`（params + effective options）转成旧 Spring
+//! 传给核心的参数字典。
+//!
+//! 2026-10-23 从 `crate::bazi_ziwei` 原样搬移（只 move 不改语义）；旧路径仍可经
+//! `crate::bazi_ziwei::bazi` re-export 访问。
+
+use crate::{calculate_engine_error as engine_err, engine_params, ContractError, Validated};
+use serde_json::Value;
+
+pub fn bazi(v: &Validated) -> Result<Value, ContractError> {
+    astrostudycn::legacy("bazi", &engine_params(v)).map_err(engine_err)
+}

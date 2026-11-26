@@ -1,0 +1,714 @@
+@reference "tailwindcss";
+
+/* ==========================================================================
+   星阙 v2 shell — page headers, desktop sidebar, mobile tab bar, footer
+   ========================================================================== */
+
+.xy-shell {
+  @apply flex items-stretch w-full min-h-dvh;
+  background: var(--xy-bg);
+}
+
+.xy-shell-main {
+  @apply flex flex-auto flex-col min-w-0 w-full;
+}
+
+/* In the desktop direction workbench, navigation opens over the stage so the
+   comparison chart has the same available width as the reference workbench. */
+.xy-direction-shell-header { display: flex; align-items: stretch; border-bottom: 1px solid var(--xy-border); }
+.xy-direction-shell-header > .xy-topbar-actions { flex: 1 1 auto; min-width: 0; border-bottom: 0 !important; }
+.xy-direction-nav-trigger { flex: 0 0 auto; margin: 6px 0 6px 8px; }
+.xy-direction-tools-slot { @apply flex items-center flex-none; }
+.xy-direction-nav-backdrop { position: fixed; inset: 0; z-index: 80; border: 0; background: rgba(0,0,0,.45); }
+.xy-direction-nav-panel { position: fixed; z-index: 81; inset: 0 auto 0 0; }
+.xy-direction-nav-panel .xy-sidebar { position: static; }
+
+/* Context stays beside its actions when the desktop header wraps. */
+.xy-workbench-actions {
+  @apply flex flex-none flex-nowrap items-center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+.xy-workbench-actions .xy-btn { gap: 5px; white-space: nowrap; }
+.xy-workbench-context {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 160px;
+  color: var(--xy-text-muted);
+  font-size: var(--xy-text-xs, 12px);
+}
+.xy-workbench-chart-name, .xy-workbench-context .deck-provenance-tag {
+  @apply flex-auto min-w-0 overflow-hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.xy-workbench-context .deck-provenance-tag {
+  padding: 2px 5px;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-full);
+}
+
+@media (max-width: 1500px) {
+  .xy-workbench-action-label { display: none; }
+  .xy-workbench-actions .xy-btn { justify-content: center; width: 40px; min-width: 40px; padding-inline: 0; }
+  .xy-workbench-context { max-width: 116px; }
+}
+@media (max-width: 767px) {
+  .xy-workbench-actions .xy-btn, .xy-workbench-actions .xy-icon-btn {
+    width: 44px; min-width: 44px; height: 44px; min-height: 44px; padding-inline: 0;
+  }
+  .xy-workbench-context { max-width: 84px; }
+}
+
+@media (min-width: 1024px) {
+  .xy-shell-direction .xy-main { padding-inline: 5px; padding-bottom: 2px; }
+}
+
+.xy-skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-accent-fill);
+  color: var(--xy-accent-contrast);
+  transform: translateY(-160%);
+  transition: transform var(--xy-fast) var(--xy-ease);
+}
+
+.xy-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* ---------- Brand mark ---------- */
+
+.xy-brand-mark {
+  @apply block flex-none;
+  border-radius: var(--xy-radius-sm);
+  outline: 1px solid var(--xy-border);
+  outline-offset: -1px;
+}
+
+:root[data-horosa-appearance="light"] .xy-brand-mark[data-horosa-icon-scheme="dark"],
+:root:not([data-horosa-appearance="light"]) .xy-brand-mark[data-horosa-icon-scheme="light"] {
+  @apply hidden;
+}
+
+/* ---------- PageHeader ---------- */
+
+.xy-page-header {
+  @apply flex items-start gap-(--xy-space-3) w-full;
+  padding: var(--xy-space-5) 0 var(--xy-space-4);
+  border-bottom: 1px solid var(--xy-border);
+  margin-bottom: var(--xy-space-6);
+}
+
+.xy-page-header > [data-slot="button"] {
+  flex: 0 0 auto;
+  margin-top: 2px;
+}
+
+.xy-page-header-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.xy-page-header-copy h1 {
+  font-size: clamp(26px, 4vw, 40px);
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.xy-page-header-copy p {
+  margin-top: var(--xy-space-2);
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-base);
+}
+
+.xy-page-header-actions {
+  @apply flex flex-none flex-wrap items-center justify-end gap-(--xy-space-2);
+}
+
+/* ---------- Mobile top bar ---------- */
+
+.xy-mobile-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  @apply flex items-center justify-between gap-(--xy-space-3);
+  min-height: calc(var(--xy-header-h) + var(--xy-safe-top));
+  padding: var(--xy-safe-top) var(--xy-gutter) 0;
+  background: var(--xy-bg);
+  border-bottom: 1px solid var(--xy-border);
+}
+
+.xy-mobile-brand {
+  display: inline-flex;
+  flex: 0 1 auto;
+  @apply items-center justify-start gap-(--xy-space-2) min-w-0;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text);
+  font-family: var(--xy-font-display);
+  font-size: var(--xy-text-md);
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.xy-mobile-brand-name {
+  flex: none;
+  font-weight: 600;
+}
+
+.xy-mobile-root-title {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--xy-text);
+  font: 600 var(--xy-text-md) / 1.3 var(--xy-font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.xy-mobile-bar-actions {
+  @apply inline-flex flex-none items-center gap-(--xy-space-1) min-w-0;
+}
+
+.xy-mobile-term-pill {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 2px 8px;
+  border: 1px solid var(--xy-term-line);
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-term-wash);
+  color: var(--xy-term-accent);
+  font-family: var(--xy-font-ui);
+  font-size: var(--xy-text-xs);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.xy-mobile-more {
+  @apply inline-flex items-center justify-center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--xy-radius-md);
+  background: transparent;
+  color: var(--xy-text-secondary);
+  cursor: pointer;
+}
+
+.xy-mobile-bar .xy-mobile-picker {
+  width: 44px;
+  height: 44px;
+  color: var(--xy-text-secondary);
+}
+
+/* 手机根顶栏中的账户入口只显图标、把字面收进辅助可读性，避免在窄栏里与节气标签争空间。 */
+.xy-mobile-bar-actions .xy-btn {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+.xy-mobile-bar-actions .xy-sidebar-account-icon {
+  display: block;
+}
+
+.xy-mobile-bar-actions .xy-sidebar-account-name {
+  display: none;
+}
+
+.xy-mobile-bar .xy-mobile-picker:hover {
+  color: var(--xy-accent);
+}
+
+.xy-mobile-more:hover {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+/* ---------- Desktop sidebar ---------- */
+
+.xy-sidebar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  @apply flex flex-none flex-col w-(--xy-sidebar-w) h-dvh;
+  padding: var(--xy-space-4) var(--xy-space-3);
+  overflow-y: auto;
+  background: var(--xy-surface);
+  border-right: 1px solid var(--xy-border);
+  transition: width var(--xy-base) var(--xy-ease);
+}
+
+.xy-sidebar-head {
+  @apply flex items-center justify-between gap-(--xy-space-2);
+  padding: 0 var(--xy-space-2) var(--xy-space-5);
+}
+
+.xy-sidebar-brand {
+  @apply inline-flex items-center gap-(--xy-space-3) min-w-0 p-0;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.xy-sidebar-brand-copy {
+  @apply flex flex-col min-w-0;
+  line-height: 1.2;
+}
+
+.xy-sidebar-brand-copy strong {
+  font-family: var(--xy-font-display);
+  font-size: var(--xy-text-md);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+}
+
+.xy-sidebar-brand-copy small {
+  color: var(--xy-text-muted);
+  font-size: var(--xy-text-xs);
+  letter-spacing: 0.22em;
+}
+
+.xy-sidebar-toggle {
+  @apply inline-flex items-center justify-center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  flex: 0 0 32px;
+  padding: 0;
+  border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-sm);
+  background: transparent;
+  color: var(--xy-text-secondary);
+  box-shadow: none;
+  cursor: pointer;
+}
+
+.xy-sidebar .xy-sidebar-toggle:hover:not(:disabled) {
+  border-color: var(--xy-accent);
+  background: var(--xy-accent-soft);
+  color: var(--xy-text);
+  transform: none;
+  box-shadow: none;
+}
+
+.xy-sidebar-toggle svg { flex: 0 0 18px; }
+
+.xy-sidebar-nav {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.xy-sidebar-group {
+  margin-top: var(--xy-space-5);
+}
+
+.xy-sidebar-group-label {
+  display: block;
+  padding: 0 var(--xy-space-3) var(--xy-space-2);
+  color: var(--xy-text-muted);
+  font-size: var(--xy-text-xs);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.xy-sidebar-item {
+  @apply relative flex items-center justify-start gap-(--xy-space-3) w-full;
+  min-height: 42px;
+  padding: 0 var(--xy-space-3);
+  border: 1px solid transparent;
+  border-radius: var(--xy-radius-md);
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-sm);
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  /* components/buttons.css 里那条旧的全局 button 规则会带阴影与居中，
+     导航项是「一行文字 + 图标」，不要任何按钮外观。 */
+  box-shadow: none;
+  transition:
+    background var(--xy-fast) var(--xy-ease),
+    color var(--xy-fast) var(--xy-ease);
+}
+
+.xy-sidebar-item:hover {
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  box-shadow: none;
+  transform: none;
+}
+
+/* 左缘短线标出当前页。宣纸的选中底色与移动端导航一致。 */
+.xy-sidebar-item.is-active {
+  background: var(--xy-surface-sunken);
+  color: var(--xy-text);
+  font-weight: 600;
+}
+
+:root[data-theme="paper"] .xy-sidebar-item.is-active {
+  background: var(--xy-accent-soft);
+  color: var(--xy-accent);
+}
+
+.xy-sidebar-nav [data-primary-nav-anchor],
+.xy-sidebar-item.is-active::before {
+  @apply absolute;
+  top: 50%;
+  left: 0;
+  width: 2px;
+  height: 14px;
+  transform: translateY(-50%);
+}
+
+.xy-sidebar-item.is-active::before {
+  content: "";
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-seal, var(--xy-accent-fill));
+}
+
+.xy-sidebar-nav[data-primary-nav-ready] > .xy-sidebar-item.is-active::before { visibility: hidden; }
+
+[data-primary-nav-indicator] {
+  @apply pointer-events-none absolute top-0 left-0 z-1;
+  border-radius: var(--xy-radius-full);
+  transform-origin: top left;
+}
+[data-primary-nav-indicator="x"] { width: 4px; height: 4px; background: var(--xy-seal); }
+[data-primary-nav-indicator="y"] { width: 2px; height: 14px; background: var(--xy-seal, var(--xy-accent-fill)); }
+
+@media (forced-colors: active) {
+  [data-primary-nav-indicator] { forced-color-adjust: none; background: Highlight; }
+}
+
+.xy-sidebar.is-collapsed {
+  width: 76px;
+  padding-inline: var(--xy-space-2);
+}
+
+.xy-sidebar.is-collapsed .xy-sidebar-label,
+.xy-sidebar.is-collapsed .xy-sidebar-brand-copy,
+.xy-sidebar.is-collapsed .xy-sidebar-group-label {
+  display: none;
+}
+
+.xy-sidebar.is-collapsed .xy-sidebar-head {
+  flex-direction: column;
+  gap: var(--xy-space-2);
+  padding-inline: 0;
+}
+
+.xy-sidebar.is-collapsed .xy-sidebar-item {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+/* 节气眉标：侧栏头部下方的当令宋刻细圆条（收起时整体隐藏）。 */
+.xy-sidebar-term {
+  @apply flex items-center gap-(--xy-space-2);
+  margin: 0 var(--xy-space-2) var(--xy-space-4);
+  padding: 5px var(--xy-space-3);
+  border: 1px solid var(--xy-term-line);
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-term-wash);
+  color: var(--xy-term-accent);
+  font-size: var(--xy-text-xs);
+  white-space: nowrap;
+}
+
+.xy-sidebar-term-color {
+  margin-left: auto;
+  color: var(--xy-text-muted);
+  font-size: 11px;
+}
+
+.xy-sidebar-term-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-term-accent);
+}
+
+.xy-sidebar.is-collapsed .xy-sidebar-term {
+  display: none;
+}
+
+/* ---------- Mobile bottom tab bar ---------- */
+
+.xy-tabbar {
+  @apply fixed right-0 bottom-0 left-0;
+  z-index: var(--xy-z-navigation);
+  display: flex;
+  align-items: stretch;
+  height: calc(var(--xy-tabbar-h) + var(--xy-safe-bottom));
+  padding-bottom: var(--xy-safe-bottom);
+  background: var(--xy-surface);
+  border-top: 1px solid var(--xy-border);
+  box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.xy-tabbar-item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  @apply flex-col items-center justify-center;
+  gap: 3px;
+  min-width: 0;
+  /* Reset the shared button size recipe: each tab fills the dock column. */
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text-muted);
+  cursor: pointer;
+  transition: color var(--xy-fast) var(--xy-ease), background-color var(--xy-fast) var(--xy-ease),
+    scale var(--xy-fast) var(--xy-ease);
+}
+
+.xy-tabbar-item span {
+  font-size: 11px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.xy-tabbar-item.is-active {
+  color: var(--xy-text);
+}
+
+/* 选中态：正文色 + 4px 朱砂/暖金圆点（观象式底部导航唯一标记）。
+   圆点始终占位，只在选中时着色，避免切换时图标与文字上下跳动。 */
+.xy-tabbar-item > [data-primary-nav-anchor] {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--xy-radius-full);
+  background: var(--xy-seal);
+  opacity: 0;
+  transition: opacity var(--xy-fast) var(--xy-ease);
+}
+
+.xy-tabbar-item.is-active > [data-primary-nav-anchor] {
+  opacity: 1;
+}
+
+.xy-tabbar[data-primary-nav-ready] > .xy-tabbar-item > [data-primary-nav-anchor] { visibility: hidden; }
+
+@media (hover: hover) and (pointer: fine) {
+  .xy-tabbar-item:hover {
+    background: var(--xy-accent-soft);
+  }
+}
+
+/* 中轴「✦ 问策」灵枢：抬起圆角灵珠，不被 5 栏等分与选中胶囊裁切。 */
+.xy-tabbar .xy-tabbar-item-center {
+  overflow: visible;
+  color: var(--xy-text);
+}
+
+/* Keep the dock glyph sizes; the shared button utility would shrink them. */
+.xy-tabbar .xy-tabbar-item > svg {
+  width: 22px;
+  height: 22px;
+}
+
+.xy-tabbar-ai-orb {
+  @apply inline-flex items-center justify-center;
+  width: 34px;
+  height: 34px;
+  margin-top: -10px;
+  border-radius: var(--xy-radius-md);
+  background: var(--xy-ai-orb-gradient);
+  color: var(--xy-accent-contrast);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--xy-accent-deep) 28%, transparent);
+}
+
+:root[data-theme="paper"] .xy-tabbar .xy-tabbar-item.is-active {
+  color: var(--xy-accent);
+  font-weight: 700;
+}
+
+:root[data-theme="paper"] .xy-tabbar-item-center:not(.is-active) .xy-tabbar-ai-orb {
+  border: 1px solid var(--xy-border-strong);
+  background: var(--xy-surface-raised);
+  color: var(--xy-accent);
+  box-shadow: var(--sg-shadow-control);
+}
+
+.xy-tabbar .xy-tabbar-ai-orb > svg {
+  width: 18px;
+  height: 18px;
+}
+
+.xy-tabbar .xy-tabbar-item-center.is-active > [data-primary-nav-anchor] {
+  visibility: hidden;
+}
+
+/* 二级推栈页不渲染根底栏，正文不再为 dock 预留高度（仅移动档；
+   桌面方向工作台有自己的 padding 口径）。 */
+@media (max-width: 1023px) {
+  .xy-shell.is-push-stack .xy-main {
+    padding-bottom: var(--xy-space-4);
+  }
+}
+
+/* ---------- More sheet list ---------- */
+
+.xy-more-list {
+  @apply flex flex-col gap-(--xy-space-1);
+}
+
+/* ---------- Footer ---------- */
+
+.xy-footer {
+  margin-top: auto;
+  padding: var(--xy-space-8) var(--xy-gutter) var(--xy-space-8);
+  border-top: 1px solid var(--xy-border);
+  background: var(--xy-bg);
+}
+
+.xy-footer-inner {
+  max-width: var(--xy-page-max-wide);
+}
+
+@media (min-width: 1024px) {
+  .xy-footer {
+    padding-block: var(--xy-space-10);
+  }
+
+  .xy-footer-inner {
+    @apply flex-row flex-wrap items-center justify-between;
+  }
+}
+
+.xy-footer-inner {
+  @apply flex flex-col gap-(--xy-space-3) w-full max-w-(--xy-page-max);
+  margin: 0 auto;
+  color: var(--xy-text-muted);
+  font-size: var(--xy-text-sm);
+}
+
+.xy-footer-brand {
+  @apply flex items-center gap-(--xy-space-2);
+  color: var(--xy-text-secondary);
+  font-family: var(--xy-font-display);
+  letter-spacing: 0.08em;
+}
+
+.xy-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--xy-space-2) var(--xy-space-5);
+}
+
+.xy-footer-links a,
+.xy-footer-links button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--xy-text-secondary);
+  font-size: var(--xy-text-sm);
+  cursor: pointer;
+}
+
+.xy-footer-links a:hover,
+.xy-footer-links button:hover {
+  color: var(--xy-accent);
+  text-decoration: none;
+}
+
+.xy-footer-meta {
+  color: var(--xy-text-muted);
+  font-size: var(--xy-text-xs);
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Responsive layout ---------- */
+
+@media (max-width: 1023px) {
+  .xy-sidebar {
+    display: none;
+  }
+
+  .xy-footer {
+    padding-bottom: calc(var(--xy-tabbar-h) + var(--xy-safe-bottom) + var(--xy-space-6));
+  }
+
+  .xy-page-header {
+    padding-top: var(--xy-space-2);
+  }
+}
+
+@media (min-width: 1024px) {
+  .xy-mobile-bar,
+  .xy-tabbar {
+    display: none;
+  }
+
+  .xy-shell.is-sidebar-collapsed .xy-main {
+    padding-inline: var(--xy-space-8);
+  }
+
+  .xy-page-header {
+    padding-top: var(--xy-space-6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xy-sidebar,
+  .xy-skip-link {
+    transition: none;
+  }
+}
+
+.xy-sidebar-account {
+  margin-top: auto;
+  padding-top: var(--xy-space-4);
+  border-top: 1px solid var(--xy-border);
+}
+
+.xy-sidebar-account .xy-btn {
+  width: 100%;
+}
+
+/* Let complete action groups wrap inside the desktop shell when space runs out. */
+.xy-topbar-actions {
+  min-width: 0;
+}
+.xy-topbar-actions .xy-topbar-primary,
+.xy-topbar-actions .xy-topbar-secondary {
+  flex: 0 1 auto;
+  max-width: 100%;
+}
+.xy-topbar-context-slot,
+.xy-workbench-inline { @apply flex items-center flex-none; }
+.xy-workbench-inline { gap: 4px; white-space: nowrap; }
+.xy-workbench-inline .xy-icon-btn { width: 32px; height: 32px; min-width: 32px; min-height: 32px; padding: 0; }
+.xy-workbench-profile {
+  display: inline-flex; align-items: center; gap: 5px; min-height: 32px;
+  max-width: 220px; padding: 0 8px; border: 1px solid var(--xy-border);
+  border-radius: var(--xy-radius-md); background: transparent; color: var(--xy-text);
+  font: inherit; font-size: var(--xy-text-sm); cursor: pointer;
+}
+.xy-workbench-profile-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xy-workbench-profile .deck-provenance-tag { flex: 0 0 auto; }
+
+.xy-sidebar-account-icon { display: none; }
+.xy-sidebar.is-collapsed .xy-sidebar-account .xy-btn { min-width: 0; height: 42px; padding: 0; }
+.xy-sidebar.is-collapsed .xy-sidebar-account-icon { display: block; flex: 0 0 20px; }
+.xy-sidebar.is-collapsed .xy-sidebar-account-name { display: none; }

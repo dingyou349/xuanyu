@@ -1,0 +1,174 @@
+{
+  "contractVersion": 1,
+  "technique": "jinkou",
+  "displayName": "大六壬金口诀",
+  "status": "draft",
+  "generatedBy": "acceptance/contracts/tools/build-contracts.mjs",
+  "oracleTarget": {
+    "product": "Horosa Windows",
+    "version": "3.11.x (freeze exact build before recording)",
+    "oraclePackId": "horosa-win-3.11.3-snapshot-90269b7e"
+  },
+  "inputs": {
+    "date": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "time": {
+      "type": "string",
+      "precision": "C3",
+      "required": true
+    },
+    "zone": {
+      "type": "string",
+      "precision": "C1",
+      "required": true
+    },
+    "latitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "longitude": {
+      "type": "number",
+      "precision": "C2",
+      "required": true
+    },
+    "gender": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "male",
+        "female"
+      ],
+      "required": true
+    },
+    "hsys": {
+      "type": "integer",
+      "precision": "C0",
+      "default": 0
+    },
+    "zodiacal": {
+      "type": "integer",
+      "precision": "C0",
+      "values": [
+        0,
+        1
+      ],
+      "default": 0
+    },
+    "difen": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "子",
+        "丑",
+        "寅",
+        "卯",
+        "辰",
+        "巳",
+        "午",
+        "未",
+        "申",
+        "酉",
+        "戌",
+        "亥"
+      ],
+      "required": true,
+      "default": "子"
+    },
+    "yuejiang": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "子",
+        "丑",
+        "寅",
+        "卯",
+        "辰",
+        "巳",
+        "午",
+        "未",
+        "申",
+        "酉",
+        "戌",
+        "亥"
+      ]
+    },
+    "zhanshi": {
+      "type": "enum",
+      "precision": "C0",
+      "values": [
+        "子",
+        "丑",
+        "寅",
+        "卯",
+        "辰",
+        "巳",
+        "午",
+        "未",
+        "申",
+        "酉",
+        "戌",
+        "亥"
+      ]
+    }
+  },
+  "outputs": {
+    "ganzhi": {
+      "type": "object",
+      "precision": "C3"
+    },
+    "rows": {
+      "type": "array",
+      "precision": "C2"
+    },
+    "yongYao": {
+      "type": "string",
+      "precision": "C3"
+    },
+    "plates": {
+      "type": "object",
+      "precision": "C2"
+    }
+  },
+  "branches": [
+    {
+      "id": "BR.JINKOU.DIFEN",
+      "option": "difen",
+      "values": [
+        "子",
+        "午"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.JINKOU.YUEJIANG",
+      "option": "yuejiang",
+      "values": [
+        "亥"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    },
+    {
+      "id": "BR.JINKOU.ZHANSHI",
+      "option": "zhanshi",
+      "values": [
+        "辰"
+      ],
+      "precision": "C0",
+      "oracleCases": []
+    }
+  ],
+  "errors": [],
+  "sideEffects": {
+    "storage": [],
+    "network": [],
+    "random": false,
+    "files": [],
+    "aiSnapshot": false
+  }
+}

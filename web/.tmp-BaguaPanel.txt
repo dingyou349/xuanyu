@@ -1,0 +1,105 @@
+function BaguaPanel({ engine, vm }) {
+  const bg = vm?.bagua || { members: [], features: [] };
+  const hasAny = bg.members && bg.members.length || bg.features && bg.features.length;
+  const tips = /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { style: { marginBottom: 6 }, children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { style: { cursor: "pointer", fontSize: 13 }, children: "怎么用（傻瓜式三步）" }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { style: { fontSize: 12 }, children: BAGUA_TIPS.map((t, i) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: t }, i)) })
+  ] });
+  if (!hasAny) {
+    return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+      tips,
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 13, color: "#64748b" }, children: "上传户型图 → 设正北 → 点左栏角色/格局并在图上标注" })
+    ] });
+  }
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { "aria-label": "八卦阳宅卦象", children: [
+    tips,
+    bg.members && bg.members.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontWeight: 600 }, children: "成員卦象" }) : null,
+    (bg.members || []).map((m) => {
+      if (!m.roomGua || !m.hex) {
+        return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { borderTop: "1px solid rgba(148,163,184,.25)", padding: "4px 0" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: m.role }),
+          "（",
+          m.benmingGua,
+          "）",
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { fontSize: 12, color: "#64748b" }, children: " 待定位" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 12 }, children: "该标记未落在盘内，请拖动到房间位置。" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", onClick: () => engine?.deleteMarker(m.id), children: "删除" })
+        ] }, m.id);
+      }
+      const t = m.text || {};
+      const tag = m.meta && m.meta.tag || "neutral";
+      return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { borderTop: "1px solid rgba(148,163,184,.25)", padding: "4px 0" }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("strong", { children: m.role }),
+          " · 居",
+          m.roomDir,
+          " · ",
+          m.hex.name,
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { fontSize: 12, marginLeft: 6 }, children: TAG_LABEL[tag] || tag })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12 }, children: [
+          "名（形）",
+          m.benmingGua,
+          "（",
+          m.role,
+          "） ／ 位（神）",
+          m.roomGua,
+          "（",
+          m.roomDir,
+          "）"
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12, display: "flex", gap: 8, flexWrap: "wrap" }, children: [
+          m.timing ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+            "应期 ",
+            m.timing.window
+          ] }) : null,
+          m.rankShift && m.rankShift.dir !== "平" ? /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { children: [
+            m.rankShift.dir,
+            " ",
+            m.rankShift.years,
+            " 年"
+          ] }) : null,
+          m.shenxing && m.shenxing.same ? /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: "名位相同·家和" }) : null
+        ] }),
+        t.xiang ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "象意" }),
+          t.xiang
+        ] }) : null,
+        t.marriage ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "婚姻" }),
+          t.marriage
+        ] }) : null,
+        t.career ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "事业" }),
+          t.career
+        ] }) : null,
+        t.health ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "健康" }),
+          t.health
+        ] }) : null,
+        t.advice ? /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { fontSize: 12 }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("b", { children: "改运" }),
+          t.advice
+        ] }) : null,
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }, children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { fontSize: 12, color: "#64748b" }, children: t.footer || "需合命盘综合参看。" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", onClick: () => engine?.deleteMarker(m.id), children: "删除" })
+        ] })
+      ] }, m.id);
+    }),
+    bg.features && bg.features.length ? /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontWeight: 600, marginTop: 6 }, children: "四类象格局" }) : null,
+    (bg.features || []).map((f) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { borderTop: "1px solid rgba(148,163,184,.25)", padding: "4px 0" }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }, children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { width: 10, height: 10, borderRadius: "50%", background: f.color, display: "inline-block" } }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: f.label }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("span", { style: { fontSize: 12, color: "#64748b" }, children: f.gua ? `${f.roomDir}（${f.gua}）· ${f.family}` : "未定位" }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("button", { type: "button", className: "pd-btn", onClick: () => engine?.deleteMarker(f.id), children: "删除" })
+      ] }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("div", { style: { fontSize: 12 }, children: f.judge ? f.judge.text : "该标记未落在盘内，请拖动到对应位置。" })
+    ] }, f.id)),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs("details", { style: { marginTop: 6 }, children: [
+      /* @__PURE__ */ jsxRuntimeExports.jsx("summary", { style: { cursor: "pointer", fontSize: 13 }, children: "判定方法与特例（传统八卦阳宅法）" }),
+      /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { style: { fontSize: 12 }, children: BAGUA_METHODS.map((t, i) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: t }, i)) })
+    ] })
+  ] });
+}
